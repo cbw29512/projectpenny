@@ -1,0 +1,51 @@
+# Live office: Think, Talk and Business Board
+
+Maker-approved product requirements, 2026-11-28. Local NucBox first.
+Preserve the physically accepted fixed-screen layout; no manual scrolling.
+Public website/streaming remains disabled until separately authorized.
+
+## Data and state contracts
+
+Think: timestamp, source event identity, approved display summary, phase
+(research, evaluation, decision, review, lesson, setback), evidence linkage.
+Summaries describe observed work or stated plans, not raw private model
+reasoning. Distinguish proposed actions, completed actions and verified results.
+
+Talk: timestamp, conversation/message identity, display-safe participant label,
+direction, approved display text, delivery state. Private messages are not
+automatically public. Only consented, moderated public messages and eligible
+Penny replies may enter a public projection. No raw prompts, credentials,
+private contact data or unreviewed sensitive content. Until connected and
+authorized, show unavailable; never generate pretend community traffic.
+
+Business Board: stable opportunity identity, title, latest reviewed experiment
+state, optional linked product identity, measurement/target, disposition,
+recorded direct receipts/refunds/costs/fees/result, timestamps. Four lanes:
+new ideas, working on ideas, failed ideas, succeeded ideas. Existing experiment
+states are authoritative. Rejected/stopped/expired are not automatically
+commercial failures; measured target attainment is not commercial success.
+Keep unresolved/paused/closed-unmeasured labels explicit rather than forcing
+an unsupported verdict. Require reviewed evidence for terminal dispositions.
+Do not create a second mutable workflow competing with the experiment store.
+
+Use existing business_product_finance attribution and Vault journal for linked
+products; reversals count once, no unallocated shared costs invented. Missing
+attribution is unavailable, not zero. Direct recorded result is not fully
+allocated profit. Pre-product idea costs require an explicit reviewed attribution
+contract before claiming idea-level totals. Do not count support as sales.
+Keep commercial outcomes separate from prototype/experiment success.
+
+## Acceptance and implementation order
+
+1. Read-only local board projection, lifecycle labels and test coverage.
+2. Evidence-based Think journal, tied to actual work, with bounded summaries.
+3. Fixed viewport: pinned character, finances and status; separate Think,
+   Talk and board panels that rotate independently, newest first on new events.
+   Do not reset rotation on identical polling; label stale/unavailable data.
+4. Verify physical screen readability and no page scroll before deployment.
+5. Talk integration only when community connection is approved. Public
+   projection must be separately allowlisted and privacy-tested.
+
+Preserve personality: witty, snarky, optimistic, grounded. No fabricated
+activity, fake earnings, implicit spending or publication authority.
+This is a requirements contract, not an implemented or deployed feature.
