@@ -1,6 +1,8 @@
-# MVP / Definition of Done — website-first launch
-Approved direction: Penny's Forgotten Website is the initial product. Social
-broadcasts and platform adapters are deferred until the website is proven.
+# MVP / Definition of Done — NucBox-first launch
+Approved direction: certify Penny's private NucBox operations first. Preserve
+Penny's Forgotten Website as the subsequent public product; freeze new website
+features and activation until local operational certification. Social broadcasts
+and platform adapters remain deferred until the website is proven.
 Retain the existing tested core, canonical constitution and security contracts.
 Maker-directed operating references: [SOUL](../SOUL.md), [GOALS](../GOALS.md),
 [PENNY](../PENNY.md). They document the pinned identity and approved work
@@ -14,7 +16,25 @@ Actual SSH source restrictions and key-only access are launch gates.
 See [NucBox-only administration](WEB_ADMIN.md). This supersedes all earlier
 website-admin proposals.
 
-## Launch sequence
+## Local operational certification (required before website integration)
+
+All gates remain unchecked until supported by actual Maker-reviewed evidence.
+- [ ] Actual local inference benchmark and permanent identity regression results,
+  with model/configuration, revision, latency, throughput and failure counts.
+- [ ] Guardian, durable memory, bounded scheduler and reconciled financial vault
+  verified against actual local operation.
+- [ ] One Maker-approved zero-additional-spend private business cycle: research,
+  proposal, prototype, independent quality review, measured outcome and reviewed lesson.
+- [ ] Restart recovery and measured competency baseline recorded without disturbing
+  unrelated NucBox services.
+- [ ] Proposed 72-hour soak separately authorized by Maker, with actual timestamps,
+  scheduler outcomes, failures, resource observations and recovery evidence reviewed.
+- [ ] Maker accepts local certification before resuming secure website integration.
+
+CI is necessary but not hardware certification. No production changes, spend,
+public access, deployment or live payments are authorized by this checklist.
+
+## Retained website launch sequence (deferred until local certification)
 - [ ] Forgotten office scene: Penny is an ambitious AI whose modest hardware
   limits her capabilities; the Maker's abandonment/redemption story is disclosed fiction.
 - [ ] Initial visual continuity gate: fixed approved canonical character and
@@ -66,7 +86,7 @@ website-admin proposals.
 
 ## Planned life and office progression (after core operational launch)
 Maker-approved direction; do not delay the current kiosk, first business cycle,
-hourly planner or secure website connection to implement these enhancements.
+hourly planner or subsequent secure website connection to implement these enhancements.
 - [ ] Persistent office inventory and wishlist: start modestly, add virtual
   furnishings and achievement displays only from verified fulfillment records.
   Distinguish free digital rewards from actual purchases and compute upgrades.
@@ -88,9 +108,10 @@ hourly planner or secure website connection to implement these enhancements.
 
 ## Current launch focus
 
-Freeze additional office decoration work after the simple ZZZZZ / fictional
-dream presentation. Next: verify CI, private business rehearsal, secure
-website transport and Maker review; no additional spend or live deployment.
+Freeze additional office decoration and website feature work. Next: verify CI,
+complete private business rehearsal, local competency and recovery certification,
+and obtain Maker review of the proposed soak. Secure website transport resumes
+only after local certification; no additional spend or live deployment.
 The coarse private activity candidate and homepage consumer use fixed
 status phrases and a 15-second expiry; no private work titles, member
 information, drafts or fake progress. Private SSH operator commands
