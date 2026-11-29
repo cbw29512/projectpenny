@@ -13,6 +13,8 @@ from penny.scheduler.storage_db import locked
 from penny.vault.state import JournalReceipt
 from .workshop_intake import read_locked
 from .quality import _latest
+from .sticker_review_state import read_locked as read_sticker_locked
+from .sticker_quality import _latest as latest_sticker_review
 from .store import _text
 
 logger = logging.getLogger(__name__)
@@ -33,12 +35,22 @@ def _valid_preview(title,text):
                 for c in title+text))
 
 
+def _source_format(conn,task,digest,now):
+    # Formats are determined from immutable stored sources, never visitor input.
+    for kind,reader,latest in (
+            ("checklist-text-v1",read_locked,_latest),
+            ("sticker-svg-v1",read_sticker_locked,latest_sticker_review)):
+        artifact=reader(conn,task,now)
+        if artifact and artifact["status"]=="private_prototype":
+            review=latest(conn,task)
+            if (artifact["artifact"]["content_sha256"]==digest
+                    and not (review and review["revoked"])):
+                return kind
+    return None
+
+
 def _source_ok(conn,task,digest,now):
-    artifact=read_locked(conn,task,now)
-    review=_latest(conn,task)
-    return bool(artifact and artifact["status"]=="private_prototype"
-                and artifact["artifact"]["content_sha256"]==digest
-                and not (review and review["revoked"]))
+    return _source_format(conn,task,digest,now) is not None
 
 
 def approve(dsn,task_id,*,source_ref,artifact_sha256,title,preview_text,
@@ -67,7 +79,8 @@ def approve(dsn,task_id,*,source_ref,artifact_sha256,title,preview_text,
                 if tuple(prior[k] for k in fields)!=values:
                     raise ValueError("conflicting preview review")
                 return JournalReceipt(prior["id"],True)
-            if not now<expires_at<=now+MAX_AGE or not _source_ok(conn,task_id,artifact_sha256,now):
+            source_format=_source_format(conn,task_id,artifact_sha256,now)
+            if not now<expires_at<=now+MAX_AGE or source_format is None:
                 return None
             counts=conn.execute("""SELECT count(*) AS total,
                 count(*) FILTER (WHERE p.expires_at>%s AND w.preview_id IS NULL) AS active,
@@ -80,9 +93,9 @@ def approve(dsn,task_id,*,source_ref,artifact_sha256,title,preview_text,
             conn.execute("""INSERT INTO workshop_preview
                 (id,source_ref,task_id,artifact_sha256,title,preview_text,preview_sha256,
                  reviewer_id,expires_at,evidence_ref,evidence_sha256,evidence_size,
-                 reviewed_at,policy_version)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                (key,source_ref,*values,now,decision.policy_version))
+                 reviewed_at,policy_version,source_format)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (key,source_ref,*values,now,decision.policy_version,source_format))
             return JournalReceipt(key)
     except Exception as exc:
         logger.error("Preview approval refused (%s)",type(exc).__name__)
@@ -97,7 +110,7 @@ def read_preview_locked(conn,preview_id,now):
     if (not p or p["withdrawn"] or p["expires_at"]<=now
             or not _valid_preview(p["title"],p["preview_text"])
             or p["preview_sha256"]!=_digest(p["title"],p["preview_text"])
-            or not _source_ok(conn,p["task_id"],p["artifact_sha256"],now)):
+            or _source_format(conn,p["task_id"],p["artifact_sha256"],now)!=p["source_format"]):
         return None
     return {"preview_id":str(preview_id),"title":p["title"],
             "preview_text":p["preview_text"],"preview_sha256":p["preview_sha256"],

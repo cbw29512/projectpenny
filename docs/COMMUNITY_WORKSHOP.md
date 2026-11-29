@@ -81,3 +81,16 @@ restores a daily submission slot. Reusing a withdrawn rating's request key
 for a different preview ID or digest is an idempotency conflict. Exact preview
 replay remains withdrawn without restoring scrubbed rating values. Regression
 checks pending CI.
+
+## Maker reaffirmed: build, show, vote, improve (084)
+Extend the same Workshop preview and feedback system to Penny's sticker
+prototypes. Exact source format is determined locally; database foreign keys
+preserve existence of the relevant immutable artifact. A reviewed text-only
+excerpt can accept authenticated usefulness and purchase-interest feedback
+using existing limits, withdrawal and moderation. Full artwork stays private.
+Sticker quality revocation suppresses the preview. Existing written suggestion
+intake is retained; version-specific written suggestions, artwork thumbnails,
+sticker-specific revision/comparison, multi-product hosted transport and
+public voting UI still require work. Community interest is not revenue or
+authority to spend, publish or commission arbitrary work. Keep the NucBox-first
+certification gate; no website activation or live deployment in this slice.
