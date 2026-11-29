@@ -40,27 +40,32 @@ def submit_draft(dsn,*,key,brief,reviewer_id):
             raise ValueError("business prompt too large")
         task_key=DRAFT_PREFIX+key
         with locked(dsn) as (conn,control,now):
-            previous=conn.execute("""SELECT t.id,t.payload,d.requested_by
-                FROM work_task t LEFT JOIN business_draft_task d ON d.task_id=t.id
-                WHERE t.member_id IS NULL AND t.idempotency_key=%s""",(task_key,)).fetchone()
-            if previous:
-                if previous["payload"]!=prompt or previous["requested_by"]!=reviewer_id:
-                    return Receipt("idempotency_conflict")
-                return Receipt("accept",previous["id"],True)
-            count=conn.execute("""SELECT count(*) FILTER
-                (WHERE t.state='running' OR (t.state='queued' AND t.deadline>%s)) AS active,
-                count(*) FILTER (WHERE t.submitted_at>%s) AS daily
-                FROM business_draft_task d JOIN work_task t ON t.id=d.task_id""",
-                (now,now-86400)).fetchone()
-            if count["active"]:
-                return Receipt("business_draft_busy")
-            if count["daily"]>=DAILY_LIMIT:
-                return Receipt("business_draft_quota")
-            receipt=submit_locked(conn,control,now,None,task_key,prompt)
-            if receipt.status=="accept":
-                conn.execute("INSERT INTO business_draft_task VALUES (%s,%s,%s)",
-                             (receipt.task_id,reviewer_id,decision.policy_version))
-            return receipt
+            return _submit_draft_locked(conn,control,now,task_key,prompt,reviewer_id,decision)
     except Exception as exc:
         logger.error("Business draft admission failed (%s)",type(exc).__name__)
         raise
+
+
+def _submit_draft_locked(conn,control,now,task_key,prompt,reviewer_id,decision):
+    """Shared admission; trusted caller holds the scheduler lock."""
+    previous=conn.execute("""SELECT t.id,t.payload,d.requested_by
+        FROM work_task t LEFT JOIN business_draft_task d ON d.task_id=t.id
+        WHERE t.member_id IS NULL AND t.idempotency_key=%s""",(task_key,)).fetchone()
+    if previous:
+        if previous["payload"]!=prompt or previous["requested_by"]!=reviewer_id:
+            return Receipt("idempotency_conflict")
+        return Receipt("accept",previous["id"],True)
+    count=conn.execute("""SELECT count(*) FILTER
+        (WHERE t.state='running' OR (t.state='queued' AND t.deadline>%s)) AS active,
+        count(*) FILTER (WHERE t.submitted_at>%s) AS daily
+        FROM business_draft_task d JOIN work_task t ON t.id=d.task_id""",
+        (now,now-86400)).fetchone()
+    if count["active"]:
+        return Receipt("business_draft_busy")
+    if count["daily"]>=DAILY_LIMIT:
+        return Receipt("business_draft_quota")
+    receipt=submit_locked(conn,control,now,None,task_key,prompt)
+    if receipt.status=="accept":
+        conn.execute("INSERT INTO business_draft_task VALUES (%s,%s,%s)",
+                     (receipt.task_id,reviewer_id,decision.policy_version))
+    return receipt

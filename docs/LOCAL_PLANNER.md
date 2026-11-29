@@ -17,3 +17,11 @@ Do not install a timer with operator credentials under the inference worker.
 First certify a manual local run, then design a scoped planner principal and
 unattended service with bounded admission authority and emergency stop.
 No website dependency, no deployment, no automatic timer enablement.
+
+The new discovery adapter reuses the draft admission transaction and allows
+one private idea per UTC day when no active work, unfinished opportunity or
+recent unpromoted candidate needs attention. It is callable by trusted code
+only with confirmation; no timer or external research is enabled. The shared
+rolling draft quota still applies. Recent candidates block discovery for up
+to seven days, matching the promotion age limit. Candidate review remains
+independent. No service credentials or live installation added.
