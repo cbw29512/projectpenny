@@ -16,6 +16,7 @@ from penny.business.followup import plan_followup
 from penny.business.promote import promote
 from penny.business.performance_rank import ranked
 from penny.business.measurement_compare import compare_measurements
+from penny.business.learning_worklist import learning_worklist
 from penny.memory.review import approve
 from penny.runtime.inference import inference_tick
 
@@ -41,15 +42,19 @@ class FollowupLearningTests(DatabaseFixture):
         with psycopg.connect(self.dsn) as conn:
             conn.execute("UPDATE inference_runtime SET enabled=true")
             event=conn.execute("SELECT id FROM business_experiment_event WHERE action='measured'").fetchone()[0]
+        self.assertEqual(learning_worklist(self.dsn)[0]["learning_state"],"lesson_not_requested")
         lesson=request_lesson(self.dsn,event,reviewer_id=reviewer,confirmed=True)
         self.assertEqual(lesson.status,"accept")
+        self.assertEqual(learning_worklist(self.dsn)[0]["learning_state"],"queued")
         content="Investigate the unmet checks before another test."
         brain=Mock()
         brain.generate.return_value=json.dumps(dict(kind="lesson",content=content))
         self.assertEqual(inference_tick(self.dsn,brain),"completed")
+        self.assertEqual(learning_worklist(self.dsn)[0]["learning_state"],"candidate_review_required")
         self.assertTrue(approve(self.dsn,lesson.task_id,reviewer_id=reviewer,
             review_ref="private:lesson",evidence=evidence,expected_content=content,
             retention_seconds=600))
+        self.assertEqual(learning_worklist(self.dsn)[0]["learning_state"],"lesson_approved")
         follow=plan_followup(self.dsn,q,reviewer_id=reviewer,confirmed=True)
         self.assertEqual(follow.status,"accept")
         with psycopg.connect(self.dsn) as conn:
