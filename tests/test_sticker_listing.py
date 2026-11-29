@@ -7,6 +7,7 @@ from database_fixture import DSN, DatabaseFixture
 import test_sticker_workshop as fixture
 from penny.business.sticker_workshop import render_private
 from penny.business.sticker_listing import ListingEdit, save_draft
+from penny.business.shop_observation import observe
 from penny.scheduler.worker import run_once, WorkerResult
 import psycopg
 
@@ -55,6 +56,10 @@ class ListingDraftTests(DatabaseFixture):
                          "content_sha256": "0"*64}))["status"], "source_unavailable")
         self.assertEqual(save_draft(self.dsn, task, **(new | {"expected_version": 1}))["version"], 2)
         self.assertTrue(save_draft(self.dsn, task, **args)["replayed"])
+        draft = observe(self.dsn)["collections"][0]["listing_draft"]
+        self.assertEqual(draft, {"version": 2, "title": "First pack",
+                                 "description": "Updated copy", "featured": True,
+                                 "display_order": 1})
         with psycopg.connect(self.dsn) as conn:
             self.assertEqual(conn.execute("""SELECT version,featured
                 FROM sticker_listing_version ORDER BY version""").fetchall(),
