@@ -42,3 +42,17 @@ A draft is a hypothesis, not external research or an approved opportunity.
 Never give the unattended service operator credentials or install this CLI as
 a timer. The next gate is a scoped database admission boundary for discovery,
 with separate explicit authorization, race tests and effective ACL auditing.
+
+## Scoped discovery database candidate (migration 090)
+
+A separate expiring `discovery_planner_permit` authorizes only fixed-prompt
+private discovery; a learning permit cannot authorize discovery. The no-argument
+routine `penny_discovery_plan()` shares the existing scheduler lock, daily
+manual discovery key, draft lineage, rolling draft quota and review gates.
+It refuses any queued/running work and returns a non-admission status rather
+than replaying a daily draft. No external research is implied. The migration
+revokes PUBLIC access and grants no runtime role access. Do not install it
+on the NucBox yet: separate non-login ownership, explicit operator permit
+administration, scoped runtime ACLs, negative privilege tests and protected
+clone rehearsal remain required. Maximum permit duration remains 24 hours;
+standing authorization is a separate change, not an automatic renewal.
