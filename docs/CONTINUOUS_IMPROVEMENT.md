@@ -23,3 +23,10 @@ differentiation, measurable next steps and lawful adaptation of proven methods.
 This is a prompt improvement, not an autonomous research connector or a new
 scheduler. Actual competitive research, reviewed source intake, overdue review
 and bounded autonomous idea admission require implementation and certification.
+
+## Advisory opportunity evaluation
+The pure opportunity_evaluation module records seven dimensions of supplied
+findings and identifies missing or contradictory evidence. It does not verify
+source content, rank expected profits, mutate records or approve experiments.
+Next integrate independently reviewed source records with the existing draft
+promotion and display pathways. No internet connector or scheduling changes.
