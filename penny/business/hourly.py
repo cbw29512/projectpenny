@@ -13,13 +13,22 @@ from .workshop_state import PREFIX
 logger = logging.getLogger(__name__)
 
 
-def plan_hour(dsn, *, reviewer_id, confirmed=False):
+def plan_hour(dsn, *, reviewer_id, confirmed=False, unattended=False):
     """Record one decision per DB UTC hour; never run inference or approve work."""
     try:
         decision = authorize(Actor.ADMIN, Capability.REQUEST_WORKSHOP)
-        if confirmed is not True or not _valid_id(reviewer_id) or not decision.allowed:
+        if confirmed is not True or type(unattended) is not bool or not _valid_id(reviewer_id) or not decision.allowed:
             return {"outcome": "denied", "replayed": False}
         with locked(dsn) as (conn, control, now):
+            permitted = None
+            if unattended:
+                permit = conn.execute(
+                    "SELECT * FROM planner_permit WHERE singleton"
+                ).fetchone()
+                if (not permit or permit["reviewer_id"] != reviewer_id
+                        or not permit["issued_at"] <= now < permit["expires_at"]):
+                    return {"outcome": "denied", "replayed": False}
+                permitted = permit["opportunity_id"]
             slot = now // 3600
             old = conn.execute(
                 "SELECT * FROM hourly_plan WHERE hour_slot=%s", (slot,)
@@ -52,7 +61,8 @@ def plan_hour(dsn, *, reviewer_id, confirmed=False):
                       AND NOT EXISTS (
                           SELECT 1 FROM workshop_task w WHERE w.opportunity_id=x.id
                       )
-                    ORDER BY x.event_at,x.id LIMIT 1""", (now + 5,)
+                      AND (%s::uuid IS NULL OR x.id=%s::uuid)
+                    ORDER BY x.event_at,x.id LIMIT 1""", (now + 5, permitted, permitted)
                 ).fetchone()
                 outcome = "no_eligible_work"
                 overdue = conn.execute(
@@ -78,6 +88,9 @@ def plan_hour(dsn, *, reviewer_id, confirmed=False):
                    VALUES (%s,%s,%s,%s,%s) RETURNING *""",
                 (slot, now, outcome, opportunity_id, task_id)
             ).fetchone()
+            # Consume only on admitted work, in the same locked transaction.
+            if unattended and outcome == "scheduled":
+                conn.execute("DELETE FROM planner_permit WHERE singleton")
             return dict(row, replayed=False)
     except Exception as exc:
         logger.error("Hourly planner failed (%s)", type(exc).__name__)
