@@ -32,3 +32,12 @@ admit a follow-up, verify claim-time memory recall, independently review
 promotion, and compare measurements where conditions match. No public launch,
 additional spending or invented results. Record actual service state and
 backup/restore evidence for local certification. CI and live rehearsal pending.
+
+## Split-owner deployment dependency repair (088)
+Migration 088 repairs only the newly required table privileges for the actual
+existing SECURITY DEFINER owners. It does not grant any new worker permissions,
+change routine owners, install services or grant operator table privileges.
+Verify owners are trusted and distinct from the inference login before applying.
+Inspect the existing operator's effective grants separately. The regression test
+models split ownership and checks the new dependency ACLs, not full live role
+certification. CI pending. Do not deploy until the exact release is certified.
