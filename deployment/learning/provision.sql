@@ -35,6 +35,8 @@ BEGIN
 END;
 $prepare$;
 
+-- Match the production hardening already applied to the legacy trigger helpers.
+REVOKE EXECUTE ON FUNCTION public.vault_append_only(),public.vault_check_reversal() FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO penny_learning_owner,penny_learning_planner;
 GRANT CREATE ON SCHEMA public TO penny_learning_owner;
 GRANT SELECT ON public.scheduler_control,public.inference_runtime,
