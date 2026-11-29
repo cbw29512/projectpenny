@@ -64,3 +64,24 @@ is currently required; no model access, public listing mutation or pricing
 mutation is authorized by this implementation. Next: scoped observation and
 edit executor with a revocable permit, per-edit audit and replay/race tests;
 connect to an approved shop projection only after local certification.
+
+## Model-authored private merchandising rehearsal (092)
+
+A collection-specific Maker permit (maximum 24 hours) is bound to a fresh
+nonce, reviewer and expiry. A trusted local controller requests one model
+edit via the existing fenced inference queue, using the exact verified
+sticker specification, listing version and reviewed aggregate feedback only.
+At most one request per collection per rolling hour, three globally per day;
+no overlapping queued/running work. The application adapter accepts only a
+successful internal task's exact JSON outcome, rechecks the original permit,
+identity, pause/rest/inference gates, artifact digest and listing version,
+and records immutable application lineage in the same transaction as the edit.
+Revocation/rearm never revives an unapplied old decision. A replay is not an
+additional edit. No pricing, public listing or financial changes.
+
+Local rehearsal CLI: `python -m penny.runtime.shop_edit_cli --config
+PRIVATE_OPERATOR_CONFIG --help`. Explicit confirmation is required for arm,
+request, apply and revoke. This is **not** a restricted unattended runtime;
+never install it as a timer with operator credentials. Next gate: actual CI
+and protected-clone rehearsal, then separate least-privilege planner/executor
+and completion coordination. Live data, checkout and public shop remain off.
