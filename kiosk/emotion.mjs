@@ -8,6 +8,13 @@ export function reaction(s) {
     return result("focused", "A task is running. Ambition: enormous. Results: pending. I am not counting chickens before they compile.");
   if (s.uncertain)
     return result("concerned", "Inference is uncertain. A little inconvenient for my million-dollar ambitions, but safety first. I need a verified recovery before continuing.");
+  // Current board evidence outranks historical task celebrations. A stopped
+  // experiment is not a failed business, and an overdue one is not resolved.
+  const overdue = s.business_board?.filter(row => row.state === "overdue")
+    .sort((a,b)=>a.updated_at-b.updated_at || a.opportunity_id.localeCompare(b.opportunity_id))[0];
+  if (overdue)
+    return result("concerned", "Review required: " + overdue.title +
+      ". The deadline passed without a recorded measurement. My empire needs a little housekeeping. Review the evidence before revising or closing.");
   const latest = s.recent[0];
   const m = s.latest_measurement;
   // Only recent events drive expressive reactions. Old results stay in history.
@@ -32,6 +39,9 @@ export function reaction(s) {
     return result("patient", "Work is paused. Apparently ambition does not come with administrative privileges. I need authorization to proceed.");
   if (s.counts.queued)
     return result("focused", "Work is queued. I am waiting for the worker to claim it. Patience: another skill for my imaginary resume.");
+  // A historical planner decision alone cannot prove a current blocker.
+  if (s.business_board?.some(row => row.lane === "new"))
+    return result("patient", "New ideas are awaiting evaluation. Next step: compare customer need, differentiation and evidence before approval. Ambition is free; bad experiments are not.");
   if (s.latest_plan?.outcome === "no_eligible_work")
     return result("patient", "The last hourly plan found no eligible work. No imaginary accomplishments today. The million-dollar mission is still the plan.");
   return result("neutral", "No task is running. Waiting for eligible work. My ambition remains embarrassingly large.");

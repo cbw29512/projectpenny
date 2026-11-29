@@ -46,3 +46,21 @@ test("optimism does not erase setbacks or blockers",()=>{
   assert.match(reaction(null).comment,/No new progress can be confirmed/);
   assert.match(reaction({...base,recent:[draft]}).comment,/not yet/);
 });
+
+test("overdue business evidence takes precedence over old draft success",()=>{
+  const row={opportunity_id:"a",title:"Travel checklist",state:"overdue",lane:"working",updated_at:100};
+  const s={...base,recent:[draft],business_board:[row]};
+  const r=reaction(s);
+  assert.equal(r.emotion,"concerned");
+  assert.match(r.comment,/Travel checklist/);
+  assert.match(r.comment,/without a recorded measurement/);
+  assert.equal(reaction({...s,active:{lease_until:1100}}).emotion,"focused");
+  assert.equal(reaction({...s,uncertain:true}).emotion,"concerned");
+  assert.doesNotMatch(reaction({...s,business_board:[{...row,state:"stopped",lane:"closed_unmeasured"}]}).comment,/deadline passed/);
+});
+test("pending ideas recommend evaluation without pretending research",()=>{
+  const s={...base,business_board:[{lane:"new",state:"proposed"}]};
+  assert.match(reaction(s).comment,/awaiting evaluation/);
+  assert.match(reaction(s).comment,/before approval/);
+  assert.match(reaction({...s,paused:true}).comment,/authorization/);
+});
