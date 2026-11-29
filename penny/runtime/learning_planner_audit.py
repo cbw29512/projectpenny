@@ -7,7 +7,18 @@ OWNER = "penny_learning_owner"
 
 
 def verify_planner_login(conn):
-    """Check the actual login, not merely explicit grants or a configured name."""
+    """Preserve the exact learning-only privilege contract."""
+    return _verify_scoped_login(conn, LOGIN, OWNER, "public.penny_learning_plan()")
+
+
+def verify_discovery_login(conn):
+    """Discovery is an independent login and cannot invoke learning."""
+    return _verify_scoped_login(conn, "penny_discovery_planner",
+                                "penny_discovery_owner", "public.penny_discovery_plan()")
+
+
+def _verify_scoped_login(conn, login_name, owner_name, routine):
+    """Audit fixed trusted lane descriptors, never model/caller supplied SQL."""
     try:
         # Explicitly support the current NucBox public-schema deployment.
         # No general relaxation of the dedicated-schema runtime auditor.
@@ -23,7 +34,7 @@ def verify_planner_login(conn):
         if not row:
             return False
         user,session,db,path,login,privileged,member,db_write,owns,usage,create=row
-        if (user!=LOGIN or session!=LOGIN or db!="penny"
+        if (user!=login_name or session!=login_name or db!="penny"
                 or list(path) not in (["public"],["pg_catalog","public"])
                 or not login or not usage or any((privileged,member,db_write,owns,create))):
             return False
@@ -44,16 +55,16 @@ def verify_planner_login(conn):
             ELSE false END)""").fetchone()[0]
         if relation:
             return False
-        routines=conn.execute("""SELECT p.oid=to_regprocedure('public.penny_learning_plan()')::oid,
+        routines=conn.execute("""SELECT p.oid=to_regprocedure(%s)::oid,
             p.prosecdef,p.proconfig,o.rolname,
             o.rolcanlogin OR o.rolsuper OR o.rolcreaterole OR o.rolcreatedb OR o.rolreplication OR o.rolbypassrls,
             EXISTS(SELECT 1 FROM pg_auth_members m WHERE m.member=o.oid),
             has_function_privilege(current_user,p.oid,'EXECUTE WITH GRANT OPTION')
             FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
             JOIN pg_roles o ON o.oid=p.proowner
-            WHERE n.nspname='public' AND has_function_privilege(current_user,p.oid,'EXECUTE')""").fetchall()
+            WHERE n.nspname='public' AND has_function_privilege(current_user,p.oid,'EXECUTE')""",(routine,)).fetchall()
         return routines == [(True,True,["search_path=pg_catalog, public, pg_temp"],
-                             OWNER,False,False,False)]
+                             owner_name,False,False,False)]
     except Exception as exc:
         logger.error("Planner login audit failed (%s)",type(exc).__name__)
         raise
