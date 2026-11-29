@@ -31,3 +31,13 @@ These checks are not market demand or sales evidence. Sticker review records
 remain separate from existing checklist release contracts. No live grants or
 installation authorized by this change. Run actual model and physical review
 before claiming a completed product.
+
+## Command Center development events (083)
+The existing 24-event Think journal now includes recorded sticker specification,
+render and review events (pass, fail and revocation). It projects only safe
+metadata using the existing business_task kind so installed V4 clients accept
+it without a browser upgrade. No raw artwork, evidence, private messages or
+reviewer identities. A passing quality review does not award ranking points or
+create financial entries. The migration accounts for split snapshot ownership;
+verify actual restricted-reader access before live acceptance. CI and live
+installation are pending.
