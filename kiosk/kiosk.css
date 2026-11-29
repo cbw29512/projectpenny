@@ -31,3 +31,13 @@ body[data-offline=true] #health{color:#ffc080}
 #history li{padding:.3rem 0;border-bottom:1px solid #415763;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:.85rem}
 footer{font-size:.65rem;color:#9fb6bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-height:600px){.office{gap:.25rem}.work{gap:.25rem}.panel,.stats{padding:.3rem}#aside{-webkit-line-clamp:3}.finance-grid strong{font-size:1rem}}
+
+.office{grid-template-rows:minmax(0,1fr) auto auto auto auto}
+.work{grid-template-rows:auto auto auto auto minmax(0,.55fr) minmax(0,1.5fr) minmax(0,.65fr)}
+.board{display:flex;flex-direction:column;gap:.2rem}
+.board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:.25rem;flex:1;min-height:0}
+.board-lane{border:1px solid #415763;border-radius:5px;padding:.25rem;min-height:0;min-width:0;overflow:hidden}
+.board-lane p{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board-lane small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board-lane[data-lane=target_met] small{color:#a1d7b7}
+.board-lane[data-lane=target_missed] small{color:#ffc080}

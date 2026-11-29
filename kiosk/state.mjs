@@ -22,6 +22,7 @@ export function validSnapshot(s, now) {
     if (money !== undefined && money !== null && (!record(money)
         || money.status !== "recorded_unreconciled"
         || !["net_receipts","expenses","recorded_cash","community_support"].every(k => Number.isSafeInteger(money[k])))) return false;
+    if (s.business_board !== undefined && !validBoard(s.business_board,s.sampled_at)) return false;
     return true;
   } catch {
     return false;
@@ -38,4 +39,12 @@ export function feedState(previous, recent) {
 export function nextFeedOffset(offset, height, viewport) {
   const max = Math.max(0,height-viewport);
   return max === 0 || offset >= max ? 0 : Math.min(max, offset+Math.max(1,Math.floor(viewport*0.75)));
+}
+
+export const boardLanes = [["new","NEW IDEAS"],["working","WORKING"],["target_missed","TARGET MISSED"],["target_met","TARGET MET"],["closed_unmeasured","CLOSED / UNMEASURED"]];
+export function validBoard(rows, now) {
+  return Array.isArray(rows) && rows.length<=32 && rows.every(r=>r && typeof r.opportunity_id==="string" && typeof r.title==="string" && r.title.length<=120 && boardLanes.some(([k])=>k===r.lane) && typeof r.state==="string" && Number.isSafeInteger(r.updated_at) && r.updated_at>=0 && r.updated_at<=now && ((r.finance_status==="unavailable" && r.direct_result_cents===null)||(r.finance_status==="attributed_unreconciled" && Number.isSafeInteger(r.direct_result_cents))));
+}
+export function boardGroups(rows) {
+  return boardLanes.map(([key,label])=>({key,label,rows:rows.filter(r=>r.lane===key).sort((a,b)=>b.updated_at-a.updated_at||a.opportunity_id.localeCompare(b.opportunity_id))}));
 }

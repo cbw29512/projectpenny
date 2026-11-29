@@ -2,7 +2,7 @@
 const set = (id, value) => { document.getElementById(id).textContent = value; };
 const stamp = value => new Date(value * 1000).toLocaleString();
 import { reaction, expressions } from "./emotion.mjs";
-import { validSnapshot, feedState, nextFeedOffset } from "./state.mjs";
+import { validSnapshot, feedState, nextFeedOffset, boardGroups } from "./state.mjs";
 function showReaction(s) {
   const {emotion, comment} = reaction(s);
   const [brows, mouth] = expressions[emotion];
@@ -44,6 +44,27 @@ function advanceFeed() {
 }
 setInterval(advanceFeed,1000);
 
+let boardSignature=null, boardIndex=0, boardGroupsNow=[];
+function drawBoard() {
+  const grid=document.getElementById("board-grid");
+  const currency=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+  grid.replaceChildren(...boardGroupsNow.map(group=>{
+    const lane=document.createElement("div"); lane.className="board-lane"; lane.dataset.lane=group.key;
+    const heading=document.createElement("small"); heading.textContent=group.label+" · "+group.rows.length;
+    const title=document.createElement("p"), finance=document.createElement("small");
+    const row=group.rows[boardIndex%Math.max(1,group.rows.length)];
+    title.textContent=row?row.title+" · "+row.state:"No recorded ideas";
+    finance.textContent=row?(row.direct_result_cents===null?"Result unverified":"Direct result "+currency.format(row.direct_result_cents/100)):"";
+    lane.append(heading,title,finance); return lane;
+  }));
+}
+function updateBoard(rows) {
+  const signature=JSON.stringify(rows??null);
+  if(signature===boardSignature){set("board-note",rows===undefined?"Board projection unavailable":"Latest "+rows.length+" ideas · targets are not sales");return;}
+  boardSignature=signature; boardIndex=0; boardGroupsNow=boardGroups(rows??[]); drawBoard();
+  set("board-note",rows===undefined?"Board projection unavailable":"Latest "+rows.length+" ideas · targets are not sales");
+}
+setInterval(()=>{if(document.body.dataset.offline==="false" && boardGroupsNow.some(g=>g.rows.length>1)){boardIndex++;drawBoard();}},8000);
 function render(s) {
   document.body.dataset.offline = "false";
   set("health", "LIVE · LOCAL");
@@ -83,6 +104,7 @@ function render(s) {
   set("title", latest ? latest.title ?? latest.kind : "No result available");
   set("speech", latest ? latest.prototype ?? latest.hypothesis ?? ("Task " + latest.status + " — no staged output") : "");
   updateFeed(s.recent);
+  updateBoard(s.business_board);
 }
 
 async function poll() {
@@ -99,6 +121,7 @@ async function poll() {
     set("detail", "Last successful snapshot remains below; do not treat it as current.");
     set("elapsed", "");
     showReaction(null);
+    set("board-note","STALE · last recorded board");
     set("finance-status", "STALE · last recorded totals, not current");
   } finally {
     setTimeout(poll, 2000);
