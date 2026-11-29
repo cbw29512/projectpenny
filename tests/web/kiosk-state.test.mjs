@@ -23,3 +23,10 @@ test("finance accepts signed integer cents and rejects malformed amounts",()=>{
   assert.equal(validSnapshot({...s,finance:{...finance,recorded_cash:"0"}},100),false);
   assert.equal(validSnapshot({...s,finance:{...finance,status:"verified"}},100),false);
 });
+
+test("candidate queue is optional, bounded and consistent",()=>{
+  assert.equal(validSnapshot({...s,candidate_queue:{pending_count:1,latest_title:"Sticker idea"}},100),true);
+  assert.equal(validSnapshot({...s,candidate_queue:{pending_count:0,latest_title:null}},100),true);
+  assert.equal(validSnapshot({...s,candidate_queue:{pending_count:0,latest_title:"Wrong"}},100),false);
+  assert.equal(validSnapshot({...s,candidate_queue:{pending_count:-1,latest_title:null}},100),false);
+});

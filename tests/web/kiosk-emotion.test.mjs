@@ -64,3 +64,10 @@ test("pending ideas recommend evaluation without pretending research",()=>{
   assert.match(reaction(s).comment,/before approval/);
   assert.match(reaction({...s,paused:true}).comment,/authorization/);
 });
+
+test("unresolved candidate drives next business action",()=>{
+  const s={...base,candidate_queue:{pending_count:1,latest_title:"Sticker idea"}};
+  assert.match(reaction(s).comment,/Sticker idea/);
+  assert.match(reaction(s).comment,/positive profit/);
+  assert.equal(reaction({...s,active:{lease_until:1100}}).emotion,"focused");
+});

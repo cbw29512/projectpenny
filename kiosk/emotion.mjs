@@ -15,6 +15,8 @@ export function reaction(s) {
   if (overdue)
     return result("concerned", "Review required: " + overdue.title +
       ". The deadline passed without a recorded measurement. My empire needs a little housekeeping. Review the evidence before revising or closing.");
+  if (!s.paused && s.enabled && !s.counts.queued && s.candidate_queue?.pending_count > 0)
+    return result("patient", "Business idea awaiting review: " + s.candidate_queue.latest_title + ". Next step: investigate demand, costs and a route to positive profit. My next hardware upgrade needs earnings, not just ideas.");
   const latest = s.recent[0];
   const m = s.latest_measurement;
   // Only recent events drive expressive reactions. Old results stay in history.

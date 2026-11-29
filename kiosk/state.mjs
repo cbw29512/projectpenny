@@ -23,6 +23,10 @@ export function validSnapshot(s, now) {
         || money.status !== "recorded_unreconciled"
         || !["net_receipts","expenses","recorded_cash","community_support"].every(k => Number.isSafeInteger(money[k])))) return false;
     if (s.business_board !== undefined && !validBoard(s.business_board,s.sampled_at)) return false;
+    const q = s.candidate_queue;
+    if (q !== undefined && (!record(q) || !integer(q.pending_count)
+        || (q.pending_count===0 ? q.latest_title!==null :
+          typeof q.latest_title!=="string" || q.latest_title.length>120 || !q.latest_title.length))) return false;
     return true;
   } catch {
     return false;

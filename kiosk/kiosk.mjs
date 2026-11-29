@@ -100,6 +100,8 @@ function render(s) {
   }
   set("activity", activity); set("detail", detail); set("elapsed", elapsed);
   set("plan", s.latest_plan ? s.latest_plan.outcome + " · " + stamp(s.latest_plan.recorded_at) : "No hourly decision recorded");
+  const q = s.candidate_queue;
+  set("candidate-queue", q === undefined ? "Candidate queue unavailable" : q.pending_count ? q.pending_count + " awaiting review · " + q.latest_title : "No recent unresolved candidates");
   const latest = s.recent[0];
   set("title", latest ? latest.title ?? latest.kind : "No result available");
   set("speech", latest ? latest.prototype ?? latest.hypothesis ?? ("Task " + latest.status + " — no staged output") : "");
@@ -122,6 +124,7 @@ async function poll() {
     set("elapsed", "");
     showReaction(null);
     set("board-note","STALE · last recorded board");
+    set("candidate-queue","STALE · candidate queue unavailable");
     set("finance-status", "STALE · last recorded totals, not current");
   } finally {
     setTimeout(poll, 2000);

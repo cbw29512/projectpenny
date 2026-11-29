@@ -41,3 +41,5 @@ footer{font-size:.65rem;color:#9fb6bf;white-space:nowrap;overflow:hidden;text-ov
 .board-lane small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board-lane[data-lane=target_met] small{color:#a1d7b7}
 .board-lane[data-lane=target_missed] small{color:#ffc080}
+
+#candidate-queue{font-size:.8rem;color:#dfbb80;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
