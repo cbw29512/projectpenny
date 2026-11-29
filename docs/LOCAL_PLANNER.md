@@ -25,3 +25,6 @@ only with confirmation; no timer or external research is enabled. The shared
 rolling draft quota still applies. Recent candidates block discovery for up
 to seven days, matching the promotion age limit. Candidate review remains
 independent. No service credentials or live installation added.
+
+## Unattended authorization candidate (migration 074)
+A trusted Maker may explicitly arm a permit for one already-started private digital-product experiment, an exact reviewer UUID, and a bounded expiry no later than its deadline. Maximum 24 hours is a provisional private-test ceiling, not an approved public policy. No permit at install. The unattended planner refuses missing, expired or mismatched permits, restricts candidates and overdue metadata to the authorized experiment, suppresses unrelated replay details, and consumes the permit in the same transaction as successful admission. Emergency stop revokes it. The normal confirmed manual CLI remains unchanged. Permit arming/revocation is currently a trusted Python API, not a deployed service. A dedicated least-privilege execution principal and reviewed database boundary remain blockers: do not run a timer with operator credentials. No changes to inference-worker or website grants, no spending or automatic approval. CI pending; migration not applied to live NucBox.
