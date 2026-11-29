@@ -37,6 +37,7 @@ def stop(dsn):
         conn.execute("UPDATE bridge_control SET enabled=false WHERE singleton")
         conn.execute("UPDATE activity_delivery_control SET enabled=false WHERE singleton")
         conn.execute("UPDATE workshop_delivery_control SET enabled=false WHERE singleton")
+        conn.execute("DELETE FROM planner_permit WHERE singleton")
         _event(conn,now,"stop")
     return True
 
