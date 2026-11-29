@@ -10,7 +10,10 @@ function showReaction(s) {
   document.getElementById("mouth").setAttribute("d", mouth);
   document.getElementById("mouth").setAttribute("fill", emotion === "celebrating" ? "#974d4b" : "none");
   set("emotion", "Expression: " + emotion);
-  set("aside", comment);
+  if(document.getElementById("aside").textContent!==comment) {
+    set("aside", comment);
+    document.getElementById("aside").scrollTop=0;
+  }
 }
 
 let feedSignature = null;
@@ -43,6 +46,12 @@ function advanceFeed() {
   lastAdvance = Date.now();
 }
 setInterval(advanceFeed,1000);
+// Rotate long Think commentary independently of the task feed and board.
+setInterval(()=>{
+  if(document.body.dataset.offline!=="false") return;
+  const panel=document.getElementById("aside");
+  panel.scrollTop=nextFeedOffset(panel.scrollTop,panel.scrollHeight,panel.clientHeight);
+},8000);
 
 let boardSignature=null, boardIndex=0, boardGroupsNow=[];
 function drawBoard() {

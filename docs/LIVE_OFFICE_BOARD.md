@@ -59,3 +59,10 @@ reconciled profit. Negative results increase the remaining target; unknown
 records remain unknown. Show actual amount, percentage and remaining amount;
 clamp only the visual bar, not the accounting. Pending hardware upgrade goals
 remain separate from the million-dollar mission. No website activation.
+
+V4 compacts historical measurement and planner status into one evidence row,
+keeps Think and Talk in dedicated fixed tracks, and moves the expression label
+into the current objective panel. Long Think commentary rotates within its own
+viewport. The browser must not reset that viewport on identical polls.
+Physical screen fit remains a required acceptance test. Talk remains an honest
+disabled placeholder until approved conversations are available.
