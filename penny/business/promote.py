@@ -58,6 +58,8 @@ def promote(dsn,task_id,*,expected_result_sha256,evidence_ref,evidence,
             source_ref=PROMOTED_PREFIX+str(task_id)
             previous=conn.execute("SELECT * FROM business_draft_promotion WHERE task_id=%s",
                                   (task_id,)).fetchone()
+            if conn.execute("SELECT 1 FROM business_draft_disposition WHERE task_id=%s",(task_id,)).fetchone():
+                return None
             if previous is None:
                 # No new promotion of stale or future-dated inference results.
                 if not 0<=now-row["finished_at"]<MAX_REVIEW:

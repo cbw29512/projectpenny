@@ -45,7 +45,8 @@ def plan_discovery(dsn, *, reviewer_id, confirmed=False):
             if conn.execute("""SELECT 1 FROM business_draft_candidate c
                 JOIN task_outcome o ON o.task_id=c.task_id
                 LEFT JOIN business_draft_promotion p ON p.task_id=c.task_id
-                WHERE p.task_id IS NULL AND o.finished_at>%s LIMIT 1""",(now-604800,)).fetchone():
+                LEFT JOIN business_draft_disposition d ON d.task_id=c.task_id
+                WHERE p.task_id IS NULL AND d.task_id IS NULL AND o.finished_at>%s LIMIT 1""",(now-604800,)).fetchone():
                 return Receipt("candidate_review_required")
             if conn.execute("""SELECT 1 FROM work_task WHERE state='running'
                 OR (state='queued' AND deadline>%s) LIMIT 1""",(now,)).fetchone():
