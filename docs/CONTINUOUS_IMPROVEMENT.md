@@ -57,3 +57,19 @@ passive viewing. Reuse existing diary, standup, Think, recognition and office
 contracts. Initial local slice: deterministic sticker milestone reactions with
 recency and safety precedence; no additional model calls, spend, or live site
 activation. Local certification remains the release gate.
+
+## Permanent business history and learning
+Penny herself is the attraction. Retain durable business facts, sources,
+experiment targets and outcomes, immutable product versions, reviewed lessons,
+financial records, capability benchmarks and milestone history across hardware
+and model upgrades. Privacy and retention requirements override blanket
+collection: do not retain secrets, raw private reasoning or member data in
+business memory. Separate observation, hypothesis and independently reviewed
+lesson. The database is the authoritative record; prompts carry only bounded
+relevant context. Follow-up planning now reads up to three latest measured,
+stopped or rejected trials for the exact business lineage and includes their
+metric, target, observed count, action and timestamp in the bounded prompt.
+A stopped/rejected trial is not failed sales. No new schema or autonomous
+authority; earlier history remains stored. Reviewed semantic lessons, source
+evidence integration, live backup/restore and long-term recall certification
+remain required. CI pending.

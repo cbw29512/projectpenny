@@ -27,6 +27,39 @@ def followup_brief(row):
             "Business data: " + facts)
 
 
+def trial_history_locked(conn,root_id):
+    """Recent measured/closed trials, not raw model output or visitor records."""
+    rows=conn.execute("""SELECT b.metric,b.target,e.action,e.measured_count,
+            e.recorded_at
+        FROM business_opportunity b
+        LEFT JOIN business_rank_lineage l ON l.opportunity_id=b.id
+        JOIN LATERAL (
+            SELECT action,measured_count,recorded_at
+            FROM business_experiment_event WHERE opportunity_id=b.id
+            ORDER BY sequence DESC LIMIT 1
+        ) e ON true
+        WHERE coalesce(l.root_id,b.id)=%s
+            AND e.action IN ('measured','stopped','rejected')
+        ORDER BY e.recorded_at DESC,b.id LIMIT 3""",(root_id,)).fetchall()
+    return [dict(metric=r["metric"],target=r["target"],outcome=r["action"],
+                 observed=r["measured_count"],at=r["recorded_at"]) for r in rows]
+
+
+def followup_prompt(row,history):
+    """Use bounded history; old records remain in the database."""
+    brief=followup_brief(row)
+    instruction=(" Compare the supplied trials. Do not repeat an unsuccessful "
+                 "test without a changed hypothesis or new evidence. Stopped or "
+                 "rejected trials are unmeasured, not failed sales. ")
+    for count in range(min(3,len(history)),-1,-1):
+        context=json.dumps(history[:count],ensure_ascii=True,separators=(",",":"))
+        prompt=PROMPT+json.dumps(brief+instruction+"Recent trial records: "+context,
+                                ensure_ascii=False)
+        if len(prompt)<=2000:
+            return prompt
+    raise ValueError("follow-up context exceeds prompt budget")
+
+
 def plan_followup(dsn, root_id, *, reviewer_id, confirmed=False):
     """Queue one private proposal; does not approve or link a resulting trial."""
     try:
@@ -63,9 +96,8 @@ def plan_followup(dsn, root_id, *, reviewer_id, confirmed=False):
             if conn.execute("""SELECT 1 FROM work_task WHERE state='running'
                 OR (state='queued' AND deadline>%s) LIMIT 1""",(now,)).fetchone():
                 return Receipt("busy")
-            prompt = PROMPT + json.dumps(followup_brief(row),ensure_ascii=False)
-            if len(prompt)>2000:
-                return Receipt("brief_too_large")
+            history=trial_history_locked(conn,root_id)
+            prompt=followup_prompt(row,history)
             return _submit_draft_locked(conn,control,now,key,prompt,reviewer_id,decision)
     except Exception as exc:
         logger.error("Follow-up planning refused (%s)",type(exc).__name__)
