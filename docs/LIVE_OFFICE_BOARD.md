@@ -73,3 +73,10 @@ and failed reads retry after five seconds. This is snapshot freshness, not
 streaming private reasoning or live model tokens. Recorded decision summaries
 remain necessary; no synthetic intermediate updates. Physical fit and load
 must be checked on the NucBox.
+
+Migration 077 projects the latest 24 recorded planner, candidate-review,
+experiment and internal business completion events into Think. It reuses
+persistent records and excludes raw prompts, reviewer identities, private
+messages and evidence bodies. The current commentary remains symbolic;
+this journal is observed event metadata, not model-generated reasoning.
+The original records remain stored beyond the bounded display window.

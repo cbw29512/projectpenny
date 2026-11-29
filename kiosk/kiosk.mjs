@@ -2,7 +2,7 @@
 const set = (id, value) => { document.getElementById(id).textContent = value; };
 const stamp = value => new Date(value * 1000).toLocaleString();
 import { reaction, expressions } from "./emotion.mjs";
-import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress, pollDelay, thinkStatus } from "./state.mjs";
+import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress, pollDelay, thinkStatus, thinkJournal } from "./state.mjs";
 function showReaction(s) {
   const {emotion, comment} = reaction(s);
   const [brows, mouth] = expressions[emotion];
@@ -17,6 +17,17 @@ function showReaction(s) {
   }
 }
 
+let thinkSignature=null;
+function updateThinkJournal(events) {
+  const signature=JSON.stringify(events??null);
+  if(signature===thinkSignature) return;
+  thinkSignature=signature;
+  const list=document.getElementById("think-journal");
+  list.replaceChildren(...thinkJournal(events).map(line=>{
+    const item=document.createElement("li"); item.textContent=line; return item;
+  }));
+  list.scrollTop=0;
+}
 let feedSignature = null;
 let lastAdvance = 0;
 function updateFeed(recent) {
@@ -52,6 +63,8 @@ setInterval(()=>{
   if(document.body.dataset.offline!=="false") return;
   const panel=document.getElementById("aside");
   panel.scrollTop=nextFeedOffset(panel.scrollTop,panel.scrollHeight,panel.clientHeight);
+  const journal=document.getElementById("think-journal");
+  journal.scrollTop=nextFeedOffset(journal.scrollTop,journal.scrollHeight,journal.clientHeight);
 },8000);
 
 let boardSignature=null, boardIndex=0, boardGroupsNow=[];
@@ -80,6 +93,7 @@ function render(s) {
   set("health", "LIVE · LOCAL");
   set("updated", stamp(s.sampled_at));
   showReaction(s);
+  updateThinkJournal(s.think_events);
   const currency = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
   const finance = s.finance;
   for (const [id,key] of [["receipts","net_receipts"],["expenses","expenses"],["cash","recorded_cash"],["support","community_support"]]) {
@@ -146,6 +160,8 @@ async function poll() {
     set("detail", "Last successful snapshot remains below; do not treat it as current.");
     set("elapsed", "");
     showReaction(null);
+    thinkSignature=null;
+    document.getElementById("think-journal").replaceChildren();
     set("board-note","STALE · last recorded board");
     set("candidate-queue","STALE · candidate queue unavailable");
     set("finance-status", "STALE · last recorded totals, not current");

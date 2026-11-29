@@ -27,6 +27,7 @@ export function validSnapshot(s, now) {
     if (q !== undefined && (!record(q) || !integer(q.pending_count)
         || (q.pending_count===0 ? q.latest_title!==null :
           typeof q.latest_title!=="string" || q.latest_title.length>120 || !q.latest_title.length))) return false;
+    if (s.think_events !== undefined && !validThinkEvents(s.think_events,s.sampled_at)) return false;
     return true;
   } catch {
     return false;
@@ -79,4 +80,15 @@ export function thinkStatus(s) {
   if (s.counts?.queued > 0) return "Queued work";
   if (s.candidate_queue?.pending_count > 0) return "Candidate review required";
   return "Idle · awaiting eligible work";
+}
+
+export function validThinkEvents(events,now) {
+  const kinds=["planner","candidate_review","experiment","business_task"];
+  return Array.isArray(events) && events.length<=24 && new Set(events.map(e=>e?.event_id)).size===events.length && events.every(e=>e && typeof e.event_id==="string" && e.event_id.length<=80 && Number.isSafeInteger(e.at) && e.at>=0 && e.at<=now && kinds.includes(e.kind) && typeof e.status==="string" && e.status.length<=80 && (e.title===null || typeof e.title==="string" && e.title.length<=120));
+}
+export function thinkJournal(events) {
+  if (events===undefined) return ["Decision history unavailable"];
+  if (!events.length) return ["No recorded decisions yet"];
+  return [...events].sort((a,b)=>b.at-a.at||a.event_id.localeCompare(b.event_id)).map(e=>
+    new Date(e.at*1000).toLocaleString()+" · "+e.kind.replaceAll("_"," ")+" · "+e.status.replaceAll("_"," ")+(e.title?" · "+e.title:""));
 }
