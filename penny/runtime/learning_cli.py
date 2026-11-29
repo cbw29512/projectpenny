@@ -6,6 +6,7 @@ from uuid import UUID
 
 from penny.business.experiment_learning import request_lesson
 from penny.business.learning_worklist import learning_worklist
+from penny.business.learning_planner import plan_next_lesson
 from penny.business.followup import plan_followup
 from penny.business.measurement_compare import compare_measurements
 from penny.memory.review import approve
@@ -20,6 +21,9 @@ def parser():
     p.add_argument("--config",required=True)
     commands=p.add_subparsers(dest="action",required=True)
     commands.add_parser("list")
+    next_cmd=commands.add_parser("next")
+    next_cmd.add_argument("--reviewer-id",required=True,type=UUID)
+    next_cmd.add_argument("--confirm",action="store_true")
     for name,identity in (("learn","event_id"),("followup","root_id"),
                           ("approve-lesson","task_id")):
         cmd=commands.add_parser(name)
@@ -41,12 +45,18 @@ def main(argv=None):
     logging.basicConfig(level=logging.INFO)
     a=parser().parse_args(argv)
     try:
-        if a.action in ("learn","followup","approve-lesson") and not a.confirm:
+        if a.action in ("learn","followup","approve-lesson","next") and not a.confirm:
             logger.warning("Explicit local confirmation required")
             return 1
         dsn=load_config(a.config,"operator").dsn
         if a.action=="list":
             result=learning_worklist(dsn)
+        elif a.action=="next":
+            receipt=plan_next_lesson(dsn,reviewer_id=a.reviewer_id,confirmed=True)
+            print(json.dumps({"status":receipt.status,"task_id":str(receipt.task_id)
+                if receipt.task_id else None,"replayed":receipt.replayed}))
+            return 0 if receipt.status in ("accept","busy","hour_already_requested",
+                "no_eligible_work","learning_quota") else 1
         elif a.action=="compare":
             result=compare_measurements(dsn,a.before_id,a.after_id)
         elif a.action=="approve-lesson":

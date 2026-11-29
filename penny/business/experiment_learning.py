@@ -37,44 +37,49 @@ def request_lesson(dsn,event_id,*,reviewer_id,confirmed=False):
         if not _valid_id(event_id) or not _valid_id(reviewer_id):
             raise ValueError("invalid experiment learning request")
         with locked(dsn) as (conn,control,now):
-            prior=conn.execute("SELECT * FROM experiment_learning WHERE event_id=%s",
-                               (event_id,)).fetchone()
-            if prior:
-                if prior["reviewer_id"]!=reviewer_id:
-                    return Receipt("idempotency_conflict")
-                return Receipt("accept",prior["task_id"],True)
-            row=conn.execute("""SELECT b.title,b.metric,b.target,e.action,
-                e.measured_count,e.observed_at,e.recorded_at
-                FROM business_experiment_event e
-                JOIN business_opportunity b ON b.id=e.opportunity_id
-                WHERE e.id=%s AND e.action IN ('measured','stopped','rejected')""",
-                (event_id,)).fetchone()
-            if row is None:
-                return Receipt("no_terminal_event")
-            gate=conn.execute("SELECT enabled,uncertain FROM inference_runtime WHERE singleton").fetchone()
-            if control["paused"] or not gate or not gate["enabled"] or gate["uncertain"]:
-                return Receipt("blocked")
-            # Cap this learning route without bypassing normal scheduler limits.
-            usage=conn.execute("""SELECT count(*) FILTER (WHERE t.submitted_at>%s) AS daily,
-                count(*) FILTER (WHERE t.state='running' OR
-                    (t.state='queued' AND t.deadline>%s)) AS active
-                FROM experiment_learning l JOIN work_task t ON t.id=l.task_id""",
-                (now-86400,now)).fetchone()
-            if usage["active"]:
-                return Receipt("learning_busy")
-            if usage["daily"]>=3:
-                return Receipt("learning_quota")
-            prompt=learning_prompt(row)
-            if len(prompt)>2000:
-                return Receipt("brief_too_large")
-            key=REVIEW_PREFIX+"experiment-"+str(event_id)
-            receipt=submit_locked(conn,control,now,None,key,prompt)
-            if receipt.status=="accept":
-                if receipt.replayed:
-                    raise RuntimeError("unlinked experiment learning task")
-                conn.execute("INSERT INTO experiment_learning VALUES (%s,%s,%s,%s,%s)",
-                    (event_id,receipt.task_id,reviewer_id,now,decision.policy_version))
-            return receipt
+            return request_locked(conn,control,now,event_id,reviewer_id,decision)
     except Exception as exc:
         logger.error("Experiment learning request refused (%s)",type(exc).__name__)
         raise
+
+
+def request_locked(conn,control,now,event_id,reviewer_id,decision):
+    """Existing admission rules; caller holds scheduler lock and authorization."""
+    prior=conn.execute("SELECT * FROM experiment_learning WHERE event_id=%s",
+                       (event_id,)).fetchone()
+    if prior:
+        if prior["reviewer_id"]!=reviewer_id:
+            return Receipt("idempotency_conflict")
+        return Receipt("accept",prior["task_id"],True)
+    row=conn.execute("""SELECT b.title,b.metric,b.target,e.action,
+        e.measured_count,e.observed_at,e.recorded_at
+        FROM business_experiment_event e
+        JOIN business_opportunity b ON b.id=e.opportunity_id
+        WHERE e.id=%s AND e.action IN ('measured','stopped','rejected')""",
+        (event_id,)).fetchone()
+    if row is None:
+        return Receipt("no_terminal_event")
+    gate=conn.execute("SELECT enabled,uncertain FROM inference_runtime WHERE singleton").fetchone()
+    if control["paused"] or not gate or not gate["enabled"] or gate["uncertain"]:
+        return Receipt("blocked")
+    # Cap this learning route without bypassing normal scheduler limits.
+    usage=conn.execute("""SELECT count(*) FILTER (WHERE t.submitted_at>%s) AS daily,
+        count(*) FILTER (WHERE t.state='running' OR
+            (t.state='queued' AND t.deadline>%s)) AS active
+        FROM experiment_learning l JOIN work_task t ON t.id=l.task_id""",
+        (now-86400,now)).fetchone()
+    if usage["active"]:
+        return Receipt("learning_busy")
+    if usage["daily"]>=3:
+        return Receipt("learning_quota")
+    prompt=learning_prompt(row)
+    if len(prompt)>2000:
+        return Receipt("brief_too_large")
+    key=REVIEW_PREFIX+"experiment-"+str(event_id)
+    receipt=submit_locked(conn,control,now,None,key,prompt)
+    if receipt.status=="accept":
+        if receipt.replayed:
+            raise RuntimeError("unlinked experiment learning task")
+        conn.execute("INSERT INTO experiment_learning VALUES (%s,%s,%s,%s,%s)",
+            (event_id,receipt.task_id,reviewer_id,now,decision.policy_version))
+    return receipt
