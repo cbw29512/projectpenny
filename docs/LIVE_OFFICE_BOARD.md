@@ -80,3 +80,11 @@ persistent records and excludes raw prompts, reviewer identities, private
 messages and evidence bodies. The current commentary remains symbolic;
 this journal is observed event metadata, not model-generated reasoning.
 The original records remain stored beyond the bounded display window.
+
+## Performance ranking
+Each distinct reviewed measured experiment meeting its target awards +1 to its
+stable business family. Failed/unmeasured work awards no point. A new trial
+must be explicitly linked to its original business before review or start.
+Rank by cumulative wins, then recent win, then newest creation and stable ID.
+Retain misses and history; no deletion or automatic spending. A target win is
+not a sale or proof of profit. Ranking is advisory, not a scheduler permission.
