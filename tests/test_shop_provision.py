@@ -44,6 +44,25 @@ class ShopProvisionTests(unittest.TestCase):
                             self.assertFalse(conn.execute(
                                 "SELECT has_table_privilege(%s,%s,'SELECT,INSERT,UPDATE,DELETE')",
                                 (role, table)).fetchone()[0])
+                    # Exercise the actual preview reads as the non-owner.
+                    conn.execute("SET ROLE penny_rehearsal")
+                    try:
+                        conn.execute("""SELECT p.*,w.preview_id AS withdrawn
+                            FROM workshop_preview p LEFT JOIN workshop_preview_withdrawal w
+                            ON w.preview_id=p.id LIMIT 1""").fetchall()
+                        conn.execute("""SELECT count(*),sum(f.usefulness),
+                            count(*) FILTER (WHERE f.purchase_interest='yes')
+                            FROM workshop_feedback f JOIN workshop_feedback_review r
+                            ON r.feedback_id=f.id WHERE f.preview_id IS NOT NULL
+                            AND r.preview_sha256=f.preview_sha256 AND r.verdict='eligible'
+                            AND f.withdrawn_at IS NULL""").fetchone()
+                        conn.execute("""SELECT task_id,format_version,content,
+                            content_sha256,result_sha256 FROM workshop_artifact
+                            LIMIT 1""").fetchall()
+                        with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                            conn.execute("SELECT member_id FROM workshop_feedback")
+                    finally:
+                        conn.execute("RESET ROLE")
                     # A stray default/inherited grant must block provisioning.
                     conn.execute("GRANT SELECT ON shop_edit_task TO penny_inference")
                     with self.assertRaises(psycopg.errors.RaiseException):
