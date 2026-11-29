@@ -77,6 +77,18 @@ def promote(dsn,task_id,*,expected_result_sha256,evidence_ref,evidence,
                         or previous["reviewer_id"]!=reviewer_id):
                     raise ValueError("conflicting promotion")
                 return receipt
+            # A reviewed follow-up belongs to the exact business selected at
+            # admission, never a model-supplied title or guessed family.
+            family=conn.execute("SELECT root_id FROM business_followup_source WHERE task_id=%s",
+                                (task_id,)).fetchone()
+            if family:
+                root=family["root_id"]
+                if root==receipt.entry_id or conn.execute(
+                        "SELECT 1 FROM business_rank_lineage WHERE opportunity_id=%s",
+                        (root,)).fetchone():
+                    raise ValueError("invalid follow-up business root")
+                conn.execute("INSERT INTO business_rank_lineage VALUES (%s,%s,%s,%s)",
+                             (receipt.entry_id,root,reviewer_id,now))
             conn.execute("INSERT INTO business_draft_promotion VALUES (%s,%s,%s,%s,%s,%s)",
                          (task_id,receipt.entry_id,expected_result_sha256,reviewer_id,
                           now,decision.policy_version))

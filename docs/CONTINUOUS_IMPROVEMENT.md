@@ -96,3 +96,13 @@ lesson text into the queued prompt. Ordinary lexical recall remains separate.
 Existing in-flight snapshots cannot be retroactively recalled; correction and
 consolidation lineage propagation remains future work. CI and live migration
 ownership/role grants require verification before installation.
+
+## Follow-up promotion preserves exact family lineage
+A reviewed promotion of a registered follow-up now inserts its immutable
+business_rank_lineage row in the same transaction as proposal and promotion.
+The root comes from trusted admission, not generated text. No approval to start
+or spend; exact promotion retries do not create new trials or points. Existing
+historical promotions are not silently relabeled. Integration regression extends
+the learning rehearsal through reviewed promotion, a new measured outcome and
+the combined ranking. Synthetic measurements are not actual customer results
+or causal proof of improvement. CI pending.
