@@ -34,6 +34,9 @@ def plan_hour(dsn, *, reviewer_id, confirmed=False, unattended=False):
                 "SELECT * FROM hourly_plan WHERE hour_slot=%s", (slot,)
             ).fetchone()
             if old is not None:
+                # Unattended permit cannot expose another reviewer's prior decision.
+                if unattended:
+                    return {"outcome": "hour_already_recorded", "replayed": True}
                 return dict(old, replayed=True)
             # Respect the durable runtime gates, not just scheduler admission.
             gate = conn.execute(
@@ -68,7 +71,8 @@ def plan_hour(dsn, *, reviewer_id, confirmed=False, unattended=False):
                 overdue = conn.execute(
                     "SELECT x.id FROM (" + LATEST + """) AS x
                     WHERE x.action='started' AND x.deadline<=%s
-                    ORDER BY x.deadline,x.id LIMIT 1""", (now,)
+                      AND (%s::uuid IS NULL OR x.id=%s::uuid)
+                    ORDER BY x.deadline,x.id LIMIT 1""", (now, permitted, permitted)
                 ).fetchone()
                 if overdue:
                     # Record the blocked opportunity without closing it or inventing a result.
