@@ -17,6 +17,16 @@ $check$;
 GRANT SELECT,INSERT ON public.sticker_listing_version,public.shop_edit_task,
  public.shop_edit_applied TO penny_rehearsal;
 GRANT SELECT,INSERT,UPDATE,DELETE ON public.shop_edit_permit TO penny_rehearsal;
+-- Existing preview dependencies are required even when no preview exists.
+-- Do not grant feedback member IDs or raw suggestion content.
+GRANT SELECT ON public.workshop_preview TO penny_rehearsal;
+GRANT SELECT (preview_id) ON public.workshop_preview_withdrawal TO penny_rehearsal;
+GRANT SELECT (id,preview_id,preview_sha256,usefulness,purchase_interest,withdrawn_at)
+ ON public.workshop_feedback TO penny_rehearsal;
+GRANT SELECT (feedback_id,preview_sha256,verdict)
+ ON public.workshop_feedback_review TO penny_rehearsal;
+GRANT SELECT (task_id,format_version,content,content_sha256,result_sha256)
+ ON public.workshop_artifact TO penny_rehearsal;
 DO $audit$
 DECLARE r record; t text;
 BEGIN
