@@ -50,34 +50,42 @@ def save_draft(dsn, task_id, *, expected_version, content_sha256, request_key,
         values = (task_id, expected_version+1, content_sha256, edit.title,
                   edit.description, edit.featured, edit.display_order, reviewer_id)
         with locked(dsn) as (conn, control, now):
-            old = conn.execute("SELECT * FROM sticker_listing_version WHERE request_key=%s",
-                               (request_key,)).fetchone()
-            if old:
-                if tuple(old[k] for k in fields) != values:
-                    return {"status": "idempotency_conflict"}
-                return receipt(old["version"], True)
-            if control["paused"]:
-                return {"status": "paused"}
-            latest = conn.execute("""SELECT version FROM sticker_listing_version
-                WHERE task_id=%s ORDER BY version DESC LIMIT 1""", (task_id,)).fetchone()
-            if (latest["version"] if latest else 0) != expected_version:
-                return {"status": "version_conflict"}
-            artifact = read_locked(conn, task_id, now)
-            quality = _latest(conn, task_id)
-            if (not artifact or artifact["status"] != "private_prototype"
-                    or artifact["artifact"]["content_sha256"] != content_sha256
-                    or (quality and quality["revoked"])):
-                return {"status": "source_unavailable"}
-            conn.execute("""INSERT INTO sticker_listing_version
-                (task_id,version,content_sha256,title,description,featured,
-                 display_order,reviewer_id,request_key,recorded_at,policy_version)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                (*values, request_key, now, decision.policy_version))
-            return receipt(expected_version+1, False)
+            return save_locked(conn, control, now, task_id=task_id,
+                expected_version=expected_version, content_sha256=content_sha256,
+                request_key=request_key, fields=fields, values=values,
+                policy_version=decision.policy_version)
     except Exception as exc:
         logger.error("Private listing edit refused (%s)", type(exc).__name__)
         raise
 
+
+def save_locked(conn, control, now, *, task_id, expected_version, content_sha256,
+                request_key, fields, values, policy_version):
+    """Trusted, validated callers only; scheduler lock must already be held."""
+    old = conn.execute("SELECT * FROM sticker_listing_version WHERE request_key=%s",
+                       (request_key,)).fetchone()
+    if old:
+        if tuple(old[k] for k in fields) != values:
+            return {"status": "idempotency_conflict"}
+        return receipt(old["version"], True)
+    if control["paused"]:
+        return {"status": "paused"}
+    latest = conn.execute("""SELECT version FROM sticker_listing_version
+        WHERE task_id=%s ORDER BY version DESC LIMIT 1""", (task_id,)).fetchone()
+    if (latest["version"] if latest else 0) != expected_version:
+        return {"status": "version_conflict"}
+    artifact = read_locked(conn, task_id, now)
+    quality = _latest(conn, task_id)
+    if (not artifact or artifact["status"] != "private_prototype"
+            or artifact["artifact"]["content_sha256"] != content_sha256
+            or (quality and quality["revoked"])):
+        return {"status": "source_unavailable"}
+    conn.execute("""INSERT INTO sticker_listing_version
+        (task_id,version,content_sha256,title,description,featured,
+         display_order,reviewer_id,request_key,recorded_at,policy_version)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+        (*values, request_key, now, policy_version))
+    return receipt(expected_version+1, False)
 
 def receipt(version, replayed):
     return {"status": "saved_private_draft", "version": version,
