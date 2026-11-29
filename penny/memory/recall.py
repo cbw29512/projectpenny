@@ -28,7 +28,11 @@ def recall(dsn, task_id: UUID, fence: UUID) -> tuple[ReviewedMemory, ...]:
                    AND member_id IS NULL AND lease_until>%s""",
                 (task_id,fence,now),
             ).fetchone()
-            if not task or not task["idempotency_key"].startswith(INFORMED_PREFIX):
+            if not task:
+                return ()
+            lineage=conn.execute("SELECT root_id FROM business_followup_source WHERE task_id=%s",
+                                 (task_id,)).fetchone()
+            if not lineage and not task["idempotency_key"].startswith(INFORMED_PREFIX):
                 return ()
             # Use trusted stored task text, not a second caller-supplied query.
             query = task_search_expression(task["idempotency_key"], task["payload"])
@@ -43,7 +47,16 @@ def recall(dsn, task_id: UUID, fence: UUID) -> tuple[ReviewedMemory, ...]:
                    AND to_tsvector('english',content) @@ q.terms
                    ORDER BY relevance DESC,approved_at DESC,source_task_id LIMIT %s""",
                 (query,now,MAX_RANKED_CANDIDATES),
-            ).fetchall() if query else []
+            ).fetchall() if query and not lineage else []
+            if lineage:
+                rows=conn.execute("""SELECT b.source_task_id,b.kind,b.content,1 AS relevance
+                    FROM business_memory b JOIN experiment_learning l ON l.task_id=b.source_task_id
+                    JOIN business_experiment_event e ON e.id=l.event_id
+                    LEFT JOIN business_rank_lineage x ON x.opportunity_id=e.opportunity_id
+                    WHERE coalesce(x.root_id,e.opportunity_id)=%s
+                      AND b.revoked_at IS NULL AND b.expires_at>%s
+                    ORDER BY b.approved_at DESC,b.source_task_id LIMIT %s""",
+                    (lineage["root_id"],now,MAX_RANKED_CANDIDATES)).fetchall()
             selected = select_ranked(rows)
             event_id = uuid4()
             conn.execute(
@@ -51,7 +64,7 @@ def recall(dsn, task_id: UUID, fence: UUID) -> tuple[ReviewedMemory, ...]:
                    (id,task_id,fence,recorded_at,policy_version,rank_version,selected_count)
                    VALUES (%s,%s,%s,%s,%s,%s,%s)""",
                 (event_id,task_id,fence,now,decision.policy_version,
-                 RECALL_RANK_VERSION,len(selected)),
+                 ('business-lineage-v1' if lineage else RECALL_RANK_VERSION),len(selected)),
             )
             for position, record in enumerate(selected,1):
                 conn.execute(

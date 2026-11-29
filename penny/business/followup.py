@@ -98,7 +98,13 @@ def plan_followup(dsn, root_id, *, reviewer_id, confirmed=False):
                 return Receipt("busy")
             history=trial_history_locked(conn,root_id)
             prompt=followup_prompt(row,history)
-            return _submit_draft_locked(conn,control,now,key,prompt,reviewer_id,decision)
+            receipt=_submit_draft_locked(conn,control,now,key,prompt,reviewer_id,decision)
+            if receipt.status=="accept":
+                if receipt.replayed:
+                    raise RuntimeError("unlinked follow-up")
+                conn.execute("INSERT INTO business_followup_source VALUES (%s,%s)",
+                             (receipt.task_id,root_id))
+            return receipt
     except Exception as exc:
         logger.error("Follow-up planning refused (%s)",type(exc).__name__)
         raise

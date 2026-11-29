@@ -68,7 +68,9 @@ class TaskStore:
             if row is None:
                 raise RuntimeError("claimed task disappeared")
             informed = (row["member_id"] is None and
-                        row["idempotency_key"].startswith(INFORMED_PREFIX))
+                        (row["idempotency_key"].startswith(INFORMED_PREFIX) or
+                         conn.execute("SELECT 1 FROM business_followup_source WHERE task_id=%s",
+                                      (row["id"],)).fetchone() is not None))
             personal = row["member_id"] is not None and conn.execute(
                 "SELECT 1 FROM member_recall_scope WHERE task_id=%s AND member_id=%s",
                 (row["id"],row["member_id"]),

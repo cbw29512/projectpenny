@@ -86,3 +86,13 @@ existing independent memory approval remains mandatory. No model self-approval,
 new public endpoint or automatic planner activation. CI and live deployment
 pending. Later connect the reviewed lesson to follow-up recall and complete
 actual local trial and recovery certification.
+
+## Lineage-aware follow-up recall (087)
+Explicitly admitted follow-ups now register their business root. At claim time,
+reuse the existing scoped memory recall interface and audit tables. Select only
+approved, unexpired, unrevoked lessons linked to terminal experiments in that
+business family. Max three lessons and 1500 content characters, no copying
+lesson text into the queued prompt. Ordinary lexical recall remains separate.
+Existing in-flight snapshots cannot be retroactively recalled; correction and
+consolidation lineage propagation remains future work. CI and live migration
+ownership/role grants require verification before installation.
