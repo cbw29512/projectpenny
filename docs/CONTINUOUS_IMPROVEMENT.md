@@ -73,3 +73,16 @@ A stopped/rejected trial is not failed sales. No new schema or autonomous
 authority; earlier history remains stored. Reviewed semantic lessons, source
 evidence integration, live backup/restore and long-term recall certification
 remain required. CI pending.
+
+## Evidence-linked learning requests (086)
+A confirmed trusted local request for a terminal experiment event admits one
+existing memory-review task, with immutable source-event linkage. Supply only
+recorded title, metric, target, observed count, action and timestamps, not
+unverified hypotheses, private evidence or member information. One active and
+three new experiment-learning tasks per rolling day are provisional limits,
+in addition to existing scheduler/identity/rest gates. Exact replay does not
+create another task. Scoped inference stages only a quarantined candidate;
+existing independent memory approval remains mandatory. No model self-approval,
+new public endpoint or automatic planner activation. CI and live deployment
+pending. Later connect the reviewed lesson to follow-up recall and complete
+actual local trial and recovery certification.
