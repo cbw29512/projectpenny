@@ -9,3 +9,13 @@ commercial product. It is not yet wired into fenced artifact storage,
 quality review, catalog, export, printing or a public storefront. Existing
 checklist contracts remain unchanged. Visual quality and originality
 require review. No new dependencies or hardware purchases.
+
+## Fenced private Workshop candidate (081)
+An explicit confirmed local sticker request reuses existing Workshop admission,
+quotas, deadlines and the reserved sticker task route. Both completion paths
+quarantine an exact result digest only while the experiment is active and
+unpaused. Trusted local rendering validates the raw output, generates fixed
+SVG and stores immutable bytes/digest. Existing checklist quality, catalog,
+export and publication remain deliberately separate. Sticker quality review,
+private visual inspection CLI, live role grants, scoped routine deployment and
+actual model generation remain open. No automatic approval, revenue or spend.

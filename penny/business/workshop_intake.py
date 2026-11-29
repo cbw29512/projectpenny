@@ -32,6 +32,10 @@ def stage_artifact(conn,row,raw,now):
         if conn.execute("SELECT paused FROM scheduler_control WHERE singleton").fetchone()["paused"]:
             logger.warning("Workshop staging refused: scheduler paused")
             return False
+        if row["idempotency_key"].startswith(PREFIX+str(link["opportunity_id"])+":sticker:"):
+            conn.execute("INSERT INTO workshop_sticker_candidate VALUES (%s,%s,%s)",
+                         (row["id"],sha256(raw.encode("utf-8")).hexdigest(),now))
+            return True
         content=render_checklist(raw)
         if content is None:
             logger.warning("Workshop staging refused: checklist validation")
