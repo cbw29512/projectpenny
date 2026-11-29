@@ -106,3 +106,14 @@ historical promotions are not silently relabeled. Integration regression extends
 the learning rehearsal through reviewed promotion, a new measured outcome and
 the combined ranking. Synthetic measurements are not actual customer results
 or causal proof of improvement. CI pending.
+
+## Comparable experiment results
+A trusted local read-only comparison reports observed count change only for
+distinct ordered measured trials of the same business lineage with the same
+metric, target, planned duration and actual elapsed observation time. Missing
+or different conditions are explicitly not comparable. These conservative
+matching fields do not prove equivalent samples, rubric, environment or
+causality. Independent review remains necessary to claim actual improvement
+or attribute it to a lesson. No financial or ranking change. Synthetic tests
+cover higher/lower/equal counts and mismatches, plus the existing learning-to-
+follow-up rehearsal. CI pending; live operation remains unverified.

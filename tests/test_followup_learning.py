@@ -15,6 +15,7 @@ from penny.business.experiment_learning import request_lesson
 from penny.business.followup import plan_followup
 from penny.business.promote import promote
 from penny.business.performance_rank import ranked
+from penny.business.measurement_compare import compare_measurements
 from penny.memory.review import approve
 from penny.runtime.inference import inference_tick
 
@@ -33,8 +34,10 @@ class FollowupLearningTests(DatabaseFixture):
             evidence_ref="private:result",evidence=evidence,reviewer_id=reviewer,confirmed=True)
         for action in (Action.APPROVE,Action.START):
             self.assertTrue(advance(self.dsn,q,action=action,**args))
+        with psycopg.connect(self.dsn) as conn:
+            started=conn.execute("SELECT recorded_at FROM business_experiment_event WHERE opportunity_id=%s AND action='started'",(q,)).fetchone()[0]
         self.assertTrue(advance(self.dsn,q,action=Action.MEASURE,
-            observed_at=int(time.time()),measured_count=3,**args))
+            observed_at=started,measured_count=3,**args))
         with psycopg.connect(self.dsn) as conn:
             conn.execute("UPDATE inference_runtime SET enabled=true")
             event=conn.execute("SELECT id FROM business_experiment_event WHERE action='measured'").fetchone()[0]
@@ -76,9 +79,16 @@ class FollowupLearningTests(DatabaseFixture):
                 (child,)).fetchone()[0],0)
         for action in (Action.APPROVE,Action.START):
             self.assertTrue(advance(self.dsn,child,action=action,**args))
+        with psycopg.connect(self.dsn) as conn:
+            started=conn.execute("SELECT recorded_at FROM business_experiment_event WHERE opportunity_id=%s AND action='started'",(child,)).fetchone()[0]
         self.assertTrue(advance(self.dsn,child,action=Action.MEASURE,
-            observed_at=int(time.time()),measured_count=5,**args))
+            observed_at=started,measured_count=5,**args))
         rows=ranked(self.dsn)
         self.assertEqual(len(rows),1)
         self.assertEqual((rows[0]["root_id"],rows[0]["trials"],rows[0]["score"],rows[0]["missed"]),
                          (q,2,1,1))
+
+        result=compare_measurements(self.dsn,q,child)
+        self.assertEqual(result["count_delta"],2)
+        self.assertEqual(result["status"],"comparable_recorded_counts")
+        self.assertFalse(result["causal_improvement_verified"])
