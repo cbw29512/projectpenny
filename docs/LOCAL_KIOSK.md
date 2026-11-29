@@ -63,3 +63,18 @@ Current projection is limited to five recent business tasks, not visitor chat
 or a full day history. Product output is a clipped preview. Physical resolution
 and layout must be checked on the monitor. Restart the confirmed HDMI browser
 launcher after swapping kiosk assets; no runtime or database migration needed.
+
+## Live V4 installation notes
+Maker photograph confirms the fixed V4 dashboard displays the enlarged Think
+journal, candidate, rankings and empty financial state. Live API reported 17
+Think events, two ranked business roots (zero measured wins), one pending draft.
+The physical test was a visual check, not a long-running stability test.
+Migration 079 introduced a nested view owned by postgres while kiosk_snapshot
+is owned by penny_rehearsal on the live machine. The snapshot owner needs SELECT
+on business_performance_rank; grant that specific privilege to the actual
+snapshot owner, never blanket privileges or a direct grant to penny_kiosk.
+Verify the actual restricted login and HTTP snapshot before replacing assets.
+Protected assets under /opt require sudo for directory checks; do not loosen DAC.
+Following the photograph review, distinguish historical planner decisions from
+current runtime status and display pending drafts separately inside Scrum.
+No new schema or production installation required for these presentation fixes.

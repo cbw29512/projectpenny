@@ -31,7 +31,7 @@ footer{font-size:.65rem;color:#9fb6bf;white-space:nowrap;overflow:hidden;text-ov
 @media(max-height:600px){.office{gap:.25rem}.work{gap:.25rem}.panel,.stats{padding:.3rem}#aside{-webkit-line-clamp:3}.finance-grid strong{font-size:1rem}}
 
 .office{grid-template-rows:minmax(0,.85fr) minmax(0,2.15fr) minmax(0,.85fr) auto}
-.work{grid-template-rows:auto auto auto minmax(0,.7fr) minmax(0,1.5fr) minmax(0,.65fr)}
+.work{grid-template-rows:auto auto auto minmax(0,.6fr) minmax(0,1.4fr) minmax(0,.85fr)}
 .board{display:flex;flex-direction:column;gap:.2rem}
 .board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:.25rem;flex:1;min-height:0}
 .board-lane{border:1px solid #415763;border-radius:5px;padding:.25rem;min-height:0;min-width:0;overflow:hidden}
@@ -64,3 +64,6 @@ footer{font-size:.65rem;color:#9fb6bf;white-space:nowrap;overflow:hidden;text-ov
 #rank-list{flex:1;min-height:0;overflow:hidden;margin:.2rem 0;padding:0;list-style:none;font-size:.84rem}
 #rank-list li{padding:.2rem 0;border-bottom:1px solid #415763;overflow-wrap:anywhere}
 .feed-heading,#feed-window{display:none}
+
+#board-candidates{font-size:.75rem;color:#dfbb80;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#mission-result{font-size:.95rem;font-weight:700}

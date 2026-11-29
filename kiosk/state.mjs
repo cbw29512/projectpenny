@@ -101,3 +101,10 @@ export function validBusinessRank(rows,now) {
 export function rankRows(rows) {
   return [...(rows??[])].sort((a,b)=>b.score-a.score||(b.last_success??-1)-(a.last_success??-1)||b.created_at-a.created_at||a.root_id.localeCompare(b.root_id));
 }
+
+// Draft candidates are separate from approved experiment cards.
+export function candidateLabel(q) {
+  if(q===undefined) return "Pending draft count unavailable";
+  return q.pending_count===0 ? "Pending drafts: 0" :
+    "Pending drafts: "+q.pending_count+" · Latest: "+q.latest_title;
+}

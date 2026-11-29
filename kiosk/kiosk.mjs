@@ -2,7 +2,7 @@
 const set = (id, value) => { document.getElementById(id).textContent = value; };
 const stamp = value => new Date(value * 1000).toLocaleString();
 import { reaction, expressions } from "./emotion.mjs";
-import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress, pollDelay, thinkStatus, thinkJournal, rankRows } from "./state.mjs";
+import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress, pollDelay, thinkStatus, thinkJournal, rankRows, candidateLabel } from "./state.mjs";
 function showReaction(s) {
   const {emotion, comment} = reaction(s);
   const [brows, mouth] = expressions[emotion];
@@ -17,7 +17,7 @@ function showReaction(s) {
   }
 }
 
-let thinkSignature=null;
+let thinkSignature=undefined;
 function updateThinkJournal(events) {
   const signature=JSON.stringify(events??null);
   if(signature===thinkSignature) return;
@@ -147,8 +147,9 @@ function render(s) {
     activity = "Work queued";
   }
   set("activity", activity); set("detail", detail); set("elapsed", elapsed);
-  set("plan", s.latest_plan ? s.latest_plan.outcome + " · " + stamp(s.latest_plan.recorded_at) : "No hourly decision recorded");
+  set("plan", s.latest_plan ? "Last planner decision: " + s.latest_plan.outcome + " · " + stamp(s.latest_plan.recorded_at) : "No hourly decision recorded");
   const q = s.candidate_queue;
+  set("board-candidates",candidateLabel(q));
   set("candidate-queue", q === undefined ? "Candidate queue unavailable" : q.pending_count ? q.pending_count + " awaiting review · " + q.latest_title : "No recent unresolved candidates");
   const latest = s.recent[0];
   set("title", latest ? latest.title ?? latest.kind : "No result available");
@@ -174,9 +175,10 @@ async function poll() {
     set("detail", "Last successful snapshot remains below; do not treat it as current.");
     set("elapsed", "");
     showReaction(null);
-    thinkSignature=null;
+    thinkSignature=undefined;
     document.getElementById("think-journal").replaceChildren();
     set("board-note","STALE · last recorded board");
+    set("board-candidates","STALE · pending drafts unavailable");
     rankSignature=undefined;
     document.getElementById("rank-list").textContent="Ranking stale";
     set("candidate-queue","STALE · candidate queue unavailable");
