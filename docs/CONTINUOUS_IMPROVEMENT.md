@@ -30,3 +30,17 @@ findings and identifies missing or contradictory evidence. It does not verify
 source content, rank expected profits, mutate records or approve experiments.
 Next integrate independently reviewed source records with the existing draft
 promotion and display pathways. No internet connector or scheduling changes.
+
+## Maker reaffirmed: continuous product improvement
+Research -> create -> showcase -> listen -> evaluate -> revise -> measure ->
+learn -> repeat/reinvest. Preserve all editions, failures and verified evidence.
+Votes and suggestions guide priority, never represent sales. Prefer measured
+improvement to repeated speculative work; revisit failed families only with new
+evidence, changed capability or a revised hypothesis. Maintain bounded work,
+rest, privacy and spending controls. A product never inherits approval from a
+prior edition. Migration 085 and sticker_revision implement a local reviewed
+second-edition admission using the existing eligible vote aggregate (minimum
+five) and exact evidence digest. Reuse the existing scheduler and sticker
+renderer; no direct visitor prompt, automatic publication or spending. Next:
+reviewed comparison, version-specific suggestions, local operator integration,
+actual local rehearsal and website delivery after certification. CI pending.
