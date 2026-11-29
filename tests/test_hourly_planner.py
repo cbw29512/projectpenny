@@ -110,3 +110,21 @@ class HourlyTests(DatabaseFixture):
         self.assertEqual(run_once(self.store, brain), WorkerResult.COMPLETED)
         self.assertEqual(self.plan()["outcome"], "no_eligible_work")
         self.assertEqual(self.count("work_task"), 1)
+
+    def test_overdue_work_is_linked_and_not_retried(self):
+        self.start_experiment()
+        # Fixture-only clock simulation: advance planner's observed time without
+        # changing immutable experiment history or the real machine clock.
+        from contextlib import contextmanager
+        from penny.scheduler.storage_db import locked
+        @contextmanager
+        def future(dsn):
+            with locked(dsn) as (conn,control,now):
+                yield conn,control,now+601
+        with patch("penny.business.hourly.locked",future):
+            result=self.plan()
+            self.assertEqual(result["outcome"],"overdue_review_required")
+            self.assertEqual(result["opportunity_id"],self.q)
+            self.assertIsNone(result["task_id"])
+            self.assertTrue(self.plan()["replayed"])
+        self.assertEqual(self.count("work_task"),0)

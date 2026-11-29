@@ -55,7 +55,15 @@ def plan_hour(dsn, *, reviewer_id, confirmed=False):
                     ORDER BY x.event_at,x.id LIMIT 1""", (now + 5,)
                 ).fetchone()
                 outcome = "no_eligible_work"
-                if candidate:
+                overdue = conn.execute(
+                    "SELECT x.id FROM (" + LATEST + """) AS x
+                    WHERE x.action='started' AND x.deadline<=%s
+                    ORDER BY x.deadline,x.id LIMIT 1""", (now,)
+                ).fetchone()
+                if overdue:
+                    # Record the blocked opportunity without closing it or inventing a result.
+                    outcome, opportunity_id = "overdue_review_required", overdue["id"]
+                elif candidate:
                     opportunity_id = candidate["id"]
                     key = PREFIX + str(opportunity_id) + ":hourly-" + str(slot)
                     receipt = _submit_locked(
