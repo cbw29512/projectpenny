@@ -9,3 +9,10 @@ approved channels, and avoid spam or infringement. Branded digital or physical
 stickers, printables and simple utilities are examples, not authorized listings.
 Profits belong to Penny's development mission. Existing owner approval,
 commercial release and spending boundaries remain unchanged.
+
+The private product economics adapter classifies the existing attributed direct
+result in integer cents. Positive results, including one cent, trigger a review
+of complete costs and repeatability. Zero and negative results have separate
+review paths; absent records never mean break-even. No scale approval, demand
+claim, reconciled profit or new ledger entry is produced. Future portfolio
+planning must add independently validated complete cost and repeat-sale evidence.
