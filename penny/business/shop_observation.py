@@ -61,11 +61,20 @@ def observe_locked(conn, control, now, limit):
                 demand = {k: v for k, v in aggregate.items() if k in (
                     "status", "preview_id", "preview_sha256", "eligible_count",
                     "usefulness_sum", "interest", "self_reported")}
+        listing = conn.execute("""SELECT version,title,description,featured,
+            display_order,content_sha256 FROM sticker_listing_version
+            WHERE task_id=%s ORDER BY version DESC LIMIT 1""", (task,)).fetchone()
+        draft = None
+        if (listing and status == "private_prototype" and quality != "revoked"
+                and listing["content_sha256"] == artifact["artifact"]["content_sha256"]):
+            draft = {k: listing[k] for k in ("version", "title", "description",
+                                             "featured", "display_order")}
         collections.append({
             "task_id": str(task), "title": row["title"],
             "artifact_status": status, "quality_status": quality,
             "content_sha256": artifact["artifact"]["content_sha256"]
                 if status == "private_prototype" else None,
+            "listing_draft": draft,
             "feedback": demand,
             "sales": {"status": "unavailable"},
             "commercial_release_authorized": False,
