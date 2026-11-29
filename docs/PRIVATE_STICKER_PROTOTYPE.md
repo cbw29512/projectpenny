@@ -19,3 +19,15 @@ SVG and stores immutable bytes/digest. Existing checklist quality, catalog,
 export and publication remain deliberately separate. Sticker quality review,
 private visual inspection CLI, live role grants, scoped routine deployment and
 actual model generation remain open. No automatic approval, revenue or spend.
+
+## Local visual review (082)
+Trusted Maker commands: python -m penny.runtime.stickers --config PRIVATE_CONFIG
+submit/ render/ inspect/ preview/ review/ revoke/ export (see --help). Use umask
+077 and redirect preview to a private SVG file for visual review; the unreviewed
+copy is not a commercial product. Review binds the exact rendered digest and
+independent evidence to five explicit attestations. A revoked review cannot be
+reopened; export requires the current passing review and matching digest.
+These checks are not market demand or sales evidence. Sticker review records
+remain separate from existing checklist release contracts. No live grants or
+installation authorized by this change. Run actual model and physical review
+before claiming a completed product.
