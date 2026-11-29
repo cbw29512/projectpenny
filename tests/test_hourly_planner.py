@@ -128,3 +128,29 @@ class HourlyTests(DatabaseFixture):
             self.assertIsNone(result["task_id"])
             self.assertTrue(self.plan()["replayed"])
         self.assertEqual(self.count("work_task"),0)
+
+    def test_unattended_requires_exact_permit_and_consumes_it(self):
+        from penny.business.planner_permit import arm, revoke
+        self.start_experiment()
+        def automated(reviewer=self.reviewer):
+            return plan_hour(self.dsn, reviewer_id=reviewer, confirmed=True, unattended=True)
+        self.assertEqual(automated()["outcome"], "denied")
+        self.assertFalse(arm(self.dsn,self.q,self.reviewer,seconds=60))
+        self.assertTrue(arm(self.dsn,self.q,self.reviewer,seconds=60,confirmed=True))
+        self.assertEqual(automated(uuid4())["outcome"], "denied")
+        self.assertTrue(revoke(self.dsn))
+        self.assertEqual(automated()["outcome"], "denied")
+        self.assertTrue(arm(self.dsn,self.q,self.reviewer,seconds=60,confirmed=True))
+        self.assertEqual(automated()["outcome"], "scheduled")
+        self.assertEqual(self.count("planner_permit"), 0)
+        self.assertEqual(automated()["outcome"], "denied")
+        self.assertEqual(self.count("work_task"), 1)
+
+    def test_emergency_stop_revokes_permit(self):
+        from penny.business.planner_permit import arm
+        from penny.runtime.operator_control import stop
+        self.start_experiment()
+        self.assertTrue(arm(self.dsn,self.q,self.reviewer,seconds=60,confirmed=True))
+        self.assertTrue(stop(self.dsn))
+        self.assertEqual(self.count("planner_permit"), 0)
+        self.assertEqual(self.count("work_task"), 0)
