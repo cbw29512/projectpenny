@@ -88,3 +88,9 @@ must be explicitly linked to its original business before review or start.
 Rank by cumulative wins, then recent win, then newest creation and stable ID.
 Retain misses and history; no deletion or automatic spending. A target win is
 not a sale or proof of profit. Ranking is advisory, not a scheduler permission.
+
+Migration 079 projects the top 32 business families by cumulative successful
+experiments into a pinned ranked list. The existing recent activity history
+remains in Think; the lower work panel prioritizes rankings over the redundant
+activity feed. The highest ranks stay visible, without automatic rotation of
+the top performers. Ranking is not a profit statement or execution authority.

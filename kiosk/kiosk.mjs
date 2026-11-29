@@ -2,7 +2,7 @@
 const set = (id, value) => { document.getElementById(id).textContent = value; };
 const stamp = value => new Date(value * 1000).toLocaleString();
 import { reaction, expressions } from "./emotion.mjs";
-import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress, pollDelay, thinkStatus, thinkJournal } from "./state.mjs";
+import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress, pollDelay, thinkStatus, thinkJournal, rankRows } from "./state.mjs";
 function showReaction(s) {
   const {emotion, comment} = reaction(s);
   const [brows, mouth] = expressions[emotion];
@@ -88,6 +88,19 @@ function updateBoard(rows) {
   set("board-note",rows===undefined?"Board projection unavailable":"Latest "+rows.length+" ideas · targets are not sales");
 }
 setInterval(()=>{if(document.body.dataset.offline==="false" && boardGroupsNow.some(g=>g.rows.length>1)){boardIndex++;drawBoard();}},8000);
+let rankSignature=undefined;
+function updateRank(rows) {
+  const signature=JSON.stringify(rows??null);
+  if(signature===rankSignature) return;
+  rankSignature=signature;
+  const list=document.getElementById("rank-list");
+  const ordered=rankRows(rows);
+  const lines=ordered.length?ordered.map((r,i)=>(i+1)+". +"+r.score+" · "+r.title+" · "+r.missed+" missed"): [rows===undefined?"Ranking unavailable":"No ranked businesses"];
+  list.replaceChildren(...lines.map(line=>{
+    const item=document.createElement("li");item.textContent=line;return item;
+  }));
+  list.scrollTop=0;
+}
 function render(s) {
   document.body.dataset.offline = "false";
   set("health", "LIVE · LOCAL");
@@ -142,6 +155,7 @@ function render(s) {
   set("speech", latest ? latest.prototype ?? latest.hypothesis ?? ("Task " + latest.status + " — no staged output") : "");
   updateFeed(s.recent);
   updateBoard(s.business_board);
+  updateRank(s.business_rank);
 }
 
 async function poll() {
@@ -163,6 +177,8 @@ async function poll() {
     thinkSignature=null;
     document.getElementById("think-journal").replaceChildren();
     set("board-note","STALE · last recorded board");
+    rankSignature=undefined;
+    document.getElementById("rank-list").textContent="Ranking stale";
     set("candidate-queue","STALE · candidate queue unavailable");
     set("finance-status", "STALE · last recorded totals, not current");
     document.getElementById("mission-bar").removeAttribute("value");

@@ -28,6 +28,7 @@ export function validSnapshot(s, now) {
         || (q.pending_count===0 ? q.latest_title!==null :
           typeof q.latest_title!=="string" || q.latest_title.length>120 || !q.latest_title.length))) return false;
     if (s.think_events !== undefined && !validThinkEvents(s.think_events,s.sampled_at)) return false;
+    if (s.business_rank !== undefined && !validBusinessRank(s.business_rank,s.sampled_at)) return false;
     return true;
   } catch {
     return false;
@@ -91,4 +92,12 @@ export function thinkJournal(events) {
   if (!events.length) return ["No recorded decisions yet"];
   return [...events].sort((a,b)=>b.at-a.at||a.event_id.localeCompare(b.event_id)).map(e=>
     new Date(e.at*1000).toLocaleString()+" · "+e.kind.replaceAll("_"," ")+" · "+e.status.replaceAll("_"," ")+(e.title?" · "+e.title:""));
+}
+
+export function validBusinessRank(rows,now) {
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  return Array.isArray(rows)&&rows.length<=32&&new Set(rows.map(r=>r?.root_id)).size===rows.length&&rows.every(r=>r&&typeof r.root_id==="string"&&typeof r.title==="string"&&r.title.length<=120&&count(r.score)&&count(r.missed)&&count(r.trials)&&r.trials>=1&&r.score+r.missed<=r.trials&&count(r.created_at)&&r.created_at<=now&&(r.score===0?r.last_success===null:count(r.last_success)&&r.last_success>=r.created_at&&r.last_success<=now));
+}
+export function rankRows(rows) {
+  return [...(rows??[])].sort((a,b)=>b.score-a.score||(b.last_success??-1)-(a.last_success??-1)||b.created_at-a.created_at||a.root_id.localeCompare(b.root_id));
 }

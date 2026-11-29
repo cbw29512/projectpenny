@@ -60,3 +60,7 @@ footer{font-size:.65rem;color:#9fb6bf;white-space:nowrap;overflow:hidden;text-ov
 .thought #aside{flex:0 1 auto;max-height:38%;min-height:2em}
 #think-journal{flex:1;min-height:0;overflow:hidden;list-style:none;padding:0;margin:.2rem 0;font-size:.84rem}
 #think-journal li{padding:.25rem 0;border-bottom:1px solid #415763;overflow-wrap:anywhere}
+
+#rank-list{flex:1;min-height:0;overflow:hidden;margin:.2rem 0;padding:0;list-style:none;font-size:.84rem}
+#rank-list li{padding:.2rem 0;border-bottom:1px solid #415763;overflow-wrap:anywhere}
+.feed-heading,#feed-window{display:none}
