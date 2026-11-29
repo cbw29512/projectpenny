@@ -2,7 +2,7 @@
 const set = (id, value) => { document.getElementById(id).textContent = value; };
 const stamp = value => new Date(value * 1000).toLocaleString();
 import { reaction, expressions } from "./emotion.mjs";
-import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress } from "./state.mjs";
+import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress, pollDelay, thinkStatus } from "./state.mjs";
 function showReaction(s) {
   const {emotion, comment} = reaction(s);
   const [brows, mouth] = expressions[emotion];
@@ -10,6 +10,7 @@ function showReaction(s) {
   document.getElementById("mouth").setAttribute("d", mouth);
   document.getElementById("mouth").setAttribute("fill", emotion === "celebrating" ? "#974d4b" : "none");
   set("emotion", "Expression: " + emotion);
+  set("think-status",thinkStatus(s));
   if(document.getElementById("aside").textContent!==comment) {
     set("aside", comment);
     document.getElementById("aside").scrollTop=0;
@@ -130,12 +131,14 @@ function render(s) {
 }
 
 async function poll() {
+  let delay=pollDelay(null);
   try {
     const response = await fetch("/api/state", {cache:"no-store", signal:AbortSignal.timeout(5000)});
     if (!response.ok) throw new Error("state unavailable");
     const state = await response.json();
     if (!validSnapshot(state, Math.floor(Date.now()/1000))) throw new Error("stale or invalid state");
     render(state);
+    delay=pollDelay(state);
   } catch {
     document.body.dataset.offline = "true";
     set("health", "OFFLINE / STALE");
@@ -150,7 +153,7 @@ async function poll() {
     set("mission-progress","STALE · unavailable");
     set("mission-result","Recorded commercial result: stale");
   } finally {
-    setTimeout(poll, 2000);
+    setTimeout(poll, delay);
   }
 }
 poll();

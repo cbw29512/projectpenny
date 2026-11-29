@@ -64,3 +64,19 @@ export function missionProgress(finance) {
   if (!Number.isSafeInteger(earned) || !Number.isSafeInteger(remaining)) return null;
   return {goal,earned,remaining,percent:earned/goal*100,bar:Math.max(0,Math.min(100,earned/goal*100))};
 }
+
+// Poll more frequently during observed work; never overlap requests.
+export function pollDelay(s) {
+  if (!s) return 5000;
+  return s.active || s.visitor_busy || s.counts?.queued > 0 ? 1000 : 2000;
+}
+export function thinkStatus(s) {
+  if (!s) return "Live evidence unavailable";
+  if (s.uncertain) return "Recovery required";
+  if (s.active && s.active.lease_until <= s.sampled_at) return "Interrupted · review required";
+  if (s.active || s.visitor_busy) return "Active task · awaiting recorded output";
+  if (s.paused || !s.enabled) return "Paused";
+  if (s.counts?.queued > 0) return "Queued work";
+  if (s.candidate_queue?.pending_count > 0) return "Candidate review required";
+  return "Idle · awaiting eligible work";
+}

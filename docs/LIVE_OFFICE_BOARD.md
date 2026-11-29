@@ -66,3 +66,10 @@ into the current objective panel. Long Think commentary rotates within its own
 viewport. The browser must not reset that viewport on identical polls.
 Physical screen fit remains a required acceptance test. Talk remains an honest
 disabled placeholder until approved conversations are available.
+
+Think is the largest text track in the character column. Active/queued work
+polls every second after the preceding response, idle every two seconds,
+and failed reads retry after five seconds. This is snapshot freshness, not
+streaming private reasoning or live model tokens. Recorded decision summaries
+remain necessary; no synthetic intermediate updates. Physical fit and load
+must be checked on the NucBox.

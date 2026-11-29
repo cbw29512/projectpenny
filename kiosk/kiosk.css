@@ -30,7 +30,7 @@ body[data-offline=true] #health{color:#ffc080}
 footer{font-size:.65rem;color:#9fb6bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-height:600px){.office{gap:.25rem}.work{gap:.25rem}.panel,.stats{padding:.3rem}#aside{-webkit-line-clamp:3}.finance-grid strong{font-size:1rem}}
 
-.office{grid-template-rows:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.8fr) auto}
+.office{grid-template-rows:minmax(0,.85fr) minmax(0,2.15fr) minmax(0,.85fr) auto}
 .work{grid-template-rows:auto auto auto minmax(0,.7fr) minmax(0,1.5fr) minmax(0,.65fr)}
 .board{display:flex;flex-direction:column;gap:.2rem}
 .board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:.25rem;flex:1;min-height:0}
@@ -53,3 +53,6 @@ footer{font-size:.65rem;color:#9fb6bf;white-space:nowrap;overflow:hidden;text-ov
 #measurement{font-size:.72rem;color:#9fb6bf}
 #emotion{display:block;margin-top:.2rem}
 @media(max-height:600px){#aside{-webkit-line-clamp:unset}.thought,.talk{padding:.35rem}}
+
+.thought #aside{font-size:1.05rem;line-height:1.4}
+#think-status{font-size:.72rem;color:#a1d7b7;overflow-wrap:anywhere}
