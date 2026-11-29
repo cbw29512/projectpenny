@@ -42,3 +42,25 @@ Acceptance: one real collection proceeds from exact review to verified
 community feedback, a revised version, commercial authorization, tested
 payment/delivery and the first reconciled sale. Do not claim these gates
 passed merely because private artifacts or CI tests exist.
+
+## Maker-approved shop manager direction
+
+Penny must monitor and modify her own shop through narrow typed APIs, not
+unrestricted credentials or browser automation. Routine merchandising includes
+copy, featuring and display order; pricing/discounts require a configured
+profit floor, price limits and a verified checkout mapping before activation.
+Penny may develop new private products; public release, equipment purchases,
+refund authority and payment account changes remain independently controlled.
+
+Implemented candidate: `penny.runtime.shop_observation_cli` produces a bounded
+local view of verified sticker artifacts, private listing drafts and reviewed
+feedback aggregates. No customer identities, raw comments, or artwork bytes.
+Traffic, orders and sticker revenue remain unavailable until evidence adapters
+exist; do not substitute the global vault or fabricate zero sales.
+Migration 091 and `sticker_listing.save_draft` store append-only versions of
+private titles, descriptions, featured flags and display order, bound to exact
+artifact digest, expected version and request key. Trusted operator confirmation
+is currently required; no model access, public listing mutation or pricing
+mutation is authorized by this implementation. Next: scoped observation and
+edit executor with a revocable permit, per-edit audit and replay/race tests;
+connect to an approved shop projection only after local certification.
