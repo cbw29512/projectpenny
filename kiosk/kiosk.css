@@ -43,3 +43,8 @@ footer{font-size:.65rem;color:#9fb6bf;white-space:nowrap;overflow:hidden;text-ov
 .board-lane[data-lane=target_missed] small{color:#ffc080}
 
 #candidate-queue{font-size:.8rem;color:#dfbb80;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+
+#mission-bar{width:100%;height:.45rem;accent-color:#a1d7b7;display:block;margin:.2rem 0}
+#mission-bar:not([value]){visibility:hidden}
+#mission-progress{display:block;overflow-wrap:anywhere;font-size:.68rem}
+#mission-result{font-size:.8rem;color:#dfbb80}

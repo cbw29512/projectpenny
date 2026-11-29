@@ -52,3 +52,15 @@ export function validBoard(rows, now) {
 export function boardGroups(rows) {
   return boardLanes.map(([key,label])=>({key,label,rows:rows.filter(r=>r.lane===key).sort((a,b)=>b.updated_at-a.updated_at||a.opportunity_id.localeCompare(b.opportunity_id))}));
 }
+
+// Mission basis: cumulative net commercial receipts less recorded costs/fees.
+// Support and founder funding are not earnings. This is not reconciled profit.
+export function missionProgress(finance) {
+  const goal=100000000;
+  if (!finance || finance.status!=="recorded_unreconciled" ||
+      !Number.isSafeInteger(finance.net_receipts) || !Number.isSafeInteger(finance.expenses)) return null;
+  const earned=finance.net_receipts-finance.expenses;
+  const remaining=Math.max(0,goal-earned);
+  if (!Number.isSafeInteger(earned) || !Number.isSafeInteger(remaining)) return null;
+  return {goal,earned,remaining,percent:earned/goal*100,bar:Math.max(0,Math.min(100,earned/goal*100))};
+}

@@ -2,7 +2,7 @@
 const set = (id, value) => { document.getElementById(id).textContent = value; };
 const stamp = value => new Date(value * 1000).toLocaleString();
 import { reaction, expressions } from "./emotion.mjs";
-import { validSnapshot, feedState, nextFeedOffset, boardGroups } from "./state.mjs";
+import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress } from "./state.mjs";
 function showReaction(s) {
   const {emotion, comment} = reaction(s);
   const [brows, mouth] = expressions[emotion];
@@ -76,6 +76,17 @@ function render(s) {
     set(id, finance ? currency.format(finance[key]/100) : "Unverified");
   }
   set("finance-status", finance ? "Recorded ledger totals · not reconciled cash or spending authority" : "No Penny financial entries available");
+  const mission=missionProgress(finance);
+  const bar=document.getElementById("mission-bar");
+  if (mission) {
+    bar.value=mission.bar;
+    set("mission-progress",mission.percent.toLocaleString("en-US",{maximumFractionDigits:6})+"% · "+currency.format(mission.remaining/100)+" remaining");
+    set("mission-result","Recorded commercial result: "+currency.format(mission.earned/100));
+  } else {
+    bar.removeAttribute("value");
+    set("mission-progress","Unverified");
+    set("mission-result","Recorded commercial result: unavailable");
+  }
   const m = s.latest_measurement;
   set("measurement", m ? m.title + " · " + m.measured_count + " / " + m.target + " · " + m.metric + " · " + stamp(m.recorded_at) : "No measurement recorded");
   set("done", s.counts.succeeded ?? 0);
@@ -126,6 +137,9 @@ async function poll() {
     set("board-note","STALE · last recorded board");
     set("candidate-queue","STALE · candidate queue unavailable");
     set("finance-status", "STALE · last recorded totals, not current");
+    document.getElementById("mission-bar").removeAttribute("value");
+    set("mission-progress","STALE · unavailable");
+    set("mission-result","Recorded commercial result: stale");
   } finally {
     setTimeout(poll, 2000);
   }

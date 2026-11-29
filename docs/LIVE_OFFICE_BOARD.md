@@ -49,3 +49,13 @@ Keep commercial outcomes separate from prototype/experiment success.
 Preserve personality: witty, snarky, optimistic, grounded. No fabricated
 activity, fake earnings, implicit spending or publication authority.
 This is a requirements contract, not an implemented or deployed feature.
+
+## Pinned command center requirements
+Think, Talk, Scrum Board, Money and Mission must remain visible without page
+navigation. Mission displays provisional progress toward USD 1,000,000 using
+net commercial receipts less recorded expenses and fees; exclude community
+support and founder funding. This is a recorded commercial result, not fully
+reconciled profit. Negative results increase the remaining target; unknown
+records remain unknown. Show actual amount, percentage and remaining amount;
+clamp only the visual bar, not the accounting. Pending hardware upgrade goals
+remain separate from the million-dollar mission. No website activation.
