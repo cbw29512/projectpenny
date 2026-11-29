@@ -3,6 +3,7 @@ BEGIN;
 -- One permit per collection; bounded time and budget, never auto-renewed.
 CREATE TABLE shop_edit_permit (
  task_id uuid PRIMARY KEY REFERENCES workshop_sticker_artifact(task_id),
+ permit_id uuid NOT NULL UNIQUE,
  reviewer_id uuid NOT NULL CHECK(reviewer_id<>'00000000-0000-0000-0000-000000000000'),
  issued_at bigint NOT NULL CHECK(issued_at>=0),
  expires_at bigint NOT NULL CHECK(expires_at>issued_at AND expires_at-issued_at<=86400)
@@ -13,6 +14,7 @@ CREATE TABLE shop_edit_task (
  expected_version integer NOT NULL CHECK(expected_version BETWEEN 0 AND 9999),
  content_sha256 text NOT NULL CHECK(content_sha256 ~ '^[a-f0-9]{64}$'),
  reviewer_id uuid NOT NULL CHECK(reviewer_id<>'00000000-0000-0000-0000-000000000000'),
+ permit_id uuid NOT NULL,
  permit_issued_at bigint NOT NULL,
  permit_expires_at bigint NOT NULL,
  requested_at bigint NOT NULL,
