@@ -25,6 +25,15 @@ class DiscoveryTests(DatabaseFixture):
         self.assertEqual(sum(not r.replayed for r in results),1)
         self.assertEqual(len({r.task_id for r in results}),1)
 
+    def test_growth_objective_in_actual_queued_prompt(self):
+        receipt=self.plan()
+        self.assertEqual(receipt.status,"accept")
+        with psycopg.connect(self.dsn) as conn:
+            payload=conn.execute("SELECT payload FROM work_task WHERE id=%s",(receipt.task_id,)).fetchone()[0]
+        for phrase in ("hardware and model upgrades","paid offer","route to first sale","current hardware","No spending"):
+            self.assertIn(phrase,payload)
+        self.assertLessEqual(len(payload),2000)
+
     def test_pause_and_confirmation(self):
         self.assertEqual(plan_discovery(self.dsn,reviewer_id=self.reviewer).status,"denied")
         self.store.set_paused(True)

@@ -16,6 +16,12 @@ logger = logging.getLogger(__name__)
 BRIEF = ("Identify one original zero-cash business opportunity or improvement. "
          "Prefer a concrete customer problem and a cheap measurable test. "
          "Suggest research needed; no external evidence is provided.")
+GROWTH_BRIEF = ("Find a legal zero-cash opportunity to earn revenue for Penny\'s own "
+                "hardware and model upgrades. Name the customer, paid offer, plausible "
+                "route to first sale, differentiation, and a small measurable validation "
+                "test feasible on current hardware. Explain assumptions and research gaps. "
+                "No invented earnings, prices, hardware performance or external research. "
+                "No spending, purchases, publication or outreach.")
 
 
 def plan_discovery(dsn, *, reviewer_id, confirmed=False):
@@ -33,10 +39,15 @@ def plan_discovery(dsn, *, reviewer_id, confirmed=False):
             if control["paused"] or not gate or not gate["enabled"] or gate["uncertain"] or rest_closed(control,now):
                 return Receipt("blocked")
             key = DRAFT_PREFIX + "discovery-" + str(now//86400)
-            prompt = PROMPT + json.dumps(BRIEF,ensure_ascii=False)
+            prompt = PROMPT + json.dumps(GROWTH_BRIEF,ensure_ascii=False)
+            if len(prompt)>2000:
+                raise ValueError("discovery prompt too large")
             # Existing exact receipt is replayed via the shared admission.
             if conn.execute("SELECT 1 FROM work_task WHERE member_id IS NULL AND idempotency_key=%s",(key,)).fetchone():
-                return _submit_draft_locked(conn,control,now,key,prompt,reviewer_id,decision)
+                # Preserve exact replay of the previous fixed discovery brief.
+                old = conn.execute("SELECT payload FROM work_task WHERE member_id IS NULL AND idempotency_key=%s",(key,)).fetchone()
+                legacy = PROMPT + json.dumps(BRIEF,ensure_ascii=False)
+                return _submit_draft_locked(conn,control,now,key,legacy if old["payload"]==legacy else prompt,reviewer_id,decision)
             if conn.execute("SELECT 1 FROM ("+LATEST+""") x
                 WHERE action='started' OR
                 (coalesce(action,'proposed') IN ('proposed','approved') AND review_until>%s)
