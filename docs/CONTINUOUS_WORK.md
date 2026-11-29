@@ -56,3 +56,22 @@ on the NucBox yet: separate non-login ownership, explicit operator permit
 administration, scoped runtime ACLs, negative privilege tests and protected
 clone rehearsal remain required. Maximum permit duration remains 24 hours;
 standing authorization is a separate change, not an automatic renewal.
+
+## Discovery authorization and provisioning candidate
+
+After migration 090, the separate `deployment/discovery/provision.sql` must
+be rehearsed against a protected clone that already has learning provisioning.
+It leaves existing learning grants unchanged, creates separate NOLOGIN roles,
+and grants the discovery caller only the no-argument discovery routine.
+Only the trusted Maker operator can use the new discovery permit controls:
+
+- `python -m penny.runtime.discovery_authority_cli --config PRIVATE_OPERATOR_CONFIG status`
+- `python -m penny.runtime.discovery_authority_cli --config PRIVATE_OPERATOR_CONFIG arm --reviewer-id REVIEWER_UUID --seconds 3600 --confirm`
+- `python -m penny.runtime.discovery_authority_cli --config PRIVATE_OPERATOR_CONFIG revoke --confirm`
+
+The maximum permit remains 24 hours. No automatic renewal, external research,
+publication or spending is authorized. Do not enable the discovery login or
+install a timer yet: actual-login auditing, host authentication isolation,
+identity-checked runtime and completion-triggered coordination remain gates.
+CI must exercise actual provisioned ownership and cross-lane denial before
+any protected-clone rehearsal on the NucBox.
