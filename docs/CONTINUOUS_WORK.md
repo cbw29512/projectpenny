@@ -75,3 +75,22 @@ install a timer yet: actual-login auditing, host authentication isolation,
 identity-checked runtime and completion-triggered coordination remain gates.
 CI must exercise actual provisioned ownership and cross-lane denial before
 any protected-clone rehearsal on the NucBox.
+
+## Discovery runtime candidate
+
+The dedicated `penny.runtime.discovery_tick` verifies Guardian identity and the
+actual discovery login's effective ACLs, invokes only `penny_discovery_plan()`,
+and rejects invalid receipts before commit. The separate `penny-discover` OS
+account must own its private config directory/file; the release and venv must
+be root-owned. The service is a oneshot with a 30-second wall-clock limit and
+loopback-only network access. The candidate timer retries 60 seconds after the
+previous invocation becomes inactive; this is bounded polling, not a completion
+hook. It does not change the existing learning or inference services.
+
+Deployment still requires protected backup/clone, migration 090, discovery
+provisioning, restrictive database HBA and SCRAM setup, actual-login ACL and
+cross-database denial tests, exact root-owned runtime installation and explicit
+Maker authorization for one bounded admission/revoke rehearsal. No timer is
+installed by this commit. No automatic renewal, research adapter, publication
+or spending authority is added. The existing learning planner remains on its
+certified release until a separately approved upgrade.
