@@ -71,3 +71,15 @@ test("unresolved candidate drives next business action",()=>{
   assert.match(reaction(s).comment,/positive profit/);
   assert.equal(reaction({...s,active:{lease_until:1100}}).emotion,"focused");
 });
+
+test("recorded sticker events inspire humor without inventing sales",()=>{
+  const event={event_id:"sticker-render:a",kind:"business_task",at:999,status:"sticker_prototype_rendered",title:"Sticker idea"};
+  const s={...base,think_events:[event]};
+  assert.match(reaction(s).comment,/private sticker prototype is rendered/);
+  assert.equal(reaction(s).emotion,"pleased");
+  assert.equal(reaction({...s,think_events:[{...event,at:1}]}).emotion,"neutral");
+  assert.equal(reaction({...s,active:{lease_until:1100}}).emotion,"focused");
+  assert.equal(reaction({...s,think_events:[{...event,status:"sticker_review_failed"}]}).emotion,"disappointed");
+  assert.match(reaction({...s,think_events:[{...event,status:"sticker_review_passed"}]}).comment,/not a sale/);
+  assert.equal(reaction({...s,latest_measurement:{recorded_at:1000,target:1,measured_count:1}}).emotion,"celebrating");
+});

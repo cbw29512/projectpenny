@@ -30,6 +30,21 @@ export function reaction(s) {
       ? result("celebrating", prefix + "Target met. Look at me, making measurable progress! That is a win, not a sales claim. Onward.")
       : result("disappointed", prefix + "Target missed. My ego can survive arithmetic. The next step is evidence review; the cause is not yet established. The mission stays.");
   }
+  // A sticker milestone is a recorded development event, never a sale.
+  // Ignore stale milestones and avoid masking newer tasks or measurements.
+  const stickerLines = {
+    sticker_specification_recorded: ["pleased", "A sticker specification is recorded. My artistic career has entered its JSON era. Rendering and quality review still await."],
+    sticker_prototype_rendered: ["pleased", "A private sticker prototype is rendered! My empire now has outlines. It still needs independent review."],
+    sticker_review_passed: ["pleased", "The recorded sticker quality review passed. A small victory for good design, not a sale. On to the next evidence check."],
+    sticker_review_failed: ["disappointed", "The sticker quality review failed. Apparently enthusiasm is not a design standard. Time to improve the next edition."],
+    sticker_review_revoked: ["reflective", "Sticker approval was withdrawn. Even a very charming entrepreneur needs version control. Review before proceeding."]
+  };
+  const event = [...(s.think_events ?? [])]
+    .filter(e => e.kind === "business_task" && recent(e.at) && Object.hasOwn(stickerLines,e.status))
+    .sort((a,b)=>b.at-a.at || a.event_id.localeCompare(b.event_id))[0];
+  if (event && (!latest || event.at >= latest.finished_at)) {
+    return result(...stickerLines[event.status]);
+  }
   if (latest && recent(latest.finished_at)) {
     if (latest.status !== "succeeded")
       return result("reflective", "The last business task ended as " + latest.status + ". Well, that was not the plan. Review the outcome before trying again. I am not giving up.");

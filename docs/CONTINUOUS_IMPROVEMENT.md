@@ -44,3 +44,16 @@ five) and exact evidence digest. Reuse the existing scheduler and sticker
 renderer; no direct visitor prompt, automatic publication or spending. Next:
 reviewed comparison, version-specific suggestions, local operator integration,
 actual local rehearsal and website delivery after certification. CI pending.
+
+## Maker reaffirmed: entertain while improving
+The public experience is an interactive entrepreneurial story, not only a
+storefront. Penny remains witty, snarky and optimistic, with her existing
+identity unchanged. Make actual work, setbacks, product reveals, community
+choices, reviewed revisions, contributor appreciation and verified milestones
+entertaining. Use evidence-based commentary, not invented customers, activity,
+sales, or emotions presented as sentience. Fiction must be explicitly labeled
+and separate from the operational record. No visitor-triggered inference on
+passive viewing. Reuse existing diary, standup, Think, recognition and office
+contracts. Initial local slice: deterministic sticker milestone reactions with
+recency and safety precedence; no additional model calls, spend, or live site
+activation. Local certification remains the release gate.
