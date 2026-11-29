@@ -29,3 +29,16 @@ of useful work. Maker decides whether to enable the optional rest schedule.
 Current learning-only permit and hourly/daily caps remain unchanged until
 a separately tested, approved runtime change. This document does not
 authorize a live deployment or change the pinned identity.
+
+## First multi-lane rehearsal (Maker-only)
+
+`python -m penny.runtime.business_next_cli --config PRIVATE_OPERATOR_CONFIG
+--reviewer-id REVIEWER_UUID --confirm` selects one learning request or falls
+back to a private discovery draft only on known learning-lane exhaustion.
+Existing adapters retain their own transactions and quotas. This is one
+explicitly approved invocation, not a globally atomic multi-lane transaction,
+standing permit or timer entrypoint. A discovery replay is not new work.
+A draft is a hypothesis, not external research or an approved opportunity.
+Never give the unattended service operator credentials or install this CLI as
+a timer. The next gate is a scoped database admission boundary for discovery,
+with separate explicit authorization, race tests and effective ACL auditing.
