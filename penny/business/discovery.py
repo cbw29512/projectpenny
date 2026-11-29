@@ -24,6 +24,11 @@ GROWTH_BRIEF = ("Find a legal zero-cash opportunity to earn revenue for Penny\'s
                 "No spending, purchases, publication or outreach.")
 
 
+MICRO_BRIEF = GROWTH_BRIEF + (" Favor repeatable positive net profit, even one cent per sale after all costs. "
+                            "Consider simple branded stickers, printables or utilities; "
+                            "avoid spam, infringement and loss-making volume.")
+
+
 def plan_discovery(dsn, *, reviewer_id, confirmed=False):
     """At most one new private draft per UTC day; no self-approval.
 
@@ -39,15 +44,16 @@ def plan_discovery(dsn, *, reviewer_id, confirmed=False):
             if control["paused"] or not gate or not gate["enabled"] or gate["uncertain"] or rest_closed(control,now):
                 return Receipt("blocked")
             key = DRAFT_PREFIX + "discovery-" + str(now//86400)
-            prompt = PROMPT + json.dumps(GROWTH_BRIEF,ensure_ascii=False)
+            prompt = PROMPT + json.dumps(MICRO_BRIEF,ensure_ascii=False)
             if len(prompt)>2000:
                 raise ValueError("discovery prompt too large")
             # Existing exact receipt is replayed via the shared admission.
             if conn.execute("SELECT 1 FROM work_task WHERE member_id IS NULL AND idempotency_key=%s",(key,)).fetchone():
                 # Preserve exact replay of the previous fixed discovery brief.
                 old = conn.execute("SELECT payload FROM work_task WHERE member_id IS NULL AND idempotency_key=%s",(key,)).fetchone()
-                legacy = PROMPT + json.dumps(BRIEF,ensure_ascii=False)
-                return _submit_draft_locked(conn,control,now,key,legacy if old["payload"]==legacy else prompt,reviewer_id,decision)
+                legacy = tuple(PROMPT + json.dumps(brief,ensure_ascii=False)
+                               for brief in (BRIEF,GROWTH_BRIEF))
+                return _submit_draft_locked(conn,control,now,key,old["payload"] if old["payload"] in legacy else prompt,reviewer_id,decision)
             if conn.execute("SELECT 1 FROM ("+LATEST+""") x
                 WHERE action='started' OR
                 (coalesce(action,'proposed') IN ('proposed','approved') AND review_until>%s)

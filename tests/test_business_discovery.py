@@ -30,7 +30,7 @@ class DiscoveryTests(DatabaseFixture):
         self.assertEqual(receipt.status,"accept")
         with psycopg.connect(self.dsn) as conn:
             payload=conn.execute("SELECT payload FROM work_task WHERE id=%s",(receipt.task_id,)).fetchone()[0]
-        for phrase in ("hardware and model upgrades","paid offer","route to first sale","current hardware","No spending"):
+        for phrase in ("hardware and model upgrades","paid offer","route to first sale","current hardware","No spending","one cent per sale","positive net profit","stickers"):
             self.assertIn(phrase,payload)
         self.assertLessEqual(len(payload),2000)
 
