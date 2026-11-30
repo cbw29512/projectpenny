@@ -185,3 +185,18 @@ local role provisioning. Migration 069 replaced two definer functions without
 restating their pinned search paths. Migration 070 restores the exact audited
 configuration and PUBLIC revocation without weakening the audit. Explicit
 regression test added. Rerun required before certification.
+
+## Integrated hosted gateway candidate
+
+The existing private-beta gateway runtime now composes the community handler
+with the same verified member/bridge identity, scoped database pools and durable
+attempt limiter as questions. Only the three exact community paths are routed
+there. PENNY_COMMUNITY_ENABLED=true is separately required on every request,
+including warm instances, in addition to the existing production gateway gate.
+Disabled community requests do not create pools. Pausing community intake also
+pauses claim/ack, so operational recovery must account for outstanding leases.
+No new roles, credentials, SQL privileges, quotas or inference authority.
+Synthetic runtime tests cover signed submit/claim/ack, scope separation, shared
+throttle, pause and configuration drift. CI and real provider rehearsal pending.
+The public HTML flag and CSP are unchanged; no function deployment, production
+gate activation or public signup is authorized by this increment.
