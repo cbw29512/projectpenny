@@ -20,3 +20,15 @@ HTML flag, exact project HTTPS origin and secure context required; default
 flag false, hidden disabled controls and connect-src none unchanged. No
 query-parameter activation, auto-polling, persistent credentials or public
 signup. Pagehide clears private browser state. CI pending; no deployment.
+
+## Community suggestion delivery rehearsal
+
+Added a browser-to-cloud-to-local test using actual browser submission code,
+signed member and bridge credentials, durable shared SQL rate limits, disposable
+cloud roles, real Python HTTPS adapter and local scoped worker routines. Only
+the external HTTPS connection is substituted. Assert duplicate browser replay
+returns the original cloud ID, one local suggestion and receipt, acknowledged
+delivery on both sides, durable cooldown after restart, exact digest review,
+and no automatic task admission. No real visitor, live hosting, production
+credentials or live inference. CI pending; AI-assisted review and public
+owner status transport are separate next slices.
