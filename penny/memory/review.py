@@ -39,7 +39,7 @@ def approve(dsn, source_id, *, reviewer_id, review_ref, evidence, expected_conte
         mark = fingerprint(source_id, evidence)
         with locked(dsn) as (conn, _, now):
             row = conn.execute(
-                """SELECT c.kind,c.content FROM memory_candidate c
+                """SELECT c.kind,c.content,t.idempotency_key FROM memory_candidate c
                    JOIN work_task t ON t.id=c.source_task_id
                    JOIN task_outcome o ON o.task_id=t.id
                    WHERE c.source_task_id=%s AND t.member_id IS NULL
@@ -49,6 +49,14 @@ def approve(dsn, source_id, *, reviewer_id, review_ref, evidence, expected_conte
             ).fetchone()
             if not row or row["content"] != expected_content:
                 return False
+            # Mentor-derived candidates must match the recorded learning basis.
+            # All other memory review routes retain their existing behavior.
+            if row["idempotency_key"].startswith("memory-review:mentor-"):
+                linked=conn.execute("""SELECT expected_kind,requested_by
+                    FROM mentor_learning_request WHERE task_id=%s""",(source_id,)).fetchone()
+                if (not linked or linked["expected_kind"]!=row["kind"]
+                        or linked["requested_by"]!=reviewer_id):
+                    return False
             inserted = conn.execute(
                 """INSERT INTO business_memory
                    (source_task_id,kind,content,evidence_sha256,evidence_size,review_ref,
