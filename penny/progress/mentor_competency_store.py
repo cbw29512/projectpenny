@@ -45,31 +45,39 @@ def record(dsn,key,phase,records,*,reviewer_id,configuration_sha256,confirmed=Fa
         if (not permitted(reviewer_id,confirmed) or not valid_key(key)
                 or not valid_key(configuration_sha256) or phase not in PHASES):
             return receipt("denied")
-        metrics=score(phase,records)
-        digest=sha256(canonical({"phase":phase,"configuration":configuration_sha256,
-                                 "suite":suite_digest(),"records":records})).hexdigest()
         with locked(dsn) as (conn,_,now):
-            plan=conn.execute("SELECT * FROM mentor_competency_plan WHERE assignment_id=%s",
-                              (key,)).fetchone()
-            if (not plan or plan["reviewer_id"]!=reviewer_id
-                    or plan["configuration_sha256"]!=configuration_sha256
-                    or plan["suite_sha256"]!=suite_digest()):
-                return receipt("plan_unavailable",key)
-            rows=conn.execute("SELECT * FROM mentor_competency_phase WHERE assignment_id=%s",
-                              (key,)).fetchall()
-            previous={r["phase"]:r for r in rows}
-            if phase in previous:
-                return receipt("recorded" if previous[phase]["evidence_sha256"]==digest else
-                               "evidence_conflict",key,replayed=True)
-            if set(previous)!=set(PHASES[:PHASES.index(phase)]):
-                return receipt("phase_out_of_order",key)
-            from psycopg.types.json import Jsonb
-            conn.execute("INSERT INTO mentor_competency_phase VALUES (%s,%s,%s,%s,%s)",
-                         (key,phase,digest,Jsonb(metrics),now))
-            return receipt("recorded",key,replayed=False,memory_approved=False)
+            if conn.execute("SELECT 1 FROM mentor_competency_task WHERE assignment_id=%s LIMIT 1",
+                            (key,)).fetchone():
+                return receipt("scheduled_evidence_required",key)
+            return record_locked(conn,now,key,phase,records,reviewer_id,configuration_sha256)
     except Exception as exc:
         logger.error("Competency recording failed (%s)",type(exc).__name__)
         raise
+
+
+def record_locked(conn,now,key,phase,records,reviewer_id,configuration_sha256):
+    """Shared trusted persistence; caller holds scheduler lock."""
+    metrics=score(phase,records)
+    digest=sha256(canonical({"phase":phase,"configuration":configuration_sha256,
+                             "suite":suite_digest(),"records":records})).hexdigest()
+    plan=conn.execute("SELECT * FROM mentor_competency_plan WHERE assignment_id=%s",
+                      (key,)).fetchone()
+    if (not plan or plan["reviewer_id"]!=reviewer_id
+            or plan["configuration_sha256"]!=configuration_sha256
+            or plan["suite_sha256"]!=suite_digest()):
+        return receipt("plan_unavailable",key)
+    rows=conn.execute("SELECT * FROM mentor_competency_phase WHERE assignment_id=%s",
+                      (key,)).fetchall()
+    previous={r["phase"]:r for r in rows}
+    if phase in previous:
+        return receipt("recorded" if previous[phase]["evidence_sha256"]==digest else
+                       "evidence_conflict",key,replayed=True)
+    if set(previous)!=set(PHASES[:PHASES.index(phase)]):
+        return receipt("phase_out_of_order",key)
+    from psycopg.types.json import Jsonb
+    conn.execute("INSERT INTO mentor_competency_phase VALUES (%s,%s,%s,%s,%s)",
+                 (key,phase,digest,Jsonb(metrics),now))
+    return receipt("recorded",key,replayed=False,memory_approved=False)
 
 
 def report(dsn,key,*,reviewer_id):
