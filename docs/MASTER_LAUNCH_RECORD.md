@@ -8,6 +8,7 @@ canonical identity, Guardian policy or runtime authority.
 
 | Direction | Authoritative supporting document |
 |---|---|
+| Continuous evidence-based improvement from successes and mistakes is the central premise | [Continuous improvement](CONTINUOUS_IMPROVEMENT.md), [MVP acceptance gates](MVP.md#core-premise-and-acceptance-criteria) |
 | NucBox remains headquarters; MacBook M1 Max 64 GB is Big Brother | [Big Brother contract](BIG_BROTHER.md) |
 | Big Brother researches, engineers, reviews and teaches; Little Brother executes and improves from independently verified lessons | [Big Brother contract](BIG_BROTHER.md), [Continuous improvement](CONTINUOUS_IMPROVEMENT.md) |
 | Original printable stickers are the Maker's first official product suggestion | [Day One launch](DAY_ONE_LAUNCH.md) |
@@ -43,12 +44,14 @@ results, not assertions that every future commit passes or is deployed.
 
 ## Next engineering priorities (before delivery)
 
-- Durable mentor assignment baseline passed CI 46507494173. Authenticated
-  HTTPS wire/client candidate committed; verify new CI, implement remote
-  durable replay protection, and certify scoped dispatch and recovery.
-- Trusted mentor response validation and independent lesson-review integration.
-- Reproducible competency benchmark using held-out cases, model identity,
-  pass/fail counts, latency and resource usage.
+- Mentor assignment, TLS rehearsal, receiver, dispatcher, independent trials,
+  competency runner/review and reviewed failure recall fixtures passed CI
+  46525961081 (769 backend tests; website passed). No live agent or hardware
+  learning certification. See the changelog for exact evidence.
+- Verify actual model identity/configuration, scoped runtime permissions and
+  live restart recovery; reconcile unpublished sticker branch migrations.
+- Demonstrate relevant approved lesson recall on fresh independent cases and
+  compare actual results. Preserve negative outcomes and justified retests.
 - Complete existing private NucBox business-cycle and recovery certification.
 - Preserve current runtime until a reviewed, exact-release upgrade is approved.
 
