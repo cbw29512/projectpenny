@@ -15,6 +15,7 @@ from penny.progress.mentor_competency_runner import request_case,collect
 from penny.progress import mentor_competency_store as store
 from penny.progress.mentor_competency_review import preview,review
 from penny.runtime.inference import inference_tick
+from penny.business.mentor_learning import request as request_learning
 
 
 @unittest.skipUnless(DSN,"disposable PostgreSQL not configured")
@@ -65,6 +66,11 @@ class CompetencyReviewTests(DatabaseFixture):
             self.assertEqual(conn.execute("SELECT count(*) FROM business_memory").fetchone()[0],0)
         with self.assertRaises(psycopg.Error), psycopg.connect(self.dsn) as conn:
             conn.execute("DELETE FROM mentor_competency_review WHERE assignment_id=%s",(key,))
+        candidate=request_learning(self.dsn,key,"competency_review",**args)
+        self.assertEqual(candidate["status"],"queued")
+        self.assertFalse(candidate["memory_approved"])
+        with psycopg.connect(self.dsn) as conn:
+            self.assertEqual(conn.execute("SELECT expected_kind FROM mentor_learning_request WHERE assignment_id=%s",(key,)).fetchone()[0],"lesson")
 
     def test_imported_scores_cannot_unlock_candidate(self):
         key,args,options=self.setup_plan()
@@ -77,3 +83,4 @@ class CompetencyReviewTests(DatabaseFixture):
         self.assertEqual(review(self.dsn,key,**args,**proof,
             verdict="candidate_eligible")["status"],"criteria_not_met")
         self.assertEqual(review(self.dsn,key,**args,**proof,verdict="rejected")["status"],"rejected")
+        self.assertEqual(request_learning(self.dsn,key,"competency_review",**args)["status"],"evidence_unavailable")
