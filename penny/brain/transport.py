@@ -6,6 +6,7 @@ import sys
 from penny.guardian.policy import identity_matches
 from . import identity
 from .request import MAX_WIRE_BYTES, render_request
+from .sticker_format import recovery_format
 
 MAX_RESPONSE_BYTES = 262144
 MODEL = "qwen3:14b"
@@ -16,7 +17,7 @@ def exchange(request: object) -> str:
     if not identity_matches():
         raise PermissionError("canonical identity mismatch")
     prompt = render_request(request)
-    body = json.dumps({
+    payload = {
         "model": MODEL,
         "messages": [
             {"role": "system", "content": identity.SYSTEM_PROMPT},
@@ -24,7 +25,14 @@ def exchange(request: object) -> str:
         ],
         "stream": False, "think": False, "keep_alive": -1,
         "options": {"num_ctx": 8192, "num_predict": 512},
-    }).encode("utf-8")
+    }
+    schema = recovery_format(request)
+    if schema is not None:
+        # Formatting only. Fenced completion and product validators still decide
+        # whether the actual result may be staged; no alternate model or tools.
+        payload["format"] = schema
+        payload["options"]["temperature"] = 0
+    body = json.dumps(payload).encode("utf-8")
     # http.client performs no automatic redirects or environment proxy routing.
     conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=80)
     try:
