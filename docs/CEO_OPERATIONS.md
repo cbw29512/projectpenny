@@ -43,3 +43,26 @@ then reviewed product creation; hosted checkout preferred to avoid funding
 fulfillment. Founder alone completes merchant onboarding and legal agreements.
 Budget remains zero additional cash until explicitly changed. No debt,
 automatic scaling, payment secrets or self-approved commercial release.
+
+## First executable CEO decision: private merchandising
+
+Migration 093 adds immutable CEO plan and dispatch records. An explicit local
+operator request offers up to three collections with active Maker-approved
+shop permits, bound to the permit nonce, artifact digest and current listing
+version. Penny chooses an offered number or zero (hold), with a short private
+reason. One plan per UTC hour, at most three per rolling day; one-hour maximum
+validity, and no new work while the queue, rest, pause or inference gates
+block it. The plan's exact payload hash and successful fenced outcome are
+verified before dispatch. A replaced permit or stale listing refuses dispatch.
+
+The dispatcher reuses the existing locked shop admission and quotas in the
+same transaction as its immutable delegation receipt. No new inference
+worker, model tools, self-approval, public publication or financial authority.
+Repeated dispatch returns the same delegated work ID; a hold records no task.
+The existing shop application path still validates the completed listing.
+Private CLI: penny.runtime.ceo_plan_cli --config PRIVATE_CONFIG request
+--reviewer-id UUID --confirm; then dispatch PLAN_UUID --confirm. These are
+operator rehearsal commands, not an unattended service. Migration and scoped
+runtime grants must be separately provisioned and certified on the NucBox.
+CI pending. Expansion to other CEO departments needs their own verified
+adapters, not arbitrary commands or model-authored credentials.
