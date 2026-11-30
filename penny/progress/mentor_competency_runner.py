@@ -2,7 +2,7 @@
 import logging
 from hashlib import sha256
 
-from penny.scheduler.storage_db import locked
+from penny.scheduler.storage_db import locked, expire_waiting
 from penny.scheduler.admit import submit_locked
 from penny.business.mentor_queue_state import permitted,valid_key,receipt,gate_open
 from .mentor_competency import PHASES,cases,prompt,suite_digest
@@ -52,6 +52,9 @@ def request_case(dsn,key,phase,case,*,reviewer_id,configuration_sha256,confirmed
                 return receipt("phase_out_of_order",key)
             if not gate_open(conn,control,now):
                 return receipt("blocked",key)
+            # Expire queued work through the existing scheduler routine before
+            # testing capacity. Never reap or steal a running inference lease.
+            expire_waiting(conn,now)
             if conn.execute("""SELECT 1 FROM mentor_competency_task b JOIN work_task t
                 ON t.id=b.task_id WHERE t.state IN ('queued','running') LIMIT 1""").fetchone():
                 return receipt("benchmark_busy",key)
@@ -82,6 +85,7 @@ def collect(dsn,key,phase,*,reviewer_id,configuration_sha256,confirmed=False):
         with locked(dsn) as (conn,_,now):
             if not _plan(conn,key,reviewer_id,configuration_sha256):
                 return receipt("plan_unavailable",key)
+            expire_waiting(conn,now)
             rows=conn.execute("""SELECT b.*,t.payload,t.member_id,t.idempotency_key,
                 t.state,t.started_at,o.status AS outcome_status,o.result,o.compute_seconds
                 FROM mentor_competency_task b JOIN work_task t ON t.id=b.task_id
