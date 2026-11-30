@@ -11,6 +11,7 @@ from penny.business.sticker_workshop import render_private
 from penny.business.shop_edit_authority import arm, revoke
 from penny.business.shop_edit_admission import request_edit
 from penny.business.shop_edit_apply import apply_edit, parse_edit
+from penny.business.sticker_listing import save_draft
 from penny.business.shop_observation import observe
 from penny.runtime.inference import inference_tick
 from penny.scheduler.worker import run_once, WorkerResult
@@ -68,6 +69,27 @@ class ShopEditTests(DatabaseFixture):
                                     ("business_product",0),("vault_entry",0)):
                 self.assertEqual(conn.execute("SELECT count(*) FROM "+table).fetchone()[0],
                                  expected)
+
+    def test_unchanged_model_output_is_not_a_new_listing_version(self):
+        task, brain = self.prepare()
+        reviewer = uuid4()
+        artifact = observe(self.dsn)["collections"][0]
+        first = save_draft(self.dsn, task, expected_version=0,
+            content_sha256=artifact["content_sha256"], request_key=uuid4(),
+            reviewer_id=reviewer, edit=parse_edit(EDIT), confirmed=True)
+        self.assertEqual(first["version"], 1)
+        self.assertTrue(arm(self.dsn, task, reviewer, seconds=3600, confirmed=True))
+        work = request_edit(self.dsn, task)
+        self.assertEqual(work.status, "accept")
+        # Repeat the current copy, varying whitespace only.
+        brain.generate.return_value = EDIT.replace("Small wins. Big ambition.",
+                                                  "Small wins.  Big ambition.")
+        self.assertEqual(inference_tick(self.dsn, brain), "completed")
+        self.assertEqual(apply_edit(self.dsn, work.task_id)["status"], "no_change")
+        self.assertEqual(apply_edit(self.dsn, work.task_id)["status"], "no_change")
+        with psycopg.connect(self.dsn) as conn:
+            self.assertEqual(conn.execute("SELECT count(*) FROM sticker_listing_version").fetchone()[0], 1)
+            self.assertEqual(conn.execute("SELECT count(*) FROM shop_edit_applied").fetchone()[0], 0)
 
     def test_revoked_work_cannot_be_rearmed(self):
         task, reviewer, work = self.generate()
