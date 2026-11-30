@@ -63,7 +63,7 @@ def target_allowed(conn, target, parent, source, digest, reviewer):
 
 
 def submit_quality_revision(dsn, parent, *, expected_sha256, reviewer_id,
-                            confirmed=False, followup_opportunity_id=None):
+                            confirmed=False, followup_opportunity_id=None, permit=None):
     """Explicitly approved redesign; reuse existing Workshop quota and queue."""
     try:
         decision = authorize(Actor.ADMIN, Capability.REQUEST_WORKSHOP)
@@ -80,6 +80,13 @@ def submit_quality_revision(dsn, parent, *, expected_sha256, reviewer_id,
                 return Receipt("source_unavailable")
             opportunity, digest, raw = source
             target = followup_opportunity_id or opportunity
+            if permit is not None:
+                from .sticker_cycle_authority import active_locked, Permit
+                if (type(permit) is not Permit or
+                        (permit.parent,permit.target,permit.digest,permit.reviewer) !=
+                        (parent,target,expected_sha256,reviewer_id)
+                        or not active_locked(conn,control,now,permit)):
+                    return Receipt("permit_required")
             if not target_allowed(conn, target, parent, opportunity, digest, reviewer_id):
                 return Receipt("followup_unavailable")
             opportunity = target
