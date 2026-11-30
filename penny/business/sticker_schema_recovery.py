@@ -9,7 +9,7 @@ from penny.guardian.state import Actor, Capability
 from penny.memory.review import _valid_id
 from penny.scheduler.storage_db import locked
 from penny.scheduler.storage_state import Receipt
-from penny.brain.sticker_format import PROMPT
+from penny.brain.sticker_format import PROMPT, valid_schema_errors
 from .ceo_plan import ready
 from .sticker_quality_retry import context_locked, retry_candidate, SUFFIX as RETRY
 from .sticker_diagnostics import rejection_codes
@@ -17,10 +17,6 @@ from .workshop_admission import _submit_locked
 
 logger = logging.getLogger(__name__)
 SUFFIX = ":schema-recovery"
-SCHEMA_ERRORS = frozenset(("lines_must_be_array","one_phrase_required",
-                           "phrase_must_be_string","phrase_length","phrase_characters",
-                           "invalid_sticker_count","invalid_sticker_object",
-                           "invalid_palette","invalid_object","invalid_json"))
 
 
 def recovery_context(conn, parent, target, reviewer, now):
@@ -43,7 +39,7 @@ def recovery_context(conn, parent, target, reviewer, now):
             or retry_candidate(row["result"],prior)):
         return None
     codes = rejection_codes(row["result"],prior)
-    if not SCHEMA_ERRORS.intersection(codes):
+    if not valid_schema_errors(list(codes)):
         return None
     prompt = PROMPT + json.dumps({"parent":str(parent),"sha256":digest,
         "failed_task":str(row["id"]),"failed_sha256":row["result_sha256"],
