@@ -85,3 +85,22 @@ request, apply and revoke. This is **not** a restricted unattended runtime;
 never install it as a timer with operator credentials. Next gate: actual CI
 and protected-clone rehearsal, then separate least-privilege planner/executor
 and completion coordination. Live data, checkout and public shop remain off.
+
+## Second-generation sticker design studio
+
+The v2 candidate is intentionally separate from the live v1 renderer and
+artifact format. The existing production artwork digest is a regression
+fixture. Penny's proposed v2 specification has exact keys schema, title,
+stickers; schema is penny-sticker-studio-v2; each sticker contains lines
+(1–3 distinct printable ASCII lines of at most 22 characters), palette,
+shape, motif and font, each from the finite studio style library. Maximum
+six stickers per pack. No arbitrary code, paths, URLs, fonts or markup.
+
+The deterministic private renderer emits a collection preview and individual
+transparent 2048x2048 SVG canvases. A ZIP contains the preview, individual
+vectors and an exact SHA-256 manifest, without host paths or timestamps.
+This is not a commercial release, final canonical character artwork, PNG
+rasterization, or an integrated model generation route yet. Next: bind v2
+specs to a fenced generation task and immutable versioned artifact review;
+verify real rendered appearance, approved branding and PNG portability before
+any community preview. Never reinterpret or migrate existing v1 bytes.
