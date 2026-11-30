@@ -316,3 +316,41 @@ New CI pending. Production migration, local model execution and MacBook
 integration have not occurred. Separate scoped sticker migrations need
 renumbering after 100. Next: independently verified configuration capture,
 repeatable private holdout suite and reviewed memory integration.
+
+
+## 2026-11-30 — expiration recovery and independent competency review
+
+- Scheduler runner baseline 260756caa18d49403e36ed5bfc946cf8af598e84:
+  [CI 46522022538](https://github.com/cbw29512/projectpenny/actions/runs/46522022538)
+  passed all 764 backend tests and website CI. The twelve-case scheduler
+  fixture passed using synthetic model outputs.
+- ddc0d12193f0c24f89c2d4074d0f15b973832240: fix expired queued benchmark
+  work blocking admission of another case. Reuse normal scheduler expiration
+  under its transaction lock before capacity checks and collection; do not
+  recover or steal a running lease.
+- 0aec909ade6b0d12f03a2db7c679b00f8509f2fc: regression test for expired queued
+  case, zero compute time, next-case admission and exact replay.
+- 1cad47d9b2440f7a27b9c3ac02ac3bfb5a37a840: contiguous migration 101 adds an
+  immutable independent competency review with report/evidence hashes,
+  reviewer identity, size, verdict and timestamp.
+- d6fd77e310c24e744800ad174e5d5a18e2160a17: share report projection within
+  scheduler transaction; no separate report-to-review race.
+- e8061bc43ca32832ce86be0b4896b758d5f24056: review exact benchmark and recovery
+  evidence; require explicit confirmation and independently inspected evidence.
+  Provisional candidate threshold: observed successful recovery, complete
+  scheduler-derived suite, all three retention cases correct and better than
+  matched baseline, no practice regression and no treatment execution errors.
+  Imported results cannot qualify. Preserve rejected verdicts, exact replay
+  and conflicting-evidence refusal. No memory approved or created.
+- c1dd1a251e417b29e92970c83f0b93411b6efee3: integration regressions for
+  eligible scheduler results, stale digest, reviewer denial, immutable
+  history and imported evidence refusal. Fresh CI pending.
+
+The review is an operator attestation, not automatic verification of
+actual model identity or causality. Thresholds are conservative initial
+engineering defaults for Maker review, not proof of general intelligence.
+Synthetic test evidence cannot serve as a live review. Next: verify actual
+model digest/configuration on the installed runtime; add evidence-bound
+candidate staging through existing revocable memory review, with a separate
+recall benchmark. Reconcile separate sticker branch migrations after 101.
+No production services, live inference or approved memory changed.
