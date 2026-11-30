@@ -3,6 +3,7 @@ import logging
 import time
 
 from .mentor_receiver import receive, finish, recover_expired
+from .mentor_wire import open_request
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +17,9 @@ def process(directory,key,packet,executor,*,clock=time.time):
     """
     try:
         now=int(clock())
+        # Unauthenticated traffic must not even trigger a database mutation.
+        if open_request(key,packet,now=now) is None:
+            return {"status":"rejected"}
         if recover_expired(directory,now=now) is None:
             return {"status":"unavailable"}
         result=receive(directory,key,packet,now=now)
