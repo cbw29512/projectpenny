@@ -7,6 +7,7 @@ from penny.guardian.state import Actor, Capability
 from penny.scheduler.storage_db import locked
 from penny.scheduler.rest_gate import rest_closed
 from penny.vault.summary import summary_locked
+from penny.progress.derive import derive
 from .shop_observation import observe_locked, MAX_COLLECTIONS
 
 logger = logging.getLogger(__name__)
@@ -75,6 +76,7 @@ def executive_brief(dsn):
                                            c["quality_status"] != "revoked" for c in prototypes),
                     "sales": {"status": "unavailable"},
                     "live_checkout_authorized": False}
+            ventures = derive(conn, now, finance=False, business=True)["business"]
             vault = summary_locked(conn, now)
             # Keep Founder accounting and apparent available cash out of the brief.
             penny = vault["penny"]
@@ -85,6 +87,7 @@ def executive_brief(dsn):
                            "commercial_result_after_recorded_costs")}}
             return {"schema": SCHEMA, "as_of": now, "scheduler": scheduler,
                     "community": community, "shop": shop, "finance": finance,
+                    "business": ventures,
                     "agenda": priority(scheduler, community, shop),
                     "execution_authorized": False}
     except Exception as exc:
