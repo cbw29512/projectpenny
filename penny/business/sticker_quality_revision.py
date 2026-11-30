@@ -14,6 +14,7 @@ from .sticker_review_state import read_locked
 from .sticker_quality import _latest
 from .sticker_sheet import render_sticker_sheet
 from .workshop_admission import _submit_locked
+from .store import LATEST
 
 logger = logging.getLogger(__name__)
 ROUTE = ":sticker:quality:"
@@ -43,13 +44,33 @@ def source_locked(conn, parent, now):
     return row["opportunity_id"], artifact["artifact"]["content_sha256"], row["result"]
 
 
-def submit_quality_revision(dsn, parent, *, expected_sha256, reviewer_id, confirmed=False):
-    """One explicitly approved redesign per parent; reuse Workshop quota and queue."""
+def followup_ref(parent, digest):
+    return "quality-redesign:" + str(parent) + ":" + digest
+
+
+def target_allowed(conn, target, parent, source, digest, reviewer):
+    """A new experiment must explicitly bind the exact historical artwork."""
+    if target == source:
+        return True
+    previous = conn.execute(LATEST + " WHERE o.id=%s", (source,)).fetchone()
+    target_row = conn.execute(LATEST + " WHERE o.id=%s", (target,)).fetchone()
+    return bool(previous and previous["action"] in ("stopped", "measured")
+                and target_row and target_row["source_ref"] == followup_ref(parent, digest)
+                and target_row["reviewer_id"] == reviewer
+                and target_row["category"] == "digital_product"
+                and target_row["metric"] == "prototype_checks_passed"
+                and target_row["additional_cash_cents"] == 0)
+
+
+def submit_quality_revision(dsn, parent, *, expected_sha256, reviewer_id,
+                            confirmed=False, followup_opportunity_id=None):
+    """Explicitly approved redesign; reuse existing Workshop quota and queue."""
     try:
         decision = authorize(Actor.ADMIN, Capability.REQUEST_WORKSHOP)
         if (confirmed is not True or not decision.allowed
                 or not authorize(Actor.ADMIN, Capability.REVIEW_BUSINESS_EXPERIMENT).allowed
                 or not _valid_id(parent) or not _valid_id(reviewer_id)
+                or (followup_opportunity_id is not None and not _valid_id(followup_opportunity_id))
                 or type(expected_sha256) is not str
                 or not re.fullmatch(r"[a-f0-9]{64}", expected_sha256)):
             return Receipt("denied")
@@ -58,6 +79,10 @@ def submit_quality_revision(dsn, parent, *, expected_sha256, reviewer_id, confir
             if not source or source[1] != expected_sha256:
                 return Receipt("source_unavailable")
             opportunity, digest, raw = source
+            target = followup_opportunity_id or opportunity
+            if not target_allowed(conn, target, parent, opportunity, digest, reviewer_id):
+                return Receipt("followup_unavailable")
+            opportunity = target
             key = "workshop:" + str(opportunity) + ROUTE + str(parent)
             prompt = prompt_for(parent, digest, raw)
             # Exact repeat is a receipt, not a new request.
@@ -111,10 +136,11 @@ def verify_quality_locked(conn, task_id, key, payload, raw, now):
         if not source:
             return False
         opportunity, digest, prior = source
-        child = conn.execute("SELECT opportunity_id FROM workshop_task WHERE task_id=%s",
+        child = conn.execute("SELECT opportunity_id,requested_by FROM workshop_task WHERE task_id=%s",
                              (task_id,)).fetchone()
-        return (parent != task_id and child and child["opportunity_id"] == opportunity
-                and key == "workshop:" + str(opportunity) + ROUTE + str(parent)
+        return (parent != task_id and child and target_allowed(conn, child["opportunity_id"], parent,
+                                   opportunity, digest, child["requested_by"])
+                and key == "workshop:" + str(child["opportunity_id"]) + ROUTE + str(parent)
                 and payload == prompt_for(parent, digest, prior)
                 and quality_candidate(raw, prior))
     except (TypeError, ValueError, IndexError, KeyError, RecursionError):
