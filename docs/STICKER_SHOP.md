@@ -132,3 +132,18 @@ receipts, and never count votes as revenue. No live offer until the exact
 print asset and actual provider pricing/checkout are verified. Penny may
 propose merchandising edits within approved limits; external writes need
 scoped credentials, idempotent reconciliation, revocable policy and tests.
+
+## Production observation: duplicate listing revision
+
+The first live CEO delegation completed, but the returned visible listing
+matched its predecessor. Preserve that historical receipt; do not claim a
+product improvement merely from a successful inference or saved version.
+New edits compare normalized whitespace in title/description and exact
+featured/display_order under the existing scheduler lock. Identical content
+returns no_change, creates no listing version or applied receipt, and does
+not bypass existing quotas. Old successful receipt replays remain intact.
+A difference is not proof of quality improvement; the separate independent
+review remains mandatory. Prompt requests original copy and a meaningful
+change. This is not a trademark clearance system. Review the existing copy
+for third-party slogans before any commercial release. Regression added;
+CI and deployment pending.
