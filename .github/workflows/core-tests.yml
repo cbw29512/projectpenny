@@ -13,7 +13,8 @@ permissions:
 jobs:
   unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # The expanded database regression suite exceeded five minutes.
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16
