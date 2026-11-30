@@ -14,6 +14,12 @@ from .store import _text
 logger = logging.getLogger(__name__)
 
 
+def edit_signature(edit):
+    """Ignore cosmetic whitespace when comparing private listing revisions."""
+    return (" ".join(edit["title"].split()), " ".join(edit["description"].split()),
+            edit["featured"], edit["display_order"])
+
+
 @dataclass(frozen=True, slots=True)
 class ListingEdit:
     title: str
@@ -70,7 +76,7 @@ def save_locked(conn, control, now, *, task_id, expected_version, content_sha256
         return receipt(old["version"], True)
     if control["paused"]:
         return {"status": "paused"}
-    latest = conn.execute("""SELECT version FROM sticker_listing_version
+    latest = conn.execute("""SELECT version,title,description,featured,display_order FROM sticker_listing_version
         WHERE task_id=%s ORDER BY version DESC LIMIT 1""", (task_id,)).fetchone()
     if (latest["version"] if latest else 0) != expected_version:
         return {"status": "version_conflict"}
@@ -80,6 +86,11 @@ def save_locked(conn, control, now, *, task_id, expected_version, content_sha256
             or artifact["artifact"]["content_sha256"] != content_sha256
             or (quality and quality["revoked"])):
         return {"status": "source_unavailable"}
+    # Existing successful receipts replay above, including legacy no-op versions.
+    # New requests must actually change the visible listing or merchandising state.
+    if latest and edit_signature(latest) == edit_signature(dict(zip(fields, values))):
+        return {"status": "no_change", "version": expected_version,
+                "public_release_authorized": False, "commercial_release_authorized": False}
     conn.execute("""INSERT INTO sticker_listing_version
         (task_id,version,content_sha256,title,description,featured,
          display_order,reviewer_id,request_key,recorded_at,policy_version)
