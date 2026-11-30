@@ -15,7 +15,7 @@ PHASES=("baseline","assisted","retention")
 PRIOR=json.dumps({"title":"Original reference","stickers":[
     {"lines":[s],"palette":"ink"} for s in ("Tiny wins","Small steps",
     "Stay curious","Make things","Keep learning","Try again")]})
-LESSON="Use a JSON object with title and six stickers. Each lines field is an array of one distinct phrase, letters and spaces only, 1 to 18 characters."
+LESSON="Before returning, count all six sticker objects, verify each lines value is an array of exactly one string, check length and allowed characters, and remove duplicate phrases."
 
 
 def cases(phase):
@@ -34,8 +34,9 @@ def prompt(case,phase):
         raise ValueError("unknown case")
     base=("Create six original printable stickers about "+case+". "
         "Return JSON only with title and stickers. Each sticker has lines "
-        "and palette (ink, copper or plum). Use short distinct phrases, no "
-        "brands, copied slogans or profanity. Prior design to avoid: "+PRIOR)
+        "and palette (ink, copper or plum). Each lines field must be an array of "
+        "one distinct phrase of 1 to 18 letters and spaces only. Title 1 to 100 "
+        "characters. No brands, copied slogans or profanity. Prior design to avoid: "+PRIOR)
     return base if phase=="baseline" else base+" Reviewed procedure: "+LESSON
 
 
