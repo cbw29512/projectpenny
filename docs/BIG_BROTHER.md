@@ -48,7 +48,7 @@ Research/publishing/coloring-book pipelines are later capabilities, not verified
 revenue opportunities. Start with the real schema failure, not a second scheduler.
 
 
-## Durable assignment candidate (migration 100)
+## Durable assignment candidate (migration 097)
 
 The first persisted route is still the exact sticker schema failure. Trusted
 local Maker-confirmed admission reconstructs the private report under the
@@ -76,8 +76,12 @@ dispatch authority, implement authenticated remote correlation and enforce
 remote tool/deadline limits. Separate scoped database privileges, actual
 restart and concurrency tests, durable receipt recovery, and independent
 lesson review are required before deployment. No autonomous worker is installed.
-Migration 100 intentionally avoids the separately developed 097–099 sticker
-cycle branch. Reconcile both branches and deployment grants before installation.
+The contiguous migration requirement is enforced by the existing test suite.
+The unpublished mentor migration is now 097; renumber the separate scoped
+sticker cycle branch's 097–099 migrations to 098–100 before integration and
+revalidate all deployment scripts and grants. Neither schema is deployed.
+CI run 46503839416 passed both mentor lifecycle tests but failed the migration
+numbering regression. The numbering correction requires fresh certification.
 
 Regression cases: exact replay, foreign reviewer, paused dispatch, wrong nonce,
 conflicting response, immutable event history, timeout/uncertainty and reviewed
