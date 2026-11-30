@@ -162,3 +162,24 @@ Rejected outcomes remain quarantined and do not become artifacts. Original
 artwork and listing history are preserved. These limited checks are not legal
 clearance or a substitute for visual review, demand evidence or release approval.
 New regression tests and local production execution remain pending.
+
+## Resumable private product controller
+
+Production evidence: the original experiment expired; a separately reviewed
+follow-up was started and generated six revised concepts, but validation
+rejected repeated censored profanity. No new artwork was staged. The bounded
+correction route binds the rejected task/result digest, retains existing caps,
+and requests six distinct single-phrase designs without echoing rejected copy.
+CI for the correction baseline 60b417ecd864aa65c3b7e29bab92cd0fdcecc1ab passed
+(run 46433223837). Production correction outcome is not yet verified.
+
+The controller `penny.runtime.sticker_cycle_cli` resumes an explicitly reviewed
+parent digest and experiment from existing durable task keys. One tick queues
+an absent redesign, reports waiting, renders a valid outcome, requests the
+one eligible correction, or returns a terminal rejection. It does not approve
+artwork, spend, publish, or start a new experiment. It is a local operator
+rehearsal adapter, not an unattended service. Do not schedule it using operator
+credentials. Before unattended operation, require a revocable expiring cycle
+permit, narrowly scoped database entrypoints and a dedicated service identity,
+transactional gate checks on every write, restart and denial rehearsals, and
+separate Maker authorization. Controller tests and production rehearsal pending.
