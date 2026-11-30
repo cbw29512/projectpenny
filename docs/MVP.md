@@ -26,6 +26,30 @@ review and accounting history. The new hardware is not required to continue
 software development. No production reset, networking or public launch is
 authorized by this record; the certification gates below remain mandatory.
 
+## Core premise and acceptance criteria
+
+The Maker reaffirmed on 2026-11-30 that continuous learning from success and
+failure is Penny's central premise. See [Continuous improvement](CONTINUOUS_IMPROVEMENT.md).
+The lawful business mission supplies real objectives and feedback, not an
+excuse to bypass authority or conceal setbacks. These are additional local
+certification requirements, not claims of completed live learning:
+
+- [ ] Preserve successful, failed, inconclusive and unexecuted outcomes with
+  exact evidence and uncertainty; distinguish observed results from causes.
+- [ ] Demonstrate independently reviewed positive and negative lessons through
+  quarantine, approval, relevant recall and revocation on the actual runtime.
+- [ ] Demonstrate a changed approach after a documented failure, with evidence
+  of why retesting is justified rather than an unchanged blind retry.
+- [ ] Compare independent baseline, assisted and post-lesson performance using
+  verified model/configuration and fresh comparable cases; retain regressions.
+- [ ] Verify learning history survives restart, hardware upgrades and the
+  reviewed Day One epoch transition without granting stale knowledge authority.
+
+CI fixtures establish software behavior, not actual capability gains. Do not
+require fabricated gains to close a gate: record measured shortcomings and
+resolve them through further bounded, reviewed work. No production or spend
+authorization is implied.
+
 ## Local operational certification (required before website integration)
 
 All gates remain unchecked until supported by actual Maker-reviewed evidence.
