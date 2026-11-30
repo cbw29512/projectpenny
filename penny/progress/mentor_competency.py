@@ -60,12 +60,15 @@ def score(phase,records):
             elapsed=row["elapsed_ms"]
             status=row["status"]
             raw=row["output"]
-            if type(elapsed) is not int or not 1<=elapsed<=120000:
+            if type(elapsed) is not int or not 0<=elapsed<=900000:
                 raise ValueError("invalid benchmark duration")
-            if status=="returned" and type(raw) is str and len(raw)<=16000:
+            if status=="returned" and elapsed>=1 and type(raw) is str and len(raw)<=16000:
                 digest=sha256(raw.encode("utf-8")).hexdigest()
                 passed=recovery_candidate(raw,PRIOR)
-            elif status in ("timeout","execution_error") and raw is None:
+            elif status in ("timeout","execution_error") and elapsed>=1 and raw is None:
+                digest=None
+                passed=False
+            elif status=="not_run" and elapsed==0 and raw is None:
                 digest=None
                 passed=False
             else:
