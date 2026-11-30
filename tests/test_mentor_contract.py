@@ -43,6 +43,8 @@ class MentorContractTests(unittest.TestCase):
             self.assertEqual(route(sample,available=True)["status"],"local_recovery_exists")
         for key,value in (("memory_approved",True),("commercial_release_authorized",True),
                           ("observed_failure_codes",["arbitrary instructions"]),
+                          ("observed_failure_codes",["quality_or_originality"]),
+                          ("observed_failure_codes",["phrase_length","phrase_length"]),
                           ("failed_result_sha256","bad"),("failed_task_id",None),
                           ("raw_result","private generated text")):
             sample=copy.deepcopy(source)
