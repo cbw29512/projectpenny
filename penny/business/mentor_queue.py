@@ -4,6 +4,8 @@ from uuid import uuid4
 
 from psycopg.types.json import Jsonb
 from penny.memory.review import _valid_id
+from penny.guardian.policy import authorize
+from penny.guardian.state import Actor, Capability
 from penny.scheduler.storage_db import locked
 from .mentor_queue_state import (CURRENT, ACTIVE, DAILY_LIMIT, permitted,
     valid_key, gate_open, event, sweep, lookup, proposal_locked, receipt)
@@ -19,6 +21,10 @@ def admit(dsn,parent,target,*,reviewer_id,seconds=600,confirmed=False):
             return receipt("denied")
         with locked(dsn) as (conn,control,now):
             sweep(conn,now)
+            prior=conn.execute(CURRENT+" WHERE a.parent_task_id=%s AND a.experiment_id=%s"
+                " AND a.reviewer_id=%s",(parent,target,reviewer_id)).fetchone()
+            if prior:
+                return receipt(prior["phase"],prior["assignment_id"],replayed=True)
             assignment,deadline=proposal_locked(conn,parent,target,reviewer_id,now)
             if not assignment:
                 return receipt("evidence_unavailable")
@@ -41,7 +47,8 @@ def admit(dsn,parent,target,*,reviewer_id,seconds=600,confirmed=False):
                  reviewer_id,request,admitted_at,deadline,policy_version)
                 VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                 (key,parent,target,assignment["failed_task_id"],reviewer_id,
-                 Jsonb(assignment),now,min(now+seconds,deadline),"guardian-v0.22"))
+                 Jsonb(assignment),now,min(now+seconds,deadline),
+                 authorize(Actor.ADMIN,Capability.REQUEST_WORKSHOP).policy_version))
             event(conn,key,1,"queued",now)
             return receipt("queued",key,replayed=False)
     except Exception as exc:
@@ -64,6 +71,9 @@ def reserve(dsn,key,*,reviewer_id,confirmed=False):
                 return receipt(row["phase"],key,replayed=True)
             if not gate_open(conn,control,now):
                 return receipt("blocked",key)
+            if row["deadline"]<=now+5:
+                event(conn,key,2,"canceled",now)
+                return receipt("canceled",key)
             assignment,_=proposal_locked(conn,row["parent_task_id"],
                 row["experiment_id"],reviewer_id,now)
             if assignment!=row["request"]:
