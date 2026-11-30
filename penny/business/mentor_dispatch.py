@@ -60,3 +60,20 @@ def dispatch(dsn,key,exchange_once,*,reviewer_id,confirmed=False):
         # A commit may have happened even if the database response was lost.
         # Do not report unsent work or automatically reserve again.
         return receipt("dispatch_unavailable",key)
+
+
+def dispatch_https(dsn,key,endpoint,*,reviewer_id,confirmed=False,budget=45):
+    """Explicit trusted local entry point; validate profile before consuming work."""
+    try:
+        from .mentor_supervisor import Endpoint, supervised
+        if (not permitted(reviewer_id,confirmed) or not valid_key(key)
+                or type(endpoint) is not Endpoint or type(budget) is not int
+                or not 1<=budget<=120):
+            return receipt("denied")
+        endpoint.validate()
+        return dispatch(dsn,key,lambda assignment,nonce,deadline:
+            supervised(endpoint,assignment,nonce,deadline,budget=budget),
+            reviewer_id=reviewer_id,confirmed=True)
+    except Exception as exc:
+        logger.error("Mentor endpoint rejected (%s)",type(exc).__name__)
+        return receipt("dispatch_unavailable",key)
