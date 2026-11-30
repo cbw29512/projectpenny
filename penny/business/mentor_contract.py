@@ -4,14 +4,11 @@ import logging
 import re
 from hashlib import sha256
 from uuid import UUID
+from penny.brain.sticker_format import valid_schema_errors
 
 logger = logging.getLogger(__name__)
 VERSION = "penny-mentor-v1"
 OBJECTIVE = "propose_testable_schema_recovery_procedure"
-CODES = frozenset(("invalid_response_size","invalid_object","invalid_title",
-    "invalid_sticker_count","invalid_sticker_object","invalid_palette",
-    "lines_must_be_array","one_phrase_required","phrase_must_be_string",
-    "phrase_length","phrase_characters","quality_or_originality","invalid_json"))
 UUID_FIELDS = ("parent_task_id","experiment_id","failed_task_id")
 HASH_FIELDS = ("parent_sha256","failed_result_sha256")
 LESSON_FIELDS = frozenset(("format",*UUID_FIELDS,*HASH_FIELDS,
@@ -29,12 +26,6 @@ def _hash(value):
     return type(value) is str and re.fullmatch(r"[a-f0-9]{64}",value) is not None
 
 
-def _codes(value):
-    return (type(value) is list and 1<=len(value)<=len(CODES)
-        and all(type(v) is str and v in CODES for v in value)
-        and value==sorted(set(value)))
-
-
 def _digest(data):
     return sha256(json.dumps(data,sort_keys=True,ensure_ascii=True,
         separators=(",",":")).encode()).hexdigest()
@@ -46,7 +37,7 @@ def _request_valid(data):
         and all(_uuid(data[k]) for k in UUID_FIELDS)
         and len(set(data[k] for k in UUID_FIELDS))==len(UUID_FIELDS)
         and all(_hash(data[k]) for k in HASH_FIELDS)
-        and _codes(data["observed_failure_codes"]))
+        and valid_schema_errors(data["observed_failure_codes"]))
 
 
 def route(lesson, *, available):
