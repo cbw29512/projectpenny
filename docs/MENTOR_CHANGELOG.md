@@ -418,3 +418,33 @@ authority, production state or permissions. No actual model improvement
 has yet been established. Next implementation priority is evidence-bound
 changed-approach/retest admission and actual recall measurement, followed
 by the scoped deployment and hardware certification gates.
+
+
+## 2026-11-30 — prevent unchanged business retries
+
+- Documentation baseline 6c5f6d8030c9e82cc116831e4901ec26d93fc109 passed
+  [CI 46527405383](https://github.com/cbw29512/projectpenny/actions/runs/46527405383).
+- c7eb7994a610753cc42248f572c0ccf93a33fd9b: deterministic same-family
+  comparison of measured missed hypotheses and a trusted read-only
+  diagnostic of the matching opportunity and actual count/target.
+- 48cc63b56c39fbe823ad5cd635e7ce169b15cc58: enforce the check before new
+  follow-up promotion under the existing scheduler transaction. Preserve
+  exact historical replay, source evidence and quarantined candidate.
+- b6f2310f593e24afd77486bbb165fcd03a3e23a4: avoid coupling business promotion
+  to mentor/sticker modules.
+- 4a41ca436de40917c206f948e01f2e05438f1815: disposable database regressions
+  for unchanged hypothesis with cosmetic title, target and duration changes,
+  wrong reviewer, changed hypothesis and unrelated successful/unmeasured
+  family. Existing changed-hypothesis follow-up regression remains required.
+- 9a1b0698a5ee63251913e9fdd5bb3c8987ecc44a: update central improvement
+  contract with enforced scope and explicit limitations.
+
+Decision: conservative exact normalized hypothesis guard within category,
+metric and registered business family only. No claim of semantic novelty,
+global duplicate detection or causality. Same hypothesis retest on new
+evidence requires a future explicit, independently reviewed exception
+route; different evidence bytes alone are not proof. Refused promotion
+does not automatically discard a candidate. No schema migration, policy
+authority change or production deployment in this slice. New CI pending.
+Next: certify repeat guard; implement explicit evidence-bound retest and
+recall evaluation, then reconcile scoped branch and actual deployment gates.
