@@ -10,6 +10,29 @@ from uuid import UUID
 
 logger = logging.getLogger(__name__)
 
+# Shared wire vocabulary: keep transport, diagnosis and mentor admission aligned.
+SCHEMA_ERRORS = frozenset(("lines_must_be_array","one_phrase_required",
+    "phrase_must_be_string","phrase_length","phrase_characters",
+    "invalid_sticker_count","invalid_sticker_object","invalid_palette",
+    "invalid_object","invalid_json","invalid_title","invalid_response_size"))
+DIAGNOSTIC_CODES = SCHEMA_ERRORS | {"quality_or_originality"}
+
+
+def valid_schema_errors(value):
+    return (type(value) is list and 1<=len(value)<=len(DIAGNOSTIC_CODES)
+            and all(type(e) is str and e in DIAGNOSTIC_CODES for e in value)
+            and value==sorted(set(value)) and bool(SCHEMA_ERRORS.intersection(value)))
+
+
+def _unique(pairs):
+    data = {}
+    for key,value in pairs:
+        if key in data:
+            raise ValueError("duplicate recovery field")
+        data[key] = value
+    return data
+
+
 PROMPT = (
     "Create six original, witty indie software maker stickers. JSON ONLY. "
     'Each sticker MUST use exactly {"lines":["short phrase"],"palette":"ink"}. '
@@ -27,7 +50,7 @@ def recovery_format(request):
     try:
         if type(request) is not str or not request.startswith(PROMPT):
             return None
-        data = json.loads(request[len(PROMPT):])
+        data = json.loads(request[len(PROMPT):],object_pairs_hook=_unique)
         if type(data) is not dict or set(data)!={"parent","sha256","failed_task","failed_sha256","errors"}:
             return None
         if any(type(data[k]) is not str or UUID(data[k]).int==0 or str(UUID(data[k]))!=data[k]
@@ -36,9 +59,7 @@ def recovery_format(request):
         if any(type(data[k]) is not str or not re.fullmatch(r"[a-f0-9]{64}",data[k])
                for k in ("sha256","failed_sha256")):
             return None
-        if (type(data["errors"]) is not list or not 1<=len(data["errors"])<=16
-                or any(type(e) is not str or not re.fullmatch(r"[a-z_]{1,40}",e)
-                       for e in data["errors"])):
+        if data["parent"]==data["failed_task"] or not valid_schema_errors(data["errors"]):
             return None
         # Fresh dictionaries prevent one request mutating the next contract.
         return {
