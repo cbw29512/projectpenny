@@ -16,6 +16,7 @@ from penny.business.sticker_quality_revision import followup_ref, submit_quality
 from penny.business.sticker_quality_retry import submit_quality_retry
 from penny.business.sticker_schema_recovery import submit_schema_recovery, recovery_candidate
 from penny.business.sticker_diagnostics import rejection_codes
+from penny.business.sticker_lesson import report
 from penny.business.sticker_workshop import render_private
 from penny.runtime.inference import inference_tick
 
@@ -77,6 +78,13 @@ class SchemaRecoveryTests(DatabaseFixture):
         brain.generate.return_value = MALFORMED
         self.assertEqual(inference_tick(self.dsn,brain),"completed")
         self.assertIsNone(render_private(self.dsn,retry.task_id,confirmed=True))
+        lesson = report(self.dsn,parent,target,reviewer_id=reviewer)
+        self.assertEqual(lesson["observed_failure_codes"],
+            ["lines_must_be_array","phrase_characters","phrase_length"])
+        self.assertEqual(lesson["recovery"]["status"],"not_requested")
+        self.assertFalse(lesson["memory_approved"])
+        self.assertNotIn("Debugging",json.dumps(lesson))
+        self.assertIsNone(report(self.dsn,parent,target,reviewer_id=uuid4()))
         # Existing rolling cap is three across all experiments, including parent.
         self.assertEqual(submit_schema_recovery(self.dsn,parent,target,
             failed_task=retry.task_id,**args).status,"workshop_quota")
@@ -90,11 +98,21 @@ class SchemaRecoveryTests(DatabaseFixture):
         self.assertEqual(recovery.status,"accept")
         self.assertTrue(submit_schema_recovery(self.dsn,parent,target,
             failed_task=retry.task_id,**args).replayed)
+        self.assertEqual(report(self.dsn,parent,target,
+            reviewer_id=reviewer)["recovery"]["status"],"queued")
         brain.generate.return_value = VALID
         self.assertEqual(inference_tick(self.dsn,brain),"completed")
+        self.assertEqual(report(self.dsn,parent,target,
+            reviewer_id=reviewer)["recovery"]["status"],"validation_passed")
         data = render_private(self.dsn,recovery.task_id,confirmed=True)
         self.assertIsNotNone(data)
         self.assertFalse(data["commercial_release_authorized"])
+        lesson = report(self.dsn,parent,target,reviewer_id=reviewer)
+        self.assertEqual(lesson["recovery"]["status"],"private_artwork_staged")
+        self.assertEqual(lesson["recovery"]["artifact_sha256"],data["content_sha256"])
+        self.assertFalse(lesson["memory_approved"])
+        self.assertFalse(lesson["commercial_release_authorized"])
+        self.assertEqual(lesson,report(self.dsn,parent,target,reviewer_id=reviewer))
         self.assertIsNone(render_private(self.dsn,retry.task_id,confirmed=True))
         with psycopg.connect(self.dsn) as conn:
             self.assertEqual(conn.execute("SELECT count(*) FROM workshop_task WHERE opportunity_id=%s",
