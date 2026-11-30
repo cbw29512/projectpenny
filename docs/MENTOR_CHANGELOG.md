@@ -397,3 +397,24 @@ approval. New CI pending; fixtures are not real model learning. Separate
 sticker branch migrations must be renumbered after 102. Next: capture exact
 live model identity/configuration and measure actual recall effectiveness
 with fresh independent cases; reconcile branch/deployment blockers.
+
+
+## 2026-11-30 — Maker reaffirmation: learning is the central premise
+
+- Failure-learning baseline 095fe56bf359c61027fc8fc3aeae7416322fe7aa:
+  [CI 46525961081](https://github.com/cbw29512/projectpenny/actions/runs/46525961081)
+  passed 769 backend tests and website CI, including failure candidate
+  approval, relevant scoped recall, revocation and wrong-kind refusal.
+- 71f26c9f0130c4243e279e7c6a1f6479454b6629: Maker-reaffirmed central
+  continuous-improvement premise in CONTINUOUS_IMPROVEMENT.md.
+- 9507e0a56e0629144077383d608d9cf06ba942ba: explicit actual learning,
+  failure retention, justified retest, independent recall and upgrade
+  continuity acceptance gates in MVP.md.
+- 9c91bfd8f3fb2b7f07f8458f9938e67c45b5be0f: master launch record reflects
+  central premise and certified learning baseline.
+
+These documentation changes do not change the pinned identity, runtime
+authority, production state or permissions. No actual model improvement
+has yet been established. Next implementation priority is evidence-bound
+changed-approach/retest admission and actual recall measurement, followed
+by the scoped deployment and hardware certification gates.
