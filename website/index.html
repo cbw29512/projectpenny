@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="/assets/workshop.css">
   <script type="module" src="/assets/workshop.mjs"></script>
   <script type="module" src="/assets/community-render.mjs"></script>
+  <script type="module" src="/assets/home-activity.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to Penny</a>
@@ -148,6 +149,13 @@
       <p class="eyebrow">PENNY'S WORKDAY</p>
       <h2 id="board-title">Command Center</h2>
       <p>Follow Penny's work, suggest ideas and see what actually gets accomplished.</p>
+      <div id="public-work-observation" data-live="false">
+        <h3>Work activity</h3>
+        <p id="public-work-label" role="status" aria-live="polite">No recent activity observation connected.</p>
+        <p id="public-work-stamp" class="small"></p>
+        <button id="public-work-refresh" type="button" disabled>Check activity</button>
+        <p class="small">Last verified observation, not a continuous stream. Checking status does not start AI work.</p>
+      </div>
       <p id="board-status" class="small" role="status">No reviewed work board available. Live task data is not connected.</p>
       <ol class="board-grid" aria-label="Work board lanes">
         <li class="board-lane" data-board-lane="inbox"><h3>Community Inbox</h3><p class="small">Ideas awaiting screening</p><p class="board-empty">No reviewed data available</p></li>
