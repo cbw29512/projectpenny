@@ -50,8 +50,8 @@ def request(dsn,key,basis,*,reviewer_id,confirmed=False):
             if admission.replayed:
                 raise RuntimeError("unlinked mentor learning task")
             digest=sha256(canonical({"kind":kind,"facts":facts})).hexdigest()
-            conn.execute("INSERT INTO mentor_learning_request VALUES (%s,%s,%s,%s,%s,%s,%s)",
-                (key,basis,admission.task_id,digest,reviewer_id,now,
+            conn.execute("INSERT INTO mentor_learning_request VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+                (key,basis,kind,admission.task_id,digest,reviewer_id,now,
                  authorize(Actor.ADMIN,Capability.APPROVE_BUSINESS_MEMORY).policy_version))
             return receipt("queued",key,task_id=str(admission.task_id),replayed=False,
                            memory_approved=False)
