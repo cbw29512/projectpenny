@@ -17,18 +17,22 @@ CREATE TABLE assignment (
  request_sha256 TEXT NOT NULL CHECK(length(request_sha256)=64),
  deadline INTEGER NOT NULL,
  reserved_at INTEGER NOT NULL,
- phase TEXT NOT NULL CHECK(phase IN ('reserved','completed','uncertain')),
+ phase TEXT NOT NULL CHECK(phase IN ('reserved','completed','uncertain','closed')),
  reply BLOB,
+ closure_sha256 TEXT CHECK(closure_sha256 IS NULL OR length(closure_sha256)=64),
  CHECK((phase='completed' AND reply IS NOT NULL AND length(reply)<=8192)
-       OR (phase<>'completed' AND reply IS NULL))
+       OR (phase<>'completed' AND reply IS NULL)),
+ CHECK((phase='closed' AND closure_sha256 IS NOT NULL)
+       OR (phase<>'closed' AND closure_sha256 IS NULL))
 );
 CREATE UNIQUE INDEX one_active ON assignment((1))
  WHERE phase IN ('reserved','uncertain');
 CREATE TRIGGER identity_immutable BEFORE UPDATE ON assignment
  WHEN NEW.assignment_id<>OLD.assignment_id OR NEW.nonce<>OLD.nonce
  OR NEW.request_sha256<>OLD.request_sha256 OR NEW.deadline<>OLD.deadline
- OR NEW.reserved_at<>OLD.reserved_at OR OLD.phase<>'reserved'
- OR NEW.phase NOT IN ('completed','uncertain')
+ OR NEW.reserved_at<>OLD.reserved_at
+ OR NOT ((OLD.phase='reserved' AND NEW.phase IN ('completed','uncertain'))
+      OR (OLD.phase='uncertain' AND NEW.phase='closed'))
  BEGIN SELECT RAISE(ABORT,'invalid receiver transition'); END;
 CREATE TRIGGER no_delete BEFORE DELETE ON assignment
  BEGIN SELECT RAISE(ABORT,'receiver history retained'); END;
