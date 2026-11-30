@@ -191,3 +191,38 @@ Next: certify this slice; establish separate scoped runtime authority and
 safe protected configuration before live dispatch. In parallel, build the
 evidence-bound independent mentor lesson review and competency fixture,
 without claiming approved memory or learning before verification.
+
+
+## 2026-11-30 — independent mentor lesson trial
+
+- Dispatcher baseline 3518a1a3f78a78f2c6719e4623b4ad59f36d6e38:
+  [CI 46512706134](https://github.com/cbw29512/projectpenny/actions/runs/46512706134)
+  passed all 755 backend tests and the website job. The integrated fixture
+  used actual database and signed receiver contracts with synthetic advice.
+- 8d46b1ab4579d812e45726d8f6399a80fd9e709b: contiguous migration 098 adds
+  append-only trial registration and observation, exact advice/review hashes
+  and recovery task identity. No automatic recall or runtime grants.
+- b78d794b7ae8e212aeacc8d4616b5b8f5e646b9c: trusted local preview and
+  independent Maker review of exact quarantined advice, mapping it only to
+  the existing fixed single-phrase schema procedure. Register before local
+  recovery is requested; collect actual existing validator outcome and its
+  result digest after recovery. Preserve failure as well as success. No
+  generated code execution or arbitrary prompt modification.
+- d9f9aad670d3dcc886c3d81a8867dd409f765cb5: database integration tests for
+  exact review, conflicting evidence, denial, successful and failed recovery,
+  immutability, no retrospective registration and no memory approval.
+  New CI pending. All fixture outputs are synthetic.
+
+This is a prospective observation, not proof that the mentor caused a
+performance gain. The schema_passed field represents the existing composite
+recovery validator (structure and minimum quality), not trademark clearance,
+commercial review, or standalone schema conformance. The procedure already
+exists in the code; no new learning is claimed merely because the mentor
+suggests it. The reviewer's evidence hash establishes byte integrity, not
+truth or independent reviewer identity. No approved business memory is
+created. Next: preregistered held-out comparative benchmark and independent
+review of measured results before integrating the existing revocable memory
+approval/recall boundary. Preserve production quotas; test fixture aging is
+not a live workaround. Separate scoped sticker branch must be renumbered
+after 098 (currently 099–101 if no further migrations intervene) before
+integration. No production database, service, agent, or commercial changes.
