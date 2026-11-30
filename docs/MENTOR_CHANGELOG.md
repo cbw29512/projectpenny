@@ -66,3 +66,43 @@ then restricted Hermes/OpenClaw adapter after actual version verification,
 scoped dispatch integration, independent lesson review and measured competency.
 Current transport is a synchronous short-task candidate, not the eventual
 long-running research job API. No production changes made.
+
+
+## 2026-11-30 — durable Big Brother receiver
+
+- Communication baseline 1421993d4e839ed160d2fc496d7dfaee39c7a003:
+  CI 46508840601 website passed, backend run superseded/cancelled by new commits;
+  combined transport/receiver certification still required.
+- c532394e24fbed3c970e621be4b3ac4ad26c8469: separate standard-library SQLite
+  receiver storage. Explicit initialization only, absolute owner-only 0700
+  directory and 0600 database, no recreation of missing state, FULL synchronous
+  transaction, one active reservation enforced by unique partial index,
+  immutable request identity, retained history, 4096-record capacity.
+- 5c33a24768848bda0fce80d58650cec6c1c50060: authenticate before reservation,
+  bind assignment ID, nonce and canonical request digest; only the first
+  committed reservation emits executable work to the trusted adapter.
+  Identical completed requests return the stored signed reply while valid;
+  conflicting nonces/digests fail closed. No agent invocation included.
+- a91f335f0753f7154c6181de91712cc0a7c0510c: regression tests for persistent
+  response, concurrent claims, duplicate refusal, missing/unsafe storage
+  and expiration uncertainty.
+- b7b8bc97e5d3a3d6bf56752f382640aedd21d378 and
+  4104ba41637fc89a364e0fef52beaeded6771c1c: retain a terminal closure with
+  evidence digest after independently confirmed end of uncertain execution.
+  Exact closure replay is idempotent, conflicts denied, old work cannot
+  reopen. e7583bc35a23e18fb871f1110e7ba476a6bf7345 adds closure tests.
+
+The SQLite store is a candidate for the MacBook, not a deployed service.
+Reopening connections in tests is a persistence rehearsal, not a demonstrated
+Mac reboot. Its capacity limit is provisional; no silent eviction. Dedicated
+OS account, protected ancestor directories, safe backup/restore without
+rolling back replay history, clock synchronization, authenticated HTTPS
+listener and externally supervised execution remain required. An expired
+reservation retains its active slot until explicit local reconciliation;
+the NucBox must separately reconcile its own uncertain assignment. No
+distributed exactly-once guarantee, automatic resend, remote shell or
+commercial permissions. No real Hermes/OpenClaw invocation yet. CI pending.
+
+Next: certify the combined changes, build a bounded HTTPS receiver handler,
+then a restricted synthetic executor and actual TLS rehearsal. Verify agent
+API/version on delivered hardware before connecting a real agent.
