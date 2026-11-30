@@ -54,7 +54,8 @@ def render_private(dsn,task_id,*,confirmed=False):
         if not _valid_id(task_id):
             raise ValueError("invalid sticker task")
         with locked(dsn) as (conn,_,now):
-            row=conn.execute("""SELECT c.result_sha256,o.result,a.content,a.content_sha256
+            row=conn.execute("""SELECT c.result_sha256,o.result,a.content,a.content_sha256,
+                t.idempotency_key,t.payload
                 FROM workshop_sticker_candidate c
                 JOIN work_task t ON t.id=c.task_id
                 JOIN workshop_task w ON w.task_id=t.id
@@ -67,6 +68,12 @@ def render_private(dsn,task_id,*,confirmed=False):
                 return None
             content=render_sticker_sheet(row["result"])
             if content is None:
+                return None
+            # The new route has stronger acceptance criteria than legacy designs.
+            # Import locally to keep admission/rendering modules independent.
+            from .sticker_quality_revision import ROUTE, verify_quality_locked
+            if ROUTE in row["idempotency_key"] and not verify_quality_locked(
+                    conn,task_id,row["idempotency_key"],row["payload"],row["result"],now):
                 return None
             digest=sha256(content.encode()).hexdigest()
             replayed=row["content"] is not None
