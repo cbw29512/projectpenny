@@ -10,7 +10,7 @@ from test_mentor_contract import lesson
 from penny.business.mentor_contract import route
 from penny.business.mentor_wire import seal_request, open_request, open_response
 from penny.business.mentor_receiver_store import initialize, DB_NAME, transaction
-from penny.business.mentor_receiver import receive, finish, recover_expired
+from penny.business.mentor_receiver import receive, finish, recover_expired, close_uncertain
 
 KEY=b"k"*32
 NOW=1800000000
@@ -102,3 +102,22 @@ class MentorReceiverTests(unittest.TestCase):
         self.assertFalse(path.exists())
         self.assertEqual(receive(self.directory,b"x"*32,self.packet,now=NOW),
                          {"status":"rejected"})
+
+
+    def test_evidence_closure_never_reopens_assignment(self):
+        self.assertEqual(self.receive()["status"],"accepted")
+        assignment=self.assignment["assignment_id"]
+        args=(self.directory,assignment,self.nonce,b"synthetic stopped execution")
+        self.assertEqual(close_uncertain(*args),{"status":"denied"})
+        self.assertEqual(close_uncertain(*args,confirmed=True),{"status":"reserved"})
+        self.assertEqual(recover_expired(self.directory,now=self.deadline),1)
+        self.assertEqual(close_uncertain(*args,confirmed=True),{"status":"closed"})
+        self.assertEqual(close_uncertain(*args,confirmed=True),{"status":"closed"})
+        self.assertEqual(close_uncertain(*args[:3],b"different",confirmed=True),
+                         {"status":"conflict"})
+        # Simulated earlier clock: even a still-valid replay cannot reopen the row.
+        self.assertEqual(self.receive(),{"status":"closed"})
+        self.assertEqual(self.finish(),{"status":"closed"})
+        other=route(lesson(),available=True)["assignment"]
+        packet=seal_request(KEY,other,str(uuid4()),self.deadline+120,now=self.deadline)
+        self.assertEqual(self.receive(packet,now=self.deadline)["status"],"accepted")
