@@ -226,3 +226,50 @@ approval/recall boundary. Preserve production quotas; test fixture aging is
 not a live workaround. Separate scoped sticker branch must be renumbered
 after 098 (currently 099–101 if no further migrations intervene) before
 integration. No production database, service, agent, or commercial changes.
+
+
+## 2026-11-30 — comparative competency evidence foundation
+
+- Independent lesson trial baseline 20df7cb10d5192f5f81f39b1272a87e65f2872fb:
+  [CI 46514985499](https://github.com/cbw29512/projectpenny/actions/runs/46514985499)
+  passed all 758 backend tests and website CI, including successful and failed
+  recovery observations and refusal of retrospective registration.
+- 5f1e774e6d9d1b1fc903eeb8c9ce2b90b01772a4 and
+  2fc064090143071d33533fda2efdad86d32a5570: versioned sticker competency
+  fixture, three practice topics and three separate retention topics. Baseline
+  covers all six, assisted covers practice, retention covers the separate
+  block. Identical per-topic instructions with a fixed self-check reminder
+  added for treatment; existing composite validator scores exact outputs.
+  Record returned output hashes, elapsed milliseconds and execution failure
+  categories. No free-form generated procedure is executed.
+- 3c79a6563d85b431b91c79e4f58ebe959a020aef: contiguous migration 099 adds
+  immutable benchmark registration and phase evidence, tied to reviewed trial.
+- 689e5feb41f54af1991ced5bb3e8e50c9777ace6: trusted local benchmark intake
+  requires reviewed configuration and manifest hashes, ordered complete
+  phases, exact replay and matching suite/configuration; compares practice
+  and retention separately. Outputs scored by existing validator, not model
+  self-reported pass counts. No model call or automatic approval.
+- 252a8e96ce9ddc70001936fbf7ae5bdfc4427a7f: tests for comparable prompt
+  requirements, separate topic blocks, failure counts, incomplete evidence,
+  configuration mismatch, ordered intake and immutable history. CI pending.
+
+Interpretation: this is a small, public-in-repository synthetic fixture,
+not a secret held-out dataset, a live mentor intervention or a general
+intelligence benchmark. Retention topics are distinct from practice topics
+but were also presented in baseline; use fresh isolated model contexts.
+The treatment is a fixed existing procedure reminder, not dynamically
+generated mentor text or proof of memory recall. Fixture does not score
+topic relevance or comprehensive commercial originality. Evidence intake
+does not prove that external execution occurred as stated; configuration and
+manifest hashes must be independently checked against retained raw logs.
+Registration fixes the intended conditions before recording phases, not
+proof that the model has not seen prior outputs. No hardware performance or
+learning gain has been measured.
+
+Next: certify this slice; implement a controlled local runner with exact
+model digest/configuration, monotonic timing, fresh sessions, output capture,
+matched seeds and independent evidence review; expand private randomized
+holdout cases and topic-level rubric; then integrate revocable memory recall
+and measure actual post-lesson performance. Do not bypass scheduler gates
+or quotas. Separate scoped sticker migrations must be renumbered after 099.
+No production services, model invocations or memory approvals performed.
