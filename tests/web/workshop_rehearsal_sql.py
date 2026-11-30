@@ -11,6 +11,9 @@ from psycopg import sql
 from psycopg.rows import dict_row
 
 OPERATIONS={
+    "community_submit":("member","SELECT * FROM community_mailbox_submit(%s,%s,%s)",3),
+    "community_claim":("bridge","SELECT * FROM community_mailbox_claim()",0),
+    "community_ack":("bridge","SELECT community_mailbox_ack(%s,%s) AS ok",2),
     "member_limit":("member","SELECT mailbox_allow_member(%s,%s) AS ok",2),
     "bridge_limit":("bridge","SELECT mailbox_allow_bridge(%s) AS ok",1),
     "submit":("member","SELECT * FROM mailbox_submit(%s,%s,%s)",3),
