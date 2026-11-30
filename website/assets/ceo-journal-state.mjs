@@ -13,7 +13,7 @@ const exact=(v,keys)=>v!==null&&typeof v==="object"&&!Array.isArray(v)&&
 const validTime=t=>Number.isSafeInteger(t)&&t>0&&t<=253402300799;
 export function parseCEOJournal(text,now){
   try{
-    if(typeof text!=="string"||text.length>4096||!validTime(now))return empty("unavailable");
+    if(typeof text!=="string"||text.length>16384||!validTime(now))return empty("unavailable");
     const v=JSON.parse(text);
     if(!exact(v,["schema","status","generated_at","expires_at","events"])||
        !["penny-ceo-journal-v1","penny-ceo-journal-v2"].includes(v.schema)||v.status!=="reviewed"||
