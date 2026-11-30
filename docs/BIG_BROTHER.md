@@ -46,3 +46,40 @@ weight changes or claims of actual improvement without comparative measurements.
 This contract does not authorize a new production service or remote tool access.
 Research/publishing/coloring-book pipelines are later capabilities, not verified
 revenue opportunities. Start with the real schema failure, not a second scheduler.
+
+
+## Durable assignment candidate (migration 100)
+
+The first persisted route is still the exact sticker schema failure. Trusted
+local Maker-confirmed admission reconstructs the private report under the
+existing scheduler lock, checks active experiment, pause/rest/inference gates,
+and stores one immutable assignment per failed task. Provisional limits: one
+globally active remote assignment, three admissions per rolling day, requested
+deadline 60–3600 seconds capped at the experiment deadline. These are engineering
+defaults for review, not standing permission or evidence of throughput.
+
+State transitions: queued -> reserved -> completed (quarantined advice), or
+queued -> canceled, or reserved -> uncertain -> canceled. A reservation
+commits a fresh nonce before returning the dispatch envelope exactly once.
+Repeated reserve never emits the nonce/payload. On later operator operations
+an expired queued job is canceled and an expired reservation becomes uncertain;
+uncertain work blocks new remote admissions until the Maker confirms inspected
+evidence that execution ended. Late receipts are not automatically accepted.
+The retained SHA-256 binds evidence bytes, not their truth. No retry of the
+same failed task, automatic permit renewal, or self-approved memory.
+
+Current functions are trusted local operator candidates only, not a remote
+endpoint or authenticated receipt mechanism. Existing local inference may
+continue independently; pause/rest prevents new reservations but cannot stop
+a remote job already executing. A future restricted transport must recheck
+dispatch authority, implement authenticated remote correlation and enforce
+remote tool/deadline limits. Separate scoped database privileges, actual
+restart and concurrency tests, durable receipt recovery, and independent
+lesson review are required before deployment. No autonomous worker is installed.
+Migration 100 intentionally avoids the separately developed 097–099 sticker
+cycle branch. Reconcile both branches and deployment grants before installation.
+
+Regression cases: exact replay, foreign reviewer, paused dispatch, wrong nonce,
+conflicting response, immutable event history, timeout/uncertainty and reviewed
+closure. Synthetic receipts do not establish actual MacBook communication.
+CI pending on this new slice.
