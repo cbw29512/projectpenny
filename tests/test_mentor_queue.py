@@ -1,5 +1,7 @@
 """Database-backed mentor lifecycle; all responses and deadlines are synthetic."""
 import time
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 import unittest
 from hashlib import sha256
 from uuid import UUID, uuid4
@@ -126,3 +128,23 @@ class MentorQueueTests(DatabaseFixture):
                          "receipt_conflict")
         self.assertEqual(admit(self.dsn,parent,target,**args)["status"],"canceled")
         self.assertNotIn("assignment",reserve(self.dsn,key,**args))
+
+    def test_concurrent_reservations_emit_one_dispatch(self):
+        _,_,key,args=self.admitted()
+        start=Barrier(2)
+        def attempt():
+            start.wait(timeout=5)
+            return reserve(self.dsn,key,**args)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(lambda _: attempt(),range(2)))
+        self.assertEqual([r["status"] for r in results],["reserved","reserved"])
+        self.assertEqual(sum("assignment" in r for r in results),1)
+        self.assertEqual(sum("nonce" in r for r in results),1)
+
+    def test_expired_unsent_assignment_never_dispatches(self):
+        _,_,key,args=self.admitted()
+        with locked(self.dsn) as (conn,_,now):
+            sweep(conn,now+3601)
+        result=reserve(self.dsn,key,**args)
+        self.assertEqual(result["status"],"canceled")
+        self.assertNotIn("assignment",result)
