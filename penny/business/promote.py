@@ -13,6 +13,7 @@ from .draft_parse import parse_draft
 from .draft_state import DRAFT_PREFIX
 from .state import MAX_REVIEW
 from .store import PROMOTED_PREFIX,stage_locked
+from .followup_repeat import missed_hypothesis_locked
 
 logger=logging.getLogger(__name__)
 FIELDS=("category","title","hypothesis","metric","target","duration_seconds",
@@ -60,7 +61,13 @@ def promote(dsn,task_id,*,expected_result_sha256,evidence_ref,evidence,
                                   (task_id,)).fetchone()
             if conn.execute("SELECT 1 FROM business_draft_disposition WHERE task_id=%s",(task_id,)).fetchone():
                 return None
+            family=conn.execute("SELECT root_id FROM business_followup_source WHERE task_id=%s",
+                                (task_id,)).fetchone()
             if previous is None:
+                # Rewording a title or lowering a target cannot erase a measured miss.
+                if family and missed_hypothesis_locked(conn,family["root_id"],draft):
+                    logger.info("Follow-up promotion refused: unchanged measured failed hypothesis")
+                    return None
                 # No new promotion of stale or future-dated inference results.
                 if not 0<=now-row["finished_at"]<MAX_REVIEW:
                     return None
@@ -79,8 +86,6 @@ def promote(dsn,task_id,*,expected_result_sha256,evidence_ref,evidence,
                 return receipt
             # A reviewed follow-up belongs to the exact business selected at
             # admission, never a model-supplied title or guessed family.
-            family=conn.execute("SELECT root_id FROM business_followup_source WHERE task_id=%s",
-                                (task_id,)).fetchone()
             if family:
                 root=family["root_id"]
                 if root==receipt.entry_id or conn.execute(
