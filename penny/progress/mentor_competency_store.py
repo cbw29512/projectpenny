@@ -95,7 +95,12 @@ def report(dsn,key,*,reviewer_id):
             phases={r["phase"]:r["metrics"] for r in rows}
             if set(phases)!=set(PHASES):
                 return {"status":"incomplete","recorded_phases":[p for p in PHASES if p in phases]}
+            scheduled=conn.execute("SELECT count(*) AS n FROM mentor_competency_task WHERE assignment_id=%s",
+                                   (key,)).fetchone()["n"]
             return {"status":"scored","assignment_id":key,"suite_sha256":plan["suite_sha256"],
+                "evidence_source":"scheduler_outcomes" if scheduled==12 else "reviewed_import",
+                "timing_resolution_ms":1000 if scheduled==12 else None,
+                "model_configuration_independently_verified":False,
                 "configuration_sha256":plan["configuration_sha256"],
                 "manifest_sha256":plan["manifest_sha256"],
                 "phase_evidence":{r["phase"]:r["evidence_sha256"] for r in rows},
