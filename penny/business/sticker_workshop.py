@@ -45,7 +45,7 @@ def submit_stickers(dsn,opportunity_id,*,key,reviewer_id,confirmed=False):
         raise
 
 
-def render_private(dsn,task_id,*,confirmed=False):
+def render_private(dsn,task_id,*,confirmed=False,permit=None):
     """Render the exact quarantined outcome; not quality or release approval."""
     try:
         if confirmed is not True or not authorize(
@@ -53,9 +53,9 @@ def render_private(dsn,task_id,*,confirmed=False):
             return None
         if not _valid_id(task_id):
             raise ValueError("invalid sticker task")
-        with locked(dsn) as (conn,_,now):
+        with locked(dsn) as (conn,control,now):
             row=conn.execute("""SELECT c.result_sha256,o.result,a.content,a.content_sha256,
-                t.idempotency_key,t.payload
+                t.idempotency_key,t.payload,w.opportunity_id,w.requested_by
                 FROM workshop_sticker_candidate c
                 JOIN work_task t ON t.id=c.task_id
                 JOIN workshop_task w ON w.task_id=t.id
@@ -66,6 +66,22 @@ def render_private(dsn,task_id,*,confirmed=False):
                     'workshop:'||w.opportunity_id||':sticker:')""",(task_id,)).fetchone()
             if row is None or sha256(row["result"].encode()).hexdigest()!=row["result_sha256"]:
                 return None
+            if permit is not None:
+                from .sticker_cycle_authority import active_locked
+                from .ceo_plan import ready
+                from .sticker_quality_revision import ROUTE
+                from .sticker_quality_retry import SUFFIX
+                if not active_locked(conn,control,now,permit) or not ready(conn,control,now):
+                    return None
+                base = "workshop:" + str(permit.target) + ROUTE + str(permit.parent)
+                if (row["opportunity_id"] != permit.target
+                        or row["requested_by"] != permit.reviewer
+                        or row["idempotency_key"] not in (base,base+SUFFIX)):
+                    return None
+                experiment = conn.execute(LATEST+" WHERE o.id=%s",
+                                          (permit.target,)).fetchone()
+                if not experiment or experiment["action"]!="started" or experiment["deadline"]<=now:
+                    return None
             content=render_sticker_sheet(row["result"])
             if content is None:
                 return None
