@@ -18,7 +18,13 @@ function boot(){
       const item=document.createElement("li"),date=document.createElement("time"),
         label=document.createElement("p");
       date.dateTime=event.date;date.textContent=event.date;
-      label.textContent=event.label;item.append(date,label);list.append(item);
+      label.textContent=event.label;item.append(date,label);
+      if(event.summary!==null){
+        const explanation=document.createElement("p");
+        explanation.textContent="Reviewed explanation: "+event.summary;
+        item.append(explanation);
+      }
+      list.append(item);
     }
     timer=setTimeout(render,Math.max(1,state.expiresAt*1000-Date.now()));
   }
