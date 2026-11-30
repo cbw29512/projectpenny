@@ -104,3 +104,31 @@ rasterization, or an integrated model generation route yet. Next: bind v2
 specs to a fenced generation task and immutable versioned artifact review;
 verify real rendered appearance, approved branding and PNG portability before
 any community preview. Never reinterpret or migrate existing v1 bytes.
+
+## Physical merchandise: Maker-approved direction
+
+Penny's existing website is the business headquarters. Printify Pop-Up is the
+initial proposed hosted checkout and physical fulfillment channel, not a
+replacement for the site. Keep digital products separate. No Shopify monthly
+subscription or additional spending is approved. Maker creates the account,
+completes identity/payout setup and grants a read-only token first.
+
+Verified API reference (2026-11-29): https://developers.printify.com/ .
+The shop list and blueprint list endpoints are read-only; there is no shop
+creation operation documented in the shops resource. Initial scopes:
+shops.read and catalog.read. The adapter in penny/business/printify_discovery.py
+projects only shop ID/title/channel and sticker blueprint ID/title, uses fixed
+HTTPS GET routes, rejects redirects and bounds response bytes. No orders,
+customer information, artwork uploads, mutations, or credential storage yet.
+Pop-Up-specific API publication behavior is unverified and must not be assumed
+from the general products API. Prove it with one reviewed product and a
+verified checkout link before enabling autonomous listing publication.
+
+Proposed external offer mapping: immutable reviewed artwork digest, provider,
+shop ID, product ID, variant IDs, currency, observed production/shipping costs,
+retail price, verified product URL, observation timestamp and publication state.
+Use integer minor currency units, separate quoted estimates from reconciled
+receipts, and never count votes as revenue. No live offer until the exact
+print asset and actual provider pricing/checkout are verified. Penny may
+propose merchandising edits within approved limits; external writes need
+scoped credentials, idempotent reconciliation, revocable policy and tests.
