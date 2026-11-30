@@ -155,3 +155,16 @@ All control and review remain private on NucBox. Cloud migration 009 retires
 legacy callable administration routines. Local emergency stop prevents new
 local work; cloud admission lease/expiry is a separate future safeguard.
 See WEB_ADMIN.md for the authoritative boundary.
+
+## Main website work observation candidate
+
+The Command Center now includes a separate, default-off Work activity panel
+using the existing manual observation reader. It shows the last verified
+sample and its UTC timestamp, not a continuous stream or a claim about chat
+availability. The UI timer only updates expiry and refresh eligibility; it
+never performs network requests. Navigation closes the reader, aborts pending
+requests and removes handlers; returning creates a new page-local reader.
+The approved HTTPS origin and explicit HTML flag are required, and the public
+CSP remains connect-src 'none'. No hosted endpoint or publisher is activated.
+Activation requires the existing local certification, provider budget/admission,
+scoped credentials and deployment approval. CI pending for this integration.
