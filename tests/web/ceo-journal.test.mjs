@@ -15,3 +15,14 @@ test("public journal refuses private candidates, raw reasons and stale events",(
   }
   assert.equal(parse({...sample,events:Array(21).fill(sample.events[0])}).status,"unavailable");
 });
+
+test("v2 exposes only reviewed summary or text-free correction",()=>{
+  const v={...sample,schema:"penny-ceo-journal-v2",
+    events:[{kind:"ceo_held",day_epoch:1799971200,summary:"I chose to wait."}]};
+  assert.equal(parse(v).events[0].summary,"I chose to wait.");
+  assert.equal(parse({...v,events:[{...v.events[0],reason:"private"}]}).status,"unavailable");
+  const corrected={kind:"corrected",day_epoch:1799971200,summary:null};
+  assert.equal(parse({...v,events:[corrected]}).events[0].summary,null);
+  assert.equal(parse({...v,events:[{...corrected,summary:"withdrawn text"}]}).status,"unavailable");
+  assert.equal(parse({...v,events:Array(20).fill({...v.events[0],summary:'"'.repeat(300)})}).events.length,20);
+});
