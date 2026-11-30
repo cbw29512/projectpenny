@@ -1,7 +1,6 @@
 """Shared state and append-only event operations for trusted mentor operators."""
 import logging
 import re
-from uuid import UUID
 
 from psycopg.types.json import Jsonb
 from penny.guardian.policy import authorize
