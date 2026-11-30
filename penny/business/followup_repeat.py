@@ -1,8 +1,8 @@
 """Conservative repeat detection for reviewed business-family follow-ups."""
 import logging
+import re
 
 from penny.scheduler.storage_db import locked
-from penny.business.mentor_queue_state import valid_key
 from penny.memory.review import _valid_id
 from penny.guardian.policy import authorize
 from penny.guardian.state import Actor,Capability
@@ -38,7 +38,8 @@ def inspect(dsn,task_id,*,reviewer_id,expected_result_sha256):
     """Private advisory reason for refusal; no promotion or approval."""
     try:
         if (not _valid_id(task_id) or not _valid_id(reviewer_id)
-                or not valid_key(expected_result_sha256)
+                or type(expected_result_sha256) is not str
+                or not re.fullmatch(r"[a-f0-9]{64}",expected_result_sha256)
                 or not authorize(Actor.ADMIN,Capability.REVIEW_BUSINESS_EXPERIMENT).allowed):
             return None
         with locked(dsn) as (conn,_,now):
