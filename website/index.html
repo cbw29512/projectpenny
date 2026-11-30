@@ -31,6 +31,7 @@
   <script type="module" src="/assets/workshop.mjs"></script>
   <script type="module" src="/assets/community-render.mjs"></script>
   <script type="module" src="/assets/home-activity.mjs"></script>
+  <script type="module" src="/assets/ceo-journal.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to Penny</a>
@@ -168,6 +169,12 @@
         <li class="board-lane" data-board-lane="completed"><h3>Completed</h3><p class="small">Evidence-backed accomplishments</p><p class="board-empty">No reviewed data available</p></li>
         <li class="board-lane" data-board-lane="closed"><h3>Rejected / Deferred</h3><p class="small">Reviewed decisions and blockers</p><p class="board-empty">No reviewed data available</p></li>
       </ol>
+      <section aria-labelledby="ceo-journal-title">
+        <h3 id="ceo-journal-title">Inside Penny’s decisions</h3>
+        <p>Follow reviewed executive decisions, assignments and outcomes. Confidential details stay private.</p>
+        <p id="ceo-journal-status" role="status">No reviewed executive journal connected.</p>
+        <ol id="ceo-journal-events" class="timeline-events"></ol>
+      </section>
       <div class="board-standup">
         <h3>Daily standup</h3>
         <p class="small">Yesterday, today's objectives, blockers and financial impact will appear after review. No report available yet.</p>
@@ -312,5 +319,6 @@
   <script type="application/json" id="bit-activity-snapshot">{"schema":"penny-bit-activity-v1","status":"unavailable"}</script>
   <script type="application/json" id="rest-snapshot">{"schema":"penny-rest-v1","status":"unavailable"}</script>
   <script type="application/json" id="activity-snapshot">{"schema":"penny-activity-v1","status":"unavailable"}</script>
+  <script type="application/json" id="ceo-journal-snapshot">{"schema":"penny-ceo-journal-v1","status":"unavailable"}</script>
 </body>
 </html>
