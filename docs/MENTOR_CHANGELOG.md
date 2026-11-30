@@ -106,3 +106,43 @@ commercial permissions. No real Hermes/OpenClaw invocation yet. CI pending.
 Next: certify the combined changes, build a bounded HTTPS receiver handler,
 then a restricted synthetic executor and actual TLS rehearsal. Verify agent
 API/version on delivered hardware before connecting a real agent.
+
+
+## 2026-11-30 — bounded HTTPS receiver rehearsal
+
+- Receiver baseline 18aa0306edf1208cd9a0be50b6bdc40001e49495: CI
+  46509490213 was superseded/cancelled; no full certification claimed.
+- 4371cb24e453d6763b24f010316d7425595c8a92: receiver orchestration commits
+  reservation before invoking a trusted executor, then persists signed advice
+  before replying. Replays return the stored reply without executing again.
+  Exceptions and late completion hold the uncertain slot. Executor receives
+  only assignment and deadline, not signing key or operator configuration.
+- 8984f1f58c06b3b7a4a7a0727179f947fd4c2235: fixed HTTPS POST handler, exact
+  configured IPv4 peer, TLS socket required, bounded Content-Length, no
+  transfer/content encoding, redirects, arbitrary routes or request logging.
+  No listener startup or live executor provided.
+- 1c1bf44afeb3f4b4aa5e8e624dc3deafe4f84ec5: authenticate before expiration
+  maintenance, so invalid traffic cannot mutate receiver state.
+- 4e24180ad277dd11d6e649621483481717cb9e79: synthetic executor regression
+  tests cover committed reservation, cached receipt, failed execution,
+  deadline crossings and unauthenticated request refusal.
+- 721c2fe863ad52110ecefb7b317e07dd39c3e4e3: ephemeral loopback TLS test suite,
+  using OpenSSL-generated test certificates and the actual HTTPS client and
+  handler. Tests cover roundtrip, exact replay, certificate IP SAN mismatch,
+  wrong HMAC key, invalid route and oversized body. The loopback fixture alone
+  patches the client's LAN restriction. OpenSSL availability is checked;
+  actual hardware and CI results are pending.
+
+Decisions: a synthetic executor is strictly a test fixture, never a substitute
+for Penny's actual work or a business milestone. The handler is not a
+production web server. The socket timeout is not a wall-clock execution bound;
+require dedicated OS identity, firewall, restricted TLS listener with handshake
+limits, external process supervision, validated local agent profile, durable
+remote execution reconciliation and scoped NucBox dispatch before installation.
+The eventual long-running research path must be separately designed and must
+not turn a synchronous HTTPS timeout into automatic redispatch.
+
+Next: certify the combined receiver/transport changes before adding further
+features. Then connect the NucBox reservation/receipt path to a separately
+scoped supervised dispatcher, and verify the exact Hermes/OpenClaw interface
+on the delivered MacBook. No deployment or actual model invocation performed.
