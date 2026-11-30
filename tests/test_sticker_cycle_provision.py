@@ -15,6 +15,8 @@ from penny.scheduler.storage import TaskStore
 from penny.business.sticker_cycle_authority import arm, revoke
 from penny.business.sticker_cycle import permitted_tick
 from penny.business.sticker_retry_ticket import prepare_retry
+from penny.business.sticker_render_ticket import prepare_render
+from penny.business.sticker_quality import inspect_private
 from penny.runtime.inference import inference_tick
 
 
@@ -27,7 +29,8 @@ class StickerProvisionTests(unittest.TestCase):
         roles = ("penny_rehearsal","penny_inference","penny_kiosk",
                  "penny_learning_owner","penny_learning_planner",
                  "penny_sticker_cycle_owner","penny_sticker_cycle_reader",
-                 "penny_sticker_retry_owner","penny_sticker_retry_executor")
+                 "penny_sticker_retry_owner","penny_sticker_retry_executor",
+                 "penny_sticker_render_owner","penny_sticker_render_executor")
         db = "penny_upgrade_"+time.strftime("%Y%m%d_%H%M%S",time.gmtime())
         with psycopg.connect(DSN,autocommit=True) as admin:
             self.assertEqual(admin.info.dbname,"penny_test")
@@ -44,10 +47,12 @@ class StickerProvisionTests(unittest.TestCase):
                         conn.execute(path.read_text())
                     for path in ("deployment/learning/provision.sql",
                                  "deployment/sticker-cycle/provision.sql",
-                                 "deployment/sticker-cycle/provision-retry.sql"):
+                                 "deployment/sticker-cycle/provision-retry.sql",
+                                 "deployment/sticker-cycle/provision-render.sql"):
                         conn.execute(Path(path).read_text())
                     for role,other in (("penny_sticker_cycle_reader","penny_sticker_cycle_request_retry()"),
-                                       ("penny_sticker_retry_executor","penny_sticker_cycle_status()")):
+                                       ("penny_sticker_retry_executor","penny_sticker_cycle_status()"),
+                                       ("penny_sticker_render_executor","penny_sticker_cycle_request_retry()")):
                         self.assertFalse(conn.execute("SELECT has_function_privilege(%s,%s,'EXECUTE')",
                                                       (role,other)).fetchone()[0])
                         self.assertFalse(conn.execute("SELECT rolcanlogin FROM pg_roles WHERE rolname=%s",
@@ -78,7 +83,18 @@ class StickerProvisionTests(unittest.TestCase):
                     conn.execute("RESET ROLE")
                 brain.generate.return_value = fixture.NEW
                 self.assertEqual(inference_tick(self.dsn,brain),"completed")
-                self.assertEqual(permitted_tick(self.dsn,permit)["task_id"],str(task))
+                self.assertTrue(prepare_render(self.dsn,permit,confirmed=True))
+                with psycopg.connect(self.dsn,autocommit=True) as conn:
+                    conn.execute("SET ROLE penny_sticker_render_executor")
+                    self.assertEqual(conn.execute("SELECT * FROM penny_sticker_cycle_stage_artwork()").fetchone(),
+                                     ("staged_private_artwork",task))
+                    for query in ("SELECT * FROM workshop_sticker_artifact",
+                                  "SELECT * FROM sticker_cycle_render_ticket",
+                                  "SELECT * FROM penny_sticker_cycle_request_retry()"):
+                        with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                            conn.execute(query)
+                    conn.execute("RESET ROLE")
+                self.assertEqual(inspect_private(self.dsn,task)["quality_status"],"unreviewed")
                 self.assertTrue(revoke(self.dsn,permit.permit_id,confirmed=True))
             finally:
                 admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(db)))
