@@ -25,6 +25,10 @@ MacBook agent or network connection has been verified yet.
 
 ## Engineering evidence at this update
 
+See [mentor engineering change log](MENTOR_CHANGELOG.md) for exact commits,
+CI results, failures, corrections, and deployment status of the two-computer
+integration. Append subsequent work there; this record is a launch index.
+
 - Structured sticker generation and private failure report baseline:
   commit f282916865923dcab27442f27dc7ecb35f80f7db,
   successful [CI run 46490293577](https://github.com/cbw29512/projectpenny/actions/runs/46490293577).
@@ -39,8 +43,9 @@ results, not assertions that every future commit passes or is deployed.
 
 ## Next engineering priorities (before delivery)
 
-- Durable mentor assignment state, replay protection, bounded admission,
-  restart reconciliation and uncertainty containment.
+- Durable mentor assignment baseline passed CI 46507494173. Authenticated
+  HTTPS wire/client candidate committed; verify new CI, implement remote
+  durable replay protection, and certify scoped dispatch and recovery.
 - Trusted mentor response validation and independent lesson-review integration.
 - Reproducible competency benchmark using held-out cases, model identity,
   pass/fail counts, latency and resource usage.
