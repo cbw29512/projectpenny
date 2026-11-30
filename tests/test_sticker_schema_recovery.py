@@ -17,6 +17,7 @@ from penny.business.sticker_quality_retry import submit_quality_retry
 from penny.business.sticker_schema_recovery import submit_schema_recovery, recovery_candidate
 from penny.business.sticker_diagnostics import rejection_codes
 from penny.business.sticker_lesson import report
+from penny.business.mentor_proposal import propose, rehearse
 from penny.business.sticker_workshop import render_private
 from penny.runtime.inference import inference_tick
 
@@ -85,6 +86,18 @@ class SchemaRecoveryTests(DatabaseFixture):
         self.assertFalse(lesson["memory_approved"])
         self.assertNotIn("Debugging",json.dumps(lesson))
         self.assertIsNone(report(self.dsn,parent,target,reviewer_id=uuid4()))
+        proposal = propose(self.dsn,parent,target,reviewer_id=reviewer,available=True)
+        self.assertEqual(proposal["status"],"mentor_proposed")
+        self.assertEqual(proposal["assignment"]["failed_task_id"],str(retry.task_id))
+        self.assertEqual(proposal["assignment"]["failed_result_sha256"],
+                         sha256(MALFORMED.encode()).hexdigest())
+        self.assertEqual(propose(self.dsn,parent,target,reviewer_id=reviewer,
+            available=False)["status"],"mentor_unavailable")
+        self.assertIsNone(propose(self.dsn,parent,target,reviewer_id=uuid4(),
+            available=True)["assignment"])
+        advice=rehearse(proposal,{"assignment_id":proposal["assignment"]["assignment_id"],
+            "procedure":"Use a fixed array schema.","test_proposal":"Test unseen phrases."})
+        self.assertFalse(advice["memory_approved"])
         # Existing rolling cap is three across all experiments, including parent.
         self.assertEqual(submit_schema_recovery(self.dsn,parent,target,
             failed_task=retry.task_id,**args).status,"workshop_quota")
@@ -100,6 +113,8 @@ class SchemaRecoveryTests(DatabaseFixture):
             failed_task=retry.task_id,**args).replayed)
         self.assertEqual(report(self.dsn,parent,target,
             reviewer_id=reviewer)["recovery"]["status"],"queued")
+        self.assertEqual(propose(self.dsn,parent,target,reviewer_id=reviewer,
+            available=True)["status"],"local_recovery_exists")
         brain.generate.return_value = VALID
         self.assertEqual(inference_tick(self.dsn,brain),"completed")
         self.assertEqual(report(self.dsn,parent,target,
