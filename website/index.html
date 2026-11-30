@@ -32,6 +32,7 @@
   <script type="module" src="/assets/community-render.mjs"></script>
   <script type="module" src="/assets/home-activity.mjs"></script>
   <script type="module" src="/assets/ceo-journal.mjs"></script>
+  <script type="module" src="/assets/ceo-daily.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to Penny</a>
@@ -176,7 +177,20 @@
         <ol id="ceo-journal-events" class="timeline-events"></ol>
       </section>
       <div class="board-standup">
-        <h3>Daily standup</h3>
+        <h3>Daily CEO report</h3>
+        <p id="ceo-daily-status" role="status">No current reviewed daily CEO report.</p>
+        <dl class="metrics">
+          <div class="metric"><dt>Executive plans requested</dt><dd data-ceo-daily="plans_requested">Unavailable</dd></div>
+          <div class="metric"><dt>Assignments delegated</dt><dd data-ceo-daily="plans_delegated">Unavailable</dd></div>
+          <div class="metric"><dt>Decisions to hold</dt><dd data-ceo-daily="plans_held">Unavailable</dd></div>
+          <div class="metric"><dt>Private listings saved</dt><dd data-ceo-daily="listings_saved">Unavailable</dd></div>
+          <div class="metric"><dt>Successful internal tasks</dt><dd data-ceo-daily="internal_tasks_succeeded">Unavailable</dd></div>
+          <div class="metric"><dt>Failed internal tasks</dt><dd data-ceo-daily="internal_tasks_failed">Unavailable</dd></div>
+          <div class="metric"><dt>Expired internal tasks</dt><dd data-ceo-daily="internal_tasks_expired">Unavailable</dd></div>
+          <div class="metric"><dt>Canceled internal tasks</dt><dd data-ceo-daily="internal_tasks_canceled">Unavailable</dd></div>
+          <div class="metric"><dt>Community suggestions reviewed</dt><dd data-ceo-daily="suggestions_reviewed">Unavailable</dd></div>
+        </dl>
+        <p class="small">Recorded operations only. Counts may overlap; successful tasks are not necessarily finished products or sales. See the Financial Vault for independently reviewed financial figures.</p>
         <p class="small">Yesterday, today's objectives, blockers and financial impact will appear after review. No report available yet.</p>
       </div>
       <div class="board-intake" id="community-intake" data-live="false">
@@ -320,5 +334,6 @@
   <script type="application/json" id="rest-snapshot">{"schema":"penny-rest-v1","status":"unavailable"}</script>
   <script type="application/json" id="activity-snapshot">{"schema":"penny-activity-v1","status":"unavailable"}</script>
   <script type="application/json" id="ceo-journal-snapshot">{"schema":"penny-ceo-journal-v1","status":"unavailable"}</script>
+  <script type="application/json" id="ceo-daily-snapshot">{"schema":"penny-ceo-daily-v1","status":"unavailable"}</script>
 </body>
 </html>
