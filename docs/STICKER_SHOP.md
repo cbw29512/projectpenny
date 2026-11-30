@@ -183,3 +183,20 @@ credentials. Before unattended operation, require a revocable expiring cycle
 permit, narrowly scoped database entrypoints and a dedicated service identity,
 transactional gate checks on every write, restart and denial rehearsals, and
 separate Maker authorization. Controller tests and production rehearsal pending.
+
+## Cycle permit boundary (migration 096)
+
+The controller baseline 1ccbc2fd6f8c7a2649a00847cf73b982fbb9c523 passed CI
+46435491326. Migration 096 adds an empty-by-default singleton permit bound
+to the parent artwork digest, target experiment, reviewer and fresh nonce.
+Explicit arm is capped at 24 hours and the experiment deadline; an existing
+row, even if expired, must be explicitly revoked before replacement.
+The permitted controller rechecks the same nonce inside each admission and
+render transaction under the scheduler lock. Revocation prevents further
+permitted admissions and artifact writes, not completion of already-admitted
+inference; such results remain quarantined until separately authorized.
+Existing explicitly confirmed operator workflows remain available; the permit
+is not a database privilege boundary by itself. No runtime grants, service
+installation, automatic permit renewal or production migration is authorized.
+Next: dedicated scoped database interface and service identity, including
+negative ACL tests, deployment rehearsal and local restart recovery.
