@@ -146,3 +146,48 @@ Next: certify the combined receiver/transport changes before adding further
 features. Then connect the NucBox reservation/receipt path to a separately
 scoped supervised dispatcher, and verify the exact Hermes/OpenClaw interface
 on the delivered MacBook. No deployment or actual model invocation performed.
+
+
+## 2026-11-30 — queue-to-transport integration
+
+- Combined receiver/transport baseline 2491e87467b18adb1563af7e920b195c6a7dc05c
+  passed [CI 46510486478](https://github.com/cbw29512/projectpenny/actions/runs/46510486478):
+  750 backend tests and website job succeeded. Actual ephemeral loopback TLS
+  roundtrip and duplicate replay ran successfully; certificate mismatch,
+  authentication refusal, wrong route and oversized body tests also passed.
+  This is a synthetic local rehearsal, not actual Mac hardware evidence.
+- f2865e8ef073bde2050809c50062e78555f172fd: trusted explicit dispatch joins
+  committed reservation to one transport exchange and quarantined receipt.
+  Rechecks evidence, scheduler gates, nonce and deadline just before I/O;
+  does not hold database transaction during remote execution. Failed or
+  ambiguous exchange remains uncertain. No replay dispatch.
+- 4e7347ea6f32ff7cf8eeded8d74f5635f4002c42 and
+  647d193cd16776ba1a03a1e0a25535e6faa4e2da: supervised transport child with
+  fixed module entry, bounded stdin/reply, minimized environment, no DSN
+  or credentials in command arguments. Default 45-second budget, bounded
+  by assignment deadline and 120-second maximum. Child authenticates reply;
+  parent validates its shape. Timeout does not establish remote cancellation.
+- 62c9b7e2c8dd9ea7d366cf02176f9fac4c845705: explicit HTTPS dispatch validates
+  endpoint profile before reservation. No operator CLI or unattended runtime.
+- d363aeeb718369332f051a8fd1100d41dffb91e9: integration fixture drives genuine
+  PostgreSQL assignment history through signed envelopes, SQLite receiver,
+  synthetic executor and quarantined receipt without network; tests replay,
+  transport failure and pre-I/O gate refusal.
+- 04bc3d7f4eda42fe6d5829873d62ce287d21a700: supervised child regression tests
+  verify timeout, private input, invalid endpoint and reply refusal. Fresh
+  combined CI pending.
+
+Limits/decisions: subprocess environment minimization is not OS sandboxing;
+the trusted child still runs under the caller's OS identity. No production
+operator DSN is passed to the child, but a separately provisioned least
+privilege dispatch role, protected configuration and isolated OS identities
+remain required. Gate recheck narrows but cannot eliminate the gap before
+external I/O; pause cannot revoke work already sent. The receiver/executor
+requires its own bounded process supervision and independent stop evidence.
+No live network deployment, actual agent use, production DB change or
+commercial action was performed.
+
+Next: certify this slice; establish separate scoped runtime authority and
+safe protected configuration before live dispatch. In parallel, build the
+evidence-bound independent mentor lesson review and competency fixture,
+without claiming approved memory or learning before verification.
