@@ -155,3 +155,25 @@ causality. Independent review remains necessary to claim actual improvement
 or attribute it to a lesson. No financial or ranking change. Synthetic tests
 cover higher/lower/equal counts and mismatches, plus the existing learning-to-
 follow-up rehearsal. CI pending; live operation remains unverified.
+
+
+## Prevent unchanged failed follow-ups
+
+New reviewed draft promotions for an existing business family now check
+previous measured misses in that exact family, using category, metric and
+case/whitespace-normalized hypothesis. Cosmetic title changes, lowering the
+target or altering planned duration alone do not qualify as a changed
+hypothesis. An exact match blocks promotion without deleting the draft or
+its evidence. The trusted operator can inspect the matched opportunity and
+observed/target counts. Existing historical promotion replay is unchanged.
+Successful measured trials and unmeasured stopped/rejected trials are not
+treated as measured misses.
+
+This is a narrow deterministic guard, not a semantic equivalence detector.
+A paraphrased hypothesis can still evade exact comparison, and other
+admission routes are not covered. A future separately reviewed retest route
+must document meaningful changed conditions or new evidence, with explicit
+authorization and preserved comparison records. Until then this path
+conservatively refuses an unchanged measured failed hypothesis even if
+the reviewer supplies different evidence bytes. No automatic discard,
+extra spending, experiment start or public disclosure. Fresh CI required.
