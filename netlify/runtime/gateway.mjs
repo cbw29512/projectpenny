@@ -7,13 +7,22 @@ import {createVerifier} from "../gateway/auth.mjs";
 import {createRepository} from "../gateway/repository.mjs";
 import {createLimiter} from "../gateway/limiter.mjs";
 import {reply} from "../gateway/response.mjs";
+import {createCommunityHandler} from "../community/handler.mjs";
+import {createCommunityRepository} from "../community/repository.mjs";
+
+const COMMUNITY_ROUTES=new Set(["/api/v1/suggestions",
+  "/api/v1/bridge/community/claim","/api/v1/bridge/community/ack"]);
 
 export function createRuntimeHandler({env,Pool}) {
-  let handler, pinnedConfig;
+  let handler, community, pinnedConfig;
   return async request=>{
     try {
       const c=loadRuntime(env);
       if(c===null) return reply(503,{status:"paused"},60);
+      const isCommunity=COMMUNITY_ROUTES.has(new URL(request.url).pathname);
+      // Independent feature gate, checked on every request including warm runtimes.
+      if(isCommunity&&env.PENNY_COMMUNITY_ENABLED!=="true")
+        return reply(503,{status:"paused"},60);
       const fingerprint=runtimeFingerprint(c);
       if(handler && fingerprint!==pinnedConfig) throw new Error("runtime configuration changed");
       if(!handler) {
@@ -27,12 +36,14 @@ export function createRuntimeHandler({env,Pool}) {
           pool.on("error",()=>console.error("Scoped pool idle connection failed"));
         const queries={memberQuery:createScopedQuery(member,c.roles.member),
           bridgeQuery:createScopedQuery(bridge,c.roles.bridge)};
+        const verify=createVerifier(c),limiter=createLimiter(queries);
         handler=createGateway({origin:c.origin,enabled:true,
-          verify:createVerifier(c),repository:createRepository(queries),
-          limiter:createLimiter(queries)});
+          verify,repository:createRepository(queries),limiter});
+        community=createCommunityHandler({origin:c.origin,enabled:true,
+          verify,repository:createCommunityRepository(queries),limiter});
         pinnedConfig=fingerprint;
       }
-      return await handler(request);
+      return await (isCommunity?community:handler)(request);
     } catch {
       console.error("Private beta runtime unavailable");
       return reply(503,{status:"unavailable"},60);
