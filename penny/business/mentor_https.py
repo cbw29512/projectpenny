@@ -89,4 +89,7 @@ def exchange(host,port,ca_pem,key,assignment,nonce,deadline,*,timeout=30):
         return None
     finally:
         if connection is not None:
-            connection.close()
+            try:
+                connection.close()
+            except Exception as exc:
+                logger.warning("Mentor connection cleanup failed (%s)",type(exc).__name__)
