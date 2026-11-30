@@ -36,3 +36,23 @@ Public browsing never starts inference. Use the existing outbound-only bridge
 and review gates; no new public listeners. A safe static candidate does not
 authorize publication, spending, external access or deployment. Keep correction,
 withdrawal and cache invalidation requirements from PUBLIC_PROGRESS.md.
+
+## Reviewed explanations (migration 094)
+
+A private preview verifies a dispatched CEO decision's exact admitted payload,
+stored outcome hash, selected option, delegation receipt and chronology. A
+trusted reviewer may approve a safe exact excerpt or paraphrase (1–300 printable
+ASCII characters) bound to that source digest. Text requires human disclosure
+review; length and shape validation are not privacy or factual verification.
+Review and terminal withdrawal are immutable. The v2 browser candidate contains
+only fixed event kind, UTC day and explicitly approved summary, or a text-free
+correction. Read-time source revalidation suppresses inconsistent records.
+Maximum 20 recent reviewed decisions; v1 coarse events remain separate.
+
+Local command: penny.runtime.ceo_journal_cli --config PRIVATE_CONFIG with
+preview PLAN_UUID, review PLAN_UUID --digest DIGEST --summary-file PROTECTED_FILE
+--reviewer-id UUID --confirm, withdraw PLAN_UUID --reviewer-id UUID --confirm,
+or snapshot. No migration, ACL or public activation on the live NucBox yet.
+No automatic publication: hosted transport, safe JSON serialization (never raw
+insertion into an HTML script), cache invalidation and live review are pending.
+Previously disclosed text cannot be recalled. Tests committed; CI pending.
