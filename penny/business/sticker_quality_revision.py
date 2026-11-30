@@ -131,7 +131,12 @@ def quality_candidate(raw, prior):
 def verify_quality_locked(conn, task_id, key, payload, raw, now):
     """Called before first render; bind exact source and reject cosmetic redesigns."""
     try:
-        parent = UUID(key.split(ROUTE, 1)[1])
+        from .sticker_quality_retry import SUFFIX, verify_retry_locked
+        tail = key.split(ROUTE, 1)[1]
+        if tail.endswith(SUFFIX):
+            parent = UUID(tail.removesuffix(SUFFIX))
+            return verify_retry_locked(conn, parent, task_id, key, payload, raw, now)
+        parent = UUID(tail)
         source = source_locked(conn, parent, now)
         if not source:
             return False
