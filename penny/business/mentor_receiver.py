@@ -62,8 +62,8 @@ def finish(directory,key,packet,response,*,now):
                              (assignment,)).fetchone()
             if not row or (row["nonce"],row["request_sha256"])!=(nonce,digest):
                 return {"status":"conflict"}
-            if row["phase"]=="uncertain":
-                return {"status":"uncertain"}
+            if row["phase"] in ("uncertain","closed"):
+                return {"status":row["phase"]}
             try:
                 reply=seal_response(key,request,response,now=now)
             except (ValueError,TypeError,KeyError,RecursionError):
@@ -94,3 +94,32 @@ def recover_expired(directory,*,now):
     except Exception as exc:
         logger.error("Receiver recovery failed (%s)",type(exc).__name__)
         return None
+
+
+def close_uncertain(directory,assignment,nonce,evidence,*,confirmed=False):
+    """Trusted local operator only; independently verify all remote work ended.
+
+    The digest binds inspected evidence bytes, not truth. Closure permanently
+    retires this assignment and nonce, without any new dispatch authority.
+    """
+    try:
+        if (confirmed is not True or type(assignment) is not str
+                or type(nonce) is not str or type(evidence) is not bytes
+                or not 1<=len(evidence)<=65536):
+            return {"status":"denied"}
+        digest=sha256(evidence).hexdigest()
+        with transaction(directory) as conn:
+            row=conn.execute("SELECT * FROM assignment WHERE assignment_id=?",
+                             (assignment,)).fetchone()
+            if not row or row["nonce"]!=nonce:
+                return {"status":"conflict"}
+            if row["phase"]=="closed":
+                return {"status":"closed" if row["closure_sha256"]==digest else "conflict"}
+            if row["phase"]!="uncertain":
+                return {"status":row["phase"]}
+            conn.execute("""UPDATE assignment SET phase='closed',closure_sha256=?
+                WHERE assignment_id=? AND phase='uncertain'""",(digest,assignment))
+            return {"status":"closed"}
+    except Exception as exc:
+        logger.error("Receiver closure failed (%s)",type(exc).__name__)
+        return {"status":"unavailable"}
