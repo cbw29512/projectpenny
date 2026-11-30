@@ -32,6 +32,19 @@ class RecoveryFormatTests(unittest.TestCase):
         self.assertIsNone(recovery_format({"task":request,"format":{"type":"string"}}))
         self.assertIsNone(recovery_format(request.replace('"sha256"','"format"')))
 
+    def test_rejects_ambiguous_or_unrecognized_diagnostics(self):
+        request=recovery_request()
+        data=json.loads(request[len(PROMPT):])
+        for errors in (["unknown_error"],["quality_or_originality"],
+                       ["phrase_length","lines_must_be_array"],
+                       ["phrase_length","phrase_length"],[]):
+            self.assertIsNone(recovery_format(PROMPT+json.dumps(data|{"errors":errors})))
+        self.assertIsNone(recovery_format(PROMPT+json.dumps(
+            data|{"failed_task":data["parent"]})))
+        self.assertIsNone(recovery_format(request[:-1]+',"errors":["phrase_length"]}'))
+        self.assertIsNotNone(recovery_format(PROMPT+json.dumps(
+            data|{"errors":["invalid_title"]})))
+
     @patch("penny.brain.transport.http.client.HTTPConnection")
     def test_ollama_receives_schema_only_for_recovery(self,connection):
         response=connection.return_value.getresponse.return_value
