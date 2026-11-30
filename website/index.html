@@ -29,6 +29,7 @@
   <script type="module" src="/assets/achievements.mjs"></script>
   <link rel="stylesheet" href="/assets/workshop.css">
   <script type="module" src="/assets/workshop.mjs"></script>
+  <script type="module" src="/assets/community-render.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to Penny</a>
@@ -163,12 +164,19 @@
         <h3>Daily standup</h3>
         <p class="small">Yesterday, today's objectives, blockers and financial impact will appear after review. No report available yet.</p>
       </div>
-      <div class="board-intake">
+      <div class="board-intake" id="community-intake" data-live="false">
         <h3>Suggest an idea</h3>
-        <p id="idea-notice" class="small">Suggestions are reviewed before joining Penny's backlog. Sign-in and secure submission are not connected in this preview.</p>
+        <p id="idea-notice" class="small" role="status" aria-live="polite">Suggestions are reviewed before joining Penny's backlog. Sign-in and secure submission are not connected in this preview.</p>
+        <div id="community-auth" hidden>
+          <label for="community-token">Private beta invitation credential</label>
+          <input id="community-token" type="password" maxlength="1017" autocomplete="off" disabled>
+          <button id="community-sign-in" type="button" disabled>Load invitation</button>
+          <button id="community-sign-out" type="button" disabled>Clear session</button>
+        </div>
         <label for="community-idea">Your suggestion (500 characters maximum)</label>
         <textarea id="community-idea" rows="3" maxlength="500" aria-describedby="idea-notice" disabled></textarea>
         <button id="community-submit" type="button" disabled>Submit suggestion</button>
+        <button id="community-next" type="button" disabled hidden>New suggestion</button>
       </div>
     </section>
     <section id="workshop" class="panel workshop" aria-labelledby="workshop-title">
@@ -283,7 +291,7 @@
   </main>
   <nav class="nav" aria-label="World navigation">
     <div class="wrap nav-inner">
-      <a href="#home">Home</a><a href="#workshop">Workshop</a><a href="#progress">Progress</a><a href="#vault">Vault</a><a href="#council">Council</a><a href="#diary">Diary</a>
+      <a href="#home">Home</a><a href="#command-center">Work &amp; ideas</a><a href="#workshop">Workshop</a><a href="#progress">Progress</a><a href="#vault">Vault</a><a href="#council">Council</a><a href="#diary">Diary</a>
     </div>
   </nav>
   <footer class="wrap footer">Development preview · No live chat, payments or financial claims.</footer>
