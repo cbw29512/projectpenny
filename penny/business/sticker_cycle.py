@@ -13,6 +13,7 @@ from .sticker_quality_revision import (
 )
 from .sticker_quality_retry import SUFFIX, submit_quality_retry
 from .sticker_workshop import render_private
+from .sticker_cycle_authority import Permit, active_locked
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +28,7 @@ def receipt_result(receipt, accepted):
                   receipt.task_id)
 
 
-def tick(dsn, parent, target, *, expected_sha256, reviewer_id, confirmed=False):
+def tick(dsn, parent, target, *, expected_sha256, reviewer_id, confirmed=False, permit=None):
     """At most one admission or render per call; no polling or service credentials.
 
     Existing task keys are the durable phase markers. Every mutating adapter
@@ -43,6 +44,12 @@ def tick(dsn, parent, target, *, expected_sha256, reviewer_id, confirmed=False):
                 or not authorize(Actor.ADMIN, Capability.REVIEW_BUSINESS_EXPERIMENT).allowed):
             return result("denied")
         with locked(dsn) as (conn, control, now):
+            if permit is not None and (
+                    type(permit) is not Permit or
+                    (permit.parent,permit.target,permit.digest,permit.reviewer) !=
+                    (parent,target,expected_sha256,reviewer_id) or
+                    not active_locked(conn,control,now,permit)):
+                return result("permit_required")
             source = source_locked(conn, parent, now)
             if (not source or source[1] != expected_sha256
                     or not target_allowed(conn, target, parent, source[0], source[1], reviewer_id)):
@@ -68,13 +75,20 @@ def tick(dsn, parent, target, *, expected_sha256, reviewer_id, confirmed=False):
                     or opportunity["deadline"] <= now+5):
                 return result("experiment_unavailable")
 
-        args = dict(expected_sha256=expected_sha256, reviewer_id=reviewer_id, confirmed=True)
+        args = dict(expected_sha256=expected_sha256, reviewer_id=reviewer_id, confirmed=True, permit=permit)
         if current is None:
             return receipt_result(submit_quality_revision(dsn,parent,
                 followup_opportunity_id=target,**args),"redesign_queued")
-        artifact = render_private(dsn,current["id"],confirmed=True)
+        artifact = render_private(dsn,current["id"],confirmed=True,permit=permit)
         if artifact:
             return result("awaiting_quality_review",current["id"],artifact["content_sha256"])
+        if permit is not None:
+            # A revocation between transactions must not be reported as bad art.
+            with locked(dsn) as (conn,control,now):
+                if not active_locked(conn,control,now,permit):
+                    return result("permit_required")
+                if not ready(conn,control,now):
+                    return result("blocked")
         # An invalid retry is terminal, not a reason to generate more work.
         if current["idempotency_key"] == base+SUFFIX:
             return result("correction_rejected",current["id"])
@@ -83,3 +97,11 @@ def tick(dsn, parent, target, *, expected_sha256, reviewer_id, confirmed=False):
     except Exception as exc:
         logger.error("Private product cycle stopped (%s)",type(exc).__name__)
         raise
+
+
+def permitted_tick(dsn, permit):
+    """Future scoped executor entry; no implicit or automatically renewed authority."""
+    if type(permit) is not Permit:
+        return result("permit_required")
+    return tick(dsn,permit.parent,permit.target,expected_sha256=permit.digest,
+                reviewer_id=permit.reviewer,confirmed=True,permit=permit)
