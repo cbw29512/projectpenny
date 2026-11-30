@@ -354,3 +354,46 @@ model digest/configuration on the installed runtime; add evidence-bound
 candidate staging through existing revocable memory review, with a separate
 recall benchmark. Reconcile separate sticker branch migrations after 101.
 No production services, live inference or approved memory changed.
+
+
+## 2026-11-30 — learning from mistakes
+
+- Competency review baseline 61f2525d8e9ca32f5398980bb240595704b38f02:
+  [CI 46523380669](https://github.com/cbw29512/projectpenny/actions/runs/46523380669)
+  passed 767 backend tests and website CI, including expiration recovery and
+  exact independent review.
+- e43f2afe8369a443f476b475995912ec7d25dae0 and 4c0b3b2dbbfbeee127e5d6d4b35ff09696931949:
+  contiguous migration 102 links immutable learning requests to source trial,
+  evidence hash, expected memory kind, exact scheduled task and reviewer.
+- 8df721b163b1bdc74978cd5ce57195a569f8356e: generate bounded learning briefs
+  from observed failed recovery or independently reviewed scheduler
+  competency evidence. Failed recovery does not require a successful
+  benchmark. Preserve observed failure, limited scope and a testable next
+  step; do not invent causes or claim that an unsuccessful trial proves an
+  approach impossible. Imported scores cannot qualify.
+- debd18c280d675b3d557cee1c27812368bd068dd and e87bb16b5acbc796f8af79175323a0b2d6cf099e:
+  route these briefs into existing memory-review tasks, normal scheduler
+  limits and quarantine. One request per assignment/basis, one active
+  mentor learning task globally and three admissions per rolling day.
+- 0d7d195fcddc6c4c7dd88cd73ff78d92c547d4be: existing approval boundary now
+  checks mentor linkage, expected kind and matching reviewer. A model cannot
+  relabel a failure as an approved lesson. Explicit review of exact content,
+  evidence and retention is still required; no automatic approval.
+- ac15577357c9c8cd697cdf17a1ec0e01c1ef5042: regression fixtures for negative
+  lesson admission, quarantine, wrong reviewer/kind refusal, existing scoped
+  memory recall and revocation. bf6972760cf93fae64c567ac2443aae84ee00edf adds
+  reviewed positive candidate and imported evidence refusal coverage.
+
+Policy: learn from failures as well as successes. Retain exact historical
+observations and distinguish failure evidence from a hypothesis about its
+cause. Do not blindly retry the same approach; propose changed conditions
+or a test justified by new evidence. This is a bounded recall mechanism,
+not a general automatic ban on previously failed strategies. Relevance-
+ranked recall is available only to explicitly authorized internal tasks;
+expired or revoked knowledge is excluded. Permanent historical evidence
+does not mean permanent authority: existing memory retention limit is
+365 days. No new permissions, business action, live model run, or automatic
+approval. New CI pending; fixtures are not real model learning. Separate
+sticker branch migrations must be renumbered after 102. Next: capture exact
+live model identity/configuration and measure actual recall effectiveness
+with fresh independent cases; reconcile branch/deployment blockers.
