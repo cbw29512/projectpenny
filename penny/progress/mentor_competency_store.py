@@ -86,26 +86,31 @@ def report(dsn,key,*,reviewer_id):
         if not permitted(reviewer_id,True) or not valid_key(key):
             return None
         with locked(dsn) as (conn,_,now):
-            plan=conn.execute("SELECT * FROM mentor_competency_plan WHERE assignment_id=%s",
-                              (key,)).fetchone()
-            if not plan or plan["reviewer_id"]!=reviewer_id or plan["suite_sha256"]!=suite_digest():
-                return None
-            rows=conn.execute("SELECT * FROM mentor_competency_phase WHERE assignment_id=%s",
-                              (key,)).fetchall()
-            phases={r["phase"]:r["metrics"] for r in rows}
-            if set(phases)!=set(PHASES):
-                return {"status":"incomplete","recorded_phases":[p for p in PHASES if p in phases]}
-            scheduled=conn.execute("SELECT count(*) AS n FROM mentor_competency_task WHERE assignment_id=%s",
-                                   (key,)).fetchone()["n"]
-            return {"status":"scored","assignment_id":key,"suite_sha256":plan["suite_sha256"],
-                "evidence_source":"scheduler_outcomes" if scheduled==12 else "reviewed_import",
-                "timing_resolution_ms":1000 if scheduled==12 else None,
-                "model_configuration_independently_verified":False,
-                "configuration_sha256":plan["configuration_sha256"],
-                "manifest_sha256":plan["manifest_sha256"],
-                "phase_evidence":{r["phase"]:r["evidence_sha256"] for r in rows},
-                "execution_independently_verified":False,
-                **compare(*(phases[p] for p in PHASES))}
+            return report_locked(conn,key,reviewer_id)
     except Exception as exc:
         logger.error("Competency report failed (%s)",type(exc).__name__)
         raise
+
+
+def report_locked(conn,key,reviewer_id):
+    """Read the exact immutable report inside the caller's scheduler transaction."""
+    plan=conn.execute("SELECT * FROM mentor_competency_plan WHERE assignment_id=%s",
+                      (key,)).fetchone()
+    if not plan or plan["reviewer_id"]!=reviewer_id or plan["suite_sha256"]!=suite_digest():
+        return None
+    rows=conn.execute("SELECT * FROM mentor_competency_phase WHERE assignment_id=%s",
+                      (key,)).fetchall()
+    phases={r["phase"]:r["metrics"] for r in rows}
+    if set(phases)!=set(PHASES):
+        return {"status":"incomplete","recorded_phases":[p for p in PHASES if p in phases]}
+    scheduled=conn.execute("SELECT count(*) AS n FROM mentor_competency_task WHERE assignment_id=%s",
+                           (key,)).fetchone()["n"]
+    return {"status":"scored","assignment_id":key,"suite_sha256":plan["suite_sha256"],
+        "evidence_source":"scheduler_outcomes" if scheduled==12 else "reviewed_import",
+        "timing_resolution_ms":1000 if scheduled==12 else None,
+        "model_configuration_independently_verified":False,
+        "configuration_sha256":plan["configuration_sha256"],
+        "manifest_sha256":plan["manifest_sha256"],
+        "phase_evidence":{r["phase"]:r["evidence_sha256"] for r in rows},
+        "execution_independently_verified":False,
+        **compare(*(phases[p] for p in PHASES))}
