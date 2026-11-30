@@ -16,6 +16,16 @@ Actual SSH source restrictions and key-only access are launch gates.
 See [NucBox-only administration](WEB_ADMIN.md). This supersedes all earlier
 website-admin proposals.
 
+## Maker-approved launch direction (2026-11-30)
+
+See the [master launch and development record](MASTER_LAUNCH_RECORD.md) for
+the Big Brother/Little Brother mentoring architecture, Amazon-only build
+catalog, clean Day One business timeline, Maker-attributed sticker idea,
+and optional documentary evidence checklist. Preserve all prior engineering,
+review and accounting history. The new hardware is not required to continue
+software development. No production reset, networking or public launch is
+authorized by this record; the certification gates below remain mandatory.
+
 ## Local operational certification (required before website integration)
 
 All gates remain unchecked until supported by actual Maker-reviewed evidence.
