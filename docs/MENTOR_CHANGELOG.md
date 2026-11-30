@@ -273,3 +273,46 @@ holdout cases and topic-level rubric; then integrate revocable memory recall
 and measure actual post-lesson performance. Do not bypass scheduler gates
 or quotas. Separate scoped sticker migrations must be renumbered after 099.
 No production services, model invocations or memory approvals performed.
+
+
+## 2026-11-30 — scheduler-backed competency runner
+
+- Benchmark evidence baseline c23bc30d4272f3b88a1d94e5649ebcc0a9ca9e4d:
+  [CI 46519078982](https://github.com/cbw29512/projectpenny/actions/runs/46519078982)
+  passed 762 backend tests and website CI, including ordered phase evidence.
+- 87ef88fee012efeb481db6e7f6db77fa3a56130e: contiguous migration 100 adds
+  immutable links from preregistered benchmark cases to normal work tasks.
+- 95e59a1f328692e62ac409f12eaa41dda0795899: score unexecuted expired/canceled
+  tasks as not_run with zero compute time; accept existing scheduler lease
+  duration bound instead of inventing subsecond timing.
+- 454d54ef1de7aca9405f43bf0b593656ef6e9235: share atomic phase persistence;
+  forbid manual evidence import once a scheduled case exists.
+- 231299b05c32f1a6fbf485a837c34e962f1204f3: explicit one-case admission through
+  existing scheduler, exact prompt/hash and task identity, normal pause/rest/
+  capacity gates, one active benchmark case globally, 12 admissions per rolling
+  day, one-hour task deadline. No direct invocation, second queue, timer or
+  automatic retry. Collect complete phase from terminal task outcomes under
+  scheduler lock; no model self-scoring, no raw external substitution.
+- 2ad1d1cab4a1a5936eee6a817572b7ea6322d62b: all 12 cases exercised through
+  real disposable PostgreSQL scheduler/inference path using mock outputs;
+  phase order, duplicate replay, active case, manual substitution, pause,
+  reviewer/configuration mismatch and no memory recall tested.
+- fef6538aa88827153a780c6a0aed7863147af5cc: report distinguishes scheduler
+  evidence from reviewed import and labels one-second timing resolution.
+
+Engineering decisions: 12/day cap permits one complete initial suite, but
+normal scheduler limits still apply. Explicit operator admissions only.
+A queued case can expire or be canceled; it remains part of the measured
+failure record and cannot be silently replaced. Compute seconds are the
+existing scheduler wall-time proxy, not monotonic inference latency, tokens
+per second, GPU utilization or electricity usage. No fabricated precision.
+The configuration hash is still a reviewed declaration, not a verified
+model digest; the runner uses whichever certified local worker is installed.
+Before drawing a performance conclusion, freeze model/revision and generation
+settings, independently capture the actual model digest/version, verify
+fresh sessions and keep the underlying logs. The fixed procedure reminder
+is not yet permanent memory recall or evidence of real mentor learning.
+New CI pending. Production migration, local model execution and MacBook
+integration have not occurred. Separate scoped sticker migrations need
+renumbering after 100. Next: independently verified configuration capture,
+repeatable private holdout suite and reviewed memory integration.
