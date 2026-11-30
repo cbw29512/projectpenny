@@ -20,10 +20,11 @@ CREATE TABLE mentor_assignment_event (
  recorded_at bigint NOT NULL CHECK(recorded_at>=0),
  nonce uuid,
  advice jsonb CHECK(advice IS NULL OR
-    (jsonb_typeof(advice)='object' AND length(advice::text)<=2400)),
+    (jsonb_typeof(advice)='object' AND length(advice::text)<=4500)),
  evidence_sha256 text CHECK(evidence_sha256 ~ '^[a-f0-9]{64}$'),
  PRIMARY KEY(assignment_id,sequence),
  UNIQUE(assignment_id,phase),
+ CHECK(nonce IS NULL OR nonce<>'00000000-0000-0000-0000-000000000000'),
  CHECK((phase='queued' AND sequence=1 AND nonce IS NULL AND advice IS NULL AND evidence_sha256 IS NULL)
     OR (phase='reserved' AND sequence=2 AND nonce IS NOT NULL AND advice IS NULL AND evidence_sha256 IS NULL)
     OR (phase='uncertain' AND sequence=3 AND nonce IS NOT NULL AND advice IS NULL AND evidence_sha256 IS NULL)
