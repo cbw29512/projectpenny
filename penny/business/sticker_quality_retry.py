@@ -55,7 +55,7 @@ def context_locked(conn, parent, target, reviewer, now):
 
 
 def submit_quality_retry(dsn, parent, target, *, expected_sha256, reviewer_id,
-                         confirmed=False):
+                         confirmed=False, permit=None):
     """One correction, same experiment, same Workshop quota, no new authority."""
     try:
         decision = authorize(Actor.ADMIN, Capability.REQUEST_WORKSHOP)
@@ -66,6 +66,13 @@ def submit_quality_retry(dsn, parent, target, *, expected_sha256, reviewer_id,
                 or not re.fullmatch(r"[a-f0-9]{64}", expected_sha256)):
             return Receipt("denied")
         with locked(dsn) as (conn, control, now):
+            if permit is not None:
+                from .sticker_cycle_authority import active_locked, Permit
+                if (type(permit) is not Permit or
+                        (permit.parent,permit.target,permit.digest,permit.reviewer) !=
+                        (parent,target,expected_sha256,reviewer_id)
+                        or not active_locked(conn,control,now,permit)):
+                    return Receipt("permit_required")
             ctx = context_locked(conn, parent, target, reviewer_id, now)
             if not ctx or ctx[2] != expected_sha256:
                 return Receipt("retry_unavailable")
