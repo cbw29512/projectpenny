@@ -7,14 +7,16 @@ export function bindActivityReader({label,stamp,refresh},reader){
     refresh.disabled=!s.canRefresh;
     refresh.textContent=s.busy?"Checking activity…":"Check activity";
   }
-  refresh.addEventListener("click",async()=>{
+  const check=async()=>{
     try{
       const pending=reader.read();render();await pending;render();
     }catch{
       console.error("Activity display unavailable.");
       reader.close();render();
     }
-  });
+  };
+  refresh.addEventListener("click",check);
   render();
-  return Object.freeze({render,close:()=>{reader.close();render();}});
+  return Object.freeze({render,close:()=>{reader.close();
+    refresh.removeEventListener?.("click",check);render();}});
 }
