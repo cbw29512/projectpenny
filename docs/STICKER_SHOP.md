@@ -147,3 +147,18 @@ review remains mandatory. Prompt requests original copy and a meaningful
 change. This is not a trademark clearance system. Review the existing copy
 for third-party slogans before any commercial release. Regression added;
 CI and deployment pending.
+
+## Private quality redesign before community feedback
+
+The original six-sticker sheet contains generic hustle copy, a slogan-adjacent
+phrase and censored profanity. A Maker-confirmed redesign may use the existing
+started experiment and Workshop budget without inventing customer feedback.
+The quality route pins one parent task, verified artwork digest, original
+specification and a fixed indie-maker brief in the admitted task payload. Exact
+replay uses the existing Workshop receipt; no second scheduler or schema.
+The normal renderer checks the route, parent and prompt, six stickers,
+unique normalized lines, at least six new phrases and the observed risky terms.
+Rejected outcomes remain quarantined and do not become artifacts. Original
+artwork and listing history are preserved. These limited checks are not legal
+clearance or a substitute for visual review, demand evidence or release approval.
+New regression tests and local production execution remain pending.
