@@ -102,7 +102,7 @@ DECLARE ns name:=current_schema();
 BEGIN
  IF ns IS NULL OR ns IN ('pg_catalog','information_schema') OR ns LIKE 'pg_temp_%'
  THEN RAISE EXCEPTION 'trusted Penny schema required'; END IF;
- EXECUTE format('ALTER FUNCTION %I.penny_sticker_cycle_request_retry() SET search_path TO pg_catalog, %I, pg_temp',ns);
+ EXECUTE format('ALTER FUNCTION %I.penny_sticker_cycle_request_retry() SET search_path TO pg_catalog, %I, pg_temp',ns,ns);
  EXECUTE format('REVOKE ALL ON FUNCTION %I.penny_sticker_cycle_request_retry() FROM PUBLIC',ns);
 END;
 $secure$;
