@@ -32,7 +32,7 @@ def tick(dsn):
             if len(rows)!=1:
                 raise RuntimeError("unexpected executor response")
             status,task = rows[0]
-            if (status not in NORMAL or (status in ("accept","already_requested"))!=(task is not None)
+            if (status not in NORMAL or (status in ("staged_private_artwork","already_staged"))!=(task is not None)
                     or (task is not None and (type(task) is not UUID or task.int==0))):
                 raise RuntimeError("invalid executor response")
             return status,task
