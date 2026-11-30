@@ -77,3 +77,21 @@ class CompetencyRunnerTests(DatabaseFixture):
         self.assertEqual(request_case(self.dsn,key,"baseline",case,**args)["status"],"blocked")
         with psycopg.connect(self.dsn) as conn:
             self.assertEqual(conn.execute("SELECT count(*) FROM mentor_competency_task").fetchone()[0],0)
+
+
+    def test_expired_queued_case_does_not_block_next_case(self):
+        key,args=self.plan()
+        first,second,*_=cases("baseline")
+        queued=request_case(self.dsn,key,"baseline",first,**args)
+        self.assertEqual(queued["status"],"queued")
+        # Fixture only: simulate deadline passage without sleeping or a model call.
+        with psycopg.connect(self.dsn) as conn:
+            conn.execute("""UPDATE work_task SET submitted_at=submitted_at-7200,
+                deadline=deadline-7200 WHERE id=%s""",(queued["task_id"],))
+        self.assertEqual(request_case(self.dsn,key,"baseline",second,**args)["status"],
+                         "queued")
+        with psycopg.connect(self.dsn) as conn:
+            row=conn.execute("SELECT status,compute_seconds FROM task_outcome WHERE task_id=%s",
+                             (queued["task_id"],)).fetchone()
+            self.assertEqual(row,("expired",0))
+        self.assertTrue(request_case(self.dsn,key,"baseline",first,**args)["replayed"])
