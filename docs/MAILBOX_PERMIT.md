@@ -11,19 +11,17 @@ into the existing immutable mailbox ledger. Normal inference handles execution.
 Schema: mailbox_work_permit records message UUID, inbox digest, exact prompt,
 reviewer, issue/expiry times, revoked flag, task UUID and admission time.
 The DB scheduler lock serializes staging, revocation and dispatch. A consumed
-permit is never renewed or replayed. Emergency stop blocks new admission;
-revocation does not cancel an already admitted task. Stop/start does not by
-itself revoke these new permits; integrate revocation into deployment before
-unattended operation. Model text remains quarantined; delivery still needs exact
+permit is never renewed or replayed. Emergency stop blocks new admission and atomically revokes unconsumed permits
+via the scheduler pause trigger, including older operator binaries. Resume cannot
+restore them. Revocation does not cancel an already admitted task. Model text remains quarantined; delivery still needs exact
 review. No authority to spend, contact customers, publish, approve memory or
 change policy.
 
-Deployment is deliberately not authorized by this PR. Before live use create
-a separate NOLOGIN function owner with only required table privileges and an
-EXECUTE-only login (penny_mailbox_planner), audit effective permissions,
-provision the trusted operator's permit privileges, run disposable PostgreSQL
-tests including concurrency and privilege denial, integrate emergency stop,
-and certify the service account/role separation. Do not schedule the operator
+Deployment is deliberately not authorized by this PR. Provisioning SQL creates separate NOLOGIN roles, grants only the required
+function owner/operator privileges, and audits effective planner privileges.
+It refuses unsafe ambient grants rather than revoking unrelated privileges.
+Before live use execute the disposable tests, rehearse provisioning, enable a
+restricted login through local Maker provisioning, and certify service isolation. Do not schedule the operator
 credential. Existing learning and discovery planners remain independent.
 This increment does not provide arbitrary automatic admission of mentor text
 or continuous mentor availability.

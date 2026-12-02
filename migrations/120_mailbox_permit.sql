@@ -70,6 +70,23 @@ BEGIN
  RETURN QUERY SELECT 'accept'::text,new_id;
 END;
 $plan$;
+-- Revocation is tied to the existing scheduler pause transaction, including
+-- older operator binaries. Resume cannot resurrect a pending authorization.
+CREATE FUNCTION penny_mailbox_revoke_on_stop()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $stop$
+BEGIN
+ IF NEW.paused THEN
+  UPDATE mailbox_work_permit SET revoked=true
+   WHERE NOT revoked AND task_id IS NULL;
+ END IF;
+ RETURN NEW;
+END;
+$stop$;
+CREATE TRIGGER mailbox_revoke_on_stop
+AFTER UPDATE OF paused ON scheduler_control
+FOR EACH ROW WHEN (NEW.paused)
+EXECUTE FUNCTION penny_mailbox_revoke_on_stop();
+
 DO $secure$
 DECLARE ns name:=current_schema();
 BEGIN
@@ -77,6 +94,8 @@ BEGIN
  THEN RAISE EXCEPTION 'trusted Penny schema required'; END IF;
  EXECUTE format('ALTER FUNCTION %I.penny_mailbox_plan() SET search_path TO pg_catalog, %I, pg_temp',ns,ns);
  EXECUTE format('REVOKE ALL ON FUNCTION %I.penny_mailbox_plan() FROM PUBLIC',ns);
+ EXECUTE format('ALTER FUNCTION %I.penny_mailbox_revoke_on_stop() SET search_path TO pg_catalog, %I, pg_temp',ns,ns);
+ EXECUTE format('REVOKE ALL ON FUNCTION %I.penny_mailbox_revoke_on_stop() FROM PUBLIC',ns);
 END;
 $secure$;
 COMMIT;

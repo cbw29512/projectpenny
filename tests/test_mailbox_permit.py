@@ -1,6 +1,9 @@
 """Disposable database tests; no production or remote calls."""
 import unittest
 from uuid import uuid4
+from concurrent.futures import ThreadPoolExecutor
+from psycopg import sql
+from psycopg.conninfo import make_conninfo
 
 import psycopg
 from database_fixture import DSN, DatabaseFixture
@@ -56,3 +59,43 @@ class PermitTests(DatabaseFixture):
             conn.execute("UPDATE scheduler_control SET paused=false")
             conn.execute("UPDATE inference_runtime SET uncertain=true")
         self.assertEqual(self.plan(),("blocked",None))
+
+    def test_stop_revokes_pending_even_after_resume(self):
+        key=self.permit()
+        with psycopg.connect(self.dsn) as conn:
+            conn.execute("UPDATE scheduler_control SET paused=true")
+            conn.execute("UPDATE scheduler_control SET paused=false")
+            self.assertTrue(conn.execute("SELECT revoked FROM mailbox_work_permit WHERE message_id=%s",
+                                         (key,)).fetchone()[0])
+        self.assertEqual(self.plan(),("permit_required",None))
+
+    def test_concurrent_tick_single_admission(self):
+        self.permit()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes=list(pool.map(lambda _:self.plan()[0],range(2)))
+        self.assertCountEqual(outcomes,["accept","busy"])
+
+    def test_execute_only_worker(self):
+        role="mailbox_"+uuid4().hex
+        ident=sql.Identifier(role)
+        with psycopg.connect(self.dsn) as conn:
+            conn.execute(sql.SQL("CREATE ROLE {} NOLOGIN").format(ident))
+            conn.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(sql.Identifier(self.schema),ident))
+            conn.execute(sql.SQL("GRANT EXECUTE ON FUNCTION penny_mailbox_plan() TO {}").format(ident))
+        def cleanup():
+            with psycopg.connect(self.dsn) as conn:
+                conn.execute(sql.SQL("DROP OWNED BY {}").format(ident))
+                conn.execute(sql.SQL("DROP ROLE {}").format(ident))
+        self.addCleanup(cleanup)
+        worker=make_conninfo(self.dsn,options="-c search_path="+self.schema+" -c role="+role)
+        for statement in ("SELECT prompt FROM mailbox_work_permit",
+                          "SELECT payload FROM work_task",
+                          "UPDATE scheduler_control SET paused=false",
+                          "SELECT penny_mailbox_revoke_on_stop()"):
+            with psycopg.connect(worker) as conn:
+                with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                    with conn.transaction():
+                        conn.execute(statement)
+        self.permit()
+        with psycopg.connect(worker) as conn:
+            self.assertEqual(conn.execute("SELECT status FROM penny_mailbox_plan()").fetchone()[0],"accept")
