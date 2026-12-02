@@ -25,3 +25,15 @@ restricted login through local Maker provisioning, and certify service isolation
 credential. Existing learning and discovery planners remain independent.
 This increment does not provide arbitrary automatic admission of mentor text
 or continuous mentor availability.
+
+## Local controls (after rehearsal and provisioning only)
+
+From a trusted release tree, use `python -m penny.mailbox.permit_cli arm ID
+--sha256 DIGEST --reviewer UUID --seconds 3600 --confirm`. The reviewer UUID
+is a local Maker review identifier. This records the exact approved prompt,
+not an immediate inference call. `revoke ID --confirm` remains available
+without the mailbox files. The scoped worker uses
+`python -m penny.mailbox.permit_worker --config PATH`, where PATH contains
+the dedicated planner credentials, never the operator credentials. After
+admission, `permit_cli reconcile ID` imports its receipt for the existing
+collect/review/send commands. No new daemon enabled by this document.
