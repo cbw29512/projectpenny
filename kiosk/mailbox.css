@@ -1,0 +1,14 @@
+.mailbox-panel{min-width:0}
+.mailbox-heading,.mailbox-row-title{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .7rem;align-items:baseline}
+#mailbox-health{color:#a1d7b7}
+#mailbox-updated{font-size:.72rem;color:#9fb6bf;margin:.3rem 0}
+#mailbox-messages{list-style:none;padding:0;margin:.35rem 0;max-height:24vh;overflow:auto}
+#mailbox-messages li{padding:.55rem .15rem;border-top:1px solid #415763;margin:0}
+.mailbox-row-title time{font-size:.75rem;color:#e4bc82}
+.mailbox-row-title strong{font-size:.85rem}
+#mailbox-messages p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.83rem;margin:.3rem 0}
+
+.mailbox-panel #mailbox-messages{flex:1;min-height:0;max-height:none;overflow:auto}
+.mailbox-panel #mailbox-updated{flex:none;font-size:.72rem}
+#mentor-task{max-height:4.5em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#mentor-phase,#mentor-stamp{overflow-wrap:anywhere;font-size:.72rem}

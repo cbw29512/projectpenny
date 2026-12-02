@@ -6,6 +6,8 @@
 <title>Penny | Live Office</title>
 <link rel="stylesheet" href="/kiosk.css">
 <script type="module" src="/kiosk.mjs"></script>
+<link rel="stylesheet" href="/mailbox.css">
+<script type="module" src="/mailbox.mjs"></script>
 </head>
 <body data-layout="fixed-office-v4">
 <header><div><small>PROJECT PENNY · PRIVATE COMMAND CENTER</small><h1>Financially Underfunded. Sarcastically Overqualified.</h1></div><div><span id="health">Connecting</span><time id="updated"></time></div></header>
@@ -51,8 +53,8 @@
 </svg>
 
 <div class="panel thought"><small>THINK · LIVE DECISION SUMMARY</small><small id="think-status">Awaiting live state</small><p id="aside">Waiting for verified runtime data.</p><small>RECORDED DECISIONS · NEWEST FIRST</small><ol id="think-journal"></ol></div>
-<div class="panel talk"><small>TALK · COMMUNITY</small><p>Community connection not enabled.</p></div>
-<div class="panel objective"><small>CURRENT OBJECTIVE · OBSERVED RUNTIME STATUS</small><h2 id="activity">Connecting to Penny</h2><p id="detail"></p><p id="elapsed"></p><small id="emotion" class="expression">Expression: neutral</small></div></section>
+<div class="panel talk mailbox-panel"><div class="mailbox-heading"><small>MENTOR MAIL · PRIVATE GITHUB</small><small id="mailbox-health">Connecting</small></div><p id="mailbox-updated"></p><ol id="mailbox-messages"><li>Waiting for mailbox data</li></ol><small>Community connection not enabled.</small></div>
+<div class="panel objective"><div id="mentor-objective"><small>CURRENT MENTOR OBJECTIVE</small><p id="mentor-task">Waiting for mailbox data</p><small id="mentor-phase"></small><p id="mentor-stamp"></p></div><small>RUNTIME STATUS · OBSERVED</small><h2 id="activity">Connecting to Penny</h2><p id="detail"></p><p id="elapsed"></p><small id="emotion" class="expression">Expression: neutral</small></div></section>
 <section class="work">
 <div class="stats"><div><small>MISSION</small><strong>$1,000,000</strong><progress id="mission-bar" max="100" aria-label="Recorded commercial result toward one million dollars"></progress><small id="mission-progress">Unverified</small></div><div><small>SUCCEEDED TASKS</small><strong id="done">—</strong></div><div><small>QUEUED TASKS</small><strong id="queue">—</strong></div></div>
 <div class="panel vault"><small>PENNY’S VAULT · USD</small><div class="finance-grid"><div><small>NET COMMERCIAL RECEIPTS</small><strong id="receipts">Unverified</strong></div><div><small>RECORDED COSTS &amp; FEES</small><strong id="expenses">Unverified</strong></div><div><small>RECORDED CASH</small><strong id="cash">Unverified</strong></div><div><small>COMMUNITY SUPPORT</small><strong id="support">Unverified</strong></div></div><p id="mission-result">Recorded commercial result: unavailable</p><p id="finance-status">Waiting for ledger data</p></div>
