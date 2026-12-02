@@ -17,3 +17,14 @@ Do not schedule the operator credential. The current local ledger shares its
 Unix owner with the GitHub token and operator config: isolate those credentials
 from a scheduled collector before enabling it. The code itself never opens
 those credentials. Rehearse the migration and worker in disposable PostgreSQL.
+
+## Provisioning increment
+`deployment/mailbox/provision-collector.sql` now prepares a separate NOLOGIN
+collector after the planner provision, assigns the exact routine to the
+restricted owner and grants only necessary outcome columns. Effective grant
+audit aborts on unsafe ambient privileges instead of modifying other apps.
+No production run or login enablement. Four migration-complete database tests
+cover exact digest binding, failure redaction, prompt mismatch and denial of
+direct table/planner access. The tests exercise the scoped SQL routine, not
+the deployment script's full audit; rehearse that separately. Unix isolation,
+credential provisioning, and a complete successful CI run remain required.
