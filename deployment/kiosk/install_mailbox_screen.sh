@@ -5,10 +5,10 @@ umask 077
 trap 'echo "Installation stopped at line $LINENO; no inference settings changed." >&2' ERR
 
 BASE="$HOME/.local/share/penny"
-KIOSK="/opt/penny/kiosk-314a23b/app"
+KIOSK="/opt/penny/kiosk-8bf85e3/app"
 PROJECTION="$BASE/mailbox-display-4ea4c4d"
 URL="https://github.com/cbw29512/projectpenny.git"
-KIOSK_COMMIT="1f7d89309d6b160b3edbf707cefe9afabcbec759"
+KIOSK_COMMIT="5af8203f3692e76302f2d389f531a027cbac0eca"
 PROJECTION_COMMIT="4ea4c4d5f4e99d6cef1a5b51487a428be477dcbf"
 SCREEN="/var/lib/penny-mailbox-display"
 GROUP="penny-mailbox-screen"
@@ -19,10 +19,10 @@ trap 'rm -rf "$TEMP"' EXIT
 
 # Never replace a different release or a previously customized interface.
 test "$(systemctl show penny-kiosk.service -p WorkingDirectory --value)" = "$KIOSK"
-test "$(git hash-object "$KIOSK/penny/runtime/kiosk.py")" = "850da19dfc46895dc903f8484b3ecd60ba68265f"
-test "$(git hash-object "$KIOSK/kiosk/index.html")" = "3f6480fac268e583fb34192349d2d0aea60f0a03"
-test ! -e "$KIOSK/kiosk/mailbox.mjs"
-test ! -e "$KIOSK/kiosk/mailbox.css"
+test "$(sudo git hash-object "$KIOSK/penny/runtime/kiosk.py")" = "626a639e9fbb116fa88c401c233960da34f72469"
+test "$(git hash-object "$KIOSK/kiosk/index.html")" = "cf1573792306c83de274ebea5de9de75a94a1743"
+sudo test ! -e "$KIOSK/kiosk/mailbox.mjs"
+sudo test ! -e "$KIOSK/kiosk/mailbox.css"
 test ! -e "$DROP"
 test ! -e "$USERDROP"
 test ! -e "$PROJECTION"
@@ -54,6 +54,8 @@ fi
 # One dedicated group permits kiosk reads, not token or operator-file access.
 sudo groupadd --system "$GROUP"
 sudo install -d -m 2750 -o "$(id -un)" -g "$GROUP" "$SCREEN"
+# install may clear setgid on ownership change; set it explicitly.
+sudo chmod 2750 "$SCREEN"
 
 # Pause only the mailbox poller while refreshing the first projection.
 systemctl --user stop penny-mailbox-poll.timer penny-mailbox-poll.service
@@ -63,8 +65,8 @@ test "$(stat -c %G "$SCREEN/state.json")" = "$GROUP"
 
 BACKUP="$HOME/penny-backups/kiosk-mailbox-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BACKUP"
-cp "$KIOSK/penny/runtime/kiosk.py" "$BACKUP/kiosk.py"
-cp "$KIOSK/kiosk/index.html" "$BACKUP/index.html"
+sudo cat "$KIOSK/penny/runtime/kiosk.py" > "$BACKUP/kiosk.py"
+sudo cat "$KIOSK/kiosk/index.html" > "$BACKUP/index.html"
 echo "Original kiosk files saved: $BACKUP"
 
 # Install only the additive kiosk patch, retaining the existing office assets.
