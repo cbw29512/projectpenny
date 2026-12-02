@@ -46,6 +46,13 @@ class LocalBrain:
             if type(text) is not str or not text.strip() or len(text)>16000 or "\x00" in text:
                 raise ValueError("invalid inference child response")
             return text
+        except subprocess.CalledProcessError as exc:
+            # Use fixed exit codes only; stdout/stderr may contain private data.
+            reason = {20: "output_limit", 21: "http_failure",
+                      22: "connection_failure", 23: "invalid_response"}.get(
+                          exc.returncode, "child_failure")
+            logger.error("Local brain request failed (%s)", reason)
+            raise RuntimeError("local brain request uncertain") from None
         except Exception as exc:
             # Timeout does NOT prove the Ollama server stopped generating.
             logger.error("Local brain request failed (%s)", type(exc).__name__)
