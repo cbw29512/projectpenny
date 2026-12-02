@@ -41,3 +41,17 @@ NucBox, rehearse actual upgrade and rollback with all durable records,
 verify isolated OS roles and credential isolation, then certify a single
 installed release and soak it. The current 990-test baseline is not evidence
 for this new commit. Do not enable the candidate or connect a new model yet.
+
+## Readiness preflight correction
+Reuse the existing preflight command. The service inventory now reads both
+user and system managers, including active and enabled units, even when a
+legacy timer is disabled but its service is still running. Count each
+service/timer pair as one deployment instance; flag duplicate lane instances
+across managers and profiles. Unknown active/enabled Penny units, failed
+units and ambiguous installation states require operator review; inaccessible
+manager evidence is unavailable, never clean. The legacy unit fields remain
+available without duplicate systemctl calls. This is a diagnostic of known
+unit names in the invoking user's manager and system manager, not proof of
+other users' managers, manual processes, actual resource use or production
+certification. Six synthetic inventory tests plus updated preflight regression
+require exact-head CI. No service is modified or stopped.

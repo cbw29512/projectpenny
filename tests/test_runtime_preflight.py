@@ -28,14 +28,18 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(unit_probe("ollama.service"),"invalid")
         self.assertEqual(run.call_count,1)
 
-    @patch("penny.runtime.preflight.unit_probe",return_value="missing")
+    @patch("penny.runtime.preflight.inventory")
     @patch("penny.runtime.preflight.model_probe",return_value="missing")
     @patch("penny.runtime.preflight.identity_matches",return_value=True)
     @patch("penny.runtime.preflight.load_config",side_effect=PermissionError)
     def test_independent_failures_are_not_certification(self, config, identity, model, unit):
+        unit.return_value = {"managers": {"user": {"status": "unavailable", "active": {}, "files": {}}},
+                             "status": "unavailable"}
         result = preflight("/private")
         self.assertFalse(result["certified"])
         self.assertEqual(result["configuration"]["database"]["status"],"not_checked")
         self.assertEqual(result["configuration"]["bridge"],"unavailable")
         self.assertEqual(result["model_inventory"],"missing")
-        self.assertEqual(unit.call_count,4)
+        unit.assert_called_once_with()
+        self.assertEqual(result["service_inventory"]["status"],"unavailable")
+        self.assertEqual(result["units"]["penny-inference.timer"],"unavailable")
