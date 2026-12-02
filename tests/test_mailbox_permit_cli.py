@@ -1,8 +1,8 @@
 """Local command contract tests; no network or database."""
 import tempfile
 import unittest
-from pathlib import Path
-from unittest.mock import patch, SimpleNamespace
+from unittest.mock import patch
+from types import SimpleNamespace
 from uuid import uuid4
 
 from penny.mailbox.permit_cli import main
