@@ -16,7 +16,9 @@ def main(argv=None):
                         help="Private GitHub credentials directory; defaults to legacy root for manual use")
     parser.add_argument("--config",type=Path,default=Path.home()/".config/penny/operator.json")
     commands = parser.add_subparsers(dest="action",required=True)
-    commands.add_parser("poll")
+    poll = commands.add_parser("poll")
+    poll.add_argument("--display-output", type=Path,
+                      help="Refresh existing private kiosk projection from this same scan")
     for name in ("show","admit","collect","send"):
         sub = commands.add_parser(name)
         sub.add_argument("id")
@@ -32,13 +34,20 @@ def main(argv=None):
         with ledger.locked():
             if args.action=="poll":
                 from .github import GitHub
+                client = GitHub(transport_root)
+                candidates = client.scan() if args.display_output is not None else None
+                records = client.assignments(candidates) if candidates is not None else client.poll()
                 count = 0
-                for record in GitHub(transport_root).poll():
+                for record in records:
                     key = record["message"]["message_id"]
                     ledger.put("inbox",key,record)
                     print(canonical({"id":key,"sha256":digest(record)}))
                     count += 1
                 logger.info("Validated assignments: %s",count)
+                if candidates is not None:
+                    # Publish only after all immutable inbox writes succeeded.
+                    from .display import project_scan, publish
+                    publish(args.display_output, project_scan(client, ledger, candidates))
             elif args.action=="show":
                 record = ledger.read("draft" if args.draft else "inbox",args.id)
                 if record is None:

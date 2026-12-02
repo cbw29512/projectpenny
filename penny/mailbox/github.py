@@ -79,9 +79,16 @@ class GitHub:
             self.issue+f"/comments?per_page={PAGE_SIZE}&page={page}",
             comment_page=True))
 
-    def poll(self):
+    def scan(self):
+        # Complete, verified thread snapshot. No incomplete page results.
         issue = self.verify()
-        candidates = [(issue,"issue")]+[(c,"comment") for c in self.comments()]
+        return [(issue,"issue")]+[(c,"comment") for c in self.comments()]
+
+    def poll(self):
+        yield from self.assignments(self.scan())
+
+    def assignments(self, candidates):
+        # Same actor/envelope validation for ordinary and combined polling.
         for item, kind in candidates:
             if (item.get("user",{}).get("id") != self.config["actor_id"]
                     or type(item.get("id")) is not int or item["id"]<=0):
