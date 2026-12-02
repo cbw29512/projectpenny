@@ -1,5 +1,5 @@
 """Local-only scheduler admission and draft collection; no GitHub connection."""
-from uuid import UUID, uuid5, NAMESPACE_URL
+from uuid import UUID
 
 import psycopg
 from psycopg.rows import dict_row
@@ -8,7 +8,8 @@ from penny.runtime.config import load_config
 from penny.scheduler.admit import submit_locked
 from penny.scheduler.storage_db import locked
 
-from .protocol import VERSION, assignment, digest, validate
+from .protocol import assignment, digest, validate
+from .draft import build_draft
 
 
 def approved(record, expected):
@@ -55,17 +56,3 @@ def collect(ledger,key,config_path):
     return build_draft(ledger,key,record,admission,row)
 
 
-def build_draft(ledger,key,record,admission,row):
-    """Shared immutable draft projection for manual and scoped collection."""
-    if row["state"] not in {"succeeded","failed","expired","canceled"}:
-        return {"status":row["state"]}
-    if row["status"]!=row["state"]:
-        raise ValueError("terminal evidence mismatch")
-    # Only completed model text can enter a result draft; failure text is fixed.
-    body = row["result"] if row["state"]=="succeeded" else "Local task "+row["state"]+". No successful answer."
-    message = validate({"protocol":VERSION,"message_id":str(uuid5(NAMESPACE_URL,"penny-mailbox:"+admission["task_id"])),
-                "kind":"result","sender":"penny","recipient":"mentor","reply_to":key,"body":body})
-    draft = {"repo_id":record["repo_id"],"issue":record["issue"],"task_id":admission["task_id"],
-             "state":row["state"],"compute_seconds":row["compute_seconds"],"message":message}
-    ledger.put("draft",key,draft)
-    return draft

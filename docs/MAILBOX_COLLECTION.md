@@ -28,3 +28,12 @@ cover exact digest binding, failure redaction, prompt mismatch and denial of
 direct table/planner access. The tests exercise the scoped SQL routine, not
 the deployment script's full audit; rehearse that separately. Unix isolation,
 credential provisioning, and a complete successful CI run remain required.
+
+## Oversize answer isolation
+The shared draft builder now has no DB or network dependencies. Exact
+successful text that cannot fit the strict mailbox envelope returns
+content_review_required in the collector, leaves the admission and full
+database outcome intact, and does not block other authorized assignments.
+It creates no outbound draft or fabricated response. Conflicting receipts,
+invalid task evidence and identity errors still fail closed. Local review
+must resolve oversized answers; no automatic truncation or disclosure.

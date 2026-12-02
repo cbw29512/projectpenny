@@ -11,12 +11,10 @@ from psycopg.rows import dict_row
 from penny.guardian.policy import identity_matches
 from penny.runtime.config import load_config
 from .ledger import Ledger
-from .operator import build_draft
+from .draft import DraftReviewRequired, TERMINAL, WAITING, build_draft
 from .protocol import assignment,digest,uuid_text,validate
 
 logger=logging.getLogger(__name__)
-TERMINAL={"succeeded","failed","expired","canceled"}
-WAITING={"queued","running"}
 MAX_INBOX=1000
 
 
@@ -61,7 +59,12 @@ def collect_one(ledger,key,read_outcome):
         if row["state"] in WAITING:
             return row["state"]
         # Reuse supervised adapter's exact message IDs, failure text and format.
-        build_draft(ledger,key,record,admission,row)
+        try:
+            build_draft(ledger,key,record,admission,row)
+        except DraftReviewRequired:
+            # No reply is fabricated or truncated. Keep the DB result and
+            # admission receipt for local review; other assignments can proceed.
+            return "content_review_required"
         return "collected"
     except Exception as exc:
         logger.error("Collector refused receipt (%s)",type(exc).__name__)

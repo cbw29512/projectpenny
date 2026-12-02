@@ -59,3 +59,20 @@ class CollectorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             collect_one(self.ledger,self.key,lambda *_:self.row)
         self.assertIsNone(self.ledger.read("draft",self.key))
+
+    def test_oversize_success_does_not_block_other_assignments(self):
+        second = str(uuid4())
+        record = {**self.record, "message": {**self.record["message"],
+                                            "message_id": second}}
+        self.ledger.put("inbox", second, record)
+        def lookup(key, expected):
+            if key == self.key:
+                return dict(self.row, result="x" * 2001)
+            return dict(self.row, task_id=uuid4(), result="Other exact answer")
+        counts = tick(self.ledger, lookup)
+        self.assertEqual(counts, {"content_review_required": 1, "collected": 1})
+        self.assertIsNotNone(self.ledger.read("admitted", self.key))
+        self.assertIsNone(self.ledger.read("draft", self.key))
+        self.assertEqual(self.ledger.read("draft", second)["message"]["body"],
+                         "Other exact answer")
+        self.assertIsNone(self.ledger.read("sent", second))
