@@ -3,6 +3,8 @@ import argparse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import logging
+import os
+import stat
 from pathlib import Path
 
 import psycopg
@@ -15,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSETS = {
     "/": (ROOT / "kiosk/index.html", "text/html; charset=utf-8"),
     "/kiosk.css": (ROOT / "kiosk/kiosk.css", "text/css; charset=utf-8"),
+    "/mailbox.mjs": (ROOT / "kiosk/mailbox.mjs", "text/javascript; charset=utf-8"),
+    "/mailbox.css": (ROOT / "kiosk/mailbox.css", "text/css; charset=utf-8"),
     "/kiosk.mjs": (ROOT / "kiosk/kiosk.mjs", "text/javascript; charset=utf-8"),
     "/emotion.mjs": (ROOT / "kiosk/emotion.mjs", "text/javascript; charset=utf-8"),
     "/penny.svg": (ROOT / "website/assets/penny-preview.svg", "image/svg+xml"),
@@ -30,6 +34,23 @@ def snapshot(dsn):
         if row is None:
             raise RuntimeError("kiosk projection missing")
         return row[0]
+
+
+def mailbox_snapshot():
+    # No GitHub token or operator credentials are available to this reader.
+    path = "/var/lib/penny-mailbox-display/state.json"
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= 65536:
+            raise ValueError("invalid mailbox projection")
+        body = stream.read(65537)
+    if len(body) != info.st_size or len(body) > 65536:
+        raise ValueError("mailbox projection changed")
+    value = json.loads(body)
+    if not isinstance(value, dict) or value.get("schema") != "penny-kiosk-mailbox/v1":
+        raise ValueError("invalid mailbox schema")
+    return body
 
 
 class KioskServer(HTTPServer):
@@ -70,6 +91,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/state":
                 body = json.dumps(snapshot(self.server.dsn)).encode("utf-8")
                 self.send_body(200, "application/json", body)
+            elif self.path == "/api/mailbox":
+                self.send_body(200, "application/json", mailbox_snapshot())
             elif self.path in ASSETS:
                 path, media_type = ASSETS[self.path]
                 self.send_body(200, media_type, path.read_bytes())
