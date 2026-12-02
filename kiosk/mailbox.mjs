@@ -43,6 +43,52 @@ function draw(state) {
   }
   list.scrollTop=0;
 }
+
+// Keep the last real assignment visible independently of the inference runtime.
+// This is a mailbox objective, not a claim that the GPU is currently working.
+function objectivePanel() {
+  const activity=get("activity");
+  const panel=activity?.closest(".panel");
+  if (!panel) return null;
+  const existing=get("mentor-objective");
+  if (existing) return existing;
+  const section=document.createElement("div");
+  section.id="mentor-objective";
+  const heading=document.createElement("small");
+  heading.textContent="CURRENT MENTOR OBJECTIVE";
+  const task=document.createElement("p"); task.id="mentor-task";
+  task.textContent="Waiting for mailbox data";
+  const status=document.createElement("small"); status.id="mentor-phase";
+  const time=document.createElement("p"); time.id="mentor-stamp";
+  section.append(heading,task,status,time);
+  panel.before(section);
+  section.className="panel";
+  // Relabel the existing objective field, without taking control of its data.
+  for (const label of panel.querySelectorAll("small")) {
+    if (label.textContent.includes("CURRENT OBJECTIVE")) {
+      label.textContent="RUNTIME STATUS · OBSERVED";
+      break;
+    }
+  }
+  return section;
+}
+function updateObjective(state, stale) {
+  if (!objectivePanel()) return;
+  const latest=state?.rows.filter(row=>row.label==="Mentor assignment")
+    .sort((a,b)=>b.at-a.at||b.id.localeCompare(a.id))[0];
+  get("mentor-task").textContent=latest?.text??"No verified mentor assignment";
+  const next={
+    awaiting_approval:"Next: local approval required",
+    admitted:"Next: scheduler execution or result collection",
+    awaiting_delivery_review:"Next: review result before delivery",
+    delivery_uncertain:"Next: reconcile delivery; do not resend blindly",
+    sent:"Next: await mentor feedback or new assignment"
+  };
+  get("mentor-phase").textContent=(stale?"STALE · ":"")+
+    (latest?phases[latest.phase]+" · "+next[latest.phase]:"No objective available");
+  get("mentor-stamp").textContent=latest?"Assigned "+clock(latest.at):"";
+}
+
 async function poll() {
   try {
     const response=await fetch("/api/mailbox",{cache:"no-store",signal:AbortSignal.timeout(4000)});
@@ -50,9 +96,11 @@ async function poll() {
     const now=Math.floor(Date.now()/1000);
     last=validate(await response.json(),now);
     draw(last);
+    updateObjective(last,now-last.sampled_at>420);
     get("mailbox-health").textContent=now-last.sampled_at>420?"STALE":"CONNECTED";
     get("mailbox-updated").textContent="Checked "+clock(last.sampled_at)+" · message times below";
   } catch {
+    updateObjective(last,true);
     get("mailbox-health").textContent="UNAVAILABLE / STALE";
     get("mailbox-updated").textContent=last?"Last successful check "+clock(last.sampled_at):"No successful mailbox check";
   } finally {
