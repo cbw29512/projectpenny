@@ -37,3 +37,14 @@ database outcome intact, and does not block other authorized assignments.
 It creates no outbound draft or fabricated response. Conflicting receipts,
 invalid task evidence and identity errors still fail closed. Local review
 must resolve oversized answers; no automatic truncation or disclosure.
+
+## Combined release-candidate rehearsal
+Integration commit 1e837d8 passed 821 Python/PostgreSQL and 162 website tests
+(CI 46947592185). That run did not execute the real mailbox provisioning SQL.
+The added test_mailbox_upgrade_provision.py rehearses upgrading a disposable
+102-migration database, preserving a prior task/outcome, applying remaining
+migrations and all six actual learning/sticker/mailbox provisioning scripts.
+It checks restricted NOLOGIN roles, exact admission and outcome retrieval,
+cross-role denials and stop revocation. A synthetic terminal result tests the
+SQL boundary only; no live inference, external delivery, OS isolation or
+physical NucBox restore has been certified. New CI is required.
