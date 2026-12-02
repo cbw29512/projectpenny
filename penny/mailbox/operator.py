@@ -52,6 +52,11 @@ def collect(ledger,key,config_path):
     if (not row or row["payload"]!=record["message"]["body"]
             or row["idempotency_key"]!="mailbox:"+key):
         raise ValueError("scheduler evidence mismatch")
+    return build_draft(ledger,key,record,admission,row)
+
+
+def build_draft(ledger,key,record,admission,row):
+    """Shared immutable draft projection for manual and scoped collection."""
     if row["state"] not in {"succeeded","failed","expired","canceled"}:
         return {"status":row["state"]}
     if row["status"]!=row["state"]:
