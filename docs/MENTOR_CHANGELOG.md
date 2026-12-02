@@ -448,3 +448,11 @@ does not automatically discard a candidate. No schema migration, policy
 authority change or production deployment in this slice. New CI pending.
 Next: certify repeat guard; implement explicit evidence-bound retest and
 recall evaluation, then reconcile scoped branch and actual deployment gates.
+
+
+## 2026-12-02 — scoped sticker integration candidate
+
+- Port the 15 added scoped sticker files from 237394a5075450c52922081b6a8f15f0f596d4d9 onto the certified core 2faeac25eeae6bf5248b6bc9be4df144054bd5a8.
+- Renumber only the unreleased sticker migrations 097–099 to 103–105; preserve mentor migrations 097–102. Preserve existing ticket payload validation, Guardian, quotas, permit revocation and separate NOLOGIN roles.
+- Retain core CI push configuration and include stacked PRs targeting the core branch. Permit only DSN configuration for the two sticker executors.
+- Existing disposable PostgreSQL role/provisioning regressions must run against the integrated schema. No production database migration, live role provisioning, unattended operation, publishing or spending authorized. The scope does not implement schema-recovery executor support or measured learning. Integrated CI and review remain required before merge.
