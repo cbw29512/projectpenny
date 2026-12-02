@@ -2,8 +2,8 @@ name: Core tests
 on:
   push:
     branches: [main]
+  # Test stacked PRs as well as PRs targeting main. Keep push scope unchanged.
   pull_request:
-    branches: [main]
 # One current test run per PR; main remains independently certified.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
