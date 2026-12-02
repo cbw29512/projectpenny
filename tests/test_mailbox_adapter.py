@@ -51,16 +51,19 @@ class MailboxTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp))
             client = self.client()
-            value = message("result")
-            key = value["message_id"]
-            draft = {"repo_id":1,"issue":3,"message":value}
+            key = str(uuid4())
+            task = str(uuid4())
+            value = dict(message("result"),sender="penny",recipient="mentor",reply_to=key)
+            draft = {"repo_id":1,"issue":3,"message":value,"task_id":task,
+                     "state":"succeeded","compute_seconds":3}
+            body = "Local task: "+task+"; state: succeeded; compute seconds: 3\n\n"+wire(value)
             client._request.side_effect = TimeoutError
             with self.assertRaises(TimeoutError):
                 client.deliver(ledger,key,draft)
             with self.assertRaises(RuntimeError):
                 client.deliver(ledger,key,draft)
             self.assertEqual(client._request.call_count,1)
-            client.comments.return_value = [{"id":4,"body":wire(value),"user":{"id":2}}]
+            client.comments.return_value = [{"id":4,"body":body,"user":{"id":2}}]
             self.assertEqual(client.deliver(ledger,key,draft),4)
             self.assertEqual(ledger.read("sent",key)["comment_id"],4)
 
@@ -86,3 +89,10 @@ class MailboxTests(unittest.TestCase):
     def test_review_digest_changes(self):
         value = message()
         self.assertNotEqual(digest(value),digest(dict(value,body="changed")))
+
+    def test_unreviewed_content_refused(self):
+        from penny.mailbox.operator import approved
+        value = message()
+        with self.assertRaises(PermissionError):
+            approved(value,digest(dict(value,body="changed")))
+        self.assertEqual(approved(value,digest(value)),value)
