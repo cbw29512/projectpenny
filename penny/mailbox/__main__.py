@@ -15,6 +15,7 @@ def main(argv=None):
     parser.add_argument("--config",type=Path,default=Path.home()/".config/penny/operator.json")
     commands = parser.add_subparsers(dest="action",required=True)
     commands.add_parser("poll")
+    commands.add_parser("queue")
     for name in ("show","admit","collect","send"):
         sub = commands.add_parser(name)
         sub.add_argument("id")
@@ -30,12 +31,20 @@ def main(argv=None):
             if args.action=="poll":
                 from .github import GitHub
                 count = 0
+                new = 0
                 for record in GitHub(ledger.root).poll():
                     key = record["message"]["message_id"]
+                    previous = ledger.read("inbox",key)
                     ledger.put("inbox",key,record)
-                    print(canonical({"id":key,"sha256":digest(record)}))
+                    if previous is None:
+                        new += 1
+                        print(canonical({"id":key,"sha256":digest(record)}))
                     count += 1
-                logger.info("Validated assignments: %s",count)
+                logger.info("Validated assignments: %s; new: %s",count,new)
+            elif args.action=="queue":
+                from .status import queue
+                for record in queue(ledger):
+                    print(canonical(record))
             elif args.action=="show":
                 record = ledger.read("draft" if args.draft else "inbox",args.id)
                 if record is None:

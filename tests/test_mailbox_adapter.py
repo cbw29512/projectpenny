@@ -96,3 +96,23 @@ class MailboxTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             approved(value,digest(dict(value,body="changed")))
         self.assertEqual(approved(value,digest(value)),value)
+
+    def test_local_queue_preserves_delivery_state(self):
+        from penny.mailbox.status import queue
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp))
+            value = message()
+            key = value["message_id"]
+            inbox = {"message":value}
+            ledger.put("inbox",key,inbox)
+            self.assertEqual(list(queue(ledger))[0]["phase"],"awaiting_approval")
+            task = str(uuid4())
+            ledger.put("admitted",key,{"inbox_sha256":digest(inbox),"task_id":task})
+            self.assertEqual(list(queue(ledger))[0]["phase"],"admitted")
+            draft = {"task_id":task}
+            ledger.put("draft",key,draft)
+            self.assertEqual(list(queue(ledger))[0]["phase"],"awaiting_delivery_review")
+            ledger.put("pending",key,draft)
+            self.assertEqual(list(queue(ledger))[0]["phase"],"delivery_uncertain")
+            ledger.put("sent",key,{"draft":draft,"comment_id":12})
+            self.assertEqual(list(queue(ledger))[0]["phase"],"sent")
