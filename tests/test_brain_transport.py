@@ -69,6 +69,6 @@ class TransportTests(unittest.TestCase):
             with self.subTest(code=code), patch("penny.brain.transport.sys.stdin") as stdin, \
                     patch("penny.brain.transport.exchange",side_effect=error), \
                     redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
-                stdin.buffer.read.return_value=b\'"hello"\'
+                stdin.buffer.read.return_value=b'"hello"'
                 self.assertEqual(main(),code)
                 self.assertEqual(out.getvalue()+err.getvalue(),"")
