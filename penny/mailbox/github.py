@@ -82,7 +82,18 @@ class GitHub:
         self.verify()
         if (draft["repo_id"],draft["issue"]) != (self.config["repo_id"],self.config["issue"]):
             raise PermissionError("destination changed")
-        body = wire(draft["message"])
+        # Report scheduler evidence, not only the model's prose.
+        from .protocol import uuid_text, validate
+        message = validate(draft["message"])
+        if (not uuid_text(draft.get("task_id")) or message["reply_to"] != key
+                or message["kind"] != "result" or message["sender"] != "penny"
+                or message["recipient"] != "mentor"
+                or draft.get("state") not in {"succeeded","failed","expired","canceled"}
+                or type(draft.get("compute_seconds")) is not int
+                or draft["compute_seconds"] < 0):
+            raise ValueError("invalid result evidence")
+        body = ("Local task: "+draft["task_id"]+"; state: "+draft["state"]
+                +"; compute seconds: "+str(draft["compute_seconds"])+"\n\n"+wire(message))
         prior = [c for c in self.comments() if c.get("body")==body
                  and c.get("user",{}).get("id")==self.config["actor_id"]]
         if len(prior)>1:
