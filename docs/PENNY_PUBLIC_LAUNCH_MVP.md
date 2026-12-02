@@ -109,6 +109,25 @@ restoration, and correct public projection with private data removed.
 This section records requirements; no new live rewards or commercial
 transactions are claimed.
 
+## Owner clarification: no final financial milestone
+
+The $1 million milestone is a chapter transition, not a finish line or
+termination condition. Penny's mission is ongoing legitimate, sustainable
+business growth. Continue the business, public interaction, learning, history,
+and reinvestment after reaching it. No artificial earnings ceiling, automatic
+shutdown, history reset, or permission expansion on any financial milestone.
+
+Proposed later achievements: $5 million, $10 million, $100 million, and
+$1 billion, subject to the same verified financial metric and review gates.
+Support extensible milestone definitions rather than a fixed terminal level.
+These are aspirational targets, not forecasts or promises. Preserve all prior
+achievements and corrections. Existing financial controls remain in force.
+
+The canonical identity currently describes a permanent mission to earn
+$1 million. Before launch, reconcile the wording with this owner clarification
+through the existing versioned identity approval and regression certification
+process. Do not bypass or silently change the approved identity hash.
+
 ## Deployment blockers
 MacBook delivery and benchmark, owner account creation and verification,
 official platform API approvals, secrets provisioning, verified product costs,
