@@ -12,6 +12,8 @@ logger = logging.getLogger(__name__)
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",type=Path,default=Path.home()/".config/penny-mailbox")
+    parser.add_argument("--transport-root",type=Path,
+                        help="Private GitHub credentials directory; defaults to legacy root for manual use")
     parser.add_argument("--config",type=Path,default=Path.home()/".config/penny/operator.json")
     commands = parser.add_subparsers(dest="action",required=True)
     commands.add_parser("poll")
@@ -26,11 +28,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         ledger = Ledger(args.root)
+        transport_root = args.transport_root if args.transport_root is not None else ledger.root
         with ledger.locked():
             if args.action=="poll":
                 from .github import GitHub
                 count = 0
-                for record in GitHub(ledger.root).poll():
+                for record in GitHub(transport_root).poll():
                     key = record["message"]["message_id"]
                     ledger.put("inbox",key,record)
                     print(canonical({"id":key,"sha256":digest(record)}))
@@ -53,7 +56,7 @@ def main(argv=None):
                 record = ledger.read("draft",args.id)
                 if record is None or digest(record)!=args.sha256:
                     raise PermissionError("exact reviewed draft digest required")
-                print(canonical({"comment_id":GitHub(ledger.root).deliver(ledger,args.id,record)}))
+                print(canonical({"comment_id":GitHub(transport_root).deliver(ledger,args.id,record)}))
         return 0
     except Exception as exc:
         logger.error("Mailbox operation stopped (%s)",type(exc).__name__)
