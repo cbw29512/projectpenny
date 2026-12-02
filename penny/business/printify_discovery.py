@@ -1,6 +1,7 @@
 """Read-only Printify discovery. No model credentials, orders, uploads or writes."""
 import json
 import logging
+import re
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 logger = logging.getLogger(__name__)
@@ -72,3 +73,25 @@ def discover_stickers(token):
     except Exception as exc:
         logger.error("Printify catalog discovery refused (%s)", type(exc).__name__)
         raise RuntimeError("Printify catalog discovery unavailable") from None
+
+# Candidate discovery only: titles are not proof of product suitability,
+# pricing, available providers, print areas, or authorization to sell.
+MERCH_PATTERNS = {
+    "mug": re.compile(r"\bmugs?\b", re.I),
+    "shirt": re.compile(r"\b(?:t[- ]?shirts?|tees?)\b", re.I),
+    "hoodie": re.compile(r"\b(?:hoodies?|hooded sweatshirt)\b", re.I),
+    "sticker": re.compile(r"\bstickers?\b", re.I),
+}
+
+
+def discover_merchandise(token):
+    """Fetch one catalog and return candidates grouped by launch product."""
+    try:
+        rows = _rows(_get(token, "/catalog/blueprints.json"))
+        return {
+            kind: [row.copy() for row in rows if pattern.search(row["title"])]
+            for kind, pattern in MERCH_PATTERNS.items()
+        }
+    except Exception as exc:
+        logger.error("Printify merchandise discovery refused (%s)", type(exc).__name__)
+        raise RuntimeError("Printify merchandise discovery unavailable") from None
