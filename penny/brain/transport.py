@@ -20,10 +20,14 @@ class HTTPFailure(ValueError):
     """HTTP status other than success; never retain server body."""
 
 
+class IdentityMismatch(PermissionError):
+    """Canonical identity verification failed before inference."""
+
+
 def exchange(request: object) -> str:
     # Independently check the pin in the child before opening a connection.
     if not identity_matches():
-        raise PermissionError("canonical identity mismatch")
+        raise IdentityMismatch("canonical identity mismatch")
     prompt = render_request(request)
     payload = {
         "model": MODEL,
@@ -81,6 +85,8 @@ def main() -> int:
         return 20
     except HTTPFailure:
         return 21
+    except IdentityMismatch:
+        return 24
     except (TimeoutError, OSError, http.client.HTTPException):
         return 22
     except (ValueError, TypeError, KeyError, AttributeError):
