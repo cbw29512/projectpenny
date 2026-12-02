@@ -44,7 +44,35 @@ trap cleanup EXIT
 # Never replace a different release or a previously customized interface.
 test "$(systemctl show penny-kiosk.service -p WorkingDirectory --value)" = "$KIOSK"
 test "$(sudo git hash-object "$KIOSK/penny/runtime/kiosk.py")" = "626a639e9fbb116fa88c401c233960da34f72469"
-test "$(sudo git hash-object "$KIOSK/kiosk/index.html")" = "cf1573792306c83de274ebea5de9de75a94a1743"
+# Preserve local screen customizations: patch only two unique HTML anchors.
+sudo cat "$KIOSK/kiosk/index.html" > "$TEMP/original.html"
+python3 - "$TEMP/original.html" "$TEMP/patched.html" <<'PY'
+import logging
+import sys
+from pathlib import Path
+logging.basicConfig(level=logging.INFO)
+try:
+    original, target = map(Path, sys.argv[1:])
+    html = original.read_bytes().decode("utf-8")
+    if "mailbox-messages" in html or "/mailbox.mjs" in html or "/mailbox.css" in html:
+        raise ValueError("mailbox already present; review existing installation")
+    head = "</head>"
+    panel = '<section class="work">'
+    if html.count(head) != 1 or html.count(panel) != 1:
+        raise ValueError("customized HTML lacks unique insertion anchors")
+    html = html.replace(head, '<link rel="stylesheet" href="/mailbox.css">\n'
+                        '<script type="module" src="/mailbox.mjs"></script>\n'+head, 1)
+    html = html.replace(panel, panel+'\n<div class="panel mailbox-panel">'
+                        '<div class="mailbox-heading"><small>MENTOR MAIL · PRIVATE GITHUB</small>'
+                        '<small id="mailbox-health">Connecting</small></div>'
+                        '<p id="mailbox-updated"></p><ol id="mailbox-messages">'
+                        '<li>Waiting for mailbox data</li></ol></div>', 1)
+    target.write_bytes(html.encode("utf-8"))
+    logging.info("Original customized HTML preserved; mailbox insertions prepared")
+except Exception as exc:
+    logging.error("HTML patch refused: %s", str(exc) if isinstance(exc, ValueError) else type(exc).__name__)
+    raise SystemExit(1)
+PY
 sudo test ! -e "$KIOSK/kiosk/mailbox.mjs"
 sudo test ! -e "$KIOSK/kiosk/mailbox.css"
 test ! -e "$DROP"
@@ -55,7 +83,7 @@ if getent group "$GROUP" >/dev/null; then
     echo "Screen group already exists; review before installing."
     exit 1
 fi
-echo "Installed kiosk revision verified."
+echo "Installed kiosk backend verified; customized HTML patch prepared."
 
 # Fetch immutable commits rather than trusting a moving branch.
 git init -q "$PROJECTION"
@@ -94,16 +122,19 @@ BACKUP="$HOME/penny-backups/kiosk-mailbox-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BACKUP"
 sudo cat "$KIOSK/penny/runtime/kiosk.py" > "$BACKUP/kiosk.py"
 sudo cat "$KIOSK/kiosk/index.html" > "$BACKUP/index.html"
+cmp "$TEMP/original.html" "$BACKUP/index.html"
 echo "Original kiosk files saved: $BACKUP"
 
 # Install only the additive kiosk patch, retaining the existing office assets.
 PATCH_STARTED=1
 sudo install -m 0644 "$TEMP/kiosk/penny/runtime/kiosk.py" "$KIOSK/penny/runtime/kiosk.py"
-for file in index.html mailbox.mjs mailbox.css; do
+sudo install -m 0644 "$TEMP/patched.html" "$KIOSK/kiosk/index.html"
+for file in mailbox.mjs mailbox.css; do
     sudo install -m 0644 "$TEMP/kiosk/kiosk/$file" "$KIOSK/kiosk/$file"
 done
 sudo install -d -m 0755 "$(dirname "$DROP")"
 printf '[Service]\nSupplementaryGroups=%s\n' "$GROUP" | sudo tee "$DROP" >/dev/null
+sudo chmod 0644 "$DROP"
 sudo systemctl daemon-reload
 sudo systemctl restart penny-kiosk.service
 
