@@ -49,7 +49,8 @@ class LocalBrain:
         except subprocess.CalledProcessError as exc:
             # Use fixed exit codes only; stdout/stderr may contain private data.
             reason = {20: "output_limit", 21: "http_failure",
-                      22: "connection_failure", 23: "invalid_response"}.get(
+                      22: "connection_failure", 23: "invalid_response",
+                      24: "identity_mismatch"}.get(
                           exc.returncode, "child_failure")
             logger.error("Local brain request failed (%s)", reason)
             raise RuntimeError("local brain request uncertain") from None
