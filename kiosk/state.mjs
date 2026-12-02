@@ -35,7 +35,7 @@ export function validSnapshot(s, now) {
   }
 }
 
-// Stable ordering and rotation state are independent of the two-second polling.
+// Stable ordering and rotation state are independent of the polling cadence.
 export function feedState(previous, recent) {
   const rows = [...recent].sort((a,b)=>b.finished_at-a.finished_at ||
     String(a.task_id ?? "").localeCompare(String(b.task_id ?? "")));
@@ -70,7 +70,11 @@ export function missionProgress(finance) {
 // Poll more frequently during observed work; never overlap requests.
 export function pollDelay(s) {
   if (!s) return 5000;
-  return s.active || s.visitor_busy || s.counts?.queued > 0 ? 1000 : 2000;
+  // An actual running task still deserves one-second updates, even if
+  // admissions have just been paused. A blocked queue cannot make progress.
+  if (s.active || s.visitor_busy) return 1000;
+  if (s.paused || !s.enabled || s.uncertain) return 5000;
+  return s.counts?.queued > 0 ? 1000 : 5000;
 }
 export function thinkStatus(s) {
   if (!s) return "Live evidence unavailable";

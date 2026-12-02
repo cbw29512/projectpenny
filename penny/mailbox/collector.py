@@ -10,7 +10,7 @@ from psycopg.rows import dict_row
 
 from penny.guardian.policy import identity_matches
 from penny.runtime.config import load_config
-from .ledger import Ledger
+from .collector_boundary import isolated_ledger
 from .draft import DraftReviewRequired, TERMINAL, WAITING, build_draft
 from .protocol import assignment,digest,uuid_text,validate
 
@@ -95,14 +95,16 @@ def tick(ledger,read_outcome):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root",type=Path,default=Path.home()/".config/penny-mailbox")
+    parser.add_argument("--root",type=Path,required=True,
+                        help="Explicit credential-free receipt directory")
     parser.add_argument("--config",type=Path,required=True)
     args=parser.parse_args()
     try:
+        ledger=isolated_ledger(args.root,args.config)
         dsn=load_config(args.config,"operator").dsn
         if conninfo_to_dict(dsn).get("user")!="penny_mailbox_collector":
             raise PermissionError("dedicated collector role required")
-        tick(Ledger(args.root),lambda key,expected:lookup(dsn,key,expected))
+        tick(ledger,lambda key,expected:lookup(dsn,key,expected))
         return 0
     except Exception as exc:
         logger.error("Mailbox collection unavailable (%s)",type(exc).__name__)

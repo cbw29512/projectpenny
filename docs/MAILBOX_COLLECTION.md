@@ -48,3 +48,14 @@ It checks restricted NOLOGIN roles, exact admission and outcome retrieval,
 cross-role denials and stop revocation. A synthetic terminal result tests the
 SQL boundary only; no live inference, external delivery, OS isolation or
 physical NucBox restore has been certified. New CI is required.
+
+## Receipt/credential boundary correction
+The scheduled collector now requires an explicit existing private receipt
+root and rejects known credential files, including symlinks, and a collector
+configuration within that root. Manual mailbox poll/send accept a separate
+--transport-root; old manual invocations retain their existing default.
+This is a fail-closed deployment preflight, not proof of Unix isolation.
+No credentials or existing receipts are moved automatically. Before enabling
+any timer, rehearse receipt migration without loss, protect the transport
+and operator credentials from the collector's OS identity or sandbox,
+and verify the actual service's access denials and exact task flow.

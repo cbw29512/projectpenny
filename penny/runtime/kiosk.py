@@ -8,12 +8,15 @@ from pathlib import Path
 import psycopg
 
 from .config import load_config
+from .kiosk_mailbox import mailbox_snapshot
 
 logger = logging.getLogger(__name__)
 PORT = 18787
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = {
     "/": (ROOT / "kiosk/index.html", "text/html; charset=utf-8"),
+    "/mailbox.mjs": (ROOT / "kiosk/mailbox.mjs", "text/javascript; charset=utf-8"),
+    "/mailbox.css": (ROOT / "kiosk/mailbox.css", "text/css; charset=utf-8"),
     "/kiosk.css": (ROOT / "kiosk/kiosk.css", "text/css; charset=utf-8"),
     "/kiosk.mjs": (ROOT / "kiosk/kiosk.mjs", "text/javascript; charset=utf-8"),
     "/state.mjs": (ROOT / "kiosk/state.mjs", "text/javascript; charset=utf-8"),
@@ -71,6 +74,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/state":
                 body = json.dumps(snapshot(self.server.dsn)).encode("utf-8")
                 self.send_body(200, "application/json", body)
+            elif self.path == "/api/mailbox":
+                self.send_body(200, "application/json", mailbox_snapshot())
             elif self.path in ASSETS:
                 path, media_type = ASSETS[self.path]
                 self.send_body(200, media_type, path.read_bytes())

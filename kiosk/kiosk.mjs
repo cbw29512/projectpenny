@@ -1,6 +1,12 @@
 // Display only durable state; no AI requests, innerHTML, writes or fake progress.
-const set = (id, value) => { document.getElementById(id).textContent = value; };
+const set = (id, value) => {
+  // Do not replace identical text nodes on every state refresh.
+  const node = document.getElementById(id);
+  const text = value == null ? "" : String(value);
+  if (node.textContent !== text) node.textContent = text;
+};
 const stamp = value => new Date(value * 1000).toLocaleString();
+const currency = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
 import { reaction, expressions } from "./emotion.mjs";
 import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress, pollDelay, thinkStatus, thinkJournal, rankRows, candidateLabel } from "./state.mjs";
 function showReaction(s) {
@@ -70,7 +76,6 @@ setInterval(()=>{
 let boardSignature=null, boardIndex=0, boardGroupsNow=[];
 function drawBoard() {
   const grid=document.getElementById("board-grid");
-  const currency=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
   grid.replaceChildren(...boardGroupsNow.map(group=>{
     const lane=document.createElement("div"); lane.className="board-lane"; lane.dataset.lane=group.key;
     const heading=document.createElement("small"); heading.textContent=group.label+" · "+group.rows.length;
@@ -107,7 +112,6 @@ function render(s) {
   set("updated", stamp(s.sampled_at));
   showReaction(s);
   updateThinkJournal(s.think_events);
-  const currency = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
   const finance = s.finance;
   for (const [id,key] of [["receipts","net_receipts"],["expenses","expenses"],["cash","recorded_cash"],["support","community_support"]]) {
     set(id, finance ? currency.format(finance[key]/100) : "Unverified");
