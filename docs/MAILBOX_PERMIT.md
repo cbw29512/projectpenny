@@ -37,3 +37,14 @@ without the mailbox files. The scoped worker uses
 the dedicated planner credentials, never the operator credentials. After
 admission, `permit_cli reconcile ID` imports its receipt for the existing
 collect/review/send commands. No new daemon enabled by this document.
+
+## Integration order
+CI run 46935247344 passed 162 website tests and all Python/PostgreSQL
+checks except the contiguous migration sequence check (812 tests total).
+The two undeployed mailbox migrations now occupy 103 and 104, immediately
+after core migration 102, with identical SQL blob content. Do not renumber
+an already-applied migration on a live database. The separate unmerged
+sticker PR #5 currently also uses 103–105; it must be reconciled against the
+chosen integration order before merging, not combined with duplicate
+migration numbers. Neither branch's new migrations are authorized for live
+installation by this change. Full CI must pass again before integration.
