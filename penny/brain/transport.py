@@ -11,31 +11,42 @@ MAX_RESPONSE_BYTES = 262144
 MODEL = "qwen3:14b"
 
 
+class OutputLimit(ValueError):
+    """A completed HTTP exchange with an incomplete model answer."""
+
+
+class HTTPFailure(ValueError):
+    """HTTP status other than success; never retain server body."""
+
+
 def exchange(request: object) -> str:
     # Independently check the pin in the child before opening a connection.
     if not identity_matches():
         raise PermissionError("canonical identity mismatch")
     prompt = render_request(request)
-    body = json.dumps({
+    payload = {
         "model": MODEL,
         "messages": [
             {"role": "system", "content": identity.SYSTEM_PROMPT},
             {"role": "user", "content": prompt},
         ],
         "stream": False, "think": False, "keep_alive": -1,
-        "options": {"num_ctx": 8192, "num_predict": 512},
-    }).encode("utf-8")
+        "options": {"num_ctx": 8192, "num_predict": 1024},
+    }
+    body = json.dumps(payload).encode("utf-8")
     # http.client performs no automatic redirects or environment proxy routing.
     conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=80)
     try:
         conn.request("POST", "/api/chat", body, {"Content-Type": "application/json"})
         response = conn.getresponse()
         if response.status != 200:
-            raise ValueError("inference HTTP failure")
+            raise HTTPFailure("inference HTTP failure")
         data = response.read(MAX_RESPONSE_BYTES + 1)
         if len(data) > MAX_RESPONSE_BYTES:
             raise ValueError("inference response too large")
         result = json.loads(data)
+        if result.get("done") is True and result.get("done_reason") == "length":
+            raise OutputLimit("inference output limit")
         if result.get("done") is not True or result.get("done_reason") != "stop":
             raise ValueError("inference did not finish normally")
         message = result["message"]
@@ -58,9 +69,16 @@ def main() -> int:
         prompt = json.loads(raw)
         print(json.dumps(exchange(prompt), ensure_ascii=True))
         return 0
+    except OutputLimit:
+        return 20
+    except HTTPFailure:
+        return 21
+    except (TimeoutError, OSError, http.client.HTTPException):
+        return 22
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return 23
     except Exception:
-        # Never send raw server errors or conversation text to logs.
-        print("local inference failed", file=sys.stderr)
+        # Exit codes are fixed; never disclose raw server data or prompts.
         return 1
 
 

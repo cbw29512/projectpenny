@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from penny.brain.identity import SYSTEM_PROMPT
-from penny.brain.transport import exchange, MAX_RESPONSE_BYTES
+from penny.brain.transport import exchange, MAX_RESPONSE_BYTES, OutputLimit, HTTPFailure, main
 
 
 class TransportTests(unittest.TestCase):
@@ -31,7 +31,7 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(request["model"],"qwen3:14b")
         self.assertEqual(request["keep_alive"], -1)
         self.assertFalse(request["think"])
-        self.assertEqual(request["options"], {"num_ctx": 8192, "num_predict": 512})
+        self.assertEqual(request["options"], {"num_ctx": 8192, "num_predict": 1024})
         connection.return_value.close.assert_called_once()
 
     @patch("penny.brain.transport.http.client.HTTPConnection")
@@ -49,7 +49,7 @@ class TransportTests(unittest.TestCase):
             "done": True, "done_reason": "length",
             "message": {"role":"assistant","content":"partial"},
         })
-        with self.assertRaises(ValueError):
+        with self.assertRaises(OutputLimit):
             exchange("hello")
 
     @patch("penny.brain.transport.http.client.HTTPConnection")
@@ -59,3 +59,16 @@ class TransportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             exchange("hello")
         response.read.assert_called_once_with(MAX_RESPONSE_BYTES+1)
+
+    def test_child_exit_codes_do_not_disclose_payloads(self):
+        import io
+        from contextlib import redirect_stdout, redirect_stderr
+        for error, code in ((OutputLimit("secret"),20), (HTTPFailure("secret"),21),
+                            (TimeoutError("secret"),22), (ValueError("secret"),23),
+                            (RuntimeError("secret"),1)):
+            with self.subTest(code=code), patch("penny.brain.transport.sys.stdin") as stdin, \
+                    patch("penny.brain.transport.exchange",side_effect=error), \
+                    redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
+                stdin.buffer.read.return_value=b\'"hello"\'
+                self.assertEqual(main(),code)
+                self.assertEqual(out.getvalue()+err.getvalue(),"")
