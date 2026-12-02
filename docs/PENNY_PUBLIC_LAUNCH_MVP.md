@@ -134,3 +134,16 @@ official platform API approvals, secrets provisioning, verified product costs,
 end-to-end community and moderation certification, stream rehearsal. No
 accounts created, public broadcasts started, products published or spending
 authorized by this document.
+
+## Implementation increment: public milestone roadmap
+
+The website now has a separate planned threshold roadmap, backed by the
+existing validated reviewed finance snapshot. Thresholds use integer cents
+and commercial result after recorded costs, excluding support and founder
+funding. Missing, stale or inconsistent data hides eligibility. A threshold
+met in a reviewed historical snapshot is not an award, cash balance or
+after-tax profit. Existing three achievement codes and Bit reward are intact.
+No terminal behavior at $1 million or the largest listed threshold.
+The proposed threshold list remains configurable in the versioned code;
+actual award certification, correction history and cosmetic unlocks remain
+separate future work. Six browser-state tests cover the new roadmap.
