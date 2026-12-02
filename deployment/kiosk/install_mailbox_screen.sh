@@ -15,12 +15,36 @@ GROUP="penny-mailbox-screen"
 DROP="/etc/systemd/system/penny-kiosk.service.d/40-mailbox-screen.conf"
 USERDROP="$HOME/.config/systemd/user/penny-mailbox-poll.service.d/40-mailbox-screen.conf"
 TEMP=$(mktemp -d)
-trap 'rm -rf "$TEMP"' EXIT
+POLL_PAUSED=0
+PATCH_STARTED=0
+BACKUP=""
+cleanup() {
+    local rc=$?
+    trap - EXIT
+    if [ "$rc" -ne 0 ]; then
+        if [ "$PATCH_STARTED" -eq 1 ]; then
+            echo "Restoring original kiosk after installation failure." >&2
+            sudo cp "$BACKUP/kiosk.py" "$KIOSK/penny/runtime/kiosk.py" || true
+            sudo cp "$BACKUP/index.html" "$KIOSK/kiosk/index.html" || true
+            sudo rm -f "$KIOSK/kiosk/mailbox.mjs" "$KIOSK/kiosk/mailbox.css" "$DROP" || true
+            rm -f "$USERDROP"
+            sudo systemctl daemon-reload || true
+            sudo systemctl restart penny-kiosk.service || true
+        fi
+        if [ "$POLL_PAUSED" -eq 1 ]; then
+            systemctl --user daemon-reload || true
+            systemctl --user start penny-mailbox-poll.timer || true
+        fi
+    fi
+    rm -rf "$TEMP"
+    exit "$rc"
+}
+trap cleanup EXIT
 
 # Never replace a different release or a previously customized interface.
 test "$(systemctl show penny-kiosk.service -p WorkingDirectory --value)" = "$KIOSK"
 test "$(sudo git hash-object "$KIOSK/penny/runtime/kiosk.py")" = "626a639e9fbb116fa88c401c233960da34f72469"
-test "$(git hash-object "$KIOSK/kiosk/index.html")" = "cf1573792306c83de274ebea5de9de75a94a1743"
+test "$(sudo git hash-object "$KIOSK/kiosk/index.html")" = "cf1573792306c83de274ebea5de9de75a94a1743"
 sudo test ! -e "$KIOSK/kiosk/mailbox.mjs"
 sudo test ! -e "$KIOSK/kiosk/mailbox.css"
 test ! -e "$DROP"
@@ -58,10 +82,13 @@ sudo install -d -m 2750 -o "$(id -un)" -g "$GROUP" "$SCREEN"
 sudo chmod 2750 "$SCREEN"
 
 # Pause only the mailbox poller while refreshing the first projection.
+POLL_PAUSED=1
 systemctl --user stop penny-mailbox-poll.timer penny-mailbox-poll.service
 "$BASE/venv/bin/python" -B -m penny.mailbox poll
 "$BASE/venv/bin/python" -B -m penny.mailbox.display --output "$SCREEN/state.json"
 test "$(stat -c %G "$SCREEN/state.json")" = "$GROUP"
+# Verify actual access by the dedicated display account with its new group.
+sudo -u pennykiosk -g "$GROUP" test -r "$SCREEN/state.json"
 
 BACKUP="$HOME/penny-backups/kiosk-mailbox-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BACKUP"
@@ -70,6 +97,7 @@ sudo cat "$KIOSK/kiosk/index.html" > "$BACKUP/index.html"
 echo "Original kiosk files saved: $BACKUP"
 
 # Install only the additive kiosk patch, retaining the existing office assets.
+PATCH_STARTED=1
 sudo install -m 0644 "$TEMP/kiosk/penny/runtime/kiosk.py" "$KIOSK/penny/runtime/kiosk.py"
 for file in index.html mailbox.mjs mailbox.css; do
     sudo install -m 0644 "$TEMP/kiosk/kiosk/$file" "$KIOSK/kiosk/$file"
