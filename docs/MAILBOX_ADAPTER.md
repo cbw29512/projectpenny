@@ -32,3 +32,11 @@ operation, separate transport identity from database identity, add scoped
 admission/collection authority, bounded expiring Maker permits, independent
 release review, and service isolation. No timer or live installation in this
 change. No new schema migration or replacement scheduler.
+
+## Bounded thread lifetime
+Read at most eight pages of 100 comments, using only sequential fixed issue
+routes and a continuation flag from the Link header. Never follow provider
+URLs. Duplicate IDs or incomplete enumeration fail closed before delivery;
+a thread beyond the bound requires an explicit reviewed rollover retaining
+its prior receipts. This expands the supervised mailbox capacity but is not
+a permanent archive or authorization to send automatically.

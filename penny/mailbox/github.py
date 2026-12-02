@@ -4,6 +4,7 @@ import re
 import urllib.request
 
 from .ledger import private_read
+from .pagination import all_comments, PAGE_SIZE
 from .protocol import assignment, parse, wire, unique_pairs
 
 
@@ -31,7 +32,10 @@ class GitHub:
         # Disable ambient proxies and redirects; TLS verification remains default.
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
 
-    def _request(self, path="", data=None):
+    def _request(self, path="", data=None, *, comment_page=False):
+        if comment_page and (data is not None or not re.fullmatch(
+                re.escape(self.issue)+r"/comments\?per_page=100&page=[1-8]",path)):
+            raise ValueError("invalid comment page route")
         request = urllib.request.Request(
             self.base+path,data=None if data is None else json.dumps(data).encode(),
             headers={"Authorization":"Bearer "+self.token,
@@ -39,12 +43,25 @@ class GitHub:
                      "X-GitHub-Api-Version":"2022-11-28",
                      "Content-Type":"application/json","User-Agent":"Penny-Mailbox/1.0"})
         with self.opener.open(request,timeout=15) as response:
-            if response.headers.get("Link"):
+            link = response.headers.get("Link", "")
+            if link and not comment_page:
                 raise ValueError("pagination requires review")
+            # The Link is only a continuation flag. Never request its URL.
+            if len(link)>8192:
+                raise ValueError("oversized pagination header")
+            relations = []
+            if link:
+                for entry in link.split(","):
+                    match = re.fullmatch(r'\s*<[^<>]+>;\s*rel="(next|prev|first|last)"\s*',entry)
+                    if not match or match.group(1) in relations:
+                        raise ValueError("unrecognized pagination header")
+                    relations.append(match.group(1))
+            more = "next" in relations
             raw = response.read(1048577)
             if len(raw)>1048576:
                 raise ValueError("oversized response")
-            return json.loads(raw,object_pairs_hook=unique_pairs)
+            value = json.loads(raw,object_pairs_hook=unique_pairs)
+            return (value, more) if comment_page else value
 
     def verify(self):
         repo = self._request()
@@ -58,10 +75,9 @@ class GitHub:
         return issue
 
     def comments(self):
-        comments = self._request(self.issue+"/comments?per_page=100")
-        if type(comments) is not list or len(comments)>100:
-            raise ValueError("invalid comment list")
-        return comments
+        return all_comments(lambda page: self._request(
+            self.issue+f"/comments?per_page={PAGE_SIZE}&page={page}",
+            comment_page=True))
 
     def poll(self):
         issue = self.verify()
