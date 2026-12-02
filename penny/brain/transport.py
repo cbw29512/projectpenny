@@ -36,7 +36,9 @@ def exchange(request: object) -> str:
             {"role": "user", "content": prompt},
         ],
         "stream": False, "think": False, "keep_alive": -1,
-        "options": {"num_ctx": 8192, "num_predict": 1024},
+        # Preserve the certified visitor budget. A larger private budget needs
+        # trusted task routing; prompt text cannot grant extra compute.
+        "options": {"num_ctx": 8192, "num_predict": 512},
     }
     schema = recovery_format(request)
     if schema is not None:
