@@ -1,9 +1,9 @@
 name: Core tests
 on:
   push:
-    branches: [main]
+    branches: [main, feature/scoped-sticker-cycle]
   pull_request:
-    branches: [main]
+    branches: [main, feature/bounded-scheduler-core]
 # One current test run per PR; main remains independently certified.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
