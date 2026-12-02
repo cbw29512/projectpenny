@@ -67,7 +67,7 @@ def read_config(path):
 
 def load_config(path,kind):
     try:
-        if kind not in ("inference","bridge","operator","projection","workshop","learning-planner","discovery-planner"):
+        if kind not in ("inference","bridge","operator","projection","workshop","learning-planner","discovery-planner","sticker-retry-executor","sticker-render-executor"):
             raise ValueError("unknown runtime")
         # libpq uses PG* environment settings for omitted connection options,
         # including hostaddr, service, options, password files and TLS. Refuse
@@ -76,7 +76,7 @@ def load_config(path,kind):
             raise PermissionError("ambient PostgreSQL environment refused")
         data=read_config(path)
         key_field={"projection":"projection_key_hex","workshop":"workshop_key_hex"}.get(kind,"bridge_key_hex")
-        keys={"dsn"} if kind in ("inference","operator","learning-planner","discovery-planner") else {"dsn","host",key_field}
+        keys={"dsn"} if kind in ("inference","operator","learning-planner","discovery-planner","sticker-retry-executor","sticker-render-executor") else {"dsn","host",key_field}
         if type(data) is not dict or set(data)!=keys or type(data["dsn"]) is not str:
             raise ValueError("invalid config")
         fields=conninfo_to_dict(data["dsn"])
@@ -87,7 +87,7 @@ def load_config(path,kind):
         port=fields.get("port","5432")
         if not PORT.fullmatch(port) or not 1<=int(port)<=65535:
             raise ValueError("invalid database port")
-        if kind in ("inference","operator","learning-planner","discovery-planner"):
+        if kind in ("inference","operator","learning-planner","discovery-planner","sticker-retry-executor","sticker-render-executor"):
             return Config(data["dsn"])
         if (type(data["host"]) is not str or not HOST.fullmatch(data["host"])
                 or type(data[key_field]) is not str or not HEX_KEY.fullmatch(data[key_field])):

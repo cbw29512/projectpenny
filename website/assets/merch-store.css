@@ -1,0 +1,18 @@
+/* Local, deliberately illustrative product previews; no checkout or network. */
+.merch-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1rem;margin:1.25rem 0;}
+.merch-card {border:1px solid var(--line);border-radius:1rem;padding:1rem;display:flex;flex-direction:column;gap:.5rem;}
+.merch-card h3,.merch-card p {margin:0;}
+.merch-card .merch-status {margin-top:auto;font-size:.85rem;font-weight:700;}
+.merch-preview {min-height:180px;display:grid;place-items:center;position:relative;isolation:isolate;padding:1rem;background:#e5e0da;color:#171717;border-radius:.65rem;}
+.merch-preview span {display:block;text-align:center;font:800 .9rem/1.25 system-ui,sans-serif;position:relative;z-index:1;}
+.merch-preview b {display:block;background:#a7232c;color:#fff;padding:.12rem .35rem;border-radius:.2rem;}
+.merch-preview b:last-child {background:#161616;}
+.merch-preview.mug::before {content:"";position:absolute;background:#fff;border:2px solid #a9a9a9;border-radius:.6rem .6rem 1.3rem 1.3rem;width:66%;height:75%;left:13%;box-shadow:0 5px 8px #0002;}
+.merch-preview.mug::after {content:"";position:absolute;border:8px solid #fff;border-radius:0 1.1rem 1.1rem 0;width:13%;height:32%;left:77%;top:32%;}
+.merch-preview.mug span {margin-right:8%;}
+.merch-preview.shirt,.merch-preview.hoodie {color:#fff;}
+.merch-preview.shirt::before,.merch-preview.hoodie::before {content:"";position:absolute;inset:.5rem;background:#292929;}
+.merch-preview.shirt::before {clip-path:polygon(32% 7%,41% 15%,59% 15%,68% 7%,98% 25%,83% 47%,73% 39%,73% 96%,27% 96%,27% 39%,17% 47%,2% 25%);}
+.merch-preview.hoodie::before {clip-path:polygon(36% 4%,64% 4%,74% 24%,90% 32%,98% 93%,79% 97%,71% 65%,71% 98%,29% 98%,29% 65%,21% 97%,2% 93%,10% 32%,26% 24%);}
+.merch-preview.shirt span,.merch-preview.hoodie span {font-size:.65rem;margin-top:1rem;}
+.merch-preview.sticker span {background:#fff;border:3px solid #fff;border-radius:.7rem;padding:.5rem;transform:rotate(-4deg);box-shadow:0 3px 8px #0003;}

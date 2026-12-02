@@ -1,7 +1,7 @@
 name: Core tests
 on:
   push:
-    branches: [main]
+    branches: [main, integration/penny-existing-capabilities]
   # Test stacked PRs as well as PRs targeting main. Keep push scope unchanged.
   pull_request:
 # One current test run per PR; main remains independently certified.
