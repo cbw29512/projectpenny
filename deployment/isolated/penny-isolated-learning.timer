@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly isolated Penny learning selection candidate
+
+[Timer]
+OnCalendar=hourly
+Persistent=false
+AccuracySec=1min
+Unit=penny-isolated-learning.service
+
+[Install]
+WantedBy=timers.target
