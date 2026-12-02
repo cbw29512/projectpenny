@@ -32,7 +32,8 @@ class LocalChildTests(unittest.TestCase):
     @patch("penny.brain.local.subprocess.run")
     def test_child_failure_reports_only_fixed_code(self,run):
         for code, reason in ((20,"output_limit"),(21,"http_failure"),
-                             (22,"connection_failure"),(23,"invalid_response"),(99,"child_failure")):
+                             (22,"connection_failure"),(23,"invalid_response"),
+                             (24,"identity_mismatch"),(99,"child_failure")):
             run.side_effect=subprocess.CalledProcessError(code,["secret"],stderr="secret")
             with self.assertLogs("penny.brain.local",level="ERROR") as logs:
                 with self.assertRaises(RuntimeError):
