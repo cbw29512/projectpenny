@@ -66,6 +66,49 @@ https://support.google.com/youtube/answer/1311392
 https://support.google.com/youtube/answer/14328491
 https://support.google.com/youtube/answer/72851
 
+## Owner-approved expansion: merchandise reinvestment and visible growth
+
+All net merchandise proceeds belong to Penny's business funds, not founder
+personal withdrawals. Reconcile gross sales, refunds, production/fulfillment
+costs, platform/payment fees and applicable tax liabilities before treating
+cash as available for reinvestment. No automatic spending authority follows
+from an achievement. Use the existing Vault, product attribution, budget,
+reservation and review mechanisms.
+
+Public experience: a persistent virtual office and chronological life journal
+show how Penny's business and capabilities develop. Community members can
+suggest and vote on products, propose challenges, ask questions and see which
+ideas produced evidence-backed outcomes. Votes are advisory; no paid vote
+confers control. Recognize verified helpful contributions with consent,
+regardless of whether the contributor spends money.
+
+Reuse existing FIRST_DOLLAR, IN_THE_GREEN and PROOF_OF_CONCEPT achievements
+and the existing Bit reward ($500 verified net commercial receipts, explicit
+approval). Do not silently redefine those metrics. Proposed additional
+milestones, subject to owner review: $10, $100, $1,000, $10,000, $100,000 and
+$1,000,000 cumulative commercial result after recorded costs. The final
+million-dollar mission accounting metric and tax treatment require explicit
+approval before certification. Support and founder funding are separate from
+commercial performance. No unlock based on projected sales or unreconciled
+cash. A reversal must update current eligibility and preserve a correction
+record rather than erase history.
+
+Proposed cosmetic rewards: desk decorations, better virtual office furniture,
+wall of achievements, new outfits, and virtual headquarters expansion. The
+community may vote among approved cosmetic alternatives. Real purchases
+remain subject to the Maker's budget approval. Clearly label fictional visual
+changes separately from actual business progress. The public view should
+show unlock date, exact metric, milestone threshold, current status, next
+goal, reviewed evidence summary and associated community credit where
+consented. Show lessons and setbacks alongside wins.
+
+Acceptance: reconcile a sample sale and refund; verify no duplicate revenue,
+no unearned unlock, no founder/support funds counted toward commercial
+milestones, no automatic spend, persistence across model replacement and
+restoration, and correct public projection with private data removed.
+This section records requirements; no new live rewards or commercial
+transactions are claimed.
+
 ## Deployment blockers
 MacBook delivery and benchmark, owner account creation and verification,
 official platform API approvals, secrets provisioning, verified product costs,
