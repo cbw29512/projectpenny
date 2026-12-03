@@ -44,3 +44,43 @@ do not count them as new launch attempts or claim new learning without evidence.
 
 The Maker can document the new journey from day one without destroying prior
 progress. The current NucBox-first MVP gates remain in force.
+
+
+## Maker clarification (2026-12-02): equip Penny before Day One
+
+Build the website, community channels and Printify store before resetting
+the business journey. Penny must have usable, tested access to these
+systems, not merely a public page describing them. Current development is
+commissioning. Day One begins only after the Maker approves the release
+and reconciled opening records.
+
+Access is through scoped service adapters and the existing Guardian,
+scheduler, audit and review contracts. Keep account ownership, recovery
+credentials, merchant agreements and billing administration with the
+Founder. Never put service secrets in model prompts or the public website.
+
+| Department | Routine authorized capability target | Separate approval |
+| --- | --- | --- |
+| Website / GitHub / Netlify | Read site state, create edits, test and stage releases | Production release or change of deployment authority |
+| YouTube / Twitch | Read analytics and permitted feedback, prepare content and streams | Initial channel setup, public release policy, monetization agreements |
+| Printify / storefront | Inspect catalog and actual costs, prepare original product designs and listing drafts, track permitted order metrics | New financial commitments, product release and owner agreements |
+| Community | Read moderated suggestions, evaluate ideas and votes, draft responses | Privacy-sensitive disclosure, new public access or moderation policy |
+| Research and implementation | Retrieve permitted sources, compare demand, build and test bounded private artifacts | New tool privileges, extra spending, consequential external actions |
+
+These are target capabilities, not a claim that connectors are installed.
+Before launch demonstrate each enabled adapter with a real read and a
+bounded reversible test, including denied actions and credential revocation.
+A public preview or a successful model response is not proof of access.
+Keep public viewing inference-free and the NucBox and MacBook private.
+Do not assume platform API permissions or monetization eligibility.
+
+Document commissioning now: each entry records date, objective, release,
+actual change, evidence, result, blocker, and next action. Record sanitized
+footage for the channel. Distinguish development episodes from official
+Day One episodes. Do not publish private records, credentials or LAN
+details. Retain technical fixes and prelaunch history in an archived epoch;
+reconcile real costs, orders and obligations before the reset. Propose a
+fresh launch-specific queue, counters and business history view without
+destroying the underlying audit trail. Do not reset credentials, hardware,
+approved security policies or tested integrations. Exact reset scope and
+publication remain subject to explicit Maker approval.
