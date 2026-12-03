@@ -16,7 +16,7 @@ logger=logging.getLogger(__name__)
 LOCK_ID=724390581215032
 
 
-def inference_tick(dsn,brain):
+def inference_tick(dsn,brain,*,private_brain=None):
     try:
         if not identity_matches():
             return "paused"
@@ -35,7 +35,8 @@ def inference_tick(dsn,brain):
             # No transaction is held across model execution.
             result=run_once(ScopedClaimStore(dsn,token),brain,personal_recall=ScopedPersonalRecall(token),
                             business_recall=ScopedBusinessRecall(token),
-                            finish=ScopedDraftCompletion(token))
+                            finish=ScopedDraftCompletion(token),
+                            **({"private_brain": private_brain} if private_brain is not None else {}))
             outcome=result.value if type(result) is WorkerResult else "blocked"
             finished=gate_call(dsn,"finish",(token,outcome))["status"]
             if finished not in ("idle","completed","blocked"):

@@ -20,7 +20,7 @@ class WorkerResult(str, Enum):
     BLOCKED = "blocked"
 
 
-def run_once(store, brain, *, finish=complete, clock=time.time, personal_recall=None, business_recall=None) -> WorkerResult:
+def run_once(store, brain, *, finish=complete, clock=time.time, personal_recall=None, business_recall=None, private_brain=None) -> WorkerResult:
     """Trusted internal entry point; output is a draft, not a public reply."""
     try:
         permission = authorize(Actor.WORKER, Capability.GENERATE_DRAFT)
@@ -51,10 +51,15 @@ def run_once(store, brain, *, finish=complete, clock=time.time, personal_recall=
             budget = min(90.0, claim.lease_until - clock() - 5.0)
             if budget <= 0:
                 return WorkerResult.BLOCKED
+            # The database-issued memory flag guarantees a private business claim.
+            # Never inspect model output or prompt text to choose an endpoint.
+            selected = private_brain if private_brain is not None else brain
+            if private_brain is not None:
+                logger.info("Private Mac route selected task=%s", claim.task_id)
             if memories:
-                text = brain.generate_with_memory(claim.payload, budget, memories)
+                text = selected.generate_with_memory(claim.payload, budget, memories)
             else:
-                text = brain.generate(claim.payload, budget)
+                text = selected.generate(claim.payload, budget)
         else:
             text = brain.generate(claim.payload, budget)
         decision = validate_draft(text)

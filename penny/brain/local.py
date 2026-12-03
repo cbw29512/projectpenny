@@ -11,6 +11,9 @@ logger = logging.getLogger(__name__)
 
 
 class LocalBrain:
+    # Only trusted Python implementations select the fixed child entrypoint.
+    _transport_module = "penny.brain.transport"
+
     def generate(self, prompt: str, timeout: float) -> str:
         return self._invoke(prompt, timeout)
 
@@ -33,7 +36,7 @@ class LocalBrain:
             raise
         try:
             result = subprocess.run(
-                [sys.executable, "-E", "-s", "-B", "-m", "penny.brain.transport"],
+                [sys.executable, "-E", "-s", "-B", "-m", self._transport_module],
                 # No parent credentials, proxy settings, LD_PRELOAD or PYTHONPATH.
                 # This is environment minimization, not a separate OS identity.
                 env={"PATH":"/usr/bin:/bin","LC_ALL":"C.UTF-8"},

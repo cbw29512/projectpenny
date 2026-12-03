@@ -14,11 +14,19 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("kind",choices=("inference","bridge"))
     parser.add_argument("--config",required=True)
+    parser.add_argument("--private-big-brain", action="store_true",
+                        help="Enable certified private business Mac route only")
     args=parser.parse_args()
     try:
+        if args.private_big_brain and args.kind != "inference":
+            raise ValueError("Mac route is inference-only")
         config=load_config(args.config,args.kind)
         if args.kind=="inference":
-            status=inference_tick(config.dsn,LocalBrain())
+            if args.private_big_brain:
+                from penny.brain.mac import MacBrain
+                status=inference_tick(config.dsn,LocalBrain(),private_brain=MacBrain())
+            else:
+                status=inference_tick(config.dsn,LocalBrain())
         else:
             status=run_bridge_once(config.dsn,BridgeClient(config.host,config.key)).status
         logging.info("Runtime cycle: %s",status)
