@@ -63,7 +63,15 @@ footer{font-size:.65rem;color:#9fb6bf;white-space:nowrap;overflow:hidden;text-ov
 
 #rank-list{flex:1;min-height:0;overflow:hidden;margin:.2rem 0;padding:0;list-style:none;font-size:.84rem}
 #rank-list li{padding:.2rem 0;border-bottom:1px solid #415763;overflow-wrap:anywhere}
-.feed-heading,#feed-window{display:none}
+/* The existing recent-task feed must remain visible next to the ranking. */
+.feed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
+.rank-summary,.activity-summary{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.activity-summary{border-left:1px solid #415763;padding-left:.5rem}
+.feed-heading{display:flex}
+#feed-window{display:block}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#learning-recall,#learning-pending,#failed{font-size:.72rem;color:#9fb6bf;overflow-wrap:anywhere}
+#learning-recall{margin:.2rem 0}
 
 #board-candidates{font-size:.75rem;color:#dfbb80;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #mission-result{font-size:.95rem;font-weight:700}
