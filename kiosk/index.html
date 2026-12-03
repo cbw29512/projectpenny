@@ -6,14 +6,15 @@
 <title>Penny | Live Office</title>
 <link rel="stylesheet" href="/kiosk.css">
 <script type="module" src="/kiosk.mjs"></script>
+<script type="module" src="/brains.mjs"></script>
 <link rel="stylesheet" href="/mailbox.css">
 <script type="module" src="/mailbox.mjs"></script>
 <link rel="stylesheet" href="/command.css">
 </head>
 <body data-layout="fixed-office-v4">
 <header><div><small>PROJECT PENNY · PRIVATE COMMAND CENTER</small><h1>Financially Underfunded. Sarcastically Overqualified.</h1></div><div><span id="health">Connecting</span><time id="updated"></time></div></header>
-<main class="command-layout">
-<section class="office command-office">
+<main class="command-layout watch-layout">
+<section class="office watch-office" aria-label="Penny's office">
 <div class="desk-scene"><svg id="penny-face" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 310" role="img" aria-labelledby="penny-art-title">
   <title id="penny-art-title">Penny concept in a borrowed startup room</title>
   <rect x="5" y="5" width="450" height="300" rx="16" fill="#345161"/>
@@ -56,26 +57,29 @@
 <div class="bubble says"><small>PENNY SAYS · LAST REVIEWED REPLY</small><p id="penny-says">No reviewed reply available</p><small id="penny-says-at"></small></div>
 <div class="bubble thinks"><small>PENNY IS THINKING · DECISION SUMMARY</small><p id="aside">Waiting for verified runtime data.</p><small id="think-status">Awaiting live state</small></div>
 </div>
-<div class="panel thought"><small>RECORDED DECISIONS · NEWEST FIRST</small><ol id="think-journal"></ol><small id="emotion" class="expression">Expression: neutral</small></div>
-<div class="panel talk mailbox-panel"><div class="mailbox-heading"><small>MENTOR MAIL · PRIVATE</small><small id="mailbox-health">Connecting</small></div><p id="mailbox-updated"></p><ol id="mailbox-messages"><li>Waiting for mailbox data</li></ol></div>
+
 </section>
-<section class="work command-work">
-<div class="panel status-panel"><small>CURRENT STATUS</small><strong id="command-status" role="status">Connecting</strong><p id="command-reason">Waiting for runtime data</p></div>
-<div class="objective-grid"><div class="panel objective"><small>MISSION · CURRENT MENTOR OBJECTIVE</small><div id="mentor-objective"><p id="mentor-task">Waiting for mailbox data</p><small id="mentor-phase"></small><p id="mentor-stamp"></p></div></div>
-<div class="panel objective"><small>WHAT PENNY IS WORKING ON</small><h2 id="activity">Connecting to Penny</h2><p id="detail"></p><p id="elapsed"></p><small>Assigned model: <span id="assigned-model">Not recorded</span></small></div></div>
-<div class="queue-rank"><div class="panel"><small>QUEUE · OLDEST SUBMITTED FIRST</small><p><strong id="queue">—</strong> queued internal tasks</p><ol id="work-queue"><li>Queue evidence unavailable</li></ol><small>Dispatch order may differ</small></div>
-<div class="panel"><small>BUSINESS IDEA RANKINGS</small><ol id="rank-list"></ol><small>One point per measured target met</small></div></div>
-<div class="panel compact"><small>NEXT ACTION · RECORDED EVIDENCE</small><p id="plan">Unavailable</p><p id="candidate-queue">Candidate queue unavailable</p><p id="measurement">No measurement recorded</p><p id="learning-recall">Learning evidence unavailable</p></div>
-<div class="panel board"><small>BUSINESS EXPERIMENTS</small><p id="board-candidates">Pending draft count unavailable</p><div id="board-grid" class="board-grid"></div><small id="board-note">Waiting for records</small></div>
+<section class="watch-executive">
+<div class="panel watch-status"><h2><svg class="watch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>CURRENT STATUS</h2><strong id="command-status" role="status">Connecting</strong><p id="detail"></p><p id="elapsed"></p><p id="command-reason"></p></div>
+<div class="panel watch-next"><h2><svg class="watch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10M12 6a6 6 0 1 0 6 6M12 12l9-9m-5 0h5v5"/></svg>NEXT ACTION</h2><p id="watch-next">Waiting for evidence</p><small id="watch-next-note"></small></div>
 </section>
-<section class="panel mission-band"><div><small>THE MISSION</small><strong>$1,000,000</strong></div><div><p id="mission-result">Recorded commercial result: unavailable</p><progress id="mission-bar" max="100" aria-label="Recorded commercial result toward one million dollars"></progress><small id="mission-progress">Unverified</small></div><div><small>RECORDED CASH</small><strong id="cash">Unverified</strong></div></section>
-<section class="command-bottom">
-<div class="panel output"><small>LATEST OUTPUT · PRIVATE DRAFT</small><h2 id="title">No result available</h2><pre id="speech"></pre></div>
-<div class="panel"><small>LEARNING &amp; WORK</small><p><strong id="learning-active">—</strong> active reviewed memories</p><small id="learning-pending">Review unavailable</small><p><strong id="done">—</strong> succeeded tasks</p><small id="failed">Failures unavailable</small></div>
-<div class="panel vault"><small>PENNY'S VAULT · USD</small><p>Net receipts <strong id="receipts">Unverified</strong></p><p>Costs &amp; fees <strong id="expenses">Unverified</strong></p><p>Community support <strong id="support">Unverified</strong></p><small id="finance-status">Waiting for ledger data</small></div>
-<div class="panel feed"><div class="activity-summary"><div class="feed-heading"><small>RECENT BUSINESS ACTIVITY</small><small id="feed-position"></small></div><div id="feed-window"><ol id="history"></ol></div></div></div>
-</section>
+<section class="panel mission-band watch-goal"><div><h2><svg class="watch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v7a4 4 0 0 1-8 0V3Zm0 2H3v3a4 4 0 0 0 5 4m8-7h5v3a4 4 0 0 1-5 4m-4 2v5m-5 2h10"/></svg>$1,000,000 GOAL</h2><strong id="mission-result">Recorded commercial result unavailable</strong></div><div><progress id="mission-bar" max="100" aria-label="Recorded commercial result toward one million dollars"></progress><small id="mission-progress">Unverified</small></div></section>
+<section class="panel watch-feed"><h2><svg class="watch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a7 7 0 0 0 0 10m16-10a7 7 0 0 1 0 10M7 9a4 4 0 0 0 0 6m10-6a4 4 0 0 1 0 6m-5-5v4"/></svg>LIVE ACTIVITY</h2><small>Newest first · rotates older records</small><ol id="think-journal" class="watch-scroll"></ol></section>
+<section class="panel watch-queue"><h2><svg class="watch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/></svg>QUEUE / UP NEXT</h2><small><span id="queue">—</span> queued · submission order, not dispatch priority</small><ol id="work-queue" class="watch-scroll"></ol></section>
+<section class="panel watch-journal"><h2><svg class="watch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C8 3 4 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2v15"/></svg>PENNY’S JOURNAL</h2><p class="journal-win">✓ <strong id="done">—</strong> successful tasks</p><p class="journal-loss">× <span id="failed">Failures unavailable</span></p><p class="journal-learn">◇ <strong id="learning-active">—</strong> reviewed lessons / memories</p><small id="learning-recall">Learning evidence unavailable</small><p id="measurement"></p></section>
+<section class="panel watch-brains"><h2><svg class="watch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4C8 0 3 4 5 8 0 10 2 17 6 17c0 5 6 5 6 1V4Zm0 0c4-4 9 0 7 4 5 2 3 9-1 9 0 5-6 5-6 1"/></svg>BRAIN STATUS</h2><p class="brain-row"><strong>Penny AI · 14B</strong><span id="watch-local" data-health="unknown">● Checking</span></p><p class="brain-row"><strong>MacBook AI · 27B</strong><span id="watch-mac" data-health="unknown">● Checking</span></p><small>Ready = model loaded · task assignment: <span id="assigned-model">Not recorded</span></small></section>
+<section class="panel watch-community"><h2><svg class="watch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m8 4a4 4 0 0 1 5 4v2"/></svg>MENTOR / COMMUNITY</h2><p>Mentor mailbox · <span id="mailbox-health">Connecting</span></p><p id="learning-pending">Review unavailable</p><small id="candidate-queue">Candidate queue unavailable</small><small>Public community connection disabled</small></section>
+<!-- Compatibility nodes for the existing read-only renderers. No duplicate
+     information is displayed. Keep until legacy projections are retired. -->
+<div hidden aria-hidden="true">
+<span id="emotion"></span><div id="mentor-objective"><p id="mentor-task"></p><small id="mentor-phase"></small><p id="mentor-stamp"></p></div>
+<p id="mailbox-updated"></p><ol id="mailbox-messages"></ol>
+<h2 id="activity"></h2><p id="plan"></p><ol id="rank-list"></ol>
+<p id="board-candidates"></p><div id="board-grid"></div><small id="board-note"></small>
+<h2 id="title"></h2><pre id="speech"></pre><strong id="cash"></strong><strong id="receipts"></strong><strong id="expenses"></strong><strong id="support"></strong><small id="finance-status"></small>
+<div id="feed-window"><ol id="history"></ol></div><small id="feed-position"></small>
+</div>
 </main>
-<footer>Local read-only display · Drafts are not verified claims · Community connection disabled · Expressions are symbolic runtime reactions, not feelings · Concept artwork</footer>
+<footer>Private live view · Decision summaries are evidence-based · Business outcomes are not task counts · No invented revenue or activity</footer>
 </body>
 </html>

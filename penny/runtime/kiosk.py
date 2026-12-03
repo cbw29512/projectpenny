@@ -9,12 +9,14 @@ import psycopg
 
 from .config import load_config
 from .kiosk_mailbox import mailbox_snapshot
+from .kiosk_brains import BrainHealth
 
 logger = logging.getLogger(__name__)
 PORT = 18787
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = {
     "/": (ROOT / "kiosk/index.html", "text/html; charset=utf-8"),
+    "/brains.mjs": (ROOT / "kiosk/brains.mjs", "text/javascript; charset=utf-8"),
     "/command.mjs": (ROOT / "kiosk/command.mjs", "text/javascript; charset=utf-8"),
     "/command.css": (ROOT / "kiosk/command.css", "text/css; charset=utf-8"),
     "/mailbox.mjs": (ROOT / "kiosk/mailbox.mjs", "text/javascript; charset=utf-8"),
@@ -76,6 +78,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/state":
                 body = json.dumps(snapshot(self.server.dsn)).encode("utf-8")
                 self.send_body(200, "application/json", body)
+            elif self.path == "/api/brains":
+                body = json.dumps(self.server.brain_health.snapshot()).encode("utf-8")
+                self.send_body(200, "application/json", body)
             elif self.path == "/api/mailbox":
                 self.send_body(200, "application/json", mailbox_snapshot())
             elif self.path in ASSETS:
@@ -105,7 +110,12 @@ def main():
         with KioskServer(("127.0.0.1", PORT), Handler) as server:
             server.dsn = dsn
             logger.info("Private kiosk ready on loopback port %d", PORT)
-            server.serve_forever()
+            server.brain_health = BrainHealth()
+            try:
+                server.brain_health.start()
+                server.serve_forever()
+            finally:
+                server.brain_health.stop()
     except KeyboardInterrupt:
         return 0
     except Exception as exc:
