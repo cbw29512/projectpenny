@@ -1,0 +1,37 @@
+/* Full-screen private command center; real text is separate from scene art. */
+body{background:#130f20;color:#f4edf9}
+header h1{color:#f1a4df}
+.command-layout{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+ grid-template-rows:minmax(0,1fr) auto minmax(0,.31fr);gap:.5rem}
+.command-office{grid-template-rows:minmax(0,2.1fr) minmax(0,.7fr) minmax(0,.8fr)}
+.command-work{grid-template-rows:auto minmax(0,.9fr) minmax(0,1.3fr) auto minmax(0,1fr)}
+.command-layout .panel{background:#241b35;border-color:#78538b}
+.desk-scene{position:relative;min-height:0;overflow:hidden;border-radius:10px;background:#251a36}
+.desk-scene svg{position:absolute;inset:0;object-fit:contain}
+.bubble{position:absolute;top:3%;max-width:35%;max-height:47%;overflow:auto;
+ padding:.45rem;border-radius:1rem;background:#faf0ff;color:#21152a;border:2px solid #df75cf}
+.bubble small{display:block;color:#783178;font-size:.66rem}
+.bubble p{font-size:.85rem;line-height:1.25;overflow-wrap:anywhere}
+.bubble.says{left:2%;border-bottom-left-radius:.2rem}
+.bubble.thinks{right:2%;border-bottom-right-radius:.2rem}
+.bubble #aside{max-height:none;min-height:0}
+.bubble #think-status{color:#783178}
+.status-panel{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:.3rem .6rem}
+#command-status{color:#f7a6df;font-size:1.2rem;text-transform:uppercase}
+#command-reason{grid-column:1/-1;font-size:.78rem}
+.objective-grid,.queue-rank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;min-height:0}
+.objective-grid .panel,.queue-rank .panel{overflow:auto}
+#work-queue,#rank-list{padding:0;list-style:none;margin:.25rem 0}
+#work-queue li,#rank-list li{padding:.25rem .15rem;border-bottom:1px solid #61476f;font-size:.83rem;overflow-wrap:anywhere}
+.mission-band{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem;border-color:#e875d4!important}
+.mission-band strong{display:block;font-size:1.45rem;color:#f3a2df}
+#mission-bar{height:.85rem;accent-color:#e875d4}
+.command-bottom{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;min-height:0}
+.command-bottom .panel{overflow:auto}
+.command-bottom .feed{display:flex}
+.command-bottom #feed-window{min-height:0;flex:1}
+.command-bottom .activity-summary{flex:1;border:0;padding:0}
+.command-bottom .output pre{overflow:auto}
+.command-bottom .vault p{display:flex;justify-content:space-between;gap:.3rem}
+.command-layout #mentor-task{max-height:4em}
+@media(max-height:700px){.command-layout{gap:.25rem}.command-layout .panel{padding:.3rem}.command-office,.command-work{gap:.25rem}}

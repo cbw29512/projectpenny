@@ -123,6 +123,18 @@ SELECT jsonb_build_object(
    FROM (SELECT root_id,title,score,missed,trials,last_success,created_at
      FROM business_performance_rank
      ORDER BY score DESC,last_success DESC NULLS LAST,created_at DESC,root_id LIMIT 32) r),
+ 'queued_work',(SELECT coalesce(jsonb_agg(to_jsonb(q) ORDER BY q.submitted_at,q.task_id),'[]'::jsonb)
+   FROM (SELECT t.id AS task_id,t.submitted_at,t.deadline,b.title,
+     CASE WHEN w.task_id IS NOT NULL THEN 'workshop'
+          WHEN d.task_id IS NOT NULL THEN 'business draft'
+          WHEN t.idempotency_key LIKE 'memory-review:%' THEN 'memory review'
+          WHEN t.idempotency_key LIKE 'memory-informed:%' THEN 'memory-informed task'
+          ELSE 'internal task' END AS kind
+     FROM work_task t LEFT JOIN workshop_task w ON w.task_id=t.id
+     LEFT JOIN business_opportunity b ON b.id=w.opportunity_id
+     LEFT JOIN business_draft_task d ON d.task_id=t.id
+     WHERE t.state='queued' AND t.member_id IS NULL
+     ORDER BY t.submitted_at,t.id LIMIT 8) q),
  'learning',jsonb_build_object(
    'active',(SELECT count(*) FROM business_memory
      WHERE revoked_at IS NULL AND expires_at>floor(extract(epoch FROM now()))),

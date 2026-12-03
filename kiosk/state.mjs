@@ -1,3 +1,4 @@
+import {validQueuedWork} from './command.mjs';
 // Reject stale or malformed runtime evidence before presenting it as live.
 export function validSnapshot(s, now) {
   try {
@@ -29,6 +30,7 @@ export function validSnapshot(s, now) {
           typeof q.latest_title!=="string" || q.latest_title.length>120 || !q.latest_title.length))) return false;
     if (s.think_events !== undefined && !validThinkEvents(s.think_events,s.sampled_at)) return false;
     if (s.business_rank !== undefined && !validBusinessRank(s.business_rank,s.sampled_at)) return false;
+    if (s.queued_work !== undefined && !validQueuedWork(s.queued_work,s.sampled_at)) return false;
     if (s.learning !== undefined && !validLearning(s.learning,s.sampled_at)) return false;
     return true;
   } catch {

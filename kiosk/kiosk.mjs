@@ -7,6 +7,7 @@ const set = (id, value) => {
 };
 const stamp = value => new Date(value * 1000).toLocaleString();
 const currency = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
+import { renderCommand } from "./command.mjs";
 import { reaction, expressions } from "./emotion.mjs";
 import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress, pollDelay, thinkStatus, thinkJournal, rankRows, candidateLabel, learningLabels } from "./state.mjs";
 function showReaction(s) {
@@ -111,6 +112,7 @@ function render(s) {
   set("health", "LIVE · LOCAL");
   set("updated", stamp(s.sampled_at));
   showReaction(s);
+  renderCommand(s);
   updateThinkJournal(s.think_events);
   const finance = s.finance;
   for (const [id,key] of [["receipts","net_receipts"],["expenses","expenses"],["cash","recorded_cash"],["support","community_support"]]) {
@@ -183,6 +185,7 @@ async function poll() {
     set("detail", "Last successful snapshot remains below; do not treat it as current.");
     set("elapsed", "");
     showReaction(null);
+    renderCommand(null);
     thinkSignature=undefined;
     document.getElementById("think-journal").replaceChildren();
     set("board-note","STALE · last recorded board");

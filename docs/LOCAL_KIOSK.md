@@ -108,3 +108,18 @@ backup restored and nine critical tables matched; one active lesson and
 zero recall events. These are Maker-supplied host observations, not CI or
 proof of dual-model production operation. Automatic recall, routing and
 identity evaluation remain open; no production activation in this slice.
+
+## Physical command-center layout
+The Maker approved the neon desk concept and requested actual NucBox data,
+not a static image. Reuse the existing expressive scene for this candidate;
+the detailed concept artwork is not yet integrated. Separate last delivered
+reviewed speech from evidence-based decision summary. The queue shows at most
+eight real internal rows in submission order, explicitly not dispatch order.
+Exclude visitor text and raw payloads. Status derives from current leases,
+trusted task category, safety gates and actual pending review, not generated
+thoughts. Preserve mission accounting, ranks, mailbox, work board and learning
+counts. Unrecorded model assignment remains unrecorded; no fake health.
+A workflow context correction moves the PostgreSQL service ID into step env
+so the archive rehearsal can actually run. No live deployment authorized by
+this commit. Physical fit, exact-head CI, existing deployed migration inventory
+and restricted role rehearsal remain gates.

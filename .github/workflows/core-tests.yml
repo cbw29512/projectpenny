@@ -30,7 +30,6 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      PENNY_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
       PENNY_TEST_DSN: postgresql://penny_test:disposable_ci_only@127.0.0.1:5432/penny_test
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +41,8 @@ jobs:
           node-version: '22'
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m unittest discover -s tests -v
+        env:
+          PENNY_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
   website:
     runs-on: ubuntu-latest
     timeout-minutes: 3
