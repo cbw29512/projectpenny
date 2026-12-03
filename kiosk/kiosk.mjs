@@ -121,8 +121,6 @@ function render(s) {
   renderCommand(s);
   const next=watchNext(s);
   set("watch-next",next[0]);set("watch-next-note",next[1]);
-  set("watch-local",s.enabled&&!s.paused?"Scheduler enabled":"Scheduler paused or disabled");
-  set("watch-mac","Assignment telemetry unavailable");
   updateThinkJournal(s.think_events);
   const finance = s.finance;
   for (const [id,key] of [["receipts","net_receipts"],["expenses","expenses"],["cash","recorded_cash"],["support","community_support"]]) {
@@ -197,7 +195,6 @@ async function poll() {
     showReaction(null);
     renderCommand(null);
     set("watch-next","Live evidence unavailable");set("watch-next-note","");
-    set("watch-local","Stale");set("watch-mac","Unknown");
     set("done","—");set("queue","—");set("measurement","Measurement unavailable");
     thinkSignature=undefined;
     document.getElementById("think-journal").replaceChildren();

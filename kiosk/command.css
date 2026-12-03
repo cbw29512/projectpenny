@@ -45,3 +45,10 @@ header small{font-size:.9rem;color:#58e4ff}
 body[data-offline=true] .watch-layout{border:1px solid #ffb56a}
 @media(max-height:650px){body{font-size:clamp(11px,2.1vh,15px)}.watch-layout{gap:.25rem}.watch-layout .panel{padding:.3rem}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Independent loaded-model health, not inferred from scheduler state. */
+.brain-row{display:flex;justify-content:space-between;align-items:center;gap:.3rem;flex-wrap:wrap}
+.brain-row span{font-weight:750;color:#a9c6da}
+.brain-row span[data-health="ready"]{color:#66ebbb}
+.brain-row span[data-health="standby"],.brain-row span[data-health="mismatch"]{color:#f7cc75}
+.brain-row span[data-health="unreachable"]{color:#ff9c9c}
