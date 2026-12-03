@@ -7,7 +7,7 @@ const set = (id, value) => {
 };
 const stamp = value => new Date(value * 1000).toLocaleString();
 const currency = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
-import { renderCommand } from "./command.mjs";
+import { renderCommand, watchNext, activityRows } from "./command.mjs";
 import { reaction, expressions } from "./emotion.mjs";
 import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress, pollDelay, thinkStatus, thinkJournal, rankRows, candidateLabel, learningLabels } from "./state.mjs";
 function showReaction(s) {
@@ -30,8 +30,14 @@ function updateThinkJournal(events) {
   if(signature===thinkSignature) return;
   thinkSignature=signature;
   const list=document.getElementById("think-journal");
-  list.replaceChildren(...thinkJournal(events).map(line=>{
-    const item=document.createElement("li"); item.textContent=line; return item;
+  list.replaceChildren(...activityRows(events).map(row=>{
+    const item=document.createElement("li");
+    item.dataset.tone=row.tone;
+    const icon=document.createElement("span");icon.className="event-icon";icon.textContent=row.icon;
+    const label=document.createElement("span");label.textContent=row.label;
+    const time=document.createElement("time");time.className="event-time";time.textContent=row.at===null?"":new Date(row.at*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    if(row.at!==null)time.title=stamp(row.at);
+    item.append(icon,label,time);return item;
   }));
   list.scrollTop=0;
 }
@@ -68,10 +74,10 @@ setInterval(advanceFeed,1000);
 // Rotate long Think commentary independently of the task feed and board.
 setInterval(()=>{
   if(document.body.dataset.offline!=="false") return;
-  const panel=document.getElementById("aside");
-  panel.scrollTop=nextFeedOffset(panel.scrollTop,panel.scrollHeight,panel.clientHeight);
-  const journal=document.getElementById("think-journal");
-  journal.scrollTop=nextFeedOffset(journal.scrollTop,journal.scrollHeight,journal.clientHeight);
+  for(const panel of document.querySelectorAll(".watch-scroll,.bubble")) {
+    if(panel.matches(":hover")||panel.contains(document.activeElement))continue;
+    panel.scrollTo({top:nextFeedOffset(panel.scrollTop,panel.scrollHeight,panel.clientHeight),behavior:"auto"});
+  }
 },8000);
 
 let boardSignature=null, boardIndex=0, boardGroupsNow=[];
@@ -113,6 +119,10 @@ function render(s) {
   set("updated", stamp(s.sampled_at));
   showReaction(s);
   renderCommand(s);
+  const next=watchNext(s);
+  set("watch-next",next[0]);set("watch-next-note",next[1]);
+  set("watch-local",s.enabled&&!s.paused?"Scheduler enabled":"Scheduler paused or disabled");
+  set("watch-mac","Assignment telemetry unavailable");
   updateThinkJournal(s.think_events);
   const finance = s.finance;
   for (const [id,key] of [["receipts","net_receipts"],["expenses","expenses"],["cash","recorded_cash"],["support","community_support"]]) {
@@ -186,6 +196,9 @@ async function poll() {
     set("elapsed", "");
     showReaction(null);
     renderCommand(null);
+    set("watch-next","Live evidence unavailable");set("watch-next-note","");
+    set("watch-local","Stale");set("watch-mac","Unknown");
+    set("done","—");set("queue","—");set("measurement","Measurement unavailable");
     thinkSignature=undefined;
     document.getElementById("think-journal").replaceChildren();
     set("board-note","STALE · last recorded board");
