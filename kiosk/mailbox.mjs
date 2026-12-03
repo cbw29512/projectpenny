@@ -47,6 +47,11 @@ function draw(state) {
 // Keep the last real assignment visible independently of the inference runtime.
 // This is a mailbox objective, not a claim that the GPU is currently working.
 function updateObjective(state, stale) {
+  const reply=state?.rows.filter(row=>row.label==="Penny reviewed reply" && row.phase==="sent").sort((a,b)=>b.at-a.at||b.id.localeCompare(a.id))[0];
+  if(get("penny-says")) {
+    get("penny-says").textContent=reply?.text??"No reviewed reply available";
+    get("penny-says-at").textContent=(stale?"STALE · ":"")+(reply?"Delivered "+clock(reply.at):"No delivery recorded");
+  }
   if (!get("mentor-objective")) return;
   const latest=state?.rows.filter(row=>row.label==="Mentor assignment")
     .sort((a,b)=>b.at-a.at||b.id.localeCompare(a.id))[0];

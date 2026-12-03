@@ -7,8 +7,9 @@ const set = (id, value) => {
 };
 const stamp = value => new Date(value * 1000).toLocaleString();
 const currency = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
+import { renderCommand } from "./command.mjs";
 import { reaction, expressions } from "./emotion.mjs";
-import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress, pollDelay, thinkStatus, thinkJournal, rankRows, candidateLabel } from "./state.mjs";
+import { validSnapshot, feedState, nextFeedOffset, boardGroups, missionProgress, pollDelay, thinkStatus, thinkJournal, rankRows, candidateLabel, learningLabels } from "./state.mjs";
 function showReaction(s) {
   const {emotion, comment} = reaction(s);
   const [brows, mouth] = expressions[emotion];
@@ -111,6 +112,7 @@ function render(s) {
   set("health", "LIVE · LOCAL");
   set("updated", stamp(s.sampled_at));
   showReaction(s);
+  renderCommand(s);
   updateThinkJournal(s.think_events);
   const finance = s.finance;
   for (const [id,key] of [["receipts","net_receipts"],["expenses","expenses"],["cash","recorded_cash"],["support","community_support"]]) {
@@ -132,6 +134,10 @@ function render(s) {
   set("measurement", m ? m.title + " · " + m.measured_count + " / " + m.target + " · " + m.metric + " · " + stamp(m.recorded_at) : "No measurement recorded");
   set("done", s.counts.succeeded ?? 0);
   set("queue", s.counts.queued ?? 0);
+  set("failed", (s.counts.failed ?? 0) + " failed tasks");
+  const learning=learningLabels(s.learning);
+  set("learning-active",learning.active); set("learning-pending",learning.pending);
+  set("learning-recall",learning.recall);
   let activity = "Idle — no eligible work running";
   let detail = "";
   let elapsed = "";
@@ -179,6 +185,7 @@ async function poll() {
     set("detail", "Last successful snapshot remains below; do not treat it as current.");
     set("elapsed", "");
     showReaction(null);
+    renderCommand(null);
     thinkSignature=undefined;
     document.getElementById("think-journal").replaceChildren();
     set("board-note","STALE · last recorded board");
@@ -186,6 +193,8 @@ async function poll() {
     rankSignature=undefined;
     document.getElementById("rank-list").textContent="Ranking stale";
     set("candidate-queue","STALE · candidate queue unavailable");
+    set("learning-active","—"); set("learning-pending","STALE");
+    set("learning-recall","Learning evidence stale"); set("failed","Failures stale");
     set("finance-status", "STALE · last recorded totals, not current");
     document.getElementById("mission-bar").removeAttribute("value");
     set("mission-progress","STALE · unavailable");

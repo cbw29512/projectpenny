@@ -19,3 +19,15 @@ layout must be inventoried before replacing it; physical resolution and
 scrolling acceptance remain pending. No deployment or MacBook changes.
 Baseline 6e17c3b passed 828 Python/PostgreSQL and 163 web tests in
 46957527191. New combined CI required.
+
+## Single-scan refresh
+The existing poll command accepts optional --display-output PATH. It obtains
+one verified complete thread scan, commits exact inbox receipts under the
+existing lock, then publishes the same private kiosk projection atomically.
+No second remote enumeration, scheduler, database query or inference call.
+Ordinary manual polling and the standalone recovery projector still work.
+When deploying, replace the separate display ExecStartPost with this option
+on the existing poll invocation, after recording and rehearsing the actual
+unit and paths. Do not enable both paths. If scanning or receipt validation
+fails, no new projection is published; existing stale handling remains.
+No live timer change. Three synthetic regression tests require CI.

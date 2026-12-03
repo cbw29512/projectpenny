@@ -78,3 +78,48 @@ Protected assets under /opt require sudo for directory checks; do not loosen DAC
 Following the photograph review, distinguish historical planner decisions from
 current runtime status and display pending drafts separately inside Scrum.
 No new schema or production installation required for these presentation fixes.
+
+
+## Dual-brain command center: first evidence slice (108)
+Maker requires the existing physical display to show real work, outcomes,
+learning and money. The current CSS hid the populated recent business
+activity feed. Restore it alongside rankings; show failed task counts, active
+approved knowledge, unresolved in-window candidates (exclude already reviewed
+or purged records), recall attempts, selected records and last recall time.
+All are aggregate evidence from the same read-only snapshot; no memory text,
+reviewer IDs, fences, model reasoning, new poller or inference. A recall is
+selection, not proof of application or improvement. Old snapshots explicitly
+show unavailable learning evidence; failed refresh marks the new fields stale.
+The existing owner receives only necessary SELECT dependencies, not the kiosk
+reader. Physical display fit at actual HDMI resolution remains to be verified.
+
+Next integration: retain local Qwen3 14B on 11434, use MacBook Qwen3.8 27B
+through restricted loopback tunnel 21434 for explicitly authorized complex
+private tasks. One existing scheduler, Guardian, identity and PostgreSQL
+memory. Record trusted route/model digest, task stage, relevant reviewed
+memory selection and actual result; show them only from durable evidence,
+never assume that a connected model performed a task. Preserve scoped recall,
+member privacy, financial approvals and fail-closed uncertainty. Do not
+auto-fallback after a possibly executed request. Existing task/lease limits
+need review for advanced reasoning before changing them. No second worker
+or agent framework, no new hardware tuning, no website or spend.
+Host report 2026-12-02: tunnel active; 27B loaded at 256K and 100% GPU;
+backup restored and nine critical tables matched; one active lesson and
+zero recall events. These are Maker-supplied host observations, not CI or
+proof of dual-model production operation. Automatic recall, routing and
+identity evaluation remain open; no production activation in this slice.
+
+## Physical command-center layout
+The Maker approved the neon desk concept and requested actual NucBox data,
+not a static image. Reuse the existing expressive scene for this candidate;
+the detailed concept artwork is not yet integrated. Separate last delivered
+reviewed speech from evidence-based decision summary. The queue shows at most
+eight real internal rows in submission order, explicitly not dispatch order.
+Exclude visitor text and raw payloads. Status derives from current leases,
+trusted task category, safety gates and actual pending review, not generated
+thoughts. Preserve mission accounting, ranks, mailbox, work board and learning
+counts. Unrecorded model assignment remains unrecorded; no fake health.
+A workflow context correction moves the PostgreSQL service ID into step env
+so the archive rehearsal can actually run. No live deployment authorized by
+this commit. Physical fit, exact-head CI, existing deployed migration inventory
+and restricted role rehearsal remain gates.

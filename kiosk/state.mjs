@@ -1,3 +1,4 @@
+import {validQueuedWork} from './command.mjs';
 // Reject stale or malformed runtime evidence before presenting it as live.
 export function validSnapshot(s, now) {
   try {
@@ -29,6 +30,8 @@ export function validSnapshot(s, now) {
           typeof q.latest_title!=="string" || q.latest_title.length>120 || !q.latest_title.length))) return false;
     if (s.think_events !== undefined && !validThinkEvents(s.think_events,s.sampled_at)) return false;
     if (s.business_rank !== undefined && !validBusinessRank(s.business_rank,s.sampled_at)) return false;
+    if (s.queued_work !== undefined && !validQueuedWork(s.queued_work,s.sampled_at)) return false;
+    if (s.learning !== undefined && !validLearning(s.learning,s.sampled_at)) return false;
     return true;
   } catch {
     return false;
@@ -111,4 +114,19 @@ export function candidateLabel(q) {
   if(q===undefined) return "Pending draft count unavailable";
   return q.pending_count===0 ? "Pending drafts: 0" :
     "Pending drafts: "+q.pending_count+" · Latest: "+q.latest_title;
+}
+
+export function validLearning(value,now) {
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  return value && Object.keys(value).length===5 &&
+    ["active","pending","recall_events","recalled_records"].every(k=>count(value[k])) &&
+    (value.recall_events===0 ? value.last_recall_at===null && value.recalled_records===0 :
+      count(value.last_recall_at) && value.last_recall_at<=now);
+}
+export function learningLabels(value) {
+  if(value===undefined) return {active:"—",pending:"Review unavailable",recall:"Learning evidence unavailable"};
+  return {active:String(value.active),pending:value.pending+" awaiting review",
+    recall:"Memory recall: "+value.recall_events+" attempts · "+value.recalled_records+
+      " records selected"+(value.last_recall_at===null?" · no recall recorded":
+      " · last "+new Date(value.last_recall_at*1000).toLocaleString())};
 }

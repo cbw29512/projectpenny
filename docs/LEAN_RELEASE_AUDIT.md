@@ -41,3 +41,31 @@ NucBox, rehearse actual upgrade and rollback with all durable records,
 verify isolated OS roles and credential isolation, then certify a single
 installed release and soak it. The current 990-test baseline is not evidence
 for this new commit. Do not enable the candidate or connect a new model yet.
+
+## Readiness preflight correction
+Reuse the existing preflight command. The service inventory now reads both
+user and system managers, including active and enabled units, even when a
+legacy timer is disabled but its service is still running. Count each
+service/timer pair as one deployment instance; flag duplicate lane instances
+across managers and profiles. Unknown active/enabled Penny units, failed
+units and ambiguous installation states require operator review; inaccessible
+manager evidence is unavailable, never clean. The legacy unit fields remain
+available without duplicate systemctl calls. This is a diagnostic of known
+unit names in the invoking user's manager and system manager, not proof of
+other users' managers, manual processes, actual resource use or production
+certification. Six synthetic inventory tests plus updated preflight regression
+require exact-head CI. No service is modified or stopped.
+
+## Archive recovery qualification
+Extend the existing isolated upgrade/provisioning rehearsal rather than
+create a parallel database setup. Seed an approved business-memory lesson,
+a synthetic vault receipt, existing task outcomes and revoked mailbox permit.
+CI uses pg_dump/pg_restore from its own PostgreSQL 16 service container to
+restore a custom archive into a fresh disposable database. Compare exact
+public table rows and sequence positions, mailbox routine privileges and
+ownership; exercise restored denial and specific memory/vault/permit facts.
+The test refuses non-rehearsal database names and drops only its own clone.
+No production backup, real financial transactions, external files, cluster
+role recovery, credential restore or model replacement is certified by this
+synthetic exercise. Host backup/restore and protected local receipt/artifact
+recovery remain required. CI must pass the new exact commit.

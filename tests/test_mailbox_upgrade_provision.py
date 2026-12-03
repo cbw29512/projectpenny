@@ -10,6 +10,10 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
 from database_fixture import DSN, migration_paths
+from restore_rehearsal import verify_archive
+from penny.memory.review import approve
+from penny.vault.journal import record
+from penny.vault.state import Kind
 
 logger = logging.getLogger(__name__)
 ROLES = (
@@ -67,6 +71,15 @@ class MailboxUpgradeProvisionTests(unittest.TestCase):
                         "SELECT result FROM task_outcome WHERE task_id=%s", (old_task,)
                     ).fetchone(), ("Retained answer",))
                     self.exercise_roles(conn)
+                    conn.execute("INSERT INTO memory_candidate(source_task_id,kind,content) VALUES (%s,'lesson',%s)",
+                                 (old_task, 'Verify results before repeating work.'))
+                    self.assertTrue(approve(self.dsn, old_task, reviewer_id=uuid4(),
+                        review_ref='restore-test', evidence=b'synthetic reviewed evidence',
+                        expected_content='Verify results before repeating work.', retention_seconds=3600))
+                    self.assertIsNotNone(record(self.dsn, source_ref='restore-test-receipt',
+                        kind=Kind.COMMERCIAL_RECEIPT, cents=1250, occurred_at=self.now(conn)-1,
+                        evidence_ref='synthetic:restore', evidence=b'test only', reviewer_id=uuid4()))
+                verify_archive(self, admin, db, self.dsn)
             except Exception:
                 logger.exception("Disposable mailbox upgrade rehearsal failed")
                 raise

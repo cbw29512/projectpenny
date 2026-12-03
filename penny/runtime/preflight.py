@@ -11,6 +11,7 @@ import psycopg
 from penny.brain.transport import MODEL
 from penny.guardian.policy import identity_matches
 from .config import load_config
+from .unit_inventory import inventory
 
 logger = logging.getLogger(__name__)
 UNITS = ("penny-inference.service", "penny-inference.timer",
@@ -108,8 +109,13 @@ def preflight(config_dir):
             checks[kind] = "unavailable"
             if kind == "operator":
                 checks["database"] = {"status": "not_checked"}
+    services = inventory()
+    user = services["managers"]["user"]
+    # Preserve the legacy status keys without four extra systemctl calls.
+    legacy = {unit: (user["active"].get(unit, "inactive" if unit in user["files"] else "missing")
+                     if user["status"] == "collected" else "unavailable") for unit in UNITS}
     return {"schema": "penny-preflight-v1", "configuration": checks,
             "identity_valid": identity_matches(), "model": MODEL,
             "model_inventory": model_probe(),
-            "units": {unit: unit_probe(unit) for unit in UNITS},
+            "units": legacy, "service_inventory": services,
             "certified": False}

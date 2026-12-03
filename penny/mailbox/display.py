@@ -26,6 +26,11 @@ def timestamp(value):
 def project(client, ledger):
     issue = client.verify()
     candidates = [(issue, "issue")] + [(c, "comment") for c in client.comments()]
+    return project_scan(client, ledger, candidates)
+
+
+def project_scan(client, ledger, candidates):
+    """Project only an already verified complete scan under the ledger lock."""
     phases = {row["id"]:row["phase"] for row in queue(ledger)}
     rows = []
     for item, kind in candidates:
