@@ -3,6 +3,7 @@ import json
 import logging
 import re
 import subprocess
+import tempfile
 import time
 
 logger = logging.getLogger(__name__)
@@ -48,7 +49,7 @@ def normalize_tasks(raw, board, now):
         rows.append({
             "board": board, "id": task_id,
             "title": bounded_text(task["title"]),
-            "assignee": bounded_text(task.get("assignee") or "Unassigned"),
+            "assignee": bounded_text("Unassigned" if task.get("assignee") is None else task["assignee"]),
             "status": status, "started_at": started,
             "deadline_at": None, "artifact_count": None,
             "revision": None, "qc": None,
@@ -59,13 +60,12 @@ def normalize_tasks(raw, board, now):
 def read_board(executable, board):
     """Return None on failure, never an apparently empty live board."""
     try:
-        if not isinstance(board, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", board):
+        if not isinstance(board, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}", board):
             raise ValueError("Invalid board slug")
         # Board and executable are owner configuration, not SSH client input.
         # The process has a finite deadline; temporary output avoids unbounded pipes.
-        import tempfile
         with tempfile.TemporaryFile() as output:
-            result = subprocess.run(
+            subprocess.run(
                 [str(executable), "kanban", "--board", board, "list", "--json"],
                 stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.DEVNULL,
                 timeout=8, check=True,
