@@ -86,7 +86,8 @@ export function projectPennyAiStatus(snapshot, now) {
   let latest = null;
   for (const event of snapshot.events) {
     if (!aiRecord(event) || !aiTimestamp(event.timestamp) || typeof event.status !== "string") continue;
-    if (latest === null || event.timestamp > latest.timestamp) latest = event;
+    // Preserve source order when events share a one-second timestamp.
+    if (latest === null || event.timestamp >= latest.timestamp) latest = event;
   }
   if (latest === null) return idle("Connected · waiting for assignment");
   const age = now - latest.timestamp;
