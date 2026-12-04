@@ -63,3 +63,77 @@ export function projectProduction(snapshot, now, log = message => { if (typeof c
     return invalid("unavailable");
   }
 }
+
+const aiRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const aiTimestamp = value => Number.isSafeInteger(value) && value >= 0;
+const aiResult = (state, detail) => ({
+  state, label: state === "active" ? "ACTIVE" : state === "idle" ? "IDLE" : "INACTIVE", detail,
+});
+
+// A running Kanban assignment or a recent non-terminal Hermes event means Penny is working.
+// A fresh telemetry connection with no active session means she is idle, not offline.
+export function projectPennyAiStatus(snapshot, now) {
+  const inactive = detail => aiResult("inactive", detail);
+  const idle = detail => aiResult("idle", detail);
+  const active = detail => aiResult("active", detail);
+  if (!aiRecord(snapshot) || !aiTimestamp(now) || snapshot.connection !== "connected" ||
+      !Array.isArray(snapshot.events)) {
+    return inactive("Hermes telemetry unavailable");
+  }
+  const running = Array.isArray(snapshot.production?.tasks)
+    ? snapshot.production.tasks.filter(task => aiRecord(task) && task.status === "running").length : 0;
+  if (running > 0) return active(`Executing ${running} assigned task${running === 1 ? "" : "s"}`);
+  let latest = null;
+  for (const event of snapshot.events) {
+    if (!aiRecord(event) || !aiTimestamp(event.timestamp) || typeof event.status !== "string") continue;
+    if (latest === null || event.timestamp > latest.timestamp) latest = event;
+  }
+  if (latest === null) return idle("Connected · waiting for assignment");
+  const age = now - latest.timestamp;
+  if (age < -2) return inactive("Invalid Hermes event timestamp");
+  if (["failed","interrupted","error"].includes(latest.status)) {
+    return inactive(`Last session ${latest.status}`);
+  }
+  if (["session_ended","completed"].includes(latest.status)) {
+    return idle("Session ended · waiting for assignment");
+  }
+  const activeStatuses = new Set([
+    "session_started","model_processing","tool_executing","tool_returned","response_received",
+  ]);
+  if (age <= 180 && activeStatuses.has(latest.status)) {
+    const detail = latest.tool_name
+      ? `Working · ${latest.tool_name}` : "Processing assigned work";
+    return active(detail);
+  }
+  return idle("No active session · waiting for assignment");
+}
+
+// The NucBox model's ready state is not a QC pass. This indicator reports local AI
+// availability/activity; QC task attribution is not exposed by the current health API.
+export function projectNucboxAiStatus(snapshot, now) {
+  const inactive = detail => aiResult("inactive", detail);
+  const idle = detail => aiResult("idle", detail);
+  const active = detail => aiResult("active", detail);
+  if (!aiRecord(snapshot) || snapshot.schema !== "penny-brain-health/v1" ||
+      !aiTimestamp(now) || !aiTimestamp(snapshot.sampled_at)) {
+    return inactive("NucBox health unavailable");
+  }
+  const sampleAge = now - snapshot.sampled_at;
+  if (sampleAge < -2 || sampleAge > 30) return inactive("NucBox heartbeat expired");
+  const local = snapshot.local;
+  if (!aiRecord(local) || typeof local.status !== "string" ||
+      !aiTimestamp(local.checked_at) || now - local.checked_at < -2 ||
+      now - local.checked_at > 30) {
+    return inactive("Local inference health unavailable");
+  }
+  const model = typeof local.model === "string" && local.model.length <= 100
+    ? local.model : "Local model";
+  const status = local.status.toLowerCase();
+  if (["busy","processing","running","active"].includes(status)) {
+    return active(`Inference active · ${model}`);
+  }
+  if (["ready","standby","idle"].includes(status)) {
+    return idle(`${model} ready · awaiting QC assignment`);
+  }
+  return inactive(`Local inference ${status}`);
+}
