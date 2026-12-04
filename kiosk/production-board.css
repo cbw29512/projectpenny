@@ -15,3 +15,12 @@
 .production-health {font-size:.85rem}
 [data-connection="stale"] .production-health,[data-connection="unavailable"] .production-health {color:#fbbf24}
 @media(max-width:700px){.production-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Standalone kiosk view: leave the office route untouched. */
+.production-screen {margin:0;min-height:100vh;box-sizing:border-box;padding:clamp(.5rem,1.2vw,1.25rem);background:#0d1420;color:#edf2f7;font-family:system-ui,sans-serif;display:flex;flex-direction:column;gap:.75rem}
+.production-banner {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.production-banner h1 {font-size:clamp(1rem,2vw,1.5rem);margin:0}
+.production-banner a {color:#93c5fd;font-size:.8rem}
+#production-board {flex:1;min-width:0}
+.production-footer {color:#aebdce;font-size:.75rem}
+.production-card-title {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
