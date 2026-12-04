@@ -38,24 +38,35 @@ export function renderProductionBoard(root, view, now) {
     const live=view.connection==="connected";
     head.append(element("p","production-health",live?`${view.admittedCount} admitted · ${view.plannedCount === null ? "planned backlog unavailable" : view.plannedCount + " planned"} · ${view.verifiedCount} verified`:`${String(view.connection).toUpperCase()} — live queue unavailable`));
     const grid=element("div","production-grid");
-    if(live){
-      for(const lane of boardRows(view,now)){
-        const section=element("section","production-lane");
-        section.dataset.lane=lane.key;
-        section.append(element("h3","production-lane-title",`${lane.label} · ${lane.count}`));
-        if(!lane.count)section.append(element("p","production-empty","No entries"));
+    // Keep the same nine lanes even during a connection failure.
+    // Short displays show one card per lane; overflow rotates automatically.
+    const capacity = (doc.defaultView?.innerHeight ?? 800) < 720 ? 1 : 2;
+    for(const lane of boardRows(view,now,capacity)){
+      const section=element("section","production-lane");
+      section.dataset.lane=lane.key;
+      const count=live ? lane.count : "—";
+      section.append(element("h3","production-lane-title",`${lane.label} · ${count}`));
+      const slots=element("div","production-slots");
+      slots.dataset.capacity=String(capacity);
+      if(!live){
+        slots.append(element("p","production-empty","Live data unavailable"));
+      }else if(!lane.count){
+        const label=lane.key==="backlog" && view.plannedCount===null
+          ? "Planned backlog unavailable" : "No entries";
+        slots.append(element("p","production-empty",label));
+      }else{
         for(const card of lane.rows){
           const article=element("article","production-card");
           article.append(element("strong","production-card-title",card.title));
           article.append(element("p","production-card-meta",cardEvidence(card,now)));
           if(card.admitted)article.append(element("small","production-card-id",`${card.board} / ${card.id}`));
-          section.append(article);
+          slots.append(article);
         }
-        if(lane.pages>1)section.append(element("small","production-page",`Page ${lane.page} of ${lane.pages} · rotates automatically`));
-        grid.append(section);
       }
-    }else{
-      grid.append(element("p","production-empty","No current task or progress claims until fresh scheduler data is available."));
+      section.append(slots);
+      section.append(element("small","production-page",live && lane.pages>1
+        ? `Page ${lane.page} of ${lane.pages} · rotates automatically` : ""));
+      grid.append(section);
     }
     root.replaceChildren(head,grid);
     root.dataset.connection=view.connection;
