@@ -14,6 +14,10 @@ def replace_once(source, anchor, replacement):
 
 
 def patch_source(kind, source, board=None):
+    # Do not stack the integration onto an already patched deployment.
+    marker = '"/production-monitor.mjs":' if kind == "handler" else "import validate_production"
+    if marker in source:
+        raise ValueError("Production integration already present")
     if kind == "exporter":
         if not isinstance(board, str) or not re.fullmatch(
             r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}", board
