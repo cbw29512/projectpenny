@@ -24,6 +24,13 @@ M07 qualification: test running/blocked/idle/rework/done/unverified states, stal
 ## Logic
 Read scheduler metadata -> read artifact evidence and QC verdicts -> validate and atomically publish -> project board -> render. No inference for routine monitoring. If a source fails, label unavailable or stale; don't promote cards or infer success. QC may propose changes but cannot edit the submission it reviews. Owner authorizes publishing, spending, permissions and model changes.
 
+## AI status indicators
+The production header shows two independently polled indicators. Green means an active worker signal, grey means a healthy worker waiting for work, and red means unavailable, failed, or not registered. The light must never infer QC activity from Ollama being installed or a model being loaded.
+
+- Penny uses the existing Hermes telemetry plus the normalized production task list. A running scheduler assignment or a recent active Hermes event is green. A fresh telemetry connection with a completed/ended session and no running assignment is grey. Stale/unavailable telemetry or a failed/interrupted session is red. Long-running assignments remain green through scheduler state even when model inference emits no intermediate event.
+- NucBox QC requires an explicit `qc_worker` heartbeat in the brain-health snapshot. The record must include `status` and integer `checked_at` (Unix seconds). Fresh active/running/processing states are green; fresh ready/standby/idle states are grey; missing, stale, failed, or unavailable worker records are red. The generic `local.status=ready` field proves only inference availability and is not proof that the QC worker exists. Until the QC worker publishes this record, its indicator correctly remains red with an explanatory detail.
+- Health polling is read-only and uses existing loopback endpoints. The browser never starts inference or mutates task state. Status projections are pure functions with unit tests.
+
 ## Test requirements
 Malformed inputs and duplicates fail closed, stale sources do not show live progress, unknown status visible, pending backlog separate, zero artifacts distinguished from missing evidence, review revision mismatch and same-agent approval rejected, completed without matching QC never verified Done. Test non-overlapping polling and absence of mutating calls, security restrictions and rollback. Split new modules over 150 lines.
 
