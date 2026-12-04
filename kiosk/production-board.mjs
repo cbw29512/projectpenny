@@ -36,7 +36,7 @@ export function renderProductionBoard(root, view, now) {
     const head=element("header","production-heading");
     head.append(element("h2","production-title","LIVE PRODUCTION BOARD"));
     const live=view.connection==="connected";
-    head.append(element("p","production-health",live?`${view.admittedCount} admitted · ${view.plannedCount} planned · ${view.verifiedCount} verified`:`${String(view.connection).toUpperCase()} — live queue unavailable`));
+    head.append(element("p","production-health",live?`${view.admittedCount} admitted · ${view.plannedCount === null ? "planned backlog unavailable" : view.plannedCount + " planned"} · ${view.verifiedCount} verified`:`${String(view.connection).toUpperCase()} — live queue unavailable`));
     const grid=element("div","production-grid");
     if(live){
       for(const lane of boardRows(view,now)){
