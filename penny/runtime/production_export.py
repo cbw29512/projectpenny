@@ -77,7 +77,7 @@ def read_board(executable, board):
         now = int(time.time())
         return {"schema_version": 1, "sampled_at": now,
                 "tasks": normalize_tasks(json.loads(data), board, now),
-                "backlog": []}
+                "backlog": None}
     except Exception as exc:
         logger.warning("Production board unavailable (%s)", type(exc).__name__)
         return None
