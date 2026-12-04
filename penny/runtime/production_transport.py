@@ -34,7 +34,7 @@ def validate_production(value, now):
         if not isinstance(tasks, list) or len(tasks) > MAX_TASKS:
             raise ValueError("Invalid task list")
         # Backlog is not connected yet; do not transport invented planned cards.
-        if value.get("backlog") != []:
+        if "backlog" not in value or value["backlog"] is not None:
             raise ValueError("Unsupported backlog projection")
         rows, seen = [], set()
         for task in tasks:
@@ -58,7 +58,7 @@ def validate_production(value, now):
             rows.append(row)
         result = {
             "schema_version": 1, "sampled_at": stamp,
-            "tasks": rows, "backlog": [],
+            "tasks": rows, "backlog": None,
         }
         if len(json.dumps(result, ensure_ascii=True).encode("utf-8")) > MAX_PRODUCTION_BYTES:
             raise ValueError("Production payload exceeds byte limit")
