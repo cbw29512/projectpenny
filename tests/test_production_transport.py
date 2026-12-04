@@ -9,7 +9,7 @@ class ProductionTransportTests(unittest.TestCase):
                         assignee="maker", status="blocked", started_at=900,
                         deadline_at=None, artifact_count=None, revision=None, qc=None)
         self.sample = dict(schema_version=1, sampled_at=1000,
-                           tasks=[self.row], backlog=[])
+                           tasks=[self.row], backlog=None)
 
     def test_valid(self):
         self.assertEqual(validate_production(self.sample, 1000), self.sample)
