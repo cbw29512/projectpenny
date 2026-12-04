@@ -108,8 +108,8 @@ export function projectPennyAiStatus(snapshot, now) {
   return idle("No active session · waiting for assignment");
 }
 
-// The NucBox model's ready state is not a QC pass. This indicator reports local AI
-// availability/activity; QC task attribution is not exposed by the current health API.
+// The generic Ollama health check is not proof that the independent QC worker exists.
+// Only a fresh, explicit qc_worker heartbeat can produce green or idle QC states.
 export function projectNucboxAiStatus(snapshot, now) {
   const inactive = detail => aiResult("inactive", detail);
   const idle = detail => aiResult("idle", detail);
@@ -128,12 +128,20 @@ export function projectNucboxAiStatus(snapshot, now) {
   }
   const model = typeof local.model === "string" && local.model.length <= 100
     ? local.model : "Local model";
-  const status = local.status.toLowerCase();
+  const worker = snapshot.qc_worker;
+  if (!aiRecord(worker)) {
+    return inactive(`${model} ready · QC worker not registered`);
+  }
+  if (typeof worker.status !== "string" || !aiTimestamp(worker.checked_at) ||
+      now - worker.checked_at < -2 || now - worker.checked_at > 30) {
+    return inactive("QC worker heartbeat expired");
+  }
+  const status = worker.status.toLowerCase();
   if (["busy","processing","running","active"].includes(status)) {
-    return active(`Inference active · ${model}`);
+    return active(`QC worker active · ${model}`);
   }
   if (["ready","standby","idle"].includes(status)) {
-    return idle(`${model} ready · awaiting QC assignment`);
+    return idle(`QC worker ready · ${model}`);
   }
-  return inactive(`Local inference ${status}`);
+  return inactive(`QC worker ${status}`);
 }
