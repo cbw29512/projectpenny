@@ -32,6 +32,15 @@ test("Penny is idle after the Hermes session ends", () => {
   assert.equal(result.state,"idle");
 });
 
+test("Penny honors a terminal event sharing a timestamp with the prior response", () => {
+  const events=[
+    {timestamp:999,status:"response_received"},
+    {timestamp:999,status:"session_ended"},
+  ];
+  const result=projectPennyAiStatus(hermes(events),now);
+  assert.equal(result.state,"idle");
+});
+
 test("Penny is idle when telemetry is healthy and no session exists", () => {
   const result=projectPennyAiStatus(hermes(),now);
   assert.equal(result.state,"idle");
