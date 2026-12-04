@@ -11,8 +11,8 @@ export function projectProduction(snapshot, now, log = message => { if (typeof c
     // Fail closed rather than silently dropping invalid cards.
     if (!record(snapshot) || snapshot.schema_version !== 1 || !integer(now) ||
         !integer(snapshot.sampled_at) || !Array.isArray(snapshot.tasks) ||
-        !Array.isArray(snapshot.backlog) || snapshot.tasks.length > 200 ||
-        snapshot.backlog.length > 200) throw Error("Invalid snapshot");
+        (snapshot.backlog !== null && !Array.isArray(snapshot.backlog)) || snapshot.tasks.length > 200 ||
+        (snapshot.backlog?.length ?? 0) > 200) throw Error("Invalid snapshot");
     const age = now - snapshot.sampled_at;
     if (age > 45 || age < -2) return invalid("stale");
     const ids = new Set(), planned = new Set();
@@ -34,7 +34,7 @@ export function projectProduction(snapshot, now, log = message => { if (typeof c
           !integer(t.qc.reviewed_at) || t.qc.reviewed_at > snapshot.sampled_at ||
           !str(t.qc.evidence_ref))) throw Error("Invalid QC metadata");
     }
-    for (const p of snapshot.backlog) {
+    for (const p of (snapshot.backlog ?? [])) {
       if (!record(p) || !str(p.id) || !str(p.title) || planned.has(p.id)) throw Error("Invalid planned item");
       planned.add(p.id);
     }
@@ -53,9 +53,9 @@ export function projectProduction(snapshot, now, log = message => { if (typeof c
         started_at:t.started_at,deadline_at:t.deadline_at,artifact_count:t.artifact_count,
         revision:t.revision,qc_verdict:verdict,admitted:true});
     }
-    for (const p of snapshot.backlog) lanes.backlog.push({id:p.id,title:p.title,admitted:false});
+    for (const p of (snapshot.backlog ?? [])) lanes.backlog.push({id:p.id,title:p.title,admitted:false});
     return {connection:"connected",lanes,admittedCount:snapshot.tasks.length,
-      plannedCount:snapshot.backlog.length,verifiedCount:lanes.done.length};
+      plannedCount:snapshot.backlog?.length ?? null,verifiedCount:lanes.done.length};
   } catch (error) {
     // Never display partially validated records or log private input data.
     for (const lane of Object.values(lanes)) lane.length = 0;
