@@ -13,11 +13,16 @@ RECORD_KEYS = ("review_id", "task_id", "revision", "manifest_sha256", "request_s
                "think", "max_output_tokens", "prompt_eval_count", "eval_count")
 
 
+def observation_reference(record):
+    """Content-address one complete model observation and its submission identity."""
+    return "sha256:" + canonical_sha256(record)
+
+
 def criteria_reference(records):
     """Return one deterministic reference for every observation supporting a criterion."""
     ordered = sorted(records, key=lambda row: row["artifact_path"])
     refs = [{"artifact_path": row["artifact_path"],
-             "observation_sha256": canonical_sha256(row)} for row in ordered]
+             "observation_ref": observation_reference(row)} for row in ordered]
     return "sha256:" + canonical_sha256(refs)
 
 
