@@ -1,8 +1,9 @@
 # Shared MacBook model — qualification candidate
 
-Status: sequential feasibility demonstrated on 2026-12-05; not commissioned.
-This is an alternative to the distributed NucBox semantic proxy, not an
-authorization to abandon independent checks or to change the live stack.
+Status: selected qualification architecture; sequential feasibility demonstrated on 2026-12-05. Production is not commissioned.
+
+**Owner scope decision (2026-12-05):** Penny and QC use the shared MacBook `penny:latest` brain. NucBox AI is outside Project Penny. NucBox may host read-only monitoring and storage; neither local inference nor a NucBox AI reviewer is a prerequisite. Preserve its unrelated services. Historical distributed-inference work is retained but not commissioned. Independent deterministic evidence and reviewer isolation remain required; the execution host is not yet selected or qualified.
+
 
 ## Observed baseline
 
@@ -31,9 +32,7 @@ Penny retains the current Q8 model/context and producer identity. The qc
 profile is a distinct reviewer candidate on the same host. Shared weights
 increase correlated-error risk; separate profiles do not establish OS isolation.
 Never treat a profile name, model-generated identity, or a valid JSON answer
-as independent authentication. NucBox independently executes approved checks
-in a qualified restricted runner, stores verified artifacts and monitors work.
-Keep the existing distributed inference proxy as an alternative.
+as independent authentication. A separately authenticated, restricted deterministic runner must execute approved checks; its host is not yet selected. NucBox provides display and artifact storage only in the selected scope. The distributed NucBox inference proxy is historical, not an active fallback.
 
 Reuse review request, approved criterion partition, semantic observation,
 execution records, artifact hashes and final gate. Native local inspection
@@ -64,7 +63,7 @@ toolsets merely to make the handoff work.
    errors and workload completion. Stop the diagnostic if service health
    degrades, swap grows, or model residency/context changes. No deliberate
    model loads, restarts or cache changes during this test.
-6. Qualify trusted NucBox check runner, restricted artifact access, exact
+6. Qualify a trusted deterministic check runner (no NucBox AI dependency), restricted artifact access, exact
    contract resolver, authenticated review identity and Hermes transitions.
    Verify restart/rework and independent completion before commissioning.
 
