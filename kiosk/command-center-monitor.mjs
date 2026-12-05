@@ -1,6 +1,6 @@
 // Read-only polling of the existing local Hermes and brain-health endpoints.
 import { projectCommandCenter } from "./command-center-state.mjs";
-import { renderCommandCenter, renderCommandOverview } from "./command-center-view.mjs";
+import { renderCommandCenter, renderCommandOverview, floorAgentStatus } from "./command-center-view.mjs";
 
 export function startCommandCenter(root) {
   let stopped = false;
@@ -29,8 +29,8 @@ export function startCommandCenter(root) {
     const projection = projectCommandCenter(hermes, brains, now);
     renderCommandCenter(root, projection, now);
     renderCommandOverview(root.ownerDocument, projection);
-    paintIndicator("penny-ai-indicator", projection.indicators.penny);
-    paintIndicator("qc-ai-indicator", projection.indicators.qc);
+    paintIndicator("penny-ai-indicator", floorAgentStatus(projection,"penny",now));
+    paintIndicator("qc-ai-indicator", floorAgentStatus(projection,"qc",now));
     const updated = document.getElementById("command-updated");
     if (updated) {
       const time = new Date().toLocaleTimeString();
