@@ -12,6 +12,7 @@ Specification baseline; application, payments and deployment are not yet impleme
 - [Logical data schema](docs/DATA_SCHEMA.md)
 - [Scheduler contract](docs/SCHEDULER.md)
 - [Constitution](docs/CONSTITUTION.md)
+- [Producer and reviewer instruction candidates](docs/profiles/README.md)
 
 ## Development
 Approve contracts and benchmark Qwen3-14B; implement durable scheduling, identity, memory, Guardian, ledger and community interfaces in that order. Keep modules small and test each change. No private data, credentials, model weights or actual financial records in Git.
