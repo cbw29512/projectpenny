@@ -38,6 +38,8 @@ class InspectionTests(unittest.TestCase):
         return inspect_submission(self.request, {self.path: self.raw if raw is None else raw},
             criterion_id=self.request["acceptance_criteria"][0]["id"] if criterion is None else criterion,
             artifact_path=self.path if path is None else path,
+            approved_criteria={"tests": "All tests pass"},
+            expected_contract_id="python-module", expected_contract_version="1",
             adapter=self.adapter, limits=LIMITS, now=1000)
 
     def test_verified_identity_and_no_final_verdict(self):
@@ -59,6 +61,12 @@ class InspectionTests(unittest.TestCase):
     def test_unknown_criterion_rejected_before_inference(self):
         with self.assertRaisesRegex(ValueError, "Criterion"):
             self.inspect(criterion="invented-criterion")
+        self.assertFalse(self.calls)
+
+    def test_modified_criterion_rejected_before_inference(self):
+        self.request["acceptance_criteria"][0]["text"] = "Weakened requirement"
+        with self.assertRaisesRegex(ValueError, "differ from owner-approved"):
+            self.inspect()
         self.assertFalse(self.calls)
 
     def test_unsubmitted_artifact_rejected_before_inference(self):
