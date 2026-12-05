@@ -84,9 +84,18 @@ test("Mac inference endpoint is distinguished from MacBook host health", () => {
 
 test("tile overflow rotates without changing fixed tile count", () => {
   const view = projectCommandCenter(hermes([task("t1", "ready"), task("t2", "ready"), task("t3", "ready"), task("t4", "ready")]), brains(), now);
-  const rows = commandCenterRows(view, 1000, 2);
-  assert.equal(rows.length, 9);
-  assert.equal(rows.find(item => item.key === "queue").visible.length, 2);
+  const queue = find(view, "queue");
+  const pages = Math.ceil(queue.items.length / 2);
+  const visible = [];
+  for (let page = 0; page < pages; page++) {
+    const rows = commandCenterRows(view, page * 8, 2);
+    assert.equal(rows.length, 9);
+    const tile = rows.find(item => item.key === "queue");
+    assert.equal(tile.page, page + 1);
+    assert.ok(tile.visible.length > 0 && tile.visible.length <= 2);
+    visible.push(...tile.visible);
+  }
+  assert.deepEqual(visible, queue.items);
 });
 
 const examSnapshot = (extra = {}) => ({
