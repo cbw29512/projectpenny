@@ -27,7 +27,8 @@ def criteria_reference(records):
 
 
 def verify_semantic_evidence(result, request, *, artifacts, observations,
-                             required_artifacts_by_criterion, expected_model,
+                             required_artifacts_by_criterion, approved_criteria,
+                             expected_contract_id, expected_contract_version, expected_model,
                              expected_model_digest, expected_context, expected_think,
                              max_output_tokens, limits, now, authenticated_principal):
     """Verify each result criterion against trusted adapter observations.
@@ -40,6 +41,7 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
         result = json.loads(canonical_bytes(result))
         observations = json.loads(canonical_bytes(observations))
         required = json.loads(canonical_bytes(required_artifacts_by_criterion))
+        approved = json.loads(canonical_bytes(approved_criteria))
         verified = verify_artifact_bytes(request, artifacts, limits=limits, now=now)
         validate_review_result(result, request, limits=limits, now=now,
                                authenticated_principal=authenticated_principal)
@@ -56,7 +58,15 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
             raise ValueError("Invalid approved model settings")
         if type(required) is not dict or type(observations) is not list:
             raise ValueError("Invalid semantic evidence inputs")
-        criteria = {row["id"] for row in request["acceptance_criteria"]}
+        contract_id = text(expected_contract_id, "approved contract ID", limits.max_text_chars)
+        contract_version = text(expected_contract_version, "approved contract version", limits.max_text_chars)
+        if (request["submission"]["contract_id"] != contract_id
+                or request["submission"]["contract_version"] != contract_version):
+            raise ValueError("Submission contract identity is not owner-approved")
+        criteria_text = {row["id"]: row["text"] for row in request["acceptance_criteria"]}
+        criteria = set(criteria_text)
+        if type(approved) is not dict or approved != criteria_text:
+            raise ValueError("Submitted criteria differ from owner-approved contract")
         if set(required) != criteria:
             raise ValueError("Owner artifact map must cover every criterion exactly")
         expected_pairs = set()
