@@ -30,12 +30,9 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
                              required_artifacts_by_criterion, approved_criteria,
                              expected_contract_id, expected_contract_version, expected_model,
                              expected_model_digest, expected_context, expected_think,
-                             max_output_tokens, limits, now, authenticated_principal):
-    """Verify each result criterion against trusted adapter observations.
-
-    Required artifact mappings and expected model settings must come from the
-    owner-approved versioned contract and worker configuration, not the producer.
-    """
+                             max_output_tokens, limits, now, authenticated_principal,
+                             execution_criterion_ids=frozenset()):
+    """Verify semantic criteria; execution criteria are checked by the final gate."""
     try:
         request = json.loads(canonical_bytes(request))
         result = json.loads(canonical_bytes(result))
@@ -67,8 +64,10 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
         criteria = set(criteria_text)
         if type(approved) is not dict or approved != criteria_text:
             raise ValueError("Submitted criteria differ from owner-approved contract")
-        if set(required) != criteria:
-            raise ValueError("Owner artifact map must cover every criterion exactly")
+        if (type(execution_criterion_ids) is not frozenset
+                or not execution_criterion_ids.issubset(criteria)
+                or set(required) != criteria - execution_criterion_ids):
+            raise ValueError("Owner artifact map must cover every semantic criterion exactly")
         expected_pairs = set()
         for criterion_id, paths in required.items():
             text(criterion_id, "criterion ID", 80)
@@ -101,7 +100,8 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
                 "context": expected_context, "think": expected_think,
                 "max_output_tokens": max_output_tokens,
             }
-            if any(record[key] != value for key, value in expected_identity.items()):
+            if any(type(record[key]) is not type(value) or record[key] != value
+                   for key, value in expected_identity.items()):
                 raise ValueError("Semantic observation identity or model configuration mismatch")
             criterion_id = text(record["criterion_id"], "criterion ID", 80)
             path = relative_path(record["artifact_path"], limits)
@@ -126,7 +126,7 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
                 if line is not None or quote != "":
                     raise ValueError("Blocked observation cannot claim source proof")
             elif (type(line) is not int or not 1 <= line <= len(lines)
-                  or type(quote) is not str or lines[line - 1] != quote):
+                  or type(quote) is not str or not quote.strip() or lines[line - 1] != quote):
                 raise ValueError("Semantic observation does not match exact artifact line")
             seen.add(pair)
             grouped.setdefault(criterion_id, []).append(record)
