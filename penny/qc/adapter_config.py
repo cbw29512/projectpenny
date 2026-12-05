@@ -2,6 +2,10 @@
 from dataclasses import dataclass
 from .common import digest, text
 
+MAX_PROMPT_BYTES = 1024 * 1024
+MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+MAX_TIMEOUT_SECONDS = 300
+
 
 @dataclass(frozen=True)
 class AdapterConfig:
@@ -19,12 +23,16 @@ class AdapterConfig:
         digest(self.model_digest, "model digest")
         if self.think is not None and type(self.think) is not bool:
             raise ValueError("Invalid thinking configuration")
-        for value in (self.context, self.max_prompt_bytes, self.max_output_tokens,
-                      self.max_response_bytes, self.timeout_seconds):
-            if type(value) is not int or value <= 0:
-                raise ValueError("Explicit positive adapter limits required")
-        # Conservative byte budget, not a tokenizer or a proof of no truncation.
-        if self.max_prompt_bytes + self.max_output_tokens + 512 > self.context:
-            raise ValueError("Prompt and completion budget exceeds context")
-        if self.timeout_seconds > 300 or self.max_response_bytes > 8 * 1024 * 1024:
+        values = (self.context, self.max_prompt_bytes, self.max_output_tokens,
+                  self.max_response_bytes, self.timeout_seconds)
+        if any(type(value) is not int or value <= 0 for value in values):
+            raise ValueError("Explicit positive adapter limits required")
+        # Bytes and tokens are deliberately bounded independently; they are
+        # different units and cannot be added to estimate model context.
+        if self.max_prompt_bytes > MAX_PROMPT_BYTES:
+            raise ValueError("Prompt byte budget exceeds safety cap")
+        if self.max_output_tokens >= self.context:
+            raise ValueError("Output token budget must be smaller than context")
+        if (self.timeout_seconds > MAX_TIMEOUT_SECONDS
+                or self.max_response_bytes > MAX_RESPONSE_BYTES):
             raise ValueError("Adapter exceeds initial transport safety cap")
