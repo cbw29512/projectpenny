@@ -21,3 +21,22 @@ These functions consume bytes and trusted records in memory. The caller must enf
 ## Acceptance
 
 Regression coverage includes altered same-size bytes, missing and extra files, mutable bytes, invented references, contradictory execution status, missing owner-required checks, wrong revision, out-of-interval records, duplicates and omitted failed checks. Run Python unittest discovery on the exact development head before merging.
+
+## Execution-only acceptance criteria
+
+The owner contract partitions all criteria into two disjoint maps: semantic
+criteria -> required artifact paths, and execution criteria -> required check
+IDs. An objective claim such as tests passing must be configured in the
+execution map. A trusted failed check produces violated, a trusted not_run
+check produces blocked, and all mapped checks passed produces satisfied.
+Missing records are rejected. The reference is the canonical digest of the
+sorted complete set of execution record references. The remote inspection
+entry point refuses an execution-only criterion; no source quote or model
+opinion may substitute for its check records.
+
+The final gate supports a semantic-only contract when the execution map is
+omitted for compatibility with existing tests. A trusted owner contract
+resolver is still required before commissioning; production must explicitly
+classify every criterion. Compound requirements that need both evidence types
+must be split into separate criteria. This change does not execute tests or
+establish the provenance of check records.
