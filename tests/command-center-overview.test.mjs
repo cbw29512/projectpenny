@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { projectCommandCenter } from "../kiosk/command-center-state.mjs";
-import { renderCommandOverview } from "../kiosk/command-center-view.mjs";
+import { renderCommandOverview, productionFloorRows, floorAgentStatus } from "../kiosk/command-center-view.mjs";
 
 const now = 1000;
 const q = {schema:"penny-qc-exam/v1",run_id:"12345678-1234-4123-8123-123456789abc",
@@ -55,4 +55,49 @@ test("failed qualification never looks like a pass", () => {
   renderCommandOverview(root,projectCommandCenter(feed(exam),null,now));
   assert.equal(root.getElementById("qc-exam-heading").textContent,"DIAGNOSTIC FAILED");
   assert.equal(root.getElementById("qc-exam-progress").dataset.outcome,"failed");
+});
+
+test("production floor contains real assignments, never unverified approvals", () => {
+  const source=feed();
+  source.production.tasks.push(task("Unverified done","done","penny"),task("Needs fixing","changes_requested","penny"));
+  const p=projectCommandCenter(source,null,now), rows=productionFloorRows(p.overview.board,now,5);
+  const lane=key=>rows.find(row=>row.key===key);
+  assert.equal(lane("building").count,1);
+  assert.equal(lane("review").count,2);
+  assert.equal(lane("rework").count,1);
+  assert.equal(lane("approved").count,0);
+  assert.equal(lane("attention").rows[0].title,"Unverified done");
+});
+test("color-coded status uses observed profile activity, not model residency", () => {
+  const source=feed();
+  source.agent_gateways={penny:{state:"online",checked_at:now},qc:{state:"online",checked_at:now}};
+  source.events=[{timestamp:now,status:"model_processing"}];
+  let p=projectCommandCenter(source,null,now);
+  assert.equal(floorAgentStatus(p,"penny",now).state,"thinking");
+  assert.equal(floorAgentStatus(p,"qc",now).state,"inspecting");
+  source.events=[{timestamp:now,status:"tool_executing"}];
+  p=projectCommandCenter(source,null,now);
+  assert.equal(floorAgentStatus(p,"penny",now).state,"working");
+  source.events=[];
+  p=projectCommandCenter(source,null,now);
+  assert.equal(floorAgentStatus(p,"penny",now).label,"ASSIGNED");
+  source.agent_gateways.qc.state="parked";
+  p=projectCommandCenter(source,null,now);
+  assert.equal(floorAgentStatus(p,"qc",now).state,"down");
+});
+test("idle requires terminal evidence; blocked tasks and stale gateways differ",()=>{
+  const source=feed(null);
+  source.agent_gateways={penny:{state:"online",checked_at:now},qc:{state:"online",checked_at:now}};
+  source.production.tasks=[];
+  source.events=[{timestamp:now,status:"session_ended"}];
+  let p=projectCommandCenter(source,null,now);
+  assert.equal(floorAgentStatus(p,"penny",now).state,"idle");
+  assert.equal(floorAgentStatus(p,"qc",now).state,"unknown");
+  source.events=[];
+  source.production.tasks=[task("Blocked","blocked","penny")];
+  p=projectCommandCenter(source,null,now);
+  assert.equal(floorAgentStatus(p,"penny",now).state,"blocked");
+  source.agent_gateways.penny.checked_at=now-50;
+  p=projectCommandCenter(source,null,now);
+  assert.equal(floorAgentStatus(p,"penny",now).state,"unknown");
 });
