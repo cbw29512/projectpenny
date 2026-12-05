@@ -1,0 +1,134 @@
+"""Exercise real proxy state transitions with mocked local Ollama replies."""
+import json
+from threading import Event, Thread
+import unittest
+
+from penny.qc.adapter_config import AdapterConfig
+from penny.qc.proxy_state import ProxyBusy, ProxyState, ProxyUnavailable
+from penny.qc.semantic_adapter import SemanticAdapter
+
+REVIEW = "00000000-0000-4000-8000-000000000001"
+DIGEST = "a" * 64
+
+
+class ProxyStateTests(unittest.TestCase):
+    def setUp(self):
+        self.now = 1000
+        self.steady = 0
+        self.calls = []
+        self.resident = True
+        self.entered = Event()
+        self.release = Event()
+        self.slow = False
+        self.cfg = AdapterConfig("qwen3:14b", DIGEST, 8192, True, 4000, 2048, 65536, 30)
+        self.state = ProxyState(SemanticAdapter(self.cfg, self.transport),
+            max_idle_age=10, max_operation_age=30,
+            clock=lambda: self.now, steady=lambda: self.steady)
+
+    def transport(self, path, payload, **kwargs):
+        self.calls.append(path)
+        if path == "/api/ps":
+            return {"models": [{"name": self.cfg.model, "digest": DIGEST,
+                "context_length": 8192}] if self.resident else []}
+        if self.slow:
+            self.entered.set()
+            if not self.release.wait(3):
+                raise RuntimeError("Test gate timed out")
+        return {"model": self.cfg.model, "done": True, "done_reason": "stop",
+                "prompt_eval_count": 10, "eval_count": 5,
+                "message": {"role": "assistant", "content": json.dumps({
+                    "status": "satisfied", "line": 1, "quote": "return a + b",
+                    "reason": "Adds the operands"})}}
+
+    def inspect(self):
+        return self.state.inspect(REVIEW, "Return the sum", b"return a + b")
+
+    def test_unprobed_worker_cannot_inspect(self):
+        self.assertEqual(self.state.heartbeat()["status"], "failed")
+        with self.assertRaises(ProxyUnavailable):
+            self.inspect()
+        self.assertEqual(self.calls, [])
+
+    def test_real_probe_then_inspection(self):
+        self.assertTrue(self.state.probe())
+        self.assertEqual(self.state.heartbeat()["status"], "ready")
+        self.assertIsNone(self.state.heartbeat()["last_success_at"])
+        self.assertEqual(self.inspect()["observation"]["status"], "satisfied")
+        self.assertEqual(self.state.heartbeat()["last_success_at"], 1000)
+        self.assertEqual(self.calls, ["/api/ps", "/api/ps", "/api/chat", "/api/ps"])
+
+    def test_dependency_loss_and_recovery(self):
+        self.resident = False
+        self.assertFalse(self.state.probe())
+        self.assertEqual(self.state.heartbeat()["last_error_code"], "dependency")
+        self.resident = True
+        self.assertTrue(self.state.probe())
+        self.assertEqual(self.state.heartbeat()["status"], "ready")
+
+    def test_stale_sample_blocks_inspection(self):
+        self.state.probe()
+        self.steady = 11
+        self.assertEqual(self.state.heartbeat()["last_error_code"], "stale-probe")
+        with self.assertRaises(ProxyUnavailable):
+            self.inspect()
+
+    def test_failed_inspection_requires_fresh_probe(self):
+        self.state.probe()
+        self.resident = False
+        with self.assertRaises(ProxyUnavailable):
+            self.inspect()
+        self.assertEqual(self.state.heartbeat()["status"], "failed")
+        self.assertIsNone(self.state.heartbeat()["last_success_at"])
+
+    def test_running_heartbeat_and_busy_rejection(self):
+        self.state.probe()
+        self.slow = True
+        results = []
+        def work():
+            try:
+                results.append(self.inspect())
+            except Exception as exc:
+                results.append(exc)
+        thread = Thread(target=work)
+        thread.start()
+        try:
+            self.assertTrue(self.entered.wait(2))
+            self.assertEqual(self.state.heartbeat()["status"], "running")
+            self.assertEqual(self.state.heartbeat()["current_review_id"], REVIEW)
+            with self.assertRaises(ProxyBusy):
+                self.inspect()
+            self.assertFalse(self.state.probe())
+        finally:
+            self.release.set()
+            thread.join(3)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(results[0]["observation"]["status"], "satisfied")
+        self.assertEqual(self.state.heartbeat()["status"], "ready")
+
+    def test_expired_operation_cannot_return_success(self):
+        self.state.probe()
+        self.slow = True
+        errors = []
+        def work():
+            try:
+                self.inspect()
+            except Exception as exc:
+                errors.append(exc)
+        thread = Thread(target=work)
+        thread.start()
+        try:
+            self.assertTrue(self.entered.wait(2))
+            self.steady = 31
+            self.now = 1031
+            self.assertTrue(self.state.deadline_exceeded())
+            self.assertEqual(self.state.heartbeat()["status"], "failed")
+        finally:
+            self.release.set()
+            thread.join(3)
+        self.assertFalse(thread.is_alive())
+        self.assertIsInstance(errors[0], ProxyUnavailable)
+        self.assertIsNone(self.state.heartbeat()["last_success_at"])
+
+
+if __name__ == "__main__":
+    unittest.main()
