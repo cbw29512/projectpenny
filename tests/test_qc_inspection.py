@@ -30,7 +30,8 @@ class InspectionTests(unittest.TestCase):
             return {"models": [{"name": "qwen3:14b", "digest": "a"*64,
                                  "context_length": 8192}]}
         return {"model": "qwen3:14b", "done": True, "done_reason": "stop",
-                "message": {"content": json.dumps({"status": "satisfied", "line": 1,
+                "prompt_eval_count": 20, "eval_count": 10,
+                "message": {"role": "assistant", "content": json.dumps({"status": "satisfied", "line": 1,
                     "quote": "return a + b", "reason": "Adds operands"})}}
 
     def inspect(self, *, raw=None, criterion=None, path=None):
@@ -44,6 +45,8 @@ class InspectionTests(unittest.TestCase):
         self.assertEqual(row["request_sha256"], canonical_sha256(self.request))
         self.assertEqual(row["artifact_sha256"], sha256(self.raw).hexdigest())
         self.assertEqual(row["revision"], self.request["submission"]["revision"])
+        self.assertEqual(row["contract_id"], self.request["submission"]["contract_id"])
+        self.assertEqual(row["contract_version"], self.request["submission"]["contract_version"])
         self.assertEqual(row["observation"]["status"], "satisfied")
         self.assertNotIn("verdict", row)
         self.assertEqual([p for p, _ in self.calls], ["/api/ps", "/api/chat", "/api/ps"])
