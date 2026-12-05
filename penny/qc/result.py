@@ -52,6 +52,10 @@ def _validate(result, request, limits, now, authenticated_principal):
             raise ValueError("Invalid or duplicate QC check")
         check_ids.add(key)
         text(check["evidence_ref"], "QC check evidence reference", limits.max_text_chars)
+    # A review cannot silently omit a check declared in the submitted package.
+    required_checks = {row["check_id"] for row in request["deterministic_evidence"]}
+    if verdict == "pass" and not required_checks.issubset(check_ids):
+        raise ValueError("Pass verdict omits submitted deterministic checks")
     criteria = result["criteria_results"]
     expected_ids = {row["id"] for row in request["acceptance_criteria"]}
     if not isinstance(criteria, list) or len(criteria) != len(expected_ids):
@@ -70,10 +74,13 @@ def _validate(result, request, limits, now, authenticated_principal):
     findings = result["findings"]
     if not isinstance(findings, list) or len(findings) > limits.max_findings:
         raise ValueError("Invalid QC findings")
-    severities = set()
+    severities, finding_ids = set(), set()
     for finding in findings:
         exact_object(finding, ("id", "severity", "artifact", "location", "criterion_id", "summary", "evidence_ref"), "finding")
-        text(finding["id"], "finding ID", 80)
+        finding_id = text(finding["id"], "finding ID", 80)
+        if finding_id in finding_ids:
+            raise ValueError("Duplicate finding ID")
+        finding_ids.add(finding_id)
         severity = finding["severity"]
         if severity not in ("critical", "high", "medium", "low", "info"):
             raise ValueError("Invalid finding severity")
@@ -99,7 +106,7 @@ def _validate(result, request, limits, now, authenticated_principal):
     if verdict == "fail" and ("violated" not in states and "failed" not in check_statuses
                               or not findings or not severities.difference({"info"})):
         raise ValueError("Fail verdict lacks an evidenced defect")
-    if verdict == "blocked" and (not limitations or "violated" in states):
+    if verdict == "blocked" and (not limitations or "violated" in states or "failed" in check_statuses):
         raise ValueError("Blocked verdict lacks a concrete limitation or conflicts with a defect")
     digest(result["result_sha256"], "result digest")
     if result_sha256(result) != result["result_sha256"]:
