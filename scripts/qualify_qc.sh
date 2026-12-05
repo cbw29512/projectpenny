@@ -8,6 +8,10 @@ echo "=== QC integrated qualification ==="
 python3 --version
 node --version
 
+echo "=== Dashboard deployment script syntax ==="
+bash -n scripts/deploy_mac_agent_monitor.sh
+bash -n scripts/deploy_nucbox_agent_monitor.sh
+
 echo "=== Python compilation ==="
 python3 -m compileall -q penny/qc
 
