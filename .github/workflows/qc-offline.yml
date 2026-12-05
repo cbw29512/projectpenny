@@ -3,12 +3,14 @@ name: QC offline qualification
 on:
   pull_request:
     branches: [production-qc-mvp]
+  push:
+    branches: [qc/integration-qualification]
 
 permissions:
   contents: read
 
 concurrency:
-  group: qc-offline-${{ github.event.pull_request.number || github.ref }}
+  group: qc-offline-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
