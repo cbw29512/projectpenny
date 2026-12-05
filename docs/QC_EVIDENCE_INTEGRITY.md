@@ -16,7 +16,7 @@ The owner-required check IDs must be resolved from a trusted, versioned contract
 
 ## Boundaries and remaining work
 
-These functions consume bytes and trusted records in memory. The caller must enforce raw transport size limits before decoding, owner root allowlists, no symlinks/special files, exact artifact provenance, independently verified log bytes, runner identity and sandbox provenance. A checksum alone is not authentication. This gate does not verify whether semantic findings or criteria references support the conclusion, nor does it start an execution sandbox. Those are separate integration gates. No automatic task completion/rework is enabled. Hermes remains the sole scheduler.
+These functions consume bytes and trusted records in memory. The caller must enforce raw transport size limits before decoding, owner root allowlists, no symlinks/special files, exact artifact provenance, independently verified log bytes, runner identity and sandbox provenance. A checksum alone is not authentication. The semantic evidence gate now binds each criterion result to an owner-approved artifact allowlist, the exact request/revision/contract, the approved model digest and context, and byte-for-byte source-line evidence. The final review gate requires both semantic evidence and trusted deterministic execution records. These validators still depend on an authenticated gateway and a restricted execution adapter to establish filesystem provenance, verify actual log bytes, runner identity and sandbox provenance; they do not start an execution sandbox. No automatic task completion/rework is enabled. Hermes remains the sole scheduler.
 
 ## Acceptance
 
