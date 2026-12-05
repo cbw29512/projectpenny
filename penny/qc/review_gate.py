@@ -2,6 +2,7 @@
 import logging
 
 from .execution_evidence import verify_execution_evidence
+from .finding_evidence import verify_finding_evidence
 from .semantic_evidence import verify_semantic_evidence
 
 logger = logging.getLogger(__name__)
@@ -25,6 +26,7 @@ def verify_review_gate(result, request, *, artifacts, observations,
             result, request, records=execution_records,
             required_check_ids=required_check_ids, limits=limits, now=now,
             authenticated_principal=authenticated_principal)
+        verify_finding_evidence(result, observations, execution_records)
         return True
     except Exception as exc:
         logger.warning("QC final evidence gate rejected (%s)", type(exc).__name__)
