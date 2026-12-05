@@ -1,14 +1,13 @@
 // Poll existing read-only health endpoints; never use model calls for monitoring.
-import {
-  projectProduction, projectPennyAiStatus, projectNucboxAiStatus,
-} from "./production-state.mjs";
+import { projectProduction } from "./production-state.mjs";
+import { projectCommandCenter } from "./command-center-state.mjs";
 import {renderProductionBoard} from "./production-board.mjs";
 
 export function startProductionMonitor(root) {
-  let stopped = false, pending = false, brainPending = false;
-  let snapshot = null, hermesData = null, brainData = null;
+  let stopped = false, pending = false;
+  let snapshot = null, hermesData = null;
   let connection = "unavailable";
-  let pollTimer, brainTimer, renderTimer;
+  let pollTimer, renderTimer;
 
   const paintIndicator = (id, projected) => {
     const node = document.getElementById(id);
@@ -27,8 +26,9 @@ export function startProductionMonitor(root) {
     const view = projectProduction(snapshot, now);
     if (connection !== "connected") view.connection = connection;
     renderProductionBoard(root, view, now);
-    paintIndicator("penny-ai-indicator", projectPennyAiStatus(hermesData, now));
-    paintIndicator("nucbox-ai-indicator", projectNucboxAiStatus(brainData, now));
+    const agents = projectCommandCenter(hermesData, null, now).indicators;
+    paintIndicator("penny-ai-indicator", agents.penny);
+    paintIndicator("qc-ai-indicator", agents.qc);
   };
 
   async function pollHermes() {
@@ -62,35 +62,12 @@ export function startProductionMonitor(root) {
     }
   }
 
-  async function pollBrains() {
-    if (stopped || brainPending) return;
-    brainPending = true;
-    try {
-      const response = await fetch("/api/brains", {
-        cache: "no-store", signal: AbortSignal.timeout(4000),
-      });
-      if (!response.ok) throw Error("Brain health request failed");
-      brainData = await response.json();
-    } catch (error) {
-      brainData = null;
-      console.warn("NucBox AI health unavailable", error.name);
-    } finally {
-      brainPending = false;
-      if (!stopped) {
-        draw();
-        brainTimer = setTimeout(pollBrains, 5000);
-      }
-    }
-  }
-
   draw();
   pollHermes();
-  pollBrains();
   renderTimer = setInterval(draw, 1000);
   return () => {
     stopped = true;
     clearTimeout(pollTimer);
-    clearTimeout(brainTimer);
     clearInterval(renderTimer);
   };
 }
