@@ -4,16 +4,15 @@ This is a normative addendum to [QC_WORKER_CONTRACT.md](QC_WORKER_CONTRACT.md). 
 
 ## Implementation status
 
-The repository now contains pure, side-effect-free contract primitives under \`penny/qc/\`:
+The repository now contains pure, side-effect-free contract validators under \`penny/qc/\`:
 
 - Strict review-request validation, including bounded payloads, artifact paths, duplicate detection, and manifest integrity.
 - Strict result validation bound to the exact request revision and manifest.
 - Reviewer identity comparison against the authenticated transport principal.
 - Explicit per-criterion results and verdict consistency checks.
-- Strict worker-heartbeat validation.
-- Pure lease/fencing state transitions with bounded attempts and stale-worker rejection.
+- Strict QC heartbeat validation.
 
-The primitives do not connect to PostgreSQL, Hermes, Ollama, SSH, the kiosk API, or the filesystem. Persistence and transport must be integrated through the existing scheduler and restricted gateway. No second scheduler is introduced.
+The validators do not connect to PostgreSQL, Hermes, Ollama, SSH, the kiosk API, or the filesystem. They are intended to be called by the restricted MacBook-to-NucBox review tool. Hermes Kanban remains the sole task lifecycle and dispatch authority; no second queue, scheduler, review lease store, or competing state machine is introduced.
 
 ## Canonical hashing
 
@@ -56,38 +55,55 @@ The validators require an explicit \`ValidationLimits\` configuration. There are
 
 These values must be versioned with the worker configuration and recorded with each qualification run. Exceeding a limit fails closed; inputs are never silently truncated.
 
-## Lease and recovery semantics
+## Hermes owns review lifecycle
 
-The pure state machine follows:
+Hermes Agent 0.23.6 already provides the review lifecycle:
 
-\`eligible -> leased -> fetching -> validating -> reviewing -> pass|fail\`
+- \`kanban_request_review\` moves the same task into review and can attach durable artifacts.
+- The review dispatcher assigns the review to the named reviewer profile.
+- \`kanban_request_changes\` returns failed work to its original implementer.
+- \`kanban_complete\` records the reviewer's terminal completion.
 
-A blocked result may terminate any active phase. Claiming increments both the attempt count and fencing epoch. An expired lease returns to eligible and increments the epoch again, making every late result from the old worker stale. The existing scheduler must persist these transitions atomically and enforce the same epoch at result commit.
+Use those built-in transitions and the same task/run identity. Do not create another queue, scheduler, task table, or custom lease state machine. The reviewer must verify that the attached artifacts correspond to the exact producer run and source revision before evaluating them.
 
-The state machine is not a durable queue or lease store. It must not be used as a substitute for the existing Hermes scheduler.
+## Why NucBox is a model endpoint, not a Hermes agent
 
-## NucBox deployment reconciliation required
+Hermes 0.23.6 enforces a 64,000-token minimum context for agent sessions. Its source defines \`MINIMUM_CONTEXT_LENGTH = 64_000\` and rejects a lower local-server window during agent initialization: [Hermes v0.23.6 agent/model_metadata.py](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/agent/model_metadata.py) and [agent/agent_init.py](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/agent/agent_init.py).
 
-The read-only NucBox inspection supplied on 2026-12-05 established these facts and remaining checks:
+The inspected NucBox \`qwen3:14b\` model advertises a 40,960-token maximum, while the active \`/api/ps\` entry showed an 8,192-token runtime window. It therefore must not be configured as a full Hermes reviewer profile or misrepresented as a 64K model.
+
+Instead:
+
+1. The MacBook runs a dedicated \`nucbox-qc\` Hermes reviewer profile with its normal high-context orchestration model.
+2. The profile reads only the durable review attachments and approved workspace material, under its own read-only Glassbox policy.
+3. A narrowly scoped MCP tool sends the exact bounded review package to a NucBox loopback-only QC model proxy.
+4. The proxy forwards only an allowlisted native Ollama \`/api/chat\` request to the existing \`qwen3:14b\` model, with a measured per-request \`options.num_ctx\` that does not exceed the model's supported window. Ollama's native API documents \`options.num_ctx\` and structured JSON output: [Ollama API](https://github.com/ollama/ollama/blob/main/docs/api.md).
+5. The proxy returns the actual model identifier/digest and a structured verdict. The MCP wrapper—not the model—binds the authenticated QC identity, review ID, task ID, revision and manifest digest, then validates the result.
+6. The reviewer profile treats the NucBox verdict as authoritative, runs the deterministic checks in its restricted workspace, and uses Hermes' built-in \`kanban_complete\` or \`kanban_request_changes\` transition.
+
+The MCP tool must not read files, execute shell commands, browse the network, or access credentials. It accepts only the bounded review package supplied by the reviewer profile and connects only to the forwarded loopback proxy endpoint.
+
+## NucBox deployment reconciliation
+
+The read-only NucBox inspection supplied on 2026-12-05 established:
 
 1. \`penny-isolated-inference.service\` is \`Type=oneshot\`, with a corresponding timer template in the source repository. That is the intended shape for Penny's ordinary one-cycle inference invocation. It is not an independent QC worker and must not be relabelled or reused as one.
-2. The installed inference service uses a Python environment under \`runtime-07c2a7f\` and an application working directory under \`runtime-ac4e7c6\`. The inspected modules differ between those release directories. This is not, by itself, proof of a defect: the source deployment contract deliberately separates the application release from its Python environment. The application-side \`inference.py\` hash matches the \`ops/ceo-production-upgrade\` source branch. Verify the interpreter version, pinned dependencies and exact release manifest before changing this pairing.
+2. The installed inference service uses a Python environment under \`runtime-07c2a7f\` and an application working directory under \`runtime-ac4e7c6\`. Different release identifiers alone do not prove a defect: the source deployment contract deliberately separates the application release from its Python environment. The application-side \`inference.py\` hash matches the \`ops/ceo-production-upgrade\` source branch. Verify the interpreter version, pinned dependencies and exact release manifest before changing this pairing.
 3. The deployed \`quality.py\` explicitly records trusted administrator reviews. It is not an autonomous model-review API and must not be called by the QC model.
-4. Existing brain health reports model availability, not a QC worker heartbeat. The NucBox dashboard light must remain red until a real QC worker has validated its dependencies and entered its service loop.
+4. Existing brain health reports model availability, not QC request activity. The NucBox dashboard light must remain red until the real QC proxy reports a fresh, valid heartbeat. It must be grey when ready and idle, green only during an actual QC request, and red on unavailable, mismatched or stale health.
 
 Do not change Ollama, Frigate, Hermes, the Mac tunnel, the kiosk, the existing database, or current model selection during this reconciliation. Do not broaden Glassbox or systemd permissions to make the first implementation easier.
 
 ## Next integration gates
 
-1. Use \`ops/ceo-production-upgrade\` as the authoritative source branch for the installed Penny runtime. Verify the deployed app release against that branch and verify the separate Python environment's compatibility; do not assume that different release directory names are a defect.
-2. Finalize the MacBook's restricted review-bundle gateway against actual Hermes task/run metadata and Glassbox-allowed project roots. The NucBox must never supply arbitrary filesystem paths.
-3. Add an append-only QC review ledger and narrow lease operations without creating a second task scheduler or using the human Workshop quality table.
-4. Build a new dedicated long-running QC service under a distinct restricted QC principal. Do not repurpose the one-shot inference command or the Penny inference identity.
-5. Connect the worker to the already-running local Ollama endpoint and record the actual model identifier/digest. Do not change the model or Ollama service.
-6. Publish \`qc_worker\` health only from the real service loop, then expose it through the existing loopback \`/api/brains\` endpoint. No public listener.
-7. Qualify known-good, intentionally defective, ambiguous, malformed, stale, duplicate, interrupted, and malicious fixtures before automatic rework is enabled.
-8. Run the unattended qualification required by the main contract, including automatic rework, worker interruption/recovery, stale transport, and no duplicate execution.
+1. Verify the existing NucBox Ollama API accepts a bounded native \`/api/chat\` request with \`options.num_ctx=16384\` and structured JSON output. Measure VRAM, latency and output validity before selecting a larger context. Do not change the persistent Ollama service or model.
+2. Implement a loopback-only NucBox QC proxy: allow only the exact model and \`/api/chat\` route, cap request/response sizes, limit concurrency to one, count active requests, record the current review ID, and expose a read-only health endpoint. It must not expose Ollama's model-pull, delete, or arbitrary API routes.
+3. Add a separate reverse SSH tunnel from NucBox to a MacBook loopback port, using a dedicated key restricted to that one remote-forward listen address. Do not modify the existing Penny brain tunnel.
+4. Add the MacBook MCP tool and \`nucbox-qc\` reviewer profile. Keep the MCP server filesystem-free; keep reviewer workspace access read-only and Glassbox-confined.
+5. Extend the existing NucBox \`/api/brains\` response to include the proxy heartbeat. The dashboard should use fresh worker activity, not merely a loaded-model signal.
+6. Qualify known-good, intentionally defective, ambiguous, malformed, stale, duplicate, interrupted, oversized and malicious fixtures before automatic rework is enabled.
+7. Run the unattended qualification required by the main contract, including automatic rework, worker interruption/recovery, stale transport, and no duplicate review execution.
 
 ## Local validation
 
-The initial pure-contract suite was executed locally with Python's standard \`unittest\` runner: 22 tests passed. \`compileall\` also passed. This is not full repository CI, target-NucBox qualification, model benchmarking, or a deployment approval.
+The initial pure-contract suite was executed locally with Python's standard \`unittest\` runner: 16 tests passed. \`compileall\` also passed. This is not full repository CI, target-NucBox qualification, model benchmarking, or a deployment approval.
