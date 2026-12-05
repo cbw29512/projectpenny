@@ -68,21 +68,21 @@ The state machine is not a durable queue or lease store. It must not be used as 
 
 ## NucBox deployment reconciliation required
 
-The read-only NucBox inspection supplied on 2026-12-05 established these blockers:
+The read-only NucBox inspection supplied on 2026-12-05 established these facts and remaining checks:
 
-1. \`penny-isolated-inference.service\` is \`Type=oneshot\`, not a persistent QC worker loop. It must not be treated as a commissioned daemon or simply enabled on a timer to simulate a worker.
-2. Its systemd drop-in selects the Python environment from \`runtime-07c2a7f\` while changing the working directory to \`runtime-ac4e7c6\`. The inspected \`inference.py\`, \`config.py\`, \`workshop.py\`, and \`private_evidence.py\` files differ by hash between those releases. Reconcile and pin a matching application/venv pair before execution.
+1. \`penny-isolated-inference.service\` is \`Type=oneshot\`, with a corresponding timer template in the source repository. That is the intended shape for Penny's ordinary one-cycle inference invocation. It is not an independent QC worker and must not be relabelled or reused as one.
+2. The installed inference service uses a Python environment under \`runtime-07c2a7f\` and an application working directory under \`runtime-ac4e7c6\`. The inspected modules differ between those release directories. This is not, by itself, proof of a defect: the source deployment contract deliberately separates the application release from its Python environment. The application-side \`inference.py\` hash matches the \`ops/ceo-production-upgrade\` source branch. Verify the interpreter version, pinned dependencies and exact release manifest before changing this pairing.
 3. The deployed \`quality.py\` explicitly records trusted administrator reviews. It is not an autonomous model-review API and must not be called by the QC model.
-4. Existing brain health reports model availability, not a QC worker heartbeat. The NucBox dashboard light must remain red until a real worker has validated its dependencies and entered its service loop.
+4. Existing brain health reports model availability, not a QC worker heartbeat. The NucBox dashboard light must remain red until a real QC worker has validated its dependencies and entered its service loop.
 
 Do not change Ollama, Frigate, Hermes, the Mac tunnel, the kiosk, the existing database, or current model selection during this reconciliation. Do not broaden Glassbox or systemd permissions to make the first implementation easier.
 
 ## Next integration gates
 
-1. Identify the authoritative source repository and exact release for the deployed inference and scheduler modules. The production dashboard repository does not contain those deployed modules.
-2. Reconcile the mismatched Python environment and working directory without modifying the live unit until the intended release is verified.
-3. Add the restricted, read-only review-bundle gateway and append-only review ledger to the authoritative application source.
-4. Build a new dedicated long-running QC service under the existing restricted QC principal. Do not repurpose the one-shot inference command.
+1. Use \`ops/ceo-production-upgrade\` as the authoritative source branch for the installed Penny runtime. Verify the deployed app release against that branch and verify the separate Python environment's compatibility; do not assume that different release directory names are a defect.
+2. Finalize the MacBook's restricted review-bundle gateway against actual Hermes task/run metadata and Glassbox-allowed project roots. The NucBox must never supply arbitrary filesystem paths.
+3. Add an append-only QC review ledger and narrow lease operations without creating a second task scheduler or using the human Workshop quality table.
+4. Build a new dedicated long-running QC service under a distinct restricted QC principal. Do not repurpose the one-shot inference command or the Penny inference identity.
 5. Connect the worker to the already-running local Ollama endpoint and record the actual model identifier/digest. Do not change the model or Ollama service.
 6. Publish \`qc_worker\` health only from the real service loop, then expose it through the existing loopback \`/api/brains\` endpoint. No public listener.
 7. Qualify known-good, intentionally defective, ambiguous, malformed, stale, duplicate, interrupted, and malicious fixtures before automatic rework is enabled.
