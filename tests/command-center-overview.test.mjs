@@ -1,0 +1,58 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { projectCommandCenter } from "../kiosk/command-center-state.mjs";
+import { renderCommandOverview } from "../kiosk/command-center-view.mjs";
+
+const now = 1000;
+const q = {schema:"penny-qc-exam/v1",run_id:"12345678-1234-4123-8123-123456789abc",
+  state:"running",sampled_at:now,started_at:900,case_count:24,completed:16,correct:15,
+  valid:16,grounded:15,critical_accepts:0,current_case:"sem-017"};
+const task = (id, status, assignee) => ({board:"penny-business",id,title:id,assignee,status,
+  started_at:null,deadline_at:null,artifact_count:null,revision:null,qc:null});
+const feed = (exam=q, connection="connected") => ({connection,events:[],qc_exam:exam,
+  production:{schema_version:1,sampled_at:now,backlog:null,tasks:[
+    task("Build product","running","penny"),task("Next product","ready","penny"),
+    task("Review file","review","penny"),task("Other inspection","running","qc")
+  ]}});
+const doc = () => {
+  const nodes = new Map();
+  return {getElementById(id) {
+    if (!nodes.has(id)) nodes.set(id,{textContent:"",dataset:{},classList:{toggle(){}}});
+    return nodes.get(id);
+  }};
+};
+test("headline cards reflect validated task and examination measurements", () => {
+  const projection=projectCommandCenter(feed(),null,now), root=doc();
+  renderCommandOverview(root,projection);
+  assert.equal(root.getElementById("penny-current").textContent,"Build product");
+  assert.equal(root.getElementById("penny-running").textContent,"1");
+  assert.equal(root.getElementById("penny-ready").textContent,"1");
+  assert.equal(root.getElementById("qc-waiting").textContent,"1");
+  assert.equal(root.getElementById("qc-exam-count").textContent,"16/24");
+  assert.equal(root.getElementById("qc-exam-progress").value,16);
+  assert.equal(root.getElementById("qc-incorrect").textContent,"1");
+  assert.equal(root.getElementById("qc-accuracy").textContent,"93.8%");
+});
+test("stale exam is explicitly historical, not active", () => {
+  const root=doc(), projected=projectCommandCenter(feed({...q,sampled_at:950}),null,now);
+  renderCommandOverview(root,projected);
+  assert.equal(root.getElementById("qc-exam-heading").textContent,"LAST CHECKPOINT · STALE");
+  assert.equal(root.getElementById("qc-exam-progress").dataset.outcome,"stale");
+  assert.notEqual(projected.indicators.qc.state,"active");
+});
+test("invalid or disconnected data clears visible counts", () => {
+  const root=doc();
+  for (const input of [feed({...q,correct:25}),feed(q,"stale")]) {
+    renderCommandOverview(root,projectCommandCenter(input,null,now));
+    assert.equal(root.getElementById("qc-exam-progress").hidden,true);
+    assert.equal(root.getElementById("qc-correct").textContent,"—");
+    assert.equal(root.getElementById("qc-exam-count").textContent,"—");
+  }
+  assert.equal(root.getElementById("penny-ready").textContent,"—");
+});
+test("failed qualification never looks like a pass", () => {
+  const root=doc(), exam={...q,state:"completed",completed:24,correct:23,valid:24,grounded:23,current_case:null};
+  renderCommandOverview(root,projectCommandCenter(feed(exam),null,now));
+  assert.equal(root.getElementById("qc-exam-heading").textContent,"DIAGNOSTIC FAILED");
+  assert.equal(root.getElementById("qc-exam-progress").dataset.outcome,"failed");
+});
