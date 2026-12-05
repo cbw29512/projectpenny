@@ -66,7 +66,8 @@ class CleanRuntimePreparationTests(unittest.TestCase):
         result, roots = self.execute()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(len(roots), 1)
-        root = roots[0]
+        # macOS /var is an alias of /private/var; the runtime uses real paths.
+        root = roots[0].resolve(strict=True)
         config = json.loads((root / "runtime/config.yaml").read_text())
         self.assertEqual(config["terminal"]["cwd"], str(root / "fixture"))
         self.assertEqual(config["terminal"]["backend"], "glassbox")
