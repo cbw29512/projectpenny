@@ -40,6 +40,11 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
                                authenticated_principal=authenticated_principal)
         digest(expected_model_digest, "approved model digest")
         text(expected_model, "approved model", 160)
+        if (result["reviewer"]["model"] != expected_model
+                or result["reviewer"]["model_digest"] != expected_model_digest):
+            raise ValueError("QC result reviewer model differs from approved model")
+        if len(canonical_bytes(observations)) > limits.max_payload_bytes:
+            raise ValueError("Semantic observations exceed payload limit")
         if (type(expected_context) is not int or expected_context <= 0
                 or type(max_output_tokens) is not int or not 0 < max_output_tokens < expected_context
                 or (expected_think is not None and type(expected_think) is not bool)):
