@@ -61,6 +61,48 @@ class ResultTests(unittest.TestCase):
             validate_review_result(row, request(), limits=LIMITS, now=1000,
                 authenticated_principal="nucbox-qc-key")
 
+    def test_pass_cannot_omit_submitted_check(self):
+        req = request()
+        req["deterministic_evidence"] = [
+            {"check_id": "unit-tests", "status": "passed",
+             "evidence_sha256": "e"*64, "summary": "Producer test report"}]
+        row = result()
+        with self.assertRaisesRegex(ValueError, "omits submitted"):
+            validate_review_result(row, req, limits=LIMITS, now=1000,
+                authenticated_principal="nucbox-qc-key")
+
+    def test_pass_with_independently_repeated_check(self):
+        req = request()
+        req["deterministic_evidence"] = [
+            {"check_id": "unit-tests", "status": "not_run",
+             "evidence_sha256": None, "summary": "Not run by producer"}]
+        row = result()
+        row["deterministic_checks"].append(
+            {"check_id": "unit-tests", "status": "passed", "evidence_ref": "review:test-log"})
+        row["result_sha256"] = result_sha256(row)
+        self.assertIs(validate_review_result(row, req, limits=LIMITS, now=1000,
+            authenticated_principal="nucbox-qc-key"), row)
+
+    def test_blocked_cannot_hide_failed_check(self):
+        row = result("blocked")
+        row["limitations"] = ["Additional evidence unavailable"]
+        row["deterministic_checks"][0]["status"] = "failed"
+        row["result_sha256"] = result_sha256(row)
+        with self.assertRaisesRegex(ValueError, "Blocked verdict"):
+            validate_review_result(row, request(), limits=LIMITS, now=1000,
+                authenticated_principal="nucbox-qc-key")
+
+    def test_duplicate_finding_id_rejected(self):
+        row = result()
+        finding = {"id": "f1", "severity": "info", "artifact": "src/main.py",
+                   "location": "1", "criterion_id": "tests", "summary": "Observation",
+                   "evidence_ref": "review:observation"}
+        row["findings"] = [finding, dict(finding)]
+        row["result_sha256"] = result_sha256(row)
+        with self.assertRaisesRegex(ValueError, "Duplicate finding ID"):
+            validate_review_result(row, request(), limits=LIMITS, now=1000,
+                authenticated_principal="nucbox-qc-key")
+
 
 if __name__ == "__main__":
     unittest.main()
