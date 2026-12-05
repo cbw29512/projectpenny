@@ -1,5 +1,5 @@
 // Read-only nine-tile projection from existing Hermes and brain-health snapshots.
-import { projectProduction, projectPennyAiStatus, projectNucboxAiStatus } from "./production-state.mjs";
+import { projectProduction, projectPennyAiStatus } from "./production-state.mjs";
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isTime = value => Number.isSafeInteger(value) && value >= 0;
 const makeTile = (key, title, state, summary, items = [], empty = "No current entries") =>
@@ -74,7 +74,6 @@ export function projectCommandCenter(hermes, brains, now) {
   const producerTasks = (board.lanes?.running ?? []).filter(t => t.assignee.toLowerCase() === "penny");
   const penny = ["parked","down"].includes(pennyGateway) ? indicator("inactive", "DOWN", `Gateway ${pennyGateway}`)
     : projectPennyAiStatus(hermes && { ...hermes, production: { tasks: producerTasks } }, now);
-  const nucbox = projectNucboxAiStatus(brains, now);
   const live = board.connection === "connected";
   const lanes = live ? board.lanes : null;
   const running = lanes?.running ?? [], ready = lanes?.ready ?? [], review = lanes?.review ?? [];
@@ -102,7 +101,6 @@ export function projectCommandCenter(hermes, brains, now) {
   const artifactCount = artifacts.reduce((sum, row) => sum + row.artifact_count, 0);
   const mac = modelEndpoint(brains, now, "mac");
   const exam = qcExamination(hermes?.qc_exam, now, connection === "connected");
-  const local = modelEndpoint(brains, now, "local");
   const qc = ["parked", "down"].includes(qcGateway) ? indicator("inactive", "DOWN", `Gateway ${qcGateway}`)
     : exam.state === "active" ? indicator("active", "WORKING", exam.summary)
     : qcGateway === "online" ? indicator("unknown", "ONLINE", "No live inspection observed · qualification only")
@@ -110,7 +108,7 @@ export function projectCommandCenter(hermes, brains, now) {
   return {
     sources: { hermes: connection, production: board.connection,
       brains: mac.state === "unknown" ? "unavailable" : "connected" },
-    indicators: { penny, qc, nucbox },
+    indicators: { penny, qc },
     tiles: [
       makeTile("penny", "PENNY · CURRENT WORK", penny.state, penny.detail,
         taskItems(producerTasks, row => `${row.assignee} · ${row.id}`),
@@ -138,11 +136,10 @@ export function projectCommandCenter(hermes, brains, now) {
         exam.summary, exam.items,
         "Connect authoritative CI evidence before showing pass/fail totals"),
       makeTile("macbook", "MACBOOK · SHARED BRAIN", mac.state, mac.summary, mac.items),
-      makeTile("nucbox", "NUCBOX · LOCAL SERVICES", local.state, local.summary,
-        [{ label: "Local inference", detail: local.summary },
-         { label: "QC worker", detail: isRecord(brains?.qc_worker)
-           ? `${brains.qc_worker.status ?? "status unknown"} · heartbeat ${brains.qc_worker.checked_at ?? "unknown"}`
-           : "Not registered · no worker heartbeat" }, ...local.items]),
+      makeTile("nucbox", "MONITORING · CONNECTIONS", connection === "connected" ? "idle" : "unknown",
+        `Hermes ${connection} · production ${board.connection}`,
+        [{ label: "Penny gateway", detail: pennyGateway }, { label: "QC gateway", detail: qcGateway },
+         { label: "Shared inference", detail: mac.summary }]),
     ],
   };
 }
