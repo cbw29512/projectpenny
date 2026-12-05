@@ -69,7 +69,7 @@ class SemanticAdapter:
                 {"line": i, "text": line} for i, line in enumerate(lines, 1)
             ]}, ensure_ascii=False)
             if len((SYSTEM + content).encode("utf-8")) > cfg.max_prompt_bytes:
-                raise ValueError("Prompt exceeds budget; no silent truncation")
+                raise ValueError("Prompt exceeds byte budget; no silent truncation")
             self._check_resident()
             payload = {
                 "model": cfg.model, "stream": False, "format": SCHEMA,
@@ -85,7 +85,20 @@ class SemanticAdapter:
             if (raw.get("model") != cfg.model or raw.get("done") is not True
                     or raw.get("done_reason") != "stop"):
                 raise ValueError("Incomplete or mismatched model response")
-            row = strict_json(raw["message"]["content"])
+            message = raw.get("message")
+            if type(message) is not dict or message.get("role") != "assistant":
+                raise ValueError("Invalid model message role")
+            prompt_tokens, output_tokens = (raw.get("prompt_eval_count"),
+                                            raw.get("eval_count"))
+            if (type(prompt_tokens) is not int or type(output_tokens) is not int
+                    or prompt_tokens < 0 or output_tokens < 0
+                    or output_tokens > cfg.max_output_tokens
+                    or prompt_tokens + output_tokens > cfg.context):
+                raise ValueError("Model token usage exceeds configured budgets")
+            content = message.get("content")
+            if type(content) is not str:
+                raise ValueError("Model response content is not text")
+            row = strict_json(content)
             if type(row) is not dict or set(row) != {"status", "line", "quote", "reason"}:
                 raise ValueError("Invalid semantic observation shape")
             if (row["status"] not in ("satisfied", "violated", "blocked")
@@ -102,11 +115,10 @@ class SemanticAdapter:
                         or not row["quote"].strip() or lines[number - 1] != row["quote"]):
                     raise ValueError("Model observation cites nonexistent evidence")
             self._check_resident()
-            # Provenance here describes the resident model sampled before/after.
-            # It does not authenticate the model or validate the inference logic.
             return {"observation": row, "model": cfg.model,
                     "model_digest": cfg.model_digest, "context": cfg.context,
-                    "think": cfg.think, "max_output_tokens": cfg.max_output_tokens}
+                    "think": cfg.think, "max_output_tokens": cfg.max_output_tokens,
+                    "prompt_eval_count": prompt_tokens, "eval_count": output_tokens}
         except Exception as exc:
             logger.warning("QC semantic observation rejected (%s)", type(exc).__name__)
             raise
