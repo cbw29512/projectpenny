@@ -116,3 +116,28 @@ just because a source is missing.
 - No new scheduler, no write access from the browser, no model reload, and no
   dependency on NucBox inference. Never infer a transition, approval, or progress
   from a refresh event.
+
+## MacBook QC handoff planner (implementation candidate)
+
+`penny/qc/handoff.py` reuses the complete evidence gate with explicitly
+selected MacBook worker identity `qc`. The trusted adapter must supply an
+authoritative review snapshot: canonical current request digest, state token
+(fencing/CAS), used correction count and owner-approved correction limit,
+plus reconciled applied receipt when available. The planner returns immutable
+action proposals, never writes task or artifact state.
+
+- `prepare_promotion`: exact verified pass; Good folder promotion and scheduler
+  completion remain separate guarded operations.
+- `request_changes`: evidenced defect, finding IDs and remaining correction
+  budget. New revision must be reviewed independently.
+- `block`: missing evidence or correction budget, or exhausted budget. Preserve
+  actual findings and limitations; do not falsely record a product failure.
+- `noop`: exact prior result already applied and reconciled; conflicting
+  receipt or changed submission is rejected.
+
+The actual Hermes adapter must verify the state token again atomically before
+effects, resolve findings from the immutable result, persist/reconcile the
+receipt, and enforce independent authority. This pure candidate cannot prove
+that Hermes supports the required atomic operations. No scheduler or files
+are mutated by its tests. Authentication, receipt durability, restricted
+artifact promotion and live correction remain outstanding.
