@@ -29,7 +29,7 @@ export function startCommandCenter(root) {
     const projection = projectCommandCenter(hermes, brains, now);
     renderCommandCenter(root, projection, now);
     paintIndicator("penny-ai-indicator", projection.indicators.penny);
-    paintIndicator("nucbox-ai-indicator", projection.indicators.nucbox);
+    paintIndicator("qc-ai-indicator", projection.indicators.qc);
     const updated = document.getElementById("command-updated");
     if (updated) {
       const time = new Date().toLocaleTimeString();
