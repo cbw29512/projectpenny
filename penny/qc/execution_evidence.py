@@ -1,7 +1,8 @@
 """Bind declared deterministic verdicts to trusted execution evidence."""
+import json
 import logging
 
-from .common import canonical_sha256, digest, exact_object, integer, text
+from .common import canonical_bytes, canonical_sha256, digest, exact_object, integer, text
 from .result import validate_review_result
 
 logger = logging.getLogger(__name__)
@@ -23,9 +24,16 @@ def verify_execution_evidence(result, request, *, records, required_check_ids,
     This is a pure validation gate, not authentication or a scheduler.
     """
     try:
+        # Freeze the reviewed state against caller mutation during validation.
+        result = json.loads(canonical_bytes(result))
+        request = json.loads(canonical_bytes(request))
+        if type(records) is list:
+            records = [json.loads(canonical_bytes(row)) for row in records]
+        if type(required_check_ids) in (set, frozenset):
+            required_check_ids = frozenset(required_check_ids)
         validate_review_result(result, request, limits=limits, now=now,
                                authenticated_principal=authenticated_principal)
-        if type(required_check_ids) not in (set, frozenset):
+        if type(required_check_ids) is not frozenset:
             raise ValueError("Trusted required check set is missing")
         if len(required_check_ids) > limits.max_checks:
             raise ValueError("Required checks exceed limit")
