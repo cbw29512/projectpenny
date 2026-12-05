@@ -44,7 +44,7 @@ The dashboard maps fresh ready to grey, fresh running to green, and missing, fai
 - Do not change the existing Ollama model, context, service, Frigate, kiosk, Hermes gateway, database or Penny inference services.
 - Install a new dedicated systemd unit with a restricted service account, explicit memory/CPU/file/network limits, restart policy and bounded logs.
 - No external listener. No arbitrary model or route selection from the request.
-- Preserve the exact NucBox model digest and context for every review. The current `qwen3:14b` 2/3 smoke result is a failed model qualification; do not enable automatic pass/fail handoffs based on it.
+- Preserve the exact NucBox model digest and context for every review. The `qwen3:14b` qualification remains failed: the original 2/3 smoke, later 13/14 smoke and full 92/100 diagnostic did not qualify the model. Do not enable automatic pass/fail handoffs based on these runs.
 - The repository currently has no Python dependency manifest. Before choosing FastAPI/uvicorn or another HTTP implementation, verify the deployed Python environment, dependency policy and pinned versions. Do not install packages into the existing Penny or Ollama environments.
 - The proxy must not be installed until the 100-case model examination, target NucBox transport test, authenticated tunnel, sandbox and unattended recovery tests are qualified.
 
