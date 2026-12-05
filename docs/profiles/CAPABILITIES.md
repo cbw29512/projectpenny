@@ -14,7 +14,7 @@ tool names, credentials or effective permissions.
 |---|---|---|---|
 | Agent orchestration | Existing Hermes profiles/Kanban | Installed; live handoffs outstanding | Correct task recovery, rework and independent acceptance |
 | Local producer inference | MacBook Ollama Qwen3.8 27B | Prior local endpoint and basic inference check | Representative agent tasks, long-context accuracy, measured memory |
-| Independent inference | NucBox Ollama Qwen3:14B baseline | Original full exam 92/100, failed | Exact production-prompt diagnostic, unseen holdout and repeatability |
+| Semantic review | Shared MacBook Q8 qc profile; NucBox Qwen3:14B fallback candidate | MacBook sequential manual 5/5 decisions, 0/26 tools, no swap; NucBox full exam 92/100 failed | Structured profile and native diagnostics, unseen holdout, concurrency and independent evidence |
 | Web research | Hermes approved web search/extract | Effective backend/limits not verified | Retrieve current official source and corroborate claim with URLs |
 | Browser operation | Isolated local browser, Playwright candidate | Not qualified | Exercise actual test page, capture evidence, no real account writes |
 | Coding/workspace | Existing restricted tools and Git | Scope and live end-to-end qualification outstanding | Implement, test, checkpoint and recover assigned sandbox task |
