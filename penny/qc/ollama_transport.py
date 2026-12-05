@@ -5,6 +5,9 @@ import urllib.request
 
 logger = logging.getLogger(__name__)
 BASE = "http://127.0.0.1:11434"
+GET_PATHS = frozenset(("/api/ps", "/api/tags"))
+POST_PATHS = frozenset(("/api/chat",))
+ALLOWED_PATHS = GET_PATHS | POST_PATHS
 
 
 def unique_object(pairs):
@@ -30,19 +33,22 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         raise ValueError("Ollama redirects are forbidden")
 
 
-def local_request(path, payload, *, timeout, max_response_bytes):
-    """Only native resident-model inspection and nonstreaming chat are allowed."""
+def local_request(path, payload=None, *, timeout, max_response_bytes):
+    """Allow only resident-model inspection and nonstreaming chat."""
     try:
-        if path not in ("/api/ps", "/api/chat"):
+        if path not in ALLOWED_PATHS:
             raise ValueError("Disallowed Ollama route")
-        if (path == "/api/ps" and payload is not None
-                or path == "/api/chat" and type(payload) is not dict):
+        if (type(timeout) not in (int, float) or timeout <= 0
+                or type(max_response_bytes) is not int or max_response_bytes <= 0):
+            raise ValueError("Invalid Ollama transport limits")
+        if ((path in GET_PATHS and payload is not None)
+                or (path in POST_PATHS and type(payload) is not dict)):
             raise ValueError("Invalid Ollama request method")
         data = None if payload is None else json.dumps(
             payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
         req = urllib.request.Request(BASE + path, data=data,
                                      headers={"Content-Type": "application/json"})
-        # Ignore environment proxies; do not allow a redirect outside loopback.
+        # Ignore environment proxies and refuse redirects outside loopback.
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
         with opener.open(req, timeout=timeout) as response:
             if response.status != 200:
