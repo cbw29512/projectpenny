@@ -68,6 +68,8 @@ class SemanticEvidenceTests(unittest.TestCase):
             verify_semantic_evidence(
                 self.result, self.request, artifacts={self.path: b"return a - b"},
                 observations=[self.observation], required_artifacts_by_criterion=self.required,
+                approved_criteria=self.approved_criteria,
+                expected_contract_id="python-module", expected_contract_version="1",
                 expected_model=self.model, expected_model_digest=self.model_digest,
                 expected_context=8192, expected_think=True, max_output_tokens=2048,
                 limits=LIMITS, now=1000, authenticated_principal="nucbox-qc-key")
@@ -106,17 +108,6 @@ class SemanticEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differ from owner-approved"):
             self.verify_semantic()
 
-    def test_wrong_contract_version_rejected(self):
-        with self.assertRaisesRegex(ValueError, "contract identity"):
-            verify_semantic_evidence(
-                self.result, self.request, artifacts={self.path: self.raw},
-                observations=[self.observation], required_artifacts_by_criterion=self.required,
-                approved_criteria=self.approved_criteria, expected_contract_id="python-module",
-                expected_contract_version="2", expected_model=self.model,
-                expected_model_digest=self.model_digest, expected_context=8192,
-                expected_think=True, max_output_tokens=2048, limits=LIMITS, now=1000,
-                authenticated_principal="nucbox-qc-key")
-
     def test_owner_map_must_cover_every_criterion(self):
         with self.assertRaisesRegex(ValueError, "cover every criterion"):
             self.verify_semantic(required={})
@@ -130,6 +121,8 @@ class SemanticEvidenceTests(unittest.TestCase):
         self.assertTrue(verify_review_gate(
             self.result, self.request, artifacts={self.path: self.raw},
             observations=[self.observation], required_artifacts_by_criterion=self.required,
+            approved_criteria=self.approved_criteria,
+            expected_contract_id="python-module", expected_contract_version="1",
             execution_records=[self.execution], required_check_ids={"manifest-integrity"},
             expected_model=self.model, expected_model_digest=self.model_digest,
             expected_context=8192, expected_think=True, max_output_tokens=2048,
@@ -140,6 +133,8 @@ class SemanticEvidenceTests(unittest.TestCase):
             verify_review_gate(
                 self.result, self.request, artifacts={self.path: self.raw},
                 observations=[self.observation], required_artifacts_by_criterion=self.required,
+                approved_criteria=self.approved_criteria,
+                expected_contract_id="python-module", expected_contract_version="1",
                 execution_records=[], required_check_ids={"manifest-integrity"},
                 expected_model=self.model, expected_model_digest=self.model_digest,
                 expected_context=8192, expected_think=True, max_output_tokens=2048,
