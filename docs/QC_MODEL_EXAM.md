@@ -31,3 +31,37 @@ Benchmark alternative installed models only in an approved maintenance window: -
 ## Prior evidence
 
 The original three-case qwen3:14b (digest bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8) run at 8192 context, think=false, temperature 0 returned 2/3 correct on the NucBox. It invented a division operation in a correct addition implementation. Automatic QC remains unqualified. See PR #20 qualification comment.
+
+## Production semantic diagnostic (separate suite)
+
+The original 100-case examination remains unchanged. The full qwen3:14b
+baseline on revision 722a04c6 was 92/100 correct, 100 valid, 94 exact evidence,
+zero critical false accepts. It failed the gate.
+
+Run the separate production-adapter diagnostic against the already-resident
+model only, during an idle maintenance window:
+
+    python3 -m penny.qc.semantic_exam --model qwen3:14b \\
+        --digest bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8 \\
+        --context 8192 --think on --output /tmp/semantic-diagnostic-new.jsonl
+
+This uses the actual SemanticAdapter system prompt, schema and validation;
+24 fictional product/code examples cover satisfied, violated, blocked and
+injection cases. Blocked examples include deliberately misrouted objective
+requirements to test refusal; actual execution criteria belong in the
+independent check engine. The report binds prompt, schema, fixture hashes
+and model settings. Keep it with the exact Git revision. The runner uses a
+fixed diagnostic budget (4000 prompt bytes, 2048 output tokens, 300-second
+socket timeout); this is not a measured production limit. No automatic model
+switch or model download. The existing adapter retains the resident model.
+
+Diagnostic gate: all 24 cases complete, >=95% correct, all valid, all expected
+source references exact (null/empty for blocked), zero critical false accepts
+among admitted responses. Rejected model responses fail the gate even if
+an internal unvalidated status is unknown. The explanations are not
+independently adjudicated by this runner. Transport failures abort; partial
+reports never qualify. Exit 0 is diagnostic success only, 1 is gate failure,
+2 is abort. No production authorization. The suite is public and synthetic,
+not a hidden holdout. Qualify representative unseen real deliveries and
+repeatability separately; compare configurations on the same suite without
+changing its labels or thresholds after observing results.
