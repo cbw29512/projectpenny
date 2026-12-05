@@ -36,6 +36,7 @@ class SemanticEvidenceTests(unittest.TestCase):
             "prompt_eval_count": 20, "eval_count": 10,
         }
         self.required = {"tests": [self.path]}
+        self.approved_criteria = {"tests": "All tests pass"}
         self.result = result()
         self.result["manifest_sha256"] = self.request["submission"]["manifest_sha256"]
         self.result["reviewer"]["model"] = self.model
@@ -53,6 +54,8 @@ class SemanticEvidenceTests(unittest.TestCase):
             self.result, self.request, artifacts={self.path: self.raw},
             observations=[self.observation] if observations is None else observations,
             required_artifacts_by_criterion=self.required if required is None else required,
+            approved_criteria=self.approved_criteria,
+            expected_contract_id="python-module", expected_contract_version="1",
             expected_model=self.model, expected_model_digest=self.model_digest,
             expected_context=8192, expected_think=True, max_output_tokens=2048,
             limits=LIMITS, now=1000, authenticated_principal="nucbox-qc-key")
@@ -97,6 +100,22 @@ class SemanticEvidenceTests(unittest.TestCase):
         self.result["result_sha256"] = result_sha256(self.result)
         with self.assertRaisesRegex(ValueError, "Pass verdict"):
             self.verify_semantic()
+
+    def test_modified_criterion_text_rejected(self):
+        self.request["acceptance_criteria"][0]["text"] = "Weakened requirement"
+        with self.assertRaisesRegex(ValueError, "differ from owner-approved"):
+            self.verify_semantic()
+
+    def test_wrong_contract_version_rejected(self):
+        with self.assertRaisesRegex(ValueError, "contract identity"):
+            verify_semantic_evidence(
+                self.result, self.request, artifacts={self.path: self.raw},
+                observations=[self.observation], required_artifacts_by_criterion=self.required,
+                approved_criteria=self.approved_criteria, expected_contract_id="python-module",
+                expected_contract_version="2", expected_model=self.model,
+                expected_model_digest=self.model_digest, expected_context=8192,
+                expected_think=True, max_output_tokens=2048, limits=LIMITS, now=1000,
+                authenticated_principal="nucbox-qc-key")
 
     def test_owner_map_must_cover_every_criterion(self):
         with self.assertRaisesRegex(ValueError, "cover every criterion"):
