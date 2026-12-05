@@ -4,7 +4,7 @@ set -Eeuo pipefail
 umask 077
 test "$(uname -s)" = Linux
 test "$(whoami)" = spare
-REV=d0809eb9f375d941f3359811cc880f8f10937073
+REV=4dd64b60494e14b5732a218bfe471e7a29322d27
 APP=$(systemctl show penny-kiosk.service -p WorkingDirectory --value)
 case "$APP" in /opt/penny/kiosk-command-center-*/app) ;; *) echo "Unexpected app directory"; exit 1;; esac
 ASSETS=(command-center.html command-center.css command-center-state.mjs command-center-view.mjs command-center-monitor.mjs)
