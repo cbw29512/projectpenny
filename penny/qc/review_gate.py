@@ -1,0 +1,31 @@
+"""Final evidence gate combining semantic review and independent execution."""
+import logging
+
+from .execution_evidence import verify_execution_evidence
+from .semantic_evidence import verify_semantic_evidence
+
+logger = logging.getLogger(__name__)
+
+
+def verify_review_gate(result, request, *, artifacts, observations,
+                       required_artifacts_by_criterion, execution_records,
+                       required_check_ids, expected_model, expected_model_digest,
+                       expected_context, expected_think, max_output_tokens,
+                       limits, now, authenticated_principal):
+    """Accept a result only when semantic and deterministic evidence both reconcile."""
+    try:
+        verify_semantic_evidence(
+            result, request, artifacts=artifacts, observations=observations,
+            required_artifacts_by_criterion=required_artifacts_by_criterion,
+            expected_model=expected_model, expected_model_digest=expected_model_digest,
+            expected_context=expected_context, expected_think=expected_think,
+            max_output_tokens=max_output_tokens, limits=limits, now=now,
+            authenticated_principal=authenticated_principal)
+        verify_execution_evidence(
+            result, request, records=execution_records,
+            required_check_ids=required_check_ids, limits=limits, now=now,
+            authenticated_principal=authenticated_principal)
+        return True
+    except Exception as exc:
+        logger.warning("QC final evidence gate rejected (%s)", type(exc).__name__)
+        raise
