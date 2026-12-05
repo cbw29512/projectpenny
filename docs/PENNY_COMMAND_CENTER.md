@@ -42,3 +42,31 @@ Add a fixed 3x3 command center at `/command-center`. Keep the existing nine-lane
 
 ## Known source limitations
 The current production snapshot has no blocked-reason, artifact, revision, QC verdict or test-result evidence. The current NucBox health snapshot does not register a `qc_worker`. Those tiles must remain explicitly unavailable until their authoritative producers are implemented and qualified.
+
+## QC qualification telemetry extension (staged)
+
+The existing nine tiles remain unchanged in layout. The QC tile references
+the current examination summary, and Test Results displays measured counts
+and outcome from a separate optional `qc_exam` object in `/api/hermes`.
+This is not a worker heartbeat, a scheduler state, or production authorization.
+The frontend rejects unexpected fields and inconsistent counts. Source
+connection must be live; running samples older than 30 seconds show a stale
+checkpoint rather than active work. Completed and aborted runs show the
+last verified diagnostic outcome, not live worker health.
+
+Schema `penny-qc-exam/v1`: run UUID, state (running/completed/aborted),
+sampled_at and started_at epoch seconds, case_count (1 pilot or 24 full),
+completed, correct, valid, grounded, critical_accepts, and current_case
+(sem-001 through sem-024 while running; null otherwise). All counts must
+be nonnegative integers; correct <= grounded <= valid <= completed <= total.
+A full diagnostic passes only at >=95% correct, all valid/exact evidence,
+and zero critical false accepts. A pilot is explicitly labeled a pilot.
+The NucBox worker light still requires its independent real heartbeat.
+
+The MacBook diagnostic runner must produce a bounded, atomically published
+summary, refreshed while a case is actually outstanding, with its raw report
+retained locally. Extend the existing read-only telemetry exporter/collector/API
+with strict server-side validation of this allowlisted object. Do not transfer
+session messages, prompts, reasoning, environment data or credentials. Never
+refresh an old sample timestamp in the collector. Transport and producer
+wiring, target deployment and physical screen acceptance remain outstanding.
