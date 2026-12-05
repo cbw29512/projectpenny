@@ -31,7 +31,7 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
                              expected_contract_id, expected_contract_version, expected_model,
                              expected_model_digest, expected_context, expected_think,
                              max_output_tokens, limits, now, authenticated_principal,
-                             execution_criterion_ids=frozenset()):
+                             execution_criterion_ids=frozenset(), expected_worker_id="nucbox-qc"):
     """Verify semantic criteria; execution criteria are checked by the final gate."""
     try:
         request = json.loads(canonical_bytes(request))
@@ -41,7 +41,8 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
         approved = json.loads(canonical_bytes(approved_criteria))
         verified = verify_artifact_bytes(request, artifacts, limits=limits, now=now)
         validate_review_result(result, request, limits=limits, now=now,
-                               authenticated_principal=authenticated_principal)
+                               authenticated_principal=authenticated_principal,
+                               expected_worker_id=expected_worker_id)
         digest(expected_model_digest, "approved model digest")
         text(expected_model, "approved model", 160)
         if (result["reviewer"]["model"] != expected_model
