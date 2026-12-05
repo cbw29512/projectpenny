@@ -119,3 +119,20 @@ class FindingEvidenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_failed_check_cannot_be_hidden_behind_semantic_finding(self):
+        self.execution["status"] = "failed"
+        self.result["deterministic_checks"][0].update(
+            status="failed", evidence_ref=check_reference(self.execution))
+        self.result["result_sha256"] = result_sha256(self.result)
+        with self.assertRaisesRegex(ValueError, "omit known defects"):
+            self.verify()
+
+        self.result["findings"].append({
+            "id": "finding-2", "severity": "high", "artifact": None,
+            "location": None, "criterion_id": None,
+            "summary": "Independent check failed",
+            "evidence_ref": check_reference(self.execution),
+        })
+        self.result["result_sha256"] = result_sha256(self.result)
+        self.assertTrue(self.verify())
