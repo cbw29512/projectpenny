@@ -9,7 +9,8 @@ logger = logging.getLogger(__name__)
 
 
 def verify_review_gate(result, request, *, artifacts, observations,
-                       required_artifacts_by_criterion, execution_records,
+                       required_artifacts_by_criterion, approved_criteria,
+                       expected_contract_id, expected_contract_version, execution_records,
                        required_check_ids, expected_model, expected_model_digest,
                        expected_context, expected_think, max_output_tokens,
                        limits, now, authenticated_principal):
@@ -18,6 +19,9 @@ def verify_review_gate(result, request, *, artifacts, observations,
         verify_semantic_evidence(
             result, request, artifacts=artifacts, observations=observations,
             required_artifacts_by_criterion=required_artifacts_by_criterion,
+            approved_criteria=approved_criteria,
+            expected_contract_id=expected_contract_id,
+            expected_contract_version=expected_contract_version,
             expected_model=expected_model, expected_model_digest=expected_model_digest,
             expected_context=expected_context, expected_think=expected_think,
             max_output_tokens=max_output_tokens, limits=limits, now=now,
