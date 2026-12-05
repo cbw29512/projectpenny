@@ -14,7 +14,7 @@ def check_reference(record):
 
 
 def verify_execution_evidence(result, request, *, records, required_check_ids,
-                              limits, now, authenticated_principal):
+                              limits, now, authenticated_principal, expected_worker_id="nucbox-qc"):
     """Reconcile QC checks against independently supplied, trusted records.
 
     The caller MUST load records from the restricted execution adapter, and
@@ -32,7 +32,8 @@ def verify_execution_evidence(result, request, *, records, required_check_ids,
         if type(required_check_ids) in (set, frozenset):
             required_check_ids = frozenset(required_check_ids)
         validate_review_result(result, request, limits=limits, now=now,
-                               authenticated_principal=authenticated_principal)
+                               authenticated_principal=authenticated_principal,
+                               expected_worker_id=expected_worker_id)
         if type(required_check_ids) is not frozenset:
             raise ValueError("Trusted required check set is missing")
         if len(required_check_ids) > limits.max_checks:
