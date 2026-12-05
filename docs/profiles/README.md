@@ -17,6 +17,9 @@ files by filename or recursively loads links.
 | [STANDARDS](STANDARDS.md) | Shared | Product contracts and evidence requirements |
 | [RECOVERY](RECOVERY.md) | Shared | Checkpoint, bounded recovery and escalation |
 | [LEARNING](LEARNING.md) | Producer | Outcome measurement and improvement |
+| [RESEARCH](RESEARCH.md) | Producer | Current research and controlled technology improvement |
+| [CAPABILITIES](CAPABILITIES.md) | Shared | Evidence-backed readiness and qualification |
+| [Technology research snapshot](../TECHNOLOGY_RESEARCH_2026-12-05.md) | Qualification operator | Dated sources and candidate stack |
 | [Role acceptance](ROLE_ACCEPTANCE.md) | Qualification operator | Expected behavior; never feed answers into live reviews |
 
 ## Authority and context
