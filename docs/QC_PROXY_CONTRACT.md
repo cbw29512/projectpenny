@@ -43,6 +43,22 @@ termination; intended for a separately restricted SSH tunnel. A leaked token
 permits bounded inspection, so protect it and rotate it. The development HTTP
 server uses the Python standard library, no new dependencies; it is not a
 general-purpose public web server. Socket inactivity limits are not strict
-wall-clock deadlines. Host-level supervision, strict total inference deadlines,
-cross-client Ollama contention, request replay policy and target load tests
-remain required before commissioning.
+wall-clock deadlines. The service loop checks a monotonic operation deadline and exits on a stuck
+probe/inspection; late results are rejected. The systemd template restarts on
+failure. This does not guarantee cancellation of a request already executing
+inside Ollama. Cross-client contention, strict total HTTP connection deadlines,
+request replay policy and target load tests remain required before commissioning.
+
+## Staged service template
+
+`deployment/qc/penny-qc-proxy.service` is intentionally not installed. It uses
+a dedicated dynamic user, root-managed application/isolated Python environment,
+systemd credential, loopback-only networking, bounded restarts and explicit
+CPU/memory/process limits. The numerical resource caps are provisional until
+measured on the target; systemd enforcement must be verified on the NucBox.
+
+The root-managed JSON configuration requires adapter (all AdapterConfig fields),
+port, max_body_bytes, max_idle_age, probe_interval and max_operation_age.
+No model or port defaults are supplied. Verify the selected port is unused,
+the configured model is qualified and the target environment exists before
+installing anything. No production credentials or configuration belong in Git.
