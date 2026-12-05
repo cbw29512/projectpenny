@@ -70,3 +70,17 @@ with strict server-side validation of this allowlisted object. Do not transfer
 session messages, prompts, reasoning, environment data or credentials. Never
 refresh an old sample timestamp in the collector. Transport and producer
 wiring, target deployment and physical screen acceptance remain outstanding.
+
+## Two agents, one shared brain (staged revision)
+The Command Center header now separately identifies Penny and MacBook QC.
+The NucBox tile describes local inference and independent worker registration;
+it is no longer the MacBook QC activity light. Gateway status is a separate
+allowlisted sample (`agent_gateways`, penny/qc, online/parked/down/unknown and
+checked_at). A successful named-profile status probe proves gateway service
+registration, not model execution. An outstanding fresh diagnostic checkpoint
+shows QC WORKING. Online without observed work is explicitly ONLINE, not a
+claim that every QC session is idle. General profile event hooks and production
+review activity telemetry still require qualification. Show queued task titles
+with actual scheduler status/assignee; do not assign unknown work by inference.
+Do not refresh stale source timestamps. Report resident model details, context
+and GPU allocation from the dynamic read-only brain monitor.
