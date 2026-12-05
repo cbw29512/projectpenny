@@ -1,8 +1,10 @@
 """Verify already-received artifact bytes against an immutable review manifest."""
 from hashlib import sha256
+import json
 import logging
 from types import MappingProxyType
 
+from .common import canonical_bytes
 from .request import validate_review_request
 
 logger = logging.getLogger(__name__)
@@ -16,9 +18,12 @@ def verify_artifact_bytes(request, artifacts, *, limits, now):
     symlinks/special files. This layer cannot establish filesystem provenance.
     """
     try:
-        validate_review_request(request, limits=limits, now=now)
+        # Snapshot caller-owned JSON and the mapping before validation/use.
+        request = json.loads(canonical_bytes(request))
         if type(artifacts) is not dict or len(artifacts) > limits.max_artifacts:
             raise ValueError("Invalid artifact byte mapping")
+        artifacts = dict(artifacts)
+        validate_review_request(request, limits=limits, now=now)
         declared = {row["relative_path"]: row for row in request["artifacts"]}
         if artifacts.keys() != declared.keys():
             raise ValueError("Artifact set differs from manifest")
@@ -26,7 +31,6 @@ def verify_artifact_bytes(request, artifacts, *, limits, now):
         total = 0
         for path, descriptor in declared.items():
             raw = artifacts[path]
-            # Immutable bytes prevent mutation after checksum validation.
             if type(raw) is not bytes:
                 raise ValueError("Artifact content must be immutable bytes")
             size = len(raw)
