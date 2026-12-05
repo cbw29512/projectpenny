@@ -69,6 +69,14 @@ class InspectionTests(unittest.TestCase):
             self.inspect()
         self.assertFalse(self.calls)
 
+    def test_wrong_contract_version_rejected_before_inference(self):
+        with self.assertRaisesRegex(ValueError, "contract identity"):
+            inspect_submission(
+                self.request, {self.path: self.raw}, criterion_id="tests", artifact_path=self.path,
+                approved_criteria={"tests": "All tests pass"}, expected_contract_id="python-module",
+                expected_contract_version="2", adapter=self.adapter, limits=LIMITS, now=1000)
+        self.assertFalse(self.calls)
+
     def test_unsubmitted_artifact_rejected_before_inference(self):
         with self.assertRaisesRegex(ValueError, "not in the verified"):
             self.inspect(path="extra.txt")
