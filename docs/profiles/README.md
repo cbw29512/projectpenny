@@ -11,6 +11,7 @@ files by filename or recursively loads links.
 |---|---|---|
 | [Constitution](../CONSTITUTION.md) | Human owner | Mission, identity and non-negotiable boundaries |
 | [Penny operating rules](PENNY_OPERATING_RULES.md) | Producer | Core execution loop |
+| [QC qualification identity](QC_QUALIFICATION_SOUL.md) | Qualification operator | Compact structured-output candidate; not live production authority |
 | [QC operating rules](NUCBOX_QC_OPERATING_RULES.md) | Independent reviewer | Core inspection loop |
 | [BUSINESS](BUSINESS.md) | Producer | Opportunity selection and commercial experiments |
 | [AUTHORITY](AUTHORITY.md) | Shared | Permissions and approval boundaries |
