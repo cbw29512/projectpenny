@@ -15,7 +15,7 @@ Specification baseline; application, payments and deployment are not yet impleme
 - [Producer and reviewer instruction candidates](docs/profiles/README.md)
 
 ## Development
-Approve contracts and benchmark Qwen3-14B; implement durable scheduling, identity, memory, Guardian, ledger and community interfaces in that order. Keep modules small and test each change. No private data, credentials, model weights or actual financial records in Git.
+Qualify the MacBook shared Q8 brain, Penny producer and QC reviewer before commissioning autonomous production. NucBox AI is a separate project; retain NucBox monitoring and storage. See [selected architecture](docs/QC_SHARED_MODEL_CANDIDATE.md). Keep modules small and test each change. No private data, credentials, model weights or actual financial records in Git.
 
 ## License and branding
 
