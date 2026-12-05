@@ -42,7 +42,7 @@ def resident():
     row = rows[0]
     model_digest = digest(row.get("digest"), "resident model digest")
     if (row.get("name") != MODEL or row.get("context_length") != CONTEXT
-            or not model_digest.startswith("f59c825126dd")):
+            or model_digest != "f59c825126ddacf12ae0401b494080c9905982f22715cc887a40dbfb2c87ac70"):
         raise ValueError("Resident model/context differs from observed baseline")
     return {"model": MODEL, "digest": model_digest, "context": CONTEXT}
 
