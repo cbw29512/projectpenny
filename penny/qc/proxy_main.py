@@ -27,7 +27,7 @@ def read_bounded(path, limit):
 
 def build(config_path, credential_path):
     row = exact_object(strict_json(read_bounded(config_path, 16384)),
-        ("adapter", "port", "max_body_bytes", "max_idle_age", "probe_interval"),
+        ("adapter", "port", "max_body_bytes", "max_idle_age", "probe_interval", "max_operation_age"),
         "proxy configuration")
     # No default model or implicit environment override.
     cfg = AdapterConfig(**row["adapter"])
@@ -38,7 +38,8 @@ def build(config_path, credential_path):
     if type(row["port"]) is not int or not 1024 <= row["port"] <= 65535:
         raise ValueError("Explicit nonprivileged port required")
     token = read_bounded(credential_path, 257).decode("ascii").rstrip("\n")
-    state = ProxyState(SemanticAdapter(cfg), max_idle_age=row["max_idle_age"])
+    state = ProxyState(SemanticAdapter(cfg), max_idle_age=row["max_idle_age"],
+                       max_operation_age=row["max_operation_age"])
     protocol = ProxyProtocol(state, token=token, max_body_bytes=row["max_body_bytes"])
     return ProxyServer(row["port"], protocol), interval
 
@@ -62,6 +63,8 @@ def serve(server, interval):
     try:
         logger.info("QC proxy listening on loopback")
         while not stop.is_set():
+            if server.protocol.state.deadline_exceeded():
+                raise RuntimeError("QC operation exceeded wall-clock deadline")
             server.handle_request()
     finally:
         stop.set()
