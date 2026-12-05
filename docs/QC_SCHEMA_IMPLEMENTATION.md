@@ -113,3 +113,7 @@ The initial pure-contract suite was executed locally with Python's standard \`un
 ## Role instruction reconciliation
 
 [Versioned profile instruction candidates](profiles/README.md) define the producer and independent reviewer responsibilities without granting new authority. The later QC deployment architecture, proxy contract and evidence integrity addendum clarify the original worker contract's transport, scheduler ownership and evidence-type partition. A model observation is never sufficient to authorize a task transition. The repository instruction candidates must be reconciled against the effective live profile configuration before installation.
+
+## Shared-model candidate (2026-12-05)
+
+The [shared MacBook model candidate](QC_SHARED_MODEL_CANDIDATE.md) documents the live `qc` profile and initial feasibility evidence. The distributed transport described above remains an alternative. The same exact evidence schema, independent execution and final gate remain mandatory. Neither profile identity nor shared model output establishes trusted evidence provenance. No production review is commissioned.
