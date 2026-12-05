@@ -1,6 +1,6 @@
 # QC deployment architecture
 
-Status: target architecture only. This document reconciles the worker contract with the existing Hermes and NucBox model constraints. It does not authorize service installation.
+Status: distributed inference candidate, not commissioned. See [shared MacBook model candidate](QC_SHARED_MODEL_CANDIDATE.md) for the alternative under qualification. The contracts and independent evidence requirements apply to both. This document reconciles the worker contract with the existing Hermes and NucBox model constraints. It does not authorize service installation.
 
 ## Component responsibilities
 
@@ -22,7 +22,7 @@ The reviewer profile is independent from Penny by identity, run, workspace polic
 5. The proxy accepts only the versioned inspection operation, validates size and identity, and forwards a fixed native Ollama `/api/chat` request to the approved resident model. It exposes no arbitrary Ollama route, shell, file read, tool call, model-management operation or public listener.
 6. The reviewer validates the returned model identity, source-line evidence and token accounting. Deterministic checks run separately in a restricted, network-disabled sandbox. Model claims never establish that a test, build or deployment actually ran.
 7. The final evidence gate binds every criterion and finding to the exact request, contract, revision, artifact bytes and independent execution records.
-8. The reviewer records pass/fail/blocked through Hermes' existing `kanban_complete` or `kanban_request_changes` transition. Rework returns to Penny on the same task. No parallel queue is created.
+8. The reviewer records a validated pass/fail through the authorized existing `kanban_complete` or `kanban_request_changes` transition; blocked records a limitation without treating it as acceptance or a confirmed defect. Rework returns to Penny on the same task. No parallel queue is created.
 
 ## Tunnel and network boundary
 
