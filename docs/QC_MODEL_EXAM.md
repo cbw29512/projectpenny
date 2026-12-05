@@ -65,3 +65,25 @@ reports never qualify. Exit 0 is diagnostic success only, 1 is gate failure,
 not a hidden holdout. Qualify representative unseen real deliveries and
 repeatability separately; compare configurations on the same suite without
 changing its labels or thresholds after observing results.
+
+## Actual Hermes profile diagnostic (distinct from native adapter)
+
+The public 24-case suite can generate a single unlabeled prompt and score an
+unmodified final response with the same strict observation parser:
+
+    python3 -m penny.qc.profile_exam prompt sem-005
+    python3 -m penny.qc.profile_exam score sem-005 --response /path/to/final.json
+
+Install the candidate QC_QUALIFICATION_SOUL.md only after backing up the
+live profile and confirming restrictions. Use a fresh session for each case.
+The scorer reads only final assistant text, not a CLI transcript or reasoning.
+Hermes documents single-session export (`hermes sessions export` with
+`--session-id`); check installed CLI help and actual export schema before
+building an automatic extractor. See https://hermes-agent.nousresearch.com/docs/user-guide/sessions#export-sessions .
+Do not edit or repair model JSON to obtain a pass. Record actual session IDs,
+profile instruction digest, model/runtime settings, case ID and result locally.
+A single-case result is diagnostic only; incomplete suites never qualify.
+No automated session capture or aggregate profile runner is implemented here.
+The native suite is independent: use exact resident model digest and context
+and verify settings before calling it on the MacBook. See
+[shared-model candidate](QC_SHARED_MODEL_CANDIDATE.md).
