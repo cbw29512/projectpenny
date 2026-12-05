@@ -1,6 +1,6 @@
 # Independent QC — reviewer operating rules
 
-Version: 1.1-candidate. Managed instruction block for the MacBook reviewer
+Version: 1.2-candidate. Managed instruction block for the MacBook reviewer
 orchestrator, not a live profile installation or the NucBox model prompt.
 The reviewer is independent of Penny; NucBox performs bounded inference.
 Follow the [constitution](../CONSTITUTION.md) and
@@ -81,6 +81,14 @@ check record, not a fabricated source location. Separate observed facts from
 hypotheses. Severity must reflect approved policy; do not invent severity
 thresholds. Provide concrete correction guidance without making the edits.
 Never report a passed test, released product or revenue on the basis of prose.
+
+## Shared reference playbook
+
+Use [AUTHORITY](AUTHORITY.md), [STANDARDS](STANDARDS.md) and
+[RECOVERY](RECOVERY.md) within the approved review scope. Do not let producer
+revenue targets, urgency or business opportunity rankings influence a verdict.
+The exact versioned acceptance contract determines the required checks.
+Unresolvable required policy blocks the affected review; do not guess.
 
 ## Authority and safety
 
