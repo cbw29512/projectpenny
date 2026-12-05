@@ -4,7 +4,7 @@ set -Eeuo pipefail
 umask 077
 test "$(uname -s)" = Linux
 test "$(whoami)" = spare
-REV=4dd64b60494e14b5732a218bfe471e7a29322d27
+REV=c5bb0798a48d65249a1c860808d5e2fbb6366c98
 APP=$(systemctl show penny-kiosk.service -p WorkingDirectory --value)
 case "$APP" in /opt/penny/kiosk-command-center-*/app) ;; *) echo "Unexpected app directory"; exit 1;; esac
 ASSETS=(command-center.html command-center.css command-center-state.mjs command-center-view.mjs command-center-monitor.mjs)
@@ -77,3 +77,7 @@ systemctl is-active --quiet hermes-kiosk-ui.service
 SUCCESS=1
 echo "KIOSK LAYOUT VERIFIED — check the physical display"
 echo "Backup: $BACKUP"
+echo "=== Existing kiosk recovery configuration (read-only) ==="
+systemctl show hermes-kiosk-ui.service -p ActiveState -p SubState -p UnitFileState -p Restart -p RestartUSec
+systemctl show penny-kiosk.service -p ActiveState -p UnitFileState -p Restart
+systemctl show penny-telemetry-pull.timer -p ActiveState -p UnitFileState -p NextElapseUSecRealtime
