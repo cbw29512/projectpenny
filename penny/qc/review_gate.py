@@ -1,6 +1,8 @@
 """Final evidence gate combining semantic review and independent execution."""
+import json
 import logging
 
+from .common import canonical_bytes
 from .execution_evidence import verify_execution_evidence
 from .finding_evidence import verify_finding_evidence
 from .semantic_evidence import verify_semantic_evidence
@@ -16,6 +18,15 @@ def verify_review_gate(result, request, *, artifacts, observations,
                        limits, now, authenticated_principal):
     """Accept a result only when semantic and deterministic evidence both reconcile."""
     try:
+        # Snapshot every caller-owned JSON structure once for a consistent review.
+        result = json.loads(canonical_bytes(result))
+        request = json.loads(canonical_bytes(request))
+        observations = json.loads(canonical_bytes(observations))
+        execution_records = json.loads(canonical_bytes(execution_records))
+        required_artifacts_by_criterion = json.loads(canonical_bytes(
+            required_artifacts_by_criterion))
+        approved_criteria = json.loads(canonical_bytes(approved_criteria))
+        required_check_ids = frozenset(required_check_ids)
         verify_semantic_evidence(
             result, request, artifacts=artifacts, observations=observations,
             required_artifacts_by_criterion=required_artifacts_by_criterion,
