@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penny | Production Control</title>
+<link rel="stylesheet" href="/production-board.css">
+<script type="module" src="/production-monitor.mjs"></script>
+</head>
+<body class="production-screen">
+<header class="production-banner">
+  <h1>PROJECT PENNY · PRODUCTION BOARD</h1>
+  <section class="production-ai-statuses" aria-label="AI worker status">
+    <div class="production-ai-indicator" id="penny-ai-indicator" data-state="unknown" role="status" aria-live="polite">
+      <span class="production-ai-light" aria-hidden="true"></span>
+      <span class="production-ai-copy">
+        <strong>PENNY · MACBOOK</strong>
+        <small data-status-detail>Checking Hermes heartbeat</small>
+      </span>
+      <span class="production-ai-state" data-status-label>CHECKING</span>
+    </div>
+    <div class="production-ai-indicator" id="nucbox-ai-indicator" data-state="unknown" role="status" aria-live="polite">
+      <span class="production-ai-light" aria-hidden="true"></span>
+      <span class="production-ai-copy">
+        <strong>NUCBOX · QC AI</strong>
+        <small data-status-detail>Checking QC worker heartbeat</small>
+      </span>
+      <span class="production-ai-state" data-status-label>CHECKING</span>
+    </div>
+  </section>
+  <nav class="production-nav" aria-label="Dashboard navigation">
+    <a href="/command-center">Command Center</a>
+    <a href="/">Live Office</a>
+  </nav>
+</header>
+<main id="production-board" aria-label="Live production board">
+<p>Waiting for verified scheduler data.</p>
+</main>
+<footer class="production-footer">Read-only · Task state is not productivity · Independent QC required for verified completion</footer>
+</body>
+</html>
