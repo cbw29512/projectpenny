@@ -22,6 +22,44 @@ function macEndpoint(snapshot, now) {
   return { state, summary: `${model} · ${status}`, items: [{ label: "Endpoint checked", detail: String(mac.checked_at) }] };
 }
 
+function qcExamination(snapshot, now, connected) {
+  const unavailable = { state: "unknown", summary: "Test-result evidence is not included in the current task snapshot schema", items: [] };
+  if (!connected || !isRecord(snapshot)) return unavailable;
+  const q = snapshot;
+  const fields = ["schema", "run_id", "state", "sampled_at", "started_at", "case_count", "completed", "correct", "valid", "grounded", "critical_accepts", "current_case"];
+  if (Object.keys(q).length !== fields.length || fields.some(key => !Object.hasOwn(q, key)) ||
+      q.schema !== "penny-qc-exam/v1" || typeof q.run_id !== "string" ||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(q.run_id) ||
+      !["running", "completed", "aborted"].includes(q.state) ||
+      !isTime(q.sampled_at) || !isTime(q.started_at) || q.started_at > q.sampled_at ||
+      q.sampled_at > now + 2 || ![1, 24].includes(q.case_count) ||
+      ![q.completed, q.correct, q.valid, q.grounded, q.critical_accepts].every(isTime) ||
+      q.completed > q.case_count || q.valid > q.completed || q.grounded > q.valid ||
+      q.correct > q.grounded || q.critical_accepts > q.valid - q.correct ||
+      (q.state === "running" && (q.completed >= q.case_count || typeof q.current_case !== "string" ||
+        !/^sem-0(?:0[1-9]|1[0-9]|2[0-4])$/.test(q.current_case))) ||
+      (q.state !== "running" && q.current_case !== null) ||
+      (q.state === "completed" && q.completed !== q.case_count)) {
+    return { ...unavailable, summary: "QC examination telemetry rejected" };
+  }
+  const stale = q.state === "running" && now - q.sampled_at > 30;
+  const passed = q.state === "completed" && q.correct * 100 >= q.case_count * 95 &&
+    q.valid === q.case_count && q.grounded === q.case_count && q.critical_accepts === 0;
+  const label = q.case_count === 1 ? "QC pilot" : "QC examination";
+  const outcome = stale ? "last checkpoint stale" : q.state === "running" ? "in progress"
+    : q.state === "aborted" ? "aborted" : passed ? "diagnostic passed" : "diagnostic failed";
+  return {
+    state: stale ? "unknown" : q.state === "running" ? "active" : passed ? "idle" : "warning",
+    summary: `${label} · ${q.completed}/${q.case_count} · ${outcome}`,
+    items: [{ label: "Correct / evaluated", detail: `${q.correct}/${q.completed}` },
+      { label: "Valid / exact evidence", detail: `${q.valid} / ${q.grounded}` },
+      { label: "Critical false accepts", detail: String(q.critical_accepts) },
+      { label: stale ? "Last reported case" : "Current case", detail: q.current_case ?? "None" },
+      { label: "Checkpoint", detail: new Date(q.sampled_at * 1000).toLocaleTimeString() },
+      { label: "Authorization", detail: "Diagnostic only · not production approval" }],
+  };
+}
+
 export function projectCommandCenter(hermes, brains, now) {
   const connection = ["connected", "stale", "unavailable"].includes(hermes?.connection)
     ? hermes.connection : "unavailable";
@@ -54,6 +92,7 @@ export function projectCommandCenter(hermes, brains, now) {
     row.admitted && Number.isSafeInteger(row.artifact_count)) : [];
   const artifactCount = artifacts.reduce((sum, row) => sum + row.artifact_count, 0);
   const mac = macEndpoint(brains, now);
+  const exam = qcExamination(hermes?.qc_exam, now, connection === "connected");
   const local = isRecord(brains) && brains.schema === "penny-brain-health/v1" &&
     isRecord(brains.local) && isTime(brains.sampled_at) && now - brains.sampled_at >= -2 &&
     now - brains.sampled_at <= 30 && isTime(brains.local.checked_at) &&
@@ -75,7 +114,8 @@ export function projectCommandCenter(hermes, brains, now) {
       makeTile("qc", "INDEPENDENT QC", nucbox.state, `${nucbox.label} · ${nucbox.detail}`,
         [{ label: "Awaiting review", detail: live ? String(review.length) : "Unknown" },
          { label: "Returned for rework", detail: live ? String(rework.length) : "Unknown" },
-         { label: "Verified completions", detail: live ? String(done.length) : "Unknown" }]),
+         { label: "Verified completions", detail: live ? String(done.length) : "Unknown" },
+         { label: "QC qualification", detail: exam.summary }]),
       makeTile("blocked", "BLOCKED · NEEDS ATTENTION", live ? (blocked.length ? "warning" : "idle") : "unknown",
         live ? `${blocked.length} blocked task${blocked.length === 1 ? "" : "s"}` : "Blocked queue unavailable",
         taskItems(blocked, row => `${row.assignee} · block reason not exported`), "No blocked tasks"),
@@ -85,8 +125,8 @@ export function projectCommandCenter(hermes, brains, now) {
         artifacts.length ? `${artifactCount} detected across ${artifacts.length} tasks` : "Artifact inventory not connected",
         artifacts.slice(0, 30).map(row => ({ label: row.title, detail: `${row.artifact_count} detected artifacts` })),
         "Unknown · missing evidence is not zero artifacts"),
-      makeTile("tests", "TEST RESULTS · QUALIFICATION", "unknown",
-        "Test-result evidence is not included in the current task snapshot schema", [],
+      makeTile("tests", "TEST RESULTS · QUALIFICATION", exam.state,
+        exam.summary, exam.items,
         "Connect authoritative CI evidence before showing pass/fail totals"),
       makeTile("macbook", "MACBOOK · INFERENCE ENDPOINT", mac.state, mac.summary, mac.items),
       makeTile("nucbox", "NUCBOX · QC SERVER", nucbox.state, nucbox.detail,
