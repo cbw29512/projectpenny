@@ -10,7 +10,7 @@
 </head>
 <body class="production-screen command-screen">
 <header class="command-banner">
-  <div><div class="command-kicker">PROJECT PENNY</div><h1>Command Center</h1></div>
+  <div><div class="command-kicker">PROJECT PENNY</div><h1>Production Floor</h1></div>
   <div class="command-live" id="command-live">Connecting to MacBook</div>
   <nav class="command-nav" aria-label="Dashboard navigation">
     <a href="/production">Task board</a><a href="/">Live Office</a>
@@ -39,6 +39,7 @@
       <span class="agent-status" data-status-label>CHECKING</span>
     </header>
     <p class="agent-detail" data-status-detail>Checking QC gateway and activity</p>
+    <div class="agent-qc-current" id="qc-current">No active QC assignment verified</div>
     <div class="exam-heading">
       <span id="qc-exam-heading">QUALIFICATION</span><strong id="qc-exam-count">—</strong>
     </div>
@@ -51,7 +52,7 @@
     </div>
   </article>
 </section>
-<main id="command-center" aria-label="Nine-panel Penny command center">
+<main id="command-center" aria-label="Live production floor by task stage">
   <p class="command-empty">Waiting for verified runtime and scheduler data.</p>
 </main>
 <footer class="production-footer" id="command-updated">Waiting for telemetry · Read-only monitoring · No inferred success</footer>
