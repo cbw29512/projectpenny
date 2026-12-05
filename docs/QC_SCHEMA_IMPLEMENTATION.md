@@ -1,5 +1,8 @@
 # Independent QC schema implementation addendum
 
+**Owner scope decision (2026-12-05):** Penny and QC use the shared MacBook `penny:latest` brain. NucBox AI is outside Project Penny. NucBox may host read-only monitoring and storage; neither local inference nor a NucBox AI reviewer is a prerequisite. Preserve its unrelated services. Historical distributed-inference work is retained but not commissioned. Independent deterministic evidence and reviewer isolation remain required; the execution host is not yet selected or qualified.
+
+
 This is a normative addendum to [QC_WORKER_CONTRACT.md](QC_WORKER_CONTRACT.md). It clarifies canonical hashing and the evidence required for a verdict. It does not commission a worker or authorize a deployment.
 
 ## Implementation status
@@ -116,4 +119,4 @@ The initial pure-contract suite was executed locally with Python's standard \`un
 
 ## Shared-model candidate (2026-12-05)
 
-The [shared MacBook model candidate](QC_SHARED_MODEL_CANDIDATE.md) documents the live `qc` profile and initial feasibility evidence. The distributed transport described above remains an alternative. The same exact evidence schema, independent execution and final gate remain mandatory. Neither profile identity nor shared model output establishes trusted evidence provenance. No production review is commissioned.
+The [shared MacBook model candidate](QC_SHARED_MODEL_CANDIDATE.md) documents the live `qc` profile and initial feasibility evidence. The distributed inference transport described above is historical and out of the current project scope; no active NucBox AI fallback. The same exact evidence schema, independent execution and final gate remain mandatory. Neither profile identity nor shared model output establishes trusted evidence provenance. No production review is commissioned.
