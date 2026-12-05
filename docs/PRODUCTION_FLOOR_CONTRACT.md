@@ -1,0 +1,89 @@
+# Unit-level production floor contract
+
+Status: owner-directed design, not commissioned. The 300-page monster coloring
+book is an example, not authorization to start that product. Hermes is the sole
+scheduler and task-state authority. MacBook Penny produces; MacBook QC inspects.
+NucBox displays read-only telemetry and stores artifacts, with no AI dependency.
+
+## Definition of done
+
+- Show actual project, active unit, operation and measured progress for each
+  agent, queued units, review queue, accepted units and actionable defects.
+- One durable unit ID per page, puzzle, episode or equivalent deliverable.
+  Count each independently accepted current unit once, never each attempt.
+- A valid QC pass promotes exact verified bytes to the project's Good folder.
+  An evidenced fail returns the same unit to Penny with findings and a new
+  attempt. A missing dependency is blocked, not an invented defect.
+- Preserve exact revisions and previous evidence; reject stale or duplicate
+  transitions; recover after restart. Never publish externally without approval.
+- Fullscreen Chromium layout, no scrolling; preserve existing runtime services.
+
+## Data and state contract (proposed v1)
+
+The trusted MacBook adapter derives a bounded snapshot from Hermes, approved
+project manifests, actual runtime checkpoints and validated QC results.
+The projection is read-only, not a second queue or writable task store.
+
+| Record | Fields |
+|---|---|
+| Project | project_id, title, manifest_revision, total_units, contract_id, contract_version |
+| Unit | project_id, unit_id, ordinal, title, Hermes task_id, revision, attempt, state |
+| Operation | unit_id, task_id, revision, agent, run_id, operation, completed_steps, total_steps, sampled_at |
+| Review | unit_id, review_id, revision, verdict, result_sha256, evidence_ref, findings |
+| Artifact | unit_id, revision, manifest_sha256, artifact_sha256, relative_path |
+
+Project manifests come from approved project definitions, not from counting
+visible queue cards. Large projects (300+ units) need aggregate counts and
+bounded windows, not a larger unbounded SSH payload. Existing production v1
+exports only task metadata and caps task lists at 200. Do not claim per-page
+progress, exact review reasons or verified artifact acceptance from that feed.
+
+## State and lifecycle
+
+queued -> building -> awaiting_review -> inspecting -> approved
+                                     inspecting -> rework -> building
+Any nonterminal operation may become blocked; resume only when the cause
+changes. Rework references the rejected revision and validated finding IDs.
+An independently approved correction budget limits attempts. No guessed cap,
+automatic retries forever or arbitrary task-provided commands.
+
+Hermes' existing review/change-request operations are used once their exact
+interfaces and authorization are verified. Persist result before transition;
+reconcile state on restart. Artifact promotion must be restricted to approved
+project roots, check exact bytes, refuse symlinks and overwrite conflicts,
+and be idempotent. A producer cannot write directly into Good or self-approve.
+The Good directory is a local acceptance destination, not release authorization.
+Storage paths and permissions remain to be selected/qualified.
+
+## Status semantics
+
+| State | Color | Evidence |
+|---|---|---|
+| thinking | blue | Fresh profile-specific model-processing evidence |
+| working | green | Fresh profile-specific tool/production execution evidence |
+| inspecting | purple | Fresh actual QC inspection heartbeat |
+| idle | gray | Confirmed terminal/idle runtime and no active assignment |
+| blocked | amber | Explicit blocked operation or exhausted correction budget |
+| down | red | Explicit gateway parked/down |
+| unknown | slate | Missing/stale/ambiguous evidence |
+
+Gateway online is connectivity only. A running assignment without fresh runtime
+evidence is labeled assigned, not thinking. A supervised QC examination is
+inspection activity, not product acceptance. Show its result separately.
+No percentages based on elapsed time alone or fabricated interpolation.
+Progress is completed tool steps / known total steps (or actual generator
+progress); if no denominator is available, show stage/elapsed time instead.
+Project progress is accepted unique units / approved manifest total.
+
+## Integration order
+
+1. Preserve working kiosk and display actual Hermes lanes and assigned task
+   names. Move health to compact footer. Unknown values stay unavailable.
+2. Obtain actual Hermes review/claim/transition interfaces and approved
+   project manifest. Add trusted unit and operation telemetry; keep size bounds.
+3. Qualify profile inspection, deterministic runner, final evidence gate,
+   authenticated reviewer identity, idempotent correction/promotion.
+4. Run one real small project with a seeded defect, rework, pass and restart;
+   verify Good folder contents, dashboard transitions and exact findings.
+5. Exercise large manifest and concurrent production/QC on shared MacBook model.
+   Do not commission on mock evidence alone.
