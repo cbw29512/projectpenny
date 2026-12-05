@@ -12,7 +12,7 @@ This is an implementation addendum to QC_WORKER_CONTRACT.md and QC_SCHEMA_IMPLEM
 
 Execution record fields: review_id, task_id, revision, manifest_sha256, check_id, status (passed/failed/not_run), log_sha256 (null only for not_run), finished_at (UTC Unix seconds). The check evidence reference is sha256: followed by the canonical JSON SHA-256 of the whole record. Records are bound to the exact review and submission interval. Missing, duplicate, contradictory and cross-revision records fail closed.
 
-The owner-required check IDs must be resolved from a trusted, versioned contract independently of the producer. An empty required-check set cannot authorize a pass in this gate. Model claims never establish execution evidence.
+The owner-required check IDs and the criterion-to-artifact allowlist must be resolved from a trusted, versioned contract independently of the producer. Every semantic finding must cite a matching observation; source locations use one-based line numbers, and artifact/criterion references must match the observed record. Deterministic findings must cite an independently verified failed check. An empty required-check set cannot authorize a pass in this gate. Model claims never establish execution evidence.
 
 ## Boundaries and remaining work
 
