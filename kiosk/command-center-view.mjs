@@ -84,8 +84,9 @@ export function renderCommandOverview(doc, projection) {
       }
     }
     const outcome = !exam ? "QUALIFICATION · NO DATA" : exam.stale ? "LAST CHECKPOINT · STALE" :
-      exam.state === "running" ? ("EXAM · " + exam.current) :
+      exam.state === "running" ? ((exam.total === 1 ? "PILOT · " : "EXAM · ") + exam.current) :
       exam.state === "aborted" ? "EXAM · ABORTED" :
+      exam.total === 1 ? (exam.passed ? "PILOT PASSED" : "PILOT FAILED") :
       exam.passed ? "DIAGNOSTIC PASSED" : "DIAGNOSTIC FAILED";
     put("qc-exam-heading", outcome);
     put("qc-exam-count", exam ? exam.completed + "/" + exam.total : null);
