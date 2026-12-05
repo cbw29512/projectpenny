@@ -26,17 +26,37 @@ export function startCommandCenter(root) {
   const draw = () => {
     if (stopped) return;
     const now = Math.floor(Date.now() / 1000);
-    const projection = projectCommandCenter(hermes, brains, now);
+    // A browser redraw must never make an old collector sample look fresh.
+    const received = hermes?.received_at;
+    const age = Number.isSafeInteger(received) ? now - received : null;
+    const effective = hermes?.connection === "connected" &&
+      (age === null || age < -2 || age > 45)
+      ? { connection: "stale", events: [] } : hermes;
+    const projection = projectCommandCenter(effective, brains, now);
     renderCommandCenter(root, projection, now);
     renderCommandOverview(root.ownerDocument, projection);
     paintIndicator("penny-ai-indicator", floorAgentStatus(projection,"penny",now));
     paintIndicator("qc-ai-indicator", floorAgentStatus(projection,"qc",now));
     const updated = document.getElementById("command-updated");
     if (updated) {
-      const time = new Date().toLocaleTimeString();
-      updated.textContent = `Rendered ${time} · Hermes ${projection.sources.hermes} · Production ${projection.sources.production} · Brain health ${projection.sources.brains}`;
+      const sampleAge = age !== null && age >= -2 ? Math.max(0, age) + "s ago" : "unknown";
+      updated.textContent = `Last collector sample: ${sampleAge} · Hermes ${projection.sources.hermes} · Production ${projection.sources.production} · Brain health ${projection.sources.brains}`;
     }
   };
+
+  function drawSafely() {
+    try {
+      draw();
+    } catch (error) {
+      // Keep the refresh loop alive and never leave a failed view marked live.
+      console.warn("Kiosk render unavailable", error.name);
+      root.dataset.connection = "unavailable";
+      root.textContent = "Display unavailable · retrying automatically";
+      for (const id of ["penny-ai-indicator", "qc-ai-indicator"]) {
+        paintIndicator(id, {state:"unknown",label:"UNKNOWN",detail:"Display refresh failed"});
+      }
+    }
+  }
 
   async function pollHermes() {
     if (stopped || hermesPending) return;
@@ -57,8 +77,8 @@ export function startCommandCenter(root) {
     } finally {
       hermesPending = false;
       if (!stopped) {
-        draw();
         hermesTimer = setTimeout(pollHermes, 5000);
+        drawSafely();
       }
     }
   }
@@ -78,16 +98,16 @@ export function startCommandCenter(root) {
     } finally {
       brainsPending = false;
       if (!stopped) {
-        draw();
         brainsTimer = setTimeout(pollBrains, 5000);
+        drawSafely();
       }
     }
   }
 
-  draw();
+  drawSafely();
   pollHermes();
   pollBrains();
-  renderTimer = setInterval(draw, 1000);
+  renderTimer = setInterval(drawSafely, 1000);
   return () => {
     stopped = true;
     clearTimeout(hermesTimer);
