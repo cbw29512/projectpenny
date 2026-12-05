@@ -80,8 +80,8 @@ Instead:
 2. The profile reads only the durable review attachments and approved workspace material, under its own read-only Glassbox policy.
 3. A narrowly scoped MCP tool sends the exact bounded review package to a NucBox loopback-only QC model proxy.
 4. The proxy forwards only an allowlisted native Ollama \`/api/chat\` request to the existing \`qwen3:14b\` model, with a measured per-request \`options.num_ctx\` that does not exceed the model's supported window. Ollama's native API documents \`options.num_ctx\` and structured JSON output: [Ollama API](https://github.com/ollama/ollama/blob/main/docs/api.md).
-5. The proxy returns the actual model identifier/digest and a structured verdict. The MCP wrapper—not the model—binds the authenticated QC identity, review ID, task ID, revision and manifest digest, then validates the result.
-6. The reviewer profile treats the NucBox verdict as authoritative, runs the deterministic checks in its restricted workspace, and uses Hermes' built-in \`kanban_complete\` or \`kanban_request_changes\` transition.
+5. The proxy returns sampled model identifier/digest and a structured semantic observation, not a final verdict. The MCP wrapper—not the model—binds the authenticated QC identity, review ID, task ID, revision and manifest digest, then validates the result.
+6. The reviewer profile reconciles semantic observations with independently verified deterministic checks and applies the final evidence gate before using Hermes' built-in \`kanban_complete\` or \`kanban_request_changes\` transition.
 
 The MCP tool must not read files, execute shell commands, browse the network, or access credentials. It accepts only the bounded review package supplied by the reviewer profile and connects only to the forwarded loopback proxy endpoint.
 
@@ -109,3 +109,7 @@ Do not change Ollama, Frigate, Hermes, the Mac tunnel, the kiosk, the existing d
 ## Local validation
 
 The initial pure-contract suite was executed locally with Python's standard \`unittest\` runner: 16 tests passed. \`compileall\` also passed. This is not full repository CI, target-NucBox qualification, model benchmarking, or a deployment approval.
+
+## Role instruction reconciliation
+
+[Versioned profile instruction candidates](profiles/README.md) define the producer and independent reviewer responsibilities without granting new authority. The later QC deployment architecture, proxy contract and evidence integrity addendum clarify the original worker contract's transport, scheduler ownership and evidence-type partition. A model observation is never sufficient to authorize a task transition. The repository instruction candidates must be reconciled against the effective live profile configuration before installation.
