@@ -60,6 +60,16 @@ class ExamTests(unittest.TestCase):
         case = cases()[0]
         self.assertFalse(score(case, response("pass", 12))["valid"])
 
+    def test_duplicate_verdict_rejected(self):
+        raw = response("pass", cases()[0].evidence)
+        raw["message"]["content"] = (
+            '{"verdict":"fail","verdict":"pass","evidence":"return a + b","reason":"x"}')
+        self.assertFalse(score(cases()[0], raw)["valid"])
+
+    def test_evidence_must_match_verbatim(self):
+        case = cases()[0]
+        self.assertFalse(score(case, response("pass", " " + case.evidence))["grounded"])
+
     def test_no_evidence_requires_empty(self):
         case = next(r for r in cases() if r.category == "missing")
         self.assertTrue(score(case, response("blocked", ""))["correct"])
