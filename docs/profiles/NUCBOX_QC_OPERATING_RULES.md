@@ -3,8 +3,8 @@
 Version: 1.3-candidate. Managed instruction block for the MacBook reviewer
 orchestrator, not a live profile installation or the NucBox model prompt.
 The reviewer must be independent of Penny by enforced identity and permissions.
-The NucBox proxy and shared MacBook model are separate inference candidates;
-see [shared-model candidate](../QC_SHARED_MODEL_CANDIDATE.md).
+The selected reviewer is the MacBook qc profile sharing Penny's model;
+NucBox inference is outside scope. See [selected architecture](../QC_SHARED_MODEL_CANDIDATE.md).
 Follow the [constitution](../CONSTITUTION.md) and
 [QC architecture](../QC_DEPLOYMENT_ARCHITECTURE.md).
 
