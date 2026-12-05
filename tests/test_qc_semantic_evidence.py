@@ -3,6 +3,7 @@ from hashlib import sha256
 import unittest
 
 from penny.qc.execution_evidence import check_reference
+from penny.qc.common import canonical_sha256
 from penny.qc.request import manifest_sha256
 from penny.qc.result import result_sha256
 from penny.qc.semantic_evidence import criteria_reference, verify_semantic_evidence
@@ -24,7 +25,7 @@ class SemanticEvidenceTests(unittest.TestCase):
             "review_id": self.request["review_id"], "task_id": "task-1",
             "revision": self.request["submission"]["revision"],
             "manifest_sha256": self.request["submission"]["manifest_sha256"],
-            "request_sha256": __import__("penny.qc.common", fromlist=["canonical_sha256"]).canonical_sha256(self.request),
+            "request_sha256": canonical_sha256(self.request),
             "contract_id": "python-module", "contract_version": "1",
             "criterion_id": "tests", "artifact_path": self.path,
             "artifact_sha256": artifact["sha256"],
@@ -94,7 +95,7 @@ class SemanticEvidenceTests(unittest.TestCase):
     def test_criterion_status_mismatch_rejected(self):
         self.result["criteria_results"][0]["status"] = "violated"
         self.result["result_sha256"] = result_sha256(self.result)
-        with self.assertRaisesRegex(ValueError, "contradicts"):
+        with self.assertRaisesRegex(ValueError, "Pass verdict"):
             self.verify_semantic()
 
     def test_owner_map_must_cover_every_criterion(self):
