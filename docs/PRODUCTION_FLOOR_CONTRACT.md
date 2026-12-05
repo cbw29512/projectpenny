@@ -87,3 +87,32 @@ Project progress is accepted unique units / approved manifest total.
    verify Good folder contents, dashboard transitions and exact findings.
 5. Exercise large manifest and concurrent production/QC on shared MacBook model.
    Do not commission on mock evidence alone.
+
+## Unattended headless kiosk acceptance (owner requirement)
+
+The display is an always-on, hands-free production monitor. No routine click,
+scroll, keyboard, tab selection or browser refresh is permitted. Automatically
+follow the active project and rotate bounded overflow without hiding the active
+unit. Prefer one stable screen with large readable text and color plus labels.
+Keep diagnostics secondary; never navigate away from production automatically
+just because a source is missing.
+
+- Preserve the existing Cage/Chromium fullscreen service, boot behavior and
+  display configuration. Verify actual service restart policy and screen idle
+  settings before claiming unattended recovery or disabled sleep.
+- Current collection cadence is approximately 10 seconds; browser polling is
+  five seconds after each completed request, with a four-second request timeout.
+  Render from validated evidence, not a simulated progress timer. No LLM calls
+  are needed for dashboard refresh. Show actual source age, not render time.
+- A failed or stale read must invalidate live activity claims and retry
+  automatically. A render exception must not stop the polling loop. Recovery
+  must use the next valid snapshot without interaction.
+- Verify on the actual target: boot straight into fullscreen, watch both agents
+  change state and a task move through lanes, rotate long queues automatically,
+  simulate telemetry loss/recovery without stopping AI services, restart the
+  kiosk and verify recovery. Measure source-to-visible latency with timestamps;
+  do not claim a hard latency bound before measurement. Test a longer unattended
+  run including display power management and browser/process recovery.
+- No new scheduler, no write access from the browser, no model reload, and no
+  dependency on NucBox inference. Never infer a transition, approval, or progress
+  from a refresh event.
