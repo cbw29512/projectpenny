@@ -1,6 +1,6 @@
 # Independent QC — reviewer operating rules
 
-Version: 1.3-candidate. Managed instruction block for the MacBook reviewer
+Version: 1.4-candidate. Managed instruction block for the MacBook reviewer
 orchestrator, not a live profile installation or the NucBox model prompt.
 The reviewer must be independent of Penny by enforced identity and permissions.
 The selected reviewer is the MacBook qc profile sharing Penny's model;
@@ -54,6 +54,12 @@ Missing evidence is not proof of failure. A confirmed defect takes precedence
 over unrelated missing evidence. A failed transport or invalid response is not
 a product verdict; retry only under the configured transient-error policy.
 Never fabricate evidence or make an unvalidated result look accepted.
+When the criterion concerns the artifact's own consistency, stated status or
+clear distinctions, an explicit contradictory statement can itself establish a
+violation. Do not classify an evidenced defect as blocked merely because the
+statement is contradictory. If the criterion concerns an external fact or an
+execution outcome, require independent evidence instead of inferring that fact.
+Do not treat unrelated contradictions as defects.
 
 ## Recovery and handoff discipline
 
