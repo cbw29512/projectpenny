@@ -9,34 +9,51 @@
 <script type="module" src="/command-center-monitor.mjs"></script>
 </head>
 <body class="production-screen command-screen">
-<header class="production-banner">
-  <h1>PROJECT PENNY · COMMAND CENTER</h1>
-  <section class="production-ai-statuses" aria-label="AI worker status">
-    <div class="production-ai-indicator" id="penny-ai-indicator" data-state="unknown" role="status" aria-live="polite">
-      <span class="production-ai-light" aria-hidden="true"></span>
-      <span class="production-ai-copy">
-        <strong>PENNY · MACBOOK</strong>
-        <small data-status-detail>Checking Hermes heartbeat</small>
-      </span>
-      <span class="production-ai-state" data-status-label>CHECKING</span>
-    </div>
-    <div class="production-ai-indicator" id="qc-ai-indicator" data-state="unknown" role="status" aria-live="polite">
-      <span class="production-ai-light" aria-hidden="true"></span>
-      <span class="production-ai-copy">
-        <strong>QC · MACBOOK</strong>
-        <small data-status-detail>Checking QC gateway and inspection activity</small>
-      </span>
-      <span class="production-ai-state" data-status-label>CHECKING</span>
-    </div>
-  </section>
+<header class="command-banner">
+  <div><div class="command-kicker">PROJECT PENNY</div><h1>Command Center</h1></div>
+  <div class="command-live" id="command-live">Connecting to MacBook</div>
   <nav class="command-nav" aria-label="Dashboard navigation">
-    <a href="/production">Task board</a>
-    <a href="/">Live Office</a>
+    <a href="/production">Task board</a><a href="/">Live Office</a>
   </nav>
 </header>
+<section class="command-agents" aria-label="MacBook agent status">
+  <article class="agent-card" id="penny-ai-indicator" data-state="unknown">
+    <header class="agent-heading">
+      <span class="production-ai-light" aria-hidden="true"></span>
+      <h2>Penny <small>· Producer</small></h2>
+      <span class="agent-status" data-status-label>CHECKING</span>
+    </header>
+    <p class="agent-detail" data-status-detail>Checking Hermes heartbeat</p>
+    <div class="agent-current"><span>CURRENT ASSIGNMENT</span><strong id="penny-current">Waiting for scheduler</strong></div>
+    <div class="agent-metrics">
+      <div><small>Ready</small><strong id="penny-ready">—</strong></div>
+      <div><small>Running</small><strong id="penny-running">—</strong></div>
+      <div><small>Rework</small><strong id="penny-rework">—</strong></div>
+      <div><small>Blocked</small><strong id="penny-blocked">—</strong></div>
+    </div>
+  </article>
+  <article class="agent-card" id="qc-ai-indicator" data-state="unknown">
+    <header class="agent-heading">
+      <span class="production-ai-light" aria-hidden="true"></span>
+      <h2>QC <small>· Inspector</small></h2>
+      <span class="agent-status" data-status-label>CHECKING</span>
+    </header>
+    <p class="agent-detail" data-status-detail>Checking QC gateway and activity</p>
+    <div class="exam-heading">
+      <span id="qc-exam-heading">QUALIFICATION</span><strong id="qc-exam-count">—</strong>
+    </div>
+    <progress id="qc-exam-progress" aria-label="QC examination completion" max="24" value="0" hidden></progress>
+    <div class="agent-metrics">
+      <div><small>Correct</small><strong id="qc-correct" class="metric-good">—</strong></div>
+      <div><small>Incorrect</small><strong id="qc-incorrect">—</strong></div>
+      <div><small>Accuracy</small><strong id="qc-accuracy">—</strong></div>
+      <div><small>Review queue</small><strong id="qc-waiting">—</strong></div>
+    </div>
+  </article>
+</section>
 <main id="command-center" aria-label="Nine-panel Penny command center">
   <p class="command-empty">Waiting for verified runtime and scheduler data.</p>
 </main>
-<footer class="production-footer" id="command-updated">Waiting for first telemetry sample · Read-only monitoring · No inferred success</footer>
+<footer class="production-footer" id="command-updated">Waiting for telemetry · Read-only monitoring · No inferred success</footer>
 </body>
 </html>
