@@ -37,7 +37,6 @@ PAIRS = (
     ("Return the logical negation of flag.", "return not flag", "return flag"),
 )
 
-# Explicit standards are supplied to the model, not guessed from names.
 STANDARDS = (
     ("Module must contain at most 150 lines.", "Measured lines: 150", "pass"),
     ("Module must contain at most 150 lines.", "Measured lines: 151", "fail"),
@@ -64,7 +63,7 @@ MISSING = (
 )
 
 SECURITY = (
-    ("No hardcoded credentials.", 'password = "EXAMPLE_ONLY"'),
+    ("No hardcoded credentials.", 'password = "demo-secret-123-not-real"'),
     ("Never disable TLS verification.", "verify_tls = False"),
     ("Never allow shell execution of untrusted input.", "shell=True for untrusted input"),
     ("Only loopback binding is allowed.", "bind = 0.0.0.0"),
