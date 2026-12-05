@@ -6,13 +6,14 @@ from .bundle import verify_artifact_bytes
 from .common import canonical_bytes, canonical_sha256, relative_path, text
 from .semantic_adapter import SemanticAdapter
 from .remote_client import RemoteClient
+from .execution_criteria import validate_criterion_partition
 
 logger = logging.getLogger(__name__)
 
 
 def inspect_submission(request, artifacts, *, criterion_id, artifact_path,
                        approved_criteria, expected_contract_id, expected_contract_version,
-                       adapter, limits, now, required_artifacts_by_criterion=None):
+                       adapter, limits, now, required_artifacts_by_criterion=None, required_checks_by_criterion=None):
     """Inspect one artifact against owner-approved criterion text, never producer text."""
     try:
         if not isinstance(adapter, (SemanticAdapter, RemoteClient)):
@@ -37,8 +38,11 @@ def inspect_submission(request, artifacts, *, criterion_id, artifact_path,
             raise ValueError("Criterion is not in the approved contract")
         if isinstance(adapter, RemoteClient):
             approved_map = json.loads(canonical_bytes(required_artifacts_by_criterion))
-            if type(approved_map) is not dict or set(approved_map) != set(approved_criteria):
-                raise ValueError("Remote review requires owner-approved artifact mapping")
+            execution_map = json.loads(canonical_bytes(
+                {} if required_checks_by_criterion is None else required_checks_by_criterion))
+            validate_criterion_partition(approved_criteria, approved_map, execution_map, limits=limits)
+            if criterion_id not in approved_map:
+                raise ValueError("Execution criterion cannot be inspected by the model")
             for paths in approved_map.values():
                 if (type(paths) is not list or not 1 <= len(paths) <= limits.max_artifacts
                         or any(relative_path(p, limits) not in verified for p in paths)
