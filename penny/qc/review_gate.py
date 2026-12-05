@@ -16,7 +16,8 @@ def verify_review_gate(result, request, *, artifacts, observations,
                        expected_contract_id, expected_contract_version, execution_records,
                        required_check_ids, expected_model, expected_model_digest,
                        expected_context, expected_think, max_output_tokens,
-                       limits, now, authenticated_principal, required_checks_by_criterion=None):
+                       limits, now, authenticated_principal, required_checks_by_criterion=None,
+                       expected_worker_id="nucbox-qc"):
     """Accept a result only when semantic and deterministic evidence both reconcile."""
     try:
         # Snapshot every caller-owned JSON structure once for a consistent review.
@@ -43,11 +44,12 @@ def verify_review_gate(result, request, *, artifacts, observations,
             expected_model=expected_model, expected_model_digest=expected_model_digest,
             expected_context=expected_context, expected_think=expected_think,
             max_output_tokens=max_output_tokens, limits=limits, now=now,
-            authenticated_principal=authenticated_principal, execution_criterion_ids=execution_ids)
+            authenticated_principal=authenticated_principal, execution_criterion_ids=execution_ids,
+            expected_worker_id=expected_worker_id)
         verify_execution_evidence(
             result, request, records=execution_records,
             required_check_ids=required_check_ids, limits=limits, now=now,
-            authenticated_principal=authenticated_principal)
+            authenticated_principal=authenticated_principal, expected_worker_id=expected_worker_id)
         verify_execution_criteria(result, execution_records, execution_map,
                                   required_check_ids=required_check_ids)
         verify_finding_evidence(result, observations, execution_records)
