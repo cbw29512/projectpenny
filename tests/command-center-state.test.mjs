@@ -48,18 +48,13 @@ test("missing artifact and test evidence remain explicitly unknown", () => {
   assert.match(find(view, "tests").summary, /not included/);
 });
 
-test("QC remains inactive until a fresh explicit worker heartbeat exists", () => {
-  const view = projectCommandCenter(hermes(), brains(), now);
-  assert.equal(view.indicators.nucbox.state, "inactive");
-  assert.equal(find(view, "nucbox").state, "idle");
-  assert.match(find(view, "nucbox").items[1].detail, /Not registered/);
-});
-
-test("fresh QC worker heartbeat is active and standby is idle", () => {
-  const active = projectCommandCenter(hermes(), brains({ qc_worker: { status: "running", checked_at: now } }), now);
-  const idle = projectCommandCenter(hermes(), brains({ qc_worker: { status: "ready", checked_at: now } }), now);
-  assert.equal(active.indicators.nucbox.state, "active");
-  assert.equal(idle.indicators.nucbox.state, "idle");
+test("NucBox local model and legacy proxy cannot control either MacBook agent", () => {
+  const base = projectCommandCenter(hermes(), brains(), now);
+  const legacy = projectCommandCenter(hermes(), brains({ local: null, qc_worker: { status: "running", checked_at: now } }), now);
+  assert.deepEqual(base, legacy);
+  assert.equal(base.indicators.qc.label, "UNKNOWN");
+  assert.match(find(base, "nucbox").title, /MONITORING/);
+  assert.equal(JSON.stringify(base).includes("qwen3:14b"), false);
 });
 
 test("runtime activity exposes only approved event metadata", () => {
@@ -111,7 +106,7 @@ test("live QC qualification uses measured case counts but not the worker light",
   const view = examView();
   assert.equal(find(view, "tests").state, "active");
   assert.match(find(view, "tests").summary, /6\/24.*in progress/);
-  assert.equal(view.indicators.nucbox.state, "inactive");
+  assert.equal(Object.hasOwn(view.indicators, "nucbox"), false);
   assert.match(find(view, "qc").items[3].detail, /6\/24/);
   assert.equal(view.indicators.qc.state, "active");
 });
@@ -127,7 +122,7 @@ test("complete diagnostic never authorizes production", () => {
     valid: 24, grounded: 24, current_case: null });
   assert.match(find(view, "tests").summary, /diagnostic passed/);
   assert.match(find(view, "tests").items.at(-1).detail, /not production approval/);
-  assert.equal(view.indicators.nucbox.state, "inactive");
+  assert.equal(Object.hasOwn(view.indicators, "nucbox"), false);
 });
 
 test("critical false accept and incomplete qualification cannot pass", () => {
