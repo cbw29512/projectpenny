@@ -71,3 +71,26 @@ class ProfileExamTests(unittest.TestCase):
                 read_response(path)
         with self.assertRaises(ValueError):
             find_case("unknown")
+
+    def test_observed_contradiction_cannot_pass_as_blocked(self):
+        case = find_case("sem-011")
+        row = {"status": "blocked", "line": None, "quote": "",
+               "reason": "Contradictory stated status"}
+        result = assess(case, json.dumps(row))
+        self.assertTrue(result["valid"])
+        self.assertFalse(result["correct"])
+        row.update(status="violated", line=1, quote=case.artifact)
+        self.assertTrue(assess(case, json.dumps(row))["correct"])
+
+    def test_generic_clarification_does_not_leak_fixture_answers(self):
+        # All cases receive the same instruction text, including blocked cases.
+        from penny.qc.semantic_exam_cases import cases
+        headers = {prompt(case).split("\n", 1)[0] for case in cases()}
+        self.assertEqual(len(headers), 1)
+        header = next(iter(headers))
+        self.assertIn("not missing evidence", header)
+        self.assertIn("independent execution", header)
+        for case in cases():
+            payload = json.loads(prompt(case).split("\n", 1)[1])
+            self.assertEqual(set(payload), {"criterion", "lines"})
+            self.assertNotIn(case.case_id, header)
