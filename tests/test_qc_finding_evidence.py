@@ -59,6 +59,8 @@ class FindingEvidenceTests(unittest.TestCase):
         return verify_review_gate(
             self.result, self.request, artifacts={self.path: self.raw},
             observations=[self.observation], required_artifacts_by_criterion={"tests": [self.path]},
+            approved_criteria={"tests": "All tests pass"},
+            expected_contract_id="python-module", expected_contract_version="1",
             execution_records=[self.execution], required_check_ids={"manifest-integrity"},
             expected_model=self.model, expected_model_digest=self.model_digest,
             expected_context=8192, expected_think=True, max_output_tokens=2048,
