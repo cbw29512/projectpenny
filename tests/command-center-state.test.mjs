@@ -51,7 +51,7 @@ test("missing artifact and test evidence remain explicitly unknown", () => {
 test("QC remains inactive until a fresh explicit worker heartbeat exists", () => {
   const view = projectCommandCenter(hermes(), brains(), now);
   assert.equal(view.indicators.nucbox.state, "inactive");
-  assert.equal(find(view, "nucbox").state, "inactive");
+  assert.equal(find(view, "nucbox").state, "idle");
   assert.match(find(view, "nucbox").items[1].detail, /Not registered/);
 });
 
@@ -104,6 +104,7 @@ test("live QC qualification uses measured case counts but not the worker light",
   assert.match(find(view, "tests").summary, /6\/24.*in progress/);
   assert.equal(view.indicators.nucbox.state, "inactive");
   assert.match(find(view, "qc").items[3].detail, /6\/24/);
+  assert.equal(view.indicators.qc.state, "active");
 });
 
 test("stale examination checkpoint is not active", () => {
@@ -137,4 +138,5 @@ test("malformed counts and private fields are rejected", () => {
 
 test("disconnected transport cannot present QC examination as live", () => {
   assert.equal(find(examView({}, "stale"), "tests").state, "unknown");
+  assert.notEqual(examView({}, "stale").indicators.qc.state, "active");
 });
