@@ -39,9 +39,11 @@ The review-result schema includes this additional required field:
 
 Every acceptance criterion in the request must appear exactly once. Unknown or duplicate criterion IDs are rejected.
 
-- **Pass:** every criterion is satisfied; at least one deterministic check exists and every check passed; no critical or high finding exists.
+- **Pass:** every criterion is satisfied; at least one deterministic check exists, every submitted deterministic check ID is covered by the reviewer, and every reviewer check passed; no critical or high finding exists.
 - **Fail:** at least one criterion is violated or a deterministic check failed, and at least one non-informational, evidence-backed finding exists.
-- **Blocked:** a concrete limitation is recorded and no known criterion is marked violated. Blocked is neither pass nor fail and does not trigger an endless retry.
+- **Blocked:** a concrete limitation is recorded and no known criterion is marked violated and no deterministic check has failed. Blocked is neither pass nor fail and does not trigger an endless retry.
+
+Finding IDs must be unique. Check-ID coverage is necessary but not sufficient for a pass: the gateway and restricted execution adapter must still resolve evidence references to actual independent check records; a syntactically valid string is not proof of execution.
 
 The authenticated gateway supplies the reviewer principal. A model-generated identity string is never authentication evidence.
 
