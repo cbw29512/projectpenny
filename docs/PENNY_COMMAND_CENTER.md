@@ -84,3 +84,8 @@ review activity telemetry still require qualification. Show queued task titles
 with actual scheduler status/assignee; do not assign unknown work by inference.
 Do not refresh stale source timestamps. Report resident model details, context
 and GPU allocation from the dynamic read-only brain monitor.
+
+## Selected scope (2026-12-05)
+
+**Owner scope decision (2026-12-05):** Penny and QC use the shared MacBook `penny:latest` brain. NucBox AI is outside Project Penny. NucBox may host read-only monitoring and storage; neither local inference nor a NucBox AI reviewer is a prerequisite. Preserve its unrelated services. Historical distributed-inference work is retained but not commissioned. Independent deterministic evidence and reviewer isolation remain required; the execution host is not yet selected or qualified.
+The ninth panel is a telemetry connection summary, not a third AI status. Penny's activity and QC qualification must not depend on a NucBox model or proxy heartbeat. Keep both agent lights on the production board and the Command Center.
