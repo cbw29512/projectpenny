@@ -108,5 +108,31 @@ class AdapterTests(unittest.TestCase):
             NoRedirect().redirect_request(None, None, 302, "", {}, "https://example.org")
 
 
+    def test_non_assistant_message_rejected(self):
+        original = self.transport
+        def wrong_role(path, payload, **limits):
+            row = original(path, payload, **limits)
+            if path == "/api/chat":
+                row["message"]["role"] = "tool"
+            return row
+        self.adapter = SemanticAdapter(self.config, wrong_role)
+        with self.assertRaisesRegex(ValueError, "message role"):
+            self.inspect()
+
+    def test_missing_token_usage_rejected(self):
+        self.raw.pop("eval_count")
+        with self.assertRaisesRegex(ValueError, "token usage"):
+            self.inspect()
+
+    def test_output_token_overrun_rejected(self):
+        self.raw["eval_count"] = 2049
+        with self.assertRaisesRegex(ValueError, "token usage"):
+            self.inspect()
+
+    def test_total_context_overrun_rejected(self):
+        self.raw.update(prompt_eval_count=8190, eval_count=12)
+        with self.assertRaisesRegex(ValueError, "token usage"):
+            self.inspect()
+
 if __name__ == "__main__":
     unittest.main()
