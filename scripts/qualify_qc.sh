@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Offline qualification only: never calls Ollama, SSH or a production service.
+set -Eeuo pipefail
+trap 'echo "ERROR: Qualification failed at line $LINENO" >&2' ERR
+
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+echo "=== QC integrated qualification ==="
+python3 --version
+node --version
+
+echo "=== Dashboard deployment script syntax ==="
+bash -n scripts/deploy_mac_agent_monitor.sh
+bash -n scripts/deploy_nucbox_agent_monitor.sh
+
+echo "=== Python compilation ==="
+python3 -m compileall -q penny/qc
+
+echo "=== Python QC regressions ==="
+python3 -m unittest discover -s tests -p 'test_qc_*.py' -v
+
+echo "=== Existing production Python regressions ==="
+python3 -m unittest discover -s tests -p 'test_production_*.py' -v
+python3 -m unittest discover -s tests -p 'test_command_center_patch.py' -v
+
+echo "=== Existing dashboard regressions ==="
+node --test tests/production-state.test.mjs tests/production-ai-status.test.mjs \
+    tests/production-board.test.mjs tests/command-center-state.test.mjs tests/command-center-agents.test.mjs tests/command-center-overview.test.mjs
+
+echo "=== Integrated offline qualification passed ==="

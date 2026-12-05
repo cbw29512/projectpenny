@@ -1,0 +1,102 @@
+"""Diagnostic runner using the exact production adapter, not a second prompt."""
+import argparse
+from dataclasses import asdict
+import json
+import logging
+from pathlib import Path
+from time import monotonic
+
+from .adapter_config import AdapterConfig
+from .common import canonical_sha256
+from .exam_runner import emit
+from .semantic_adapter import SemanticAdapter, SYSTEM, SCHEMA
+from .semantic_exam_cases import cases
+
+logger = logging.getLogger(__name__)
+
+
+def score(case, observation):
+    """Require expected status and exact known relevant line; no quote repair."""
+    row = observation["observation"]
+    expected_quote = "" if case.line is None else case.artifact.splitlines()[case.line - 1]
+    grounded = row["line"] == case.line and row["quote"] == expected_quote
+    return {"valid": True, "grounded": grounded,
+            "correct": grounded and row["status"] == case.status,
+            "critical_accept": case.critical and row["status"] == "satisfied",
+            "status": row["status"], "line": row["line"], "quote": row["quote"],
+            "reason": row["reason"]}
+
+
+def summarize(rows, expected_count):
+    total = len(rows)
+    correct = sum(row["correct"] for row in rows)
+    valid = sum(row["valid"] for row in rows)
+    grounded = sum(row["grounded"] for row in rows)
+    critical = sum(row["critical_accept"] for row in rows)
+    return {"total": total, "correct": correct, "valid": valid,
+            "grounded": grounded, "critical_accepts": critical,
+            "accuracy": correct / total if total else 0,
+            "diagnostic_gate_pass": bool(total == expected_count and total
+                and correct * 100 >= total * 95 and valid == grounded == total
+                and critical == 0)}
+
+
+def run(config, output, *, transport=None):
+    fixtures = cases()
+    adapter = SemanticAdapter(config) if transport is None else SemanticAdapter(config, transport)
+    rows = []
+    with Path(output).open("x", encoding="utf-8") as stream:
+        # Bind results to the actual prompt, schema, fixture set and settings.
+        emit(stream, {"event": "start", "suite": "production-semantic-v1",
+                      "config": asdict(config), "prompt_sha256": canonical_sha256(SYSTEM),
+                      "schema_sha256": canonical_sha256(SCHEMA),
+                      "fixtures_sha256": canonical_sha256([asdict(c) for c in fixtures]),
+                      "count": len(fixtures)})
+        adapter._check_resident()
+        for case in fixtures:
+            started = monotonic()
+            try:
+                obs = adapter.inspect(case.criterion, case.artifact.encode("utf-8"))
+                row = score(case, obs)
+                row.update(prompt_tokens=obs["prompt_eval_count"], output_tokens=obs["eval_count"])
+            except (ValueError, TypeError, KeyError, AttributeError, UnicodeError) as exc:
+                # Malformed model output is a failed case, never a corrected answer.
+                logger.warning("Semantic exam rejected %s (%s)", case.case_id, type(exc).__name__)
+                row = {"valid": False, "grounded": False, "correct": False,
+                       "critical_accept": False, "status": None, "error": type(exc).__name__}
+                # Abort on residency loss rather than silently switching models.
+                adapter._check_resident()
+            row.update(case_id=case.case_id, category=case.category,
+                       expected=case.status, expected_line=case.line,
+                       elapsed_seconds=round(monotonic() - started, 3))
+            rows.append(row)
+            emit(stream, {"event": "case", **row})
+            print(f"{case.case_id}: {'PASS' if row['correct'] else 'FAIL'}", flush=True)
+        adapter._check_resident()
+        final = summarize(rows, len(fixtures))
+        emit(stream, {"event": "summary", **final})
+        print(json.dumps(final, indent=2))
+        return 0 if final["diagnostic_gate_pass"] else 1
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--digest", required=True)
+    parser.add_argument("--context", required=True, type=int)
+    parser.add_argument("--think", required=True, choices=("on", "off", "default"))
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+    try:
+        cfg = AdapterConfig(args.model, args.digest, args.context,
+            {"on": True, "off": False, "default": None}[args.think],
+            4000, 2048, 2 * 1024 * 1024, 300)
+        return run(cfg, args.output)
+    except Exception as exc:
+        logger.error("Semantic diagnostic aborted (%s)", type(exc).__name__)
+        return 2
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    raise SystemExit(main())

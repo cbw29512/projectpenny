@@ -1,0 +1,26 @@
+name: QC offline qualification
+
+on:
+  pull_request:
+    branches: [production-qc-mvp]
+  push:
+    branches: [qc/integration-qualification]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qc-offline-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run offline QC and dashboard regressions
+        run: bash scripts/qualify_qc.sh

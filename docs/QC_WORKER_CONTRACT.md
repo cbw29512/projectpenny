@@ -1,6 +1,9 @@
 # Independent NucBox QC worker contract v0.1
 
-Status: design contract only. No worker is commissioned by the dashboard light or by the presence of Ollama. The current NucBox brain-health response proves local inference availability only. Do not publish a `qc_worker` heartbeat until the worker actually starts, validates its dependencies, and enters its service loop.
+**Owner scope decision (2026-12-05):** Penny and QC use the shared MacBook `penny:latest` brain. NucBox AI is outside Project Penny. NucBox may host read-only monitoring and storage; neither local inference nor a NucBox AI reviewer is a prerequisite. Preserve its unrelated services. Historical distributed-inference work is retained but not commissioned. Independent deterministic evidence and reviewer isolation remain required; the execution host is not yet selected or qualified.
+
+
+Status: historical host-specific design contract; do not deploy its NucBox AI worker. The evidence schemas and independent-review requirements remain applicable. No worker is commissioned by the dashboard light or by the presence of Ollama. The current NucBox brain-health response proves local inference availability only. Do not publish a `qc_worker` heartbeat until the worker actually starts, validates its dependencies, and enters its service loop.
 
 ## Objective
 
