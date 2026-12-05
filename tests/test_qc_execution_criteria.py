@@ -17,6 +17,9 @@ class ExecutionCriterionTests(unittest.TestCase):
         self.fixture = fixture
         self.result = fixture.result
         self.record = fixture.execution
+        self.record["check_id"] = "unit-tests"
+        self.result["deterministic_checks"][0].update(
+            check_id="unit-tests", evidence_ref=check_reference(self.record))
         self.result["criteria_results"][0]["evidence_ref"] = execution_criteria_reference([self.record])
         self.result["result_sha256"] = result_sha256(self.result)
 
@@ -26,10 +29,10 @@ class ExecutionCriterionTests(unittest.TestCase):
             self.result, f.request, artifacts={f.path: f.raw},
             observations=[] if observations is None else observations,
             required_artifacts_by_criterion={} if semantic_map is None else semantic_map,
-            required_checks_by_criterion={"tests": ["manifest-integrity"]} if execution_map is None else execution_map,
+            required_checks_by_criterion={"tests": ["unit-tests"]} if execution_map is None else execution_map,
             approved_criteria={"tests": "All tests pass"}, expected_contract_id="python-module",
             expected_contract_version="1", execution_records=[self.record],
-            required_check_ids={"manifest-integrity"} if required is None else required,
+            required_check_ids={"unit-tests"} if required is None else required,
             expected_model=f.model, expected_model_digest=f.model_digest,
             expected_context=8192, expected_think=True, max_output_tokens=2048,
             limits=LIMITS,
