@@ -1,0 +1,23 @@
+# QC evidence integrity gate
+
+This is an implementation addendum to QC_WORKER_CONTRACT.md and QC_SCHEMA_IMPLEMENTATION.md. It adds pure preflight validators without deploying a worker, creating a scheduler, or changing production services.
+
+## State and schema
+
+1. Validate the existing review request and manifest.
+2. Accept a bounded mapping of relative artifact names to immutable bytes from the trusted transport adapter. Validate exact set, size, SHA-256 and total bytes. Return a read-only mapping.
+3. Independently execute the owner-approved checks in a qualified restricted adapter (future integration).
+4. Load trusted execution records from that adapter, not from producer or model data.
+5. Validate the result schema and reconcile every reported deterministic check against its execution record. A pass requires every owner-required check to be present and successful.
+
+Execution record fields: review_id, task_id, revision, manifest_sha256, check_id, status (passed/failed/not_run), log_sha256 (null only for not_run), finished_at (UTC Unix seconds). The check evidence reference is sha256: followed by the canonical JSON SHA-256 of the whole record. Records are bound to the exact review and submission interval. Missing, duplicate, contradictory and cross-revision records fail closed.
+
+The owner-required check IDs must be resolved from a trusted, versioned contract independently of the producer. An empty required-check set cannot authorize a pass in this gate. Model claims never establish execution evidence.
+
+## Boundaries and remaining work
+
+These functions consume bytes and trusted records in memory. The caller must enforce raw transport size limits before decoding, owner root allowlists, no symlinks/special files, exact artifact provenance, independently verified log bytes, runner identity and sandbox provenance. A checksum alone is not authentication. This gate does not verify whether semantic findings or criteria references support the conclusion, nor does it start an execution sandbox. Those are separate integration gates. No automatic task completion/rework is enabled. Hermes remains the sole scheduler.
+
+## Acceptance
+
+Regression coverage includes altered same-size bytes, missing and extra files, mutable bytes, invented references, contradictory execution status, missing owner-required checks, wrong revision, out-of-interval records, duplicates and omitted failed checks. Run Python unittest discovery on the exact development head before merging.
