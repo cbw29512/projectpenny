@@ -38,6 +38,7 @@ class RemoteTests(TestCase):
         self.client = RemoteClient(self.transport, self.cfg, limits=LIMITS,
                                    max_health_age=10, clock=lambda: 1000)
         self.req = request()
+        self.req["acceptance_criteria"][0]["text"] = "Returns the sum of its operands"
         self.raw = b"return a + b"
         artifact = self.req["artifacts"][0]
         self.path = artifact["relative_path"]
@@ -61,7 +62,7 @@ class RemoteTests(TestCase):
 
     def inspect(self, mapping=None):
         return inspect_submission(self.req, {self.path: self.raw}, criterion_id="tests",
-            artifact_path=self.path, approved_criteria={"tests": "All tests pass"},
+            artifact_path=self.path, approved_criteria={"tests": "Returns the sum of its operands"},
             expected_contract_id="python-module", expected_contract_version="1",
             required_artifacts_by_criterion={"tests": [self.path]} if mapping is None else mapping,
             adapter=self.client, limits=LIMITS, now=1000)
@@ -113,6 +114,18 @@ class RemoteTests(TestCase):
         with patch.object(self.transport, "request", side_effect=wrong):
             with self.assertRaisesRegex(ValueError, "source line"):
                 self.inspect()
+
+    def test_execution_criterion_never_reaches_model(self):
+        self.req["acceptance_criteria"][0]["text"] = "All tests pass"
+        with patch.object(self.transport, "request") as call:
+            with self.assertRaisesRegex(ValueError, "cannot be inspected"):
+                inspect_submission(self.req, {self.path: self.raw}, criterion_id="tests",
+                    artifact_path=self.path, approved_criteria={"tests": "All tests pass"},
+                    expected_contract_id="python-module", expected_contract_version="1",
+                    required_artifacts_by_criterion={},
+                    required_checks_by_criterion={"tests": ["unit-tests"]},
+                    adapter=self.client, limits=LIMITS, now=1000)
+            call.assert_not_called()
 
     def test_no_arbitrary_route(self):
         with self.assertRaisesRegex(ValueError, "Unsupported"):
