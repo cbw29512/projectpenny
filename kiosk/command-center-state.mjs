@@ -111,7 +111,7 @@ export function projectCommandCenter(hermes, brains, now) {
       brains: mac.state === "unknown" ? "unavailable" : "connected" },
     indicators: { penny, qc },
     overview: { assignment: live ? (producerTasks[0]?.title ?? "No running assignment") : "Scheduler unavailable",
-      queue: live ? { ready:ready.filter(t=>t.assignee.toLowerCase()==="penny").length, running:producerTasks.length, rework:rework.filter(t=>t.assignee.toLowerCase()==="penny").length, blocked:blocked.filter(t=>t.assignee.toLowerCase()==="penny").length, review:review.length } : null, exam: exam.metrics ?? null },
+      queue: live ? { ready:ready.filter(t=>t.assignee.toLowerCase()==="penny").length, running:producerTasks.length, rework:rework.filter(t=>t.assignee.toLowerCase()==="penny").length, blocked:blocked.filter(t=>t.assignee.toLowerCase()==="penny").length, review:review.length } : null, exam: exam.metrics ?? null, board, gatewayStates: {penny:pennyGateway,qc:qcGateway}, latestEvent: connection === "connected" ? recent.length ? {status:recent[0].status,timestamp:recent[0].timestamp} : null : null, qcAssignment: running.find(t=>t.assignee.toLowerCase()==="qc")?.title ?? null },
     tiles: [
       makeTile("penny", "PENNY · CURRENT WORK", penny.state, penny.detail,
         taskItems(producerTasks, row => `${row.assignee} · ${row.id}`),
