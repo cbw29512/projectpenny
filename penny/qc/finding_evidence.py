@@ -17,6 +17,13 @@ def verify_finding_evidence(result, observations, execution_records):
         execution_records = json.loads(canonical_bytes(execution_records))
         semantic = {observation_reference(row): row for row in observations}
         deterministic = {check_reference(row): row for row in execution_records}
+        # Every known defect needs an actionable finding; one valid finding
+        # cannot conceal other violated criteria or failed independent checks.
+        required = {ref for ref, row in semantic.items()
+                    if row["observation"]["status"] == "violated"}
+        required.update(ref for ref, row in deterministic.items()
+                        if row["status"] == "failed")
+        reported = set()
         for finding in result["findings"]:
             ref = text(finding["evidence_ref"], "finding evidence reference", 1000)
             severity = finding["severity"]
@@ -41,6 +48,10 @@ def verify_finding_evidence(result, observations, execution_records):
                     raise ValueError("Finding severity contradicts execution evidence")
             else:
                 raise ValueError("Finding references untrusted or missing evidence")
+            if severity != "info":
+                reported.add(ref)
+        if not required.issubset(reported):
+            raise ValueError("QC findings omit known defects")
         return True
     except Exception as exc:
         logger.warning("QC finding evidence rejected (%s)", type(exc).__name__)
