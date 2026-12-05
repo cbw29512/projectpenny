@@ -56,7 +56,9 @@ export function renderCommandCenter(root, projection, now) {
   const element=(tag,css,value)=>{const node=doc.createElement(tag);node.className=css;if(value!==undefined)node.textContent=String(value);return node;};
   try{
     const board=projection.overview?.board, live=board?.connection==="connected";
-    const grid=element("div","floor-grid"), capacity=Math.max(1,Math.min(5,Math.floor((root.clientHeight-45)/66)));
+    const grid=element("div","floor-grid");
+    const height=root.clientHeight / ((doc.defaultView?.innerWidth??1200)<=1000 ? 2 : 1);
+    const capacity=Math.max(1,Math.min(5,Math.floor((height-55)/80)));
     for(const lane of productionFloorRows(board,now,capacity)){
       const section=element("section","floor-lane");section.dataset.lane=lane.key;
       const heading=element("header","floor-heading");
@@ -83,7 +85,7 @@ export function renderCommandOverview(doc, projection) {
     const queue = overview?.queue;
     const exam = overview?.exam;
     put("penny-current", overview?.assignment);
-    put("qc-current", overview?.qcAssignment ?? (exam?.state==="running" && !exam.stale ? "Qualification · "+exam.current : "No active QC assignment verified"));
+    put("qc-current", exam?.state==="running" && !exam.stale ? "Qualification · "+exam.current : overview?.qcAssignment ?? "No active QC assignment verified");
     for (const key of ["ready","running","rework","blocked"]) put("penny-"+key, queue?.[key]);
     put("qc-waiting", queue?.review);
     const meter = doc.getElementById("qc-exam-progress");
