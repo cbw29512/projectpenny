@@ -40,9 +40,12 @@ class ProxyProtocol:
             criterion = row["criterion"]
             if type(criterion) is not str or not criterion.strip() or len(criterion) > 4000:
                 raise ValueError("Invalid criterion")
+            criterion_bytes = criterion.encode("utf-8", errors="strict")
             if type(row["artifact"]) is not str:
                 raise ValueError("Artifact must be text")
             artifact = row["artifact"].encode("utf-8", errors="strict")
+            if len(artifact) > self.state.adapter.config.max_prompt_bytes:
+                raise ValueError("Artifact exceeds prompt byte limit")
             if sha256(artifact).hexdigest() != digest(row["artifact_sha256"], "artifact digest"):
                 raise ValueError("Artifact digest mismatch")
         except (ValueError, TypeError, UnicodeError, RecursionError) as exc:
@@ -51,5 +54,5 @@ class ProxyProtocol:
         observation = self.state.inspect(row["review_id"], criterion, artifact)
         return {"schema": "penny-qc-observation/v1", "review_id": row["review_id"],
                 "artifact_sha256": row["artifact_sha256"],
-                "criterion_sha256": sha256(criterion.encode("utf-8")).hexdigest(),
+                "criterion_sha256": sha256(criterion_bytes).hexdigest(),
                 **observation}
