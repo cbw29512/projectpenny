@@ -26,6 +26,8 @@ def verify_review_gate(result, request, *, artifacts, observations,
         required_artifacts_by_criterion = json.loads(canonical_bytes(
             required_artifacts_by_criterion))
         approved_criteria = json.loads(canonical_bytes(approved_criteria))
+        if type(required_check_ids) not in (set, frozenset):
+            raise ValueError("Trusted required check set is missing")
         required_check_ids = frozenset(required_check_ids)
         verify_semantic_evidence(
             result, request, artifacts=artifacts, observations=observations,
