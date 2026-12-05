@@ -14,12 +14,12 @@ tool names, credentials or effective permissions.
 |---|---|---|---|
 | Agent orchestration | Existing Hermes profiles/Kanban | Installed; live handoffs outstanding | Correct task recovery, rework and independent acceptance |
 | Local producer inference | MacBook Ollama Qwen3.8 27B | Prior local endpoint and basic inference check | Representative agent tasks, long-context accuracy, measured memory |
-| Semantic review | Shared MacBook Q8 qc profile; NucBox Qwen3:14B fallback candidate | MacBook sequential manual 5/5 decisions, 0/26 tools, no swap; NucBox full exam 92/100 failed | Structured profile and native diagnostics, unseen holdout, concurrency and independent evidence |
+| Semantic review | Shared MacBook Q8 qc profile | MacBook sequential manual 5/5 decisions, 0/26 tools, no swap; structured smoke passed | Structured profile and native diagnostics, unseen holdout, concurrency and independent evidence |
 | Web research | Hermes approved web search/extract | Effective backend/limits not verified | Retrieve current official source and corroborate claim with URLs |
 | Browser operation | Isolated local browser, Playwright candidate | Not qualified | Exercise actual test page, capture evidence, no real account writes |
 | Coding/workspace | Existing restricted tools and Git | Scope and live end-to-end qualification outstanding | Implement, test, checkpoint and recover assigned sandbox task |
 | Dependency management | Isolated Python env, uv candidate | Runtime dependency policy not qualified | Reproduce locked environment without altering other services |
-| Independent execution | Restricted sandbox, rootless container candidate | Outstanding | Reject host/secret/network access; bound processes/resources |
+| Independent execution | Restricted deterministic sandbox; host not yet selected, no NucBox AI dependency | Outstanding | Reject host/secret/network access; bound processes/resources |
 | Image production | Existing MacBook ComfyUI/SDXL | Prior image and NAS delivery verified; product QA outstanding | Reproduce approved workflow and inspect actual exported asset |
 | Audio/video production | Local audio/FFmpeg workflow candidates | Not qualified | Create, inspect and export a licensed sample with no paid calls |
 | Document/puzzle products | Existing project tooling | Product-specific checks outstanding | Exact source, solvability, render/print inspection, deliverable manifest |
