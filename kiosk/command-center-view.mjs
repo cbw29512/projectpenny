@@ -21,7 +21,10 @@ export function renderCommandCenter(root, projection, now) {
   };
   try {
     const grid = element("div", "command-grid");
-    for (const tile of commandCenterRows(projection, now)) {
+    // Choose capacity from the actual available height, not browser zoom or resolution.
+    const height = root.clientHeight / 3;
+    const pageSize = height < 155 ? 1 : height < 230 ? 2 : PAGE_SIZE;
+    for (const tile of commandCenterRows(projection, now, pageSize)) {
       const section = element("section", "command-tile");
       section.dataset.tile = tile.key;
       section.dataset.state = tile.state;
@@ -58,5 +61,41 @@ export function renderCommandCenter(root, projection, now) {
     root.replaceChildren(fallback);
     root.dataset.connection = "unavailable";
     if (typeof console !== "undefined") console.warn("Command center render failed");
+  }
+}
+
+export function renderCommandOverview(doc, projection) {
+  // All values come from the validated projection; missing evidence remains unknown.
+  const put = (id, value) => { const node = doc.getElementById(id); if (node) node.textContent = value == null ? "—" : String(value); };
+  try {
+    const overview = projection.overview;
+    const queue = overview?.queue;
+    const exam = overview?.exam;
+    put("penny-current", overview?.assignment);
+    for (const key of ["ready","running","rework","blocked"]) put("penny-"+key, queue?.[key]);
+    put("qc-waiting", queue?.review);
+    const meter = doc.getElementById("qc-exam-progress");
+    if (meter) {
+      meter.hidden = !exam;
+      if (exam) {
+        meter.max = exam.total;
+        meter.value = exam.completed;
+        meter.dataset.outcome = exam.stale ? "stale" : exam.state !== "running" && !exam.passed ? "failed" : "normal";
+      }
+    }
+    const outcome = !exam ? "QUALIFICATION · NO DATA" : exam.stale ? "LAST CHECKPOINT · STALE" :
+      exam.state === "running" ? ("EXAM · " + exam.current) :
+      exam.state === "aborted" ? "EXAM · ABORTED" :
+      exam.passed ? "DIAGNOSTIC PASSED" : "DIAGNOSTIC FAILED";
+    put("qc-exam-heading", outcome);
+    put("qc-exam-count", exam ? exam.completed + "/" + exam.total : null);
+    put("qc-correct", exam?.correct);
+    put("qc-incorrect", exam ? exam.completed - exam.correct : null);
+    const incorrect = doc.getElementById("qc-incorrect");
+    if (incorrect) incorrect.classList.toggle("metric-bad", Boolean(exam && exam.completed > exam.correct));
+    put("qc-accuracy", exam?.completed ? (100 * exam.correct / exam.completed).toFixed(1) + "%" : null);
+    put("command-live", projection.sources.hermes === "connected" ? "MacBook telemetry connected" : "Telemetry " + projection.sources.hermes);
+  } catch (error) {
+    console.warn("Command center overview unavailable", error.name);
   }
 }
