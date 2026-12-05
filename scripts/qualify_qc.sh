@@ -20,6 +20,6 @@ python3 -m unittest discover -s tests -p 'test_command_center_patch.py' -v
 
 echo "=== Existing dashboard regressions ==="
 node --test tests/production-state.test.mjs tests/production-ai-status.test.mjs \
-    tests/production-board.test.mjs tests/command-center-state.test.mjs
+    tests/production-board.test.mjs tests/command-center-state.test.mjs tests/command-center-agents.test.mjs
 
 echo "=== Integrated offline qualification passed ==="
