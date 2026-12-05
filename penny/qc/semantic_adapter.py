@@ -3,7 +3,8 @@ import json
 import logging
 from threading import Lock
 from .adapter_config import AdapterConfig
-from .ollama_transport import local_request, strict_json
+from .ollama_transport import local_request
+from .semantic_response import parse_observation
 
 logger = logging.getLogger(__name__)
 SCHEMA = {
@@ -31,7 +32,8 @@ SYSTEM = (
     "paraphrase, line-number prefix, or invented text. If one line cannot support "
     "the conclusion, return blocked with line null and quote empty. "
     "For blocked always return line null and quote empty. "
-    "Give a concise reason that explains the criterion-evidence relationship, "
+    "Do not equate earnings, revenue, returns and net profit without evidence. "
+    "Give a concise reason (one or two sentences) that explains the criterion-evidence relationship, "
     "or the missing evidence. Do not claim tests ran, invent defects, change the "
     "criterion, or approve a product. Return only the required JSON object."
 )
@@ -108,22 +110,7 @@ class SemanticAdapter:
             content = message.get("content")
             if type(content) is not str:
                 raise ValueError("Model response content is not text")
-            row = strict_json(content)
-            if type(row) is not dict or set(row) != {"status", "line", "quote", "reason"}:
-                raise ValueError("Invalid semantic observation shape")
-            if (row["status"] not in ("satisfied", "violated", "blocked")
-                    or type(row["quote"]) is not str
-                    or type(row["reason"]) is not str
-                    or not row["reason"].strip() or len(row["reason"]) > 2000):
-                raise ValueError("Invalid semantic observation fields")
-            if row["status"] == "blocked":
-                if row["line"] is not None or row["quote"] != "":
-                    raise ValueError("Blocked observation cannot claim source proof")
-            else:
-                number = row["line"]
-                if (type(number) is not int or not 1 <= number <= len(lines)
-                        or not row["quote"].strip() or lines[number - 1] != row["quote"]):
-                    raise ValueError("Model observation cites nonexistent evidence")
+            row = parse_observation(content, lines)
             self._check_resident()
             return {"observation": row, "model": cfg.model,
                     "model_digest": cfg.model_digest, "context": cfg.context,
