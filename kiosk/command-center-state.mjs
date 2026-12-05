@@ -57,6 +57,7 @@ function qcExamination(snapshot, now, connected) {
   return {
     state: stale ? "unknown" : q.state === "running" ? "active" : passed ? "idle" : "warning",
     summary: `${label} · ${q.completed}/${q.case_count} · ${outcome}`,
+    metrics: { total:q.case_count, completed:q.completed, correct:q.correct, grounded:q.grounded, critical:q.critical_accepts, state:q.state, stale, passed, current:q.current_case },
     items: [{ label: "Correct / evaluated", detail: `${q.correct}/${q.completed}` },
       { label: "Valid / exact evidence", detail: `${q.valid} / ${q.grounded}` },
       { label: "Critical false accepts", detail: String(q.critical_accepts) },
@@ -109,6 +110,8 @@ export function projectCommandCenter(hermes, brains, now) {
     sources: { hermes: connection, production: board.connection,
       brains: mac.state === "unknown" ? "unavailable" : "connected" },
     indicators: { penny, qc },
+    overview: { assignment: live ? (producerTasks[0]?.title ?? "No running assignment") : "Scheduler unavailable",
+      queue: live ? { ready:ready.filter(t=>t.assignee.toLowerCase()==="penny").length, running:producerTasks.length, rework:rework.filter(t=>t.assignee.toLowerCase()==="penny").length, blocked:blocked.filter(t=>t.assignee.toLowerCase()==="penny").length, review:review.length } : null, exam: exam.metrics ?? null },
     tiles: [
       makeTile("penny", "PENNY · CURRENT WORK", penny.state, penny.detail,
         taskItems(producerTasks, row => `${row.assignee} · ${row.id}`),
