@@ -88,3 +88,53 @@ test("tile overflow rotates without changing fixed tile count", () => {
   assert.equal(rows.length, 9);
   assert.equal(rows.find(item => item.key === "queue").visible.length, 2);
 });
+
+const examSnapshot = (extra = {}) => ({
+  schema: "penny-qc-exam/v1", run_id: "12345678-1234-4123-8123-123456789abc",
+  state: "running", sampled_at: now, started_at: now - 20, case_count: 24,
+  completed: 6, correct: 5, valid: 6, grounded: 6, critical_accepts: 0,
+  current_case: "sem-007", ...extra,
+});
+const examView = (extra = {}, connection = "connected") =>
+  projectCommandCenter({ ...hermes([], [], connection), qc_exam: examSnapshot(extra) }, brains(), now);
+
+test("live QC qualification uses measured case counts but not the worker light", () => {
+  const view = examView();
+  assert.equal(find(view, "tests").state, "active");
+  assert.match(find(view, "tests").summary, /6\/24.*in progress/);
+  assert.equal(view.indicators.nucbox.state, "inactive");
+  assert.match(find(view, "qc").items[3].detail, /6\/24/);
+});
+
+test("stale examination checkpoint is not active", () => {
+  const view = examView({ sampled_at: now - 40, started_at: now - 50 });
+  assert.equal(find(view, "tests").state, "unknown");
+  assert.match(find(view, "tests").summary, /stale/);
+});
+
+test("complete diagnostic never authorizes production", () => {
+  const view = examView({ state: "completed", completed: 24, correct: 23,
+    valid: 24, grounded: 24, current_case: null });
+  assert.match(find(view, "tests").summary, /diagnostic passed/);
+  assert.match(find(view, "tests").items.at(-1).detail, /not production approval/);
+  assert.equal(view.indicators.nucbox.state, "inactive");
+});
+
+test("critical false accept and incomplete qualification cannot pass", () => {
+  const bad = examView({ state: "completed", completed: 24, correct: 23,
+    valid: 24, grounded: 24, critical_accepts: 1, current_case: null });
+  assert.match(find(bad, "tests").summary, /diagnostic failed/);
+  assert.match(find(examView({ state: "completed", current_case: null }), "tests").summary, /rejected/);
+});
+
+test("malformed counts and private fields are rejected", () => {
+  for (const extra of [{ correct: 7 }, { current_case: "secret prompt" }, { private: "secret prompt" }]) {
+    const tile = find(examView(extra), "tests");
+    assert.match(tile.summary, /rejected/);
+    assert.equal(JSON.stringify(tile).includes("secret prompt"), false);
+  }
+});
+
+test("disconnected transport cannot present QC examination as live", () => {
+  assert.equal(find(examView({}, "stale"), "tests").state, "unknown");
+});
