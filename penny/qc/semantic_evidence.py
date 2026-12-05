@@ -67,7 +67,7 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
         if (type(execution_criterion_ids) is not frozenset
                 or not execution_criterion_ids.issubset(criteria)
                 or set(required) != criteria - execution_criterion_ids):
-            raise ValueError("Owner artifact map must cover every semantic criterion exactly")
+            raise ValueError("Owner artifact map must cover every criterion assigned to semantic review exactly")
         expected_pairs = set()
         for criterion_id, paths in required.items():
             text(criterion_id, "criterion ID", 80)
