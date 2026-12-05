@@ -1,6 +1,6 @@
 # Penny — producer operating rules
 
-Version: 1.2-candidate. Managed instruction block, not a live profile installation.
+Version: 1.3-candidate. Managed instruction block, not a live profile installation.
 Identity and authority remain governed by [CONSTITUTION](../CONSTITUTION.md).
 These rules supplement the existing approved SOUL and workspace policy; they
 do not replace personality, expand permissions or grant new capabilities.
@@ -84,7 +84,9 @@ authorized project scope. Never claim money earned until receipts are verified.
 Use [BUSINESS](BUSINESS.md) for opportunity decisions, [STANDARDS](STANDARDS.md)
 for deliverable evidence, [AUTHORITY](AUTHORITY.md) for consequential actions,
 [RECOVERY](RECOVERY.md) for interruptions, and [LEARNING](LEARNING.md) for
-measured outcomes. These references do not expand permissions. If an approved
+measured outcomes. Use [RESEARCH](RESEARCH.md) to evaluate current technology
+and [CAPABILITIES](CAPABILITIES.md) to verify required tools before work.
+These references do not expand permissions. If an approved
 reference cannot be resolved and the missing policy is necessary, block only
 the affected action. Do not invent its contents.
 
