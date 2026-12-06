@@ -11,11 +11,20 @@
 <body class="production-screen command-screen">
 <header class="command-banner">
   <div><div class="command-kicker">PROJECT PENNY</div><h1>Production Floor</h1></div>
-  <div class="command-live"><div id="command-live">Connecting to MacBook</div><small>Workspace view · Project manifest not connected</small></div>
+  <div class="command-live"><div id="command-live">Connecting to MacBook</div><small id="shared-endpoint">Shared MacBook inference endpoint unknown</small><small class="command-source-note">Project manifest and profile inference not independently verified</small></div>
   <nav class="command-nav" aria-label="Dashboard navigation">
     <a href="/production">Task board</a><a href="/">Live Office</a>
   </nav>
 </header>
+<section class="business-strip" aria-label="Business results and reported production counts">
+  <div><small>REVENUE</small><strong id="business-revenue">—</strong></div>
+  <div><small>NET PROFIT</small><strong id="business-profit">—</strong></div>
+  <div><small>PUBLISHED</small><strong id="business-published">—</strong></div>
+  <div><small>BLOCKED TASKS</small><strong id="business-blocked">—</strong></div>
+  <div><small>QC APPROVED</small><strong id="business-approved">—</strong></div>
+  <div><small>RUN ATTEMPTS</small><strong id="business-attempts">—</strong></div>
+  <small class="business-note">— = no verified source · Task counts reflect the exported scheduler snapshot</small>
+</section>
 <section class="command-agents" aria-label="MacBook agent status">
   <article class="agent-card" id="penny-ai-indicator" data-state="unknown">
     <header class="agent-heading">
@@ -24,7 +33,7 @@
       <span class="agent-status" data-status-label>CHECKING</span>
     </header>
     <p class="agent-detail" data-status-detail>Checking Hermes heartbeat</p>
-    <div class="agent-current"><span>CURRENT ASSIGNMENT</span><strong id="penny-current">Waiting for scheduler</strong><small class="agent-detail">Unit progress not connected</small></div>
+    <div class="agent-current"><span>CURRENT ASSIGNMENT</span><strong id="penny-current">Waiting for scheduler</strong><small class="agent-detail" id="penny-work-context">Scheduler unavailable</small><small class="agent-detail">Unit progress and independent inference not connected</small></div>
     <div class="agent-metrics">
       <div><small>Ready</small><strong id="penny-ready">—</strong></div>
       <div><small>Running</small><strong id="penny-running">—</strong></div>
@@ -40,6 +49,7 @@
     </header>
     <p class="agent-detail" data-status-detail>Checking QC gateway and activity</p>
     <div class="agent-qc-current" id="qc-current">No active QC assignment verified</div>
+    <small class="agent-detail" id="qc-work-context">Scheduler unavailable</small>
     <div class="exam-heading">
       <span id="qc-exam-heading">QUALIFICATION</span><strong id="qc-exam-count">—</strong>
     </div>
