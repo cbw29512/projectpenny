@@ -33,7 +33,7 @@ def validate(kind, row):
             raise ValueError("research schema")
         if not (integer(row["sampled_at"]) and integer(row["started_at"])
                 and row["started_at"] <= row["sampled_at"]
-                and row["state"] in ("running","blocked","submitted","leads_only","failed","idle")
+                and row["state"] in ("running","blocked","submitted","leads_only","awaiting_evidence","failed","idle")
                 and all(text(row[k], n) for k,n in (("run_id",100),("assignment",160),
                     ("model",100),("phase",160)))
                 and all(nullable_count(row[k]) for k in ("tool_calls","sources"))):
