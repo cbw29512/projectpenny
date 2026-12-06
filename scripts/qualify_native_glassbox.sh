@@ -41,11 +41,15 @@ for case in glassbox-conflict glassbox-default ssh docker local missing; do
 done
 git apply --reverse --include=gateway/session_kanban.py "$PATCH"
 for case in glassbox-conflict glassbox-default; do
-    set +e
-    run_python "$WORK/source/penny_native_probe.py" "$case" 2>&1 | tee -a "$WORK/baseline.log"
-    BASELINE=${PIPESTATUS[0]}
-    set -e
-    [[ "$BASELINE" = 3 ]]
+    # An expected mismatch is a negative control, not an ERR trap.
+    if run_python "$WORK/source/penny_native_probe.py" "$case" 2>&1 | tee -a "$WORK/baseline.log"; then
+        echo "ERROR: unpatched Glassbox unexpectedly passed ($case)" >&2
+        exit 1
+    else
+        STATUS=("${PIPESTATUS[@]}")
+        [[ "${STATUS[0]}" = 3 && "${STATUS[1]}" = 0 ]]
+    fi
+    echo "PASS: expected unpatched workspace mismatch ($case)"
 done
 echo "PASS: six native patched probes and two unpatched negative controls"
 echo "Note: upstream pytest suite was not run by this dependency-free probe."
