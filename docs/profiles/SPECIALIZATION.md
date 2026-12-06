@@ -5,7 +5,7 @@ P01 qualification in SLIM_MVP.md remains independent of this department rollout.
 
 ## Roles and authority
 
-- Research (NucBox, existing Qwen3 14B candidate): owns opportunity discovery,
+- Research (NucBox, separately qualified local model): owns opportunity discovery,
   public market and competitor research, source collection and business proposals.
   No product implementation, acceptance decisions, spending, publication,
   customer contact or changes to policy. No paid provider without owner approval.
@@ -41,11 +41,48 @@ Use existing Hermes lifecycle and approved private archive; no separate schedule
 or competing ledger. Until the handoff is qualified, operator-mediated proposals
 are advisory only, never automatically approved or published.
 
+## Collaborative communication and learning
+
+Use the existing Hermes task lifecycle for durable, role-addressed handoffs,
+not unrestricted agent chat or another scheduler. Every message references
+an existing task/run or a private proposal ID, sender and intended recipient,
+exact revision or evidence digest, action requested, and the applicable
+authority. Receiver checks identity, freshness and scope before acting.
+Acknowledgements are not evidence of execution or acceptance. Duplicate
+messages do not create duplicate tasks; stale revision findings cannot approve
+new work.
+
+Research sends proposals to independent review and answers bounded requests
+for missing evidence. QC returns precise findings to the responsible specialist,
+not instructions that change standards or business priorities. Penny chooses
+among reviewed proposals, provides selection/rejection reasons and delegates
+new research questions. Preserve verified commercial outcomes, unsuccessful
+experiments and successful recovery steps in the existing private archive.
+Each specialist uses relevant verified lessons in later work. Do not copy
+private answer keys or revenue pressure into QC prompts. No automatic changes
+to model weights, governing instructions, permissions, or acceptance criteria.
+
+Each specialist first diagnoses and attempts an authorized reversible recovery
+within its existing retry budget; otherwise record the exact dependency,
+attempted repair or reason no safe repair was possible, evidence reference,
+and specific owner action. Ordinary QC defects return to the assigned producer
+or researcher. Escalate unresolved owner dependencies to Needs Chris only
+through an authenticated blocked Hermes task. Resume when the dependency is
+resolved; continue unrelated eligible work as permitted. The dashboard is
+a read-only projection of these records, never the task authority.
+
+Qualify an actual proposal -> independent findings -> corrected revision ->
+Penny decision round trip, including duplicate, stale and unauthorized messages,
+before enabling automatic handoffs. Then qualify owner escalation and resume.
+The P01 production acceptance gate remains independent and unchanged.
+
 ## Qualification and rollout
 
-Keep the resident 14B candidate first. Initial observed synthetic results
-(20/20 answers and 18/20 exact evidence sets) justify supervised research,
-not autonomous certification. Verify actual no-cost web retrieval, independently
+The 14B baseline achieved 20/20 answers and 18/20 exact evidence sets
+in a synthetic examination but its observed 8K allocation failed Hermes's
+64K minimum. The 9B candidate demonstrated 65,536 context and full GPU
+residency; its own factual and live retrieval qualification remains pending.
+Do not transfer the 14B scores to the 9B model. Verify actual no-cost web retrieval, independently
 check source claims, compare actionable proposals and measure resource usage.
 Require no fabricated sources, correct critical facts, and complete evidence
 before accepting a proposal. Test fresh cases and preserve failures; consider
