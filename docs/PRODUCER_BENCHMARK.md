@@ -59,3 +59,22 @@ the existing 24-case QC exam with the installed configuration, live worker
 containment, owner-approved Genesis source answer key and correction budget,
 then integrated accuracy and recovery evidence. The full 100-case target for
 each profile and 24-hour stability remain proposed post-P01 gates.
+
+## Export evidence scoring
+
+The existing QC session validator now accepts an explicit Penny profile for
+read-only extraction; QC remains the default and its invocation is unchanged.
+The producer export scorer requires one exact session export per case, matching
+profile, model, prompt, two messages, zero tool calls, and unique session IDs.
+Keep the owner-generated 32-byte seed, case-to-session JSON mapping and named
+local-<session-id>.jsonl exports in owner-controlled private storage. Export
+files must be named by the complete session ID plus .jsonl. No model is invoked.
+
+    python3 -m unittest discover -s tests -p 'test_producer*.py' -v
+    python3 -m penny.producer_export_score --seed-file PRIVATE_SEED --exports PRIVATE_EXPORT_DIR --manifest PRIVATE_MAPPING --output NEW_PRIVATE_REPORT
+
+This scores existing exports, not a live qualification. It does not prove that
+execution had no side effects, or verify runtime identity/configuration beyond
+exported metadata. Do not run Penny's tool-enabled profile in approval-bypassing
+oneshot mode. Before collecting responses, verify installed CLI/tool policy and
+owner-controlled execution boundary. Do not expose answers to either agent.
