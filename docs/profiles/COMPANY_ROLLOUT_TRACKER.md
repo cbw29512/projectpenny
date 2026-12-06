@@ -76,3 +76,27 @@ The dashboard candidate remains offline-qualified, not installed. Existing
 kiosk deployment script pins an older revision and is not evidence of the
 three-agent display deployment. Live proposal, communication, knowledge,
 recovery and business-result feeds remain outstanding.
+
+## P01 live producer evidence — 2026-12-06
+
+Owner-provided live audit confirms the targeted Glassbox change is present in
+the installed source at pinned Hermes a6d60eda2aa6d0bf59189a79647ca8e35600a141.
+The existing P01 task attempt 4 timed out after 1805 seconds (1800-second
+budget). Its exported Penny session records 23 messages, 14 tool calls,
+49266 input tokens and 13216 output tokens. Actual tool responses demonstrate
+successful reads of the local scripture HTML, AGENTS.md and all four learning
+contracts, successful terminal listing and a workspace write probe (WRITE_OK).
+The previously reported permission-denial strings appear in historical Kanban
+comments, not demonstrated fresh denials in the supplied tool response excerpts.
+The positive assigned-workspace read/write gate has evidence; negative protected
+read/write and Good access checks remain unverified.
+
+The worker created scripts/extract_p01_source.py, initially failed syntax
+validation, then applied two edits. No final syntax result, executed source
+validation, independent edition comparison, or accepted artifact was supplied.
+All three business tasks are held; P01 outputs are absent at its actual workspace.
+Preserve the partial implementation and inspect it before a bounded corrective
+attempt. Do not reapply the workspace patch, restart the gateway, increase the
+time budget, or change permissions merely because this attempt timed out.
+Separate historical task comments from fresh tool evidence when diagnosing.
+No claim of current agent status, production acceptance or revenue.
