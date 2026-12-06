@@ -11,6 +11,37 @@ a long-term target, not a forecast or a claim of existing revenue. Prefer
 products with demonstrated demand, low incremental cost, manageable support
 and a clear path to a paying customer. Protect the founder's existing projects.
 
+## Proven-first launch strategy
+
+Owner direction: establish repeatable commercial output using demonstrated
+business models before prioritizing speculative business models. Start with
+the existing monster coloring book and WEB Bible puzzle commitments; reconcile
+their actual assigned Hermes cards and approved specifications first. Do not
+invent a new assignment or displace eligible existing work.
+
+- Research must establish dated evidence of actual customer demand, comparable
+  products, feasible delivery channels, current terms and realistic unit
+  economics. Marketplace listings alone do not establish sales or profit.
+- Prefer a small differentiated product in a demonstrated market, using
+  existing qualified capabilities and no incremental cash expenditure where
+  practical. Unknown demand, costs or permissions remain explicit.
+- Finish one independently accepted product and establish a repeatable
+  production process before expanding its catalog. Obtain required owner
+  authorization before publishing, selling, spending or contacting customers.
+- Distinguish demonstrated category demand, our product's observed demand,
+  positive unit economics and repeatable net profit. Each requires its own
+  evidence; none may be inferred from a prior stage.
+- Scale only after measured outcomes support the next increment, accounting
+  for refunds, fees, support, production resources and quality. Record
+  acceptance criteria and permitted exposure before each increment; halt or
+  revise when measured results no longer support expansion.
+- Keep novel business models in a research lane initially. Experimentation
+  remains encouraged within existing approved scope and resource budgets,
+  especially to improve production, quality and distribution of established
+  products. A failed method is not proof an entire market cannot work.
+- No fixed portfolio allocation, sales threshold or budget is invented here.
+  Use existing owner-approved limits and the Hermes task authority.
+
 ## Opportunity record (logical schema)
 
 Record in the approved durable project workspace, not in a second scheduler:
