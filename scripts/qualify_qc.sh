@@ -29,6 +29,8 @@ python3 -m unittest discover -s tests -p 'test_proposal_handoff.py' -v
 python3 -m unittest discover -s tests -p 'test_company_workflow.py' -v
 python3 -m unittest discover -s tests -p 'test_decision_learning.py' -v
 
+python3 -m unittest discover -s tests -p 'test_external_intelligence.py' -v
+
 echo "=== Existing dashboard regressions ==="
 node --test tests/production-state.test.mjs tests/production-ai-status.test.mjs \
     tests/production-board.test.mjs tests/command-center-state.test.mjs tests/command-center-agents.test.mjs tests/command-center-overview.test.mjs tests/command-center-company.test.mjs
