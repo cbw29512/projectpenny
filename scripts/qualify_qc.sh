@@ -17,19 +17,42 @@ bash -n scripts/deploy_kiosk_layout.sh
 echo "=== Python compilation ==="
 python3 -m compileall -q penny/qc penny/runtime
 
-echo "=== Python QC regressions ==="
-python3 -m unittest discover -s tests -p 'test_qc_*.py' -v
+echo "=== Python integrated regressions ==="
+# One interpreter and loader, with explicit required suite coverage.
+# unittest discovery otherwise succeeds when a pattern matches zero tests.
+python3 - <<'PY'
+import logging
+import sys
+import unittest
 
-echo "=== Existing production Python regressions ==="
-python3 -m unittest discover -s tests -p 'test_production_*.py' -v
-python3 -m unittest discover -s tests -p 'test_command_center_patch.py' -v
+logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+patterns = (
+    "test_qc_*.py",
+    "test_production_*.py",
+    "test_command_center_patch.py",
+    "test_proposal_handoff.py",
+    "test_company_workflow.py",
+    "test_decision_learning.py",
+    "test_external_intelligence.py",
+)
 
-echo "=== Company handoff regressions ==="
-python3 -m unittest discover -s tests -p 'test_proposal_handoff.py' -v
-python3 -m unittest discover -s tests -p 'test_company_workflow.py' -v
-python3 -m unittest discover -s tests -p 'test_decision_learning.py' -v
-
-python3 -m unittest discover -s tests -p 'test_external_intelligence.py' -v
+try:
+    combined = unittest.TestSuite()
+    for pattern in patterns:
+        # Keep each discovery loader isolated; accumulate tests before running.
+        suite = unittest.TestLoader().discover("tests", pattern=pattern)
+        count = suite.countTestCases()
+        if count == 0:
+            raise RuntimeError(f"Required suite is empty: {pattern}")
+        logging.info("Discovered %d tests for %s", count, pattern)
+        combined.addTests(suite)
+    result = unittest.TextTestRunner(verbosity=2).run(combined)
+    if not result.wasSuccessful() or result.testsRun == 0:
+        sys.exit(1)
+except Exception:
+    logging.exception("Integrated regression qualification failed")
+    sys.exit(1)
+PY
 
 echo "=== Existing dashboard regressions ==="
 node --test tests/production-state.test.mjs tests/production-ai-status.test.mjs \
