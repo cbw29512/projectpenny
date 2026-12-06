@@ -60,6 +60,25 @@ with restricted permissions remain fallback if Glassbox cannot reliably
 provide producer/reviewer/Good separation. No unrestricted shell, policy
 self-edit, spending, external communications or publishing.
 
+## Native regression runner
+
+Run scripts/qualify_native_glassbox.sh with the absolute path of the
+existing Hermes Git checkout and its existing Python interpreter with pytest.
+The runner archives the pinned revision into a private disposable directory,
+uses an empty HOME/HERMES_HOME, verifies source import origins, executes all
+six patched tests and then the two unpatched Glassbox negative controls.
+A dependency failure is not a successful regression. No live files, model,
+board, gateway, permissions or configuration are changed. Preserve the
+reported private log and XML files. A pass qualifies source behavior only;
+the actual dispatched worker containment remains an independent gate.
+
+P01 source candidate is WEB Protestant ENGWEBP Genesis 1
+(https://ebible.org/engwebp/GEN01.htm). Retain the existing required outputs
+scripture/genesis-01.json, scripture/source-manifest.json and
+reports/P01-verification.md. The crossword edition and independent owner
+reference still need reconciliation; no inferred approval. The recorded
+task retry policy is separate from the approved QC correction budget.
+
 ## Remaining release blockers
 
 - Native patch regression execution, actual worker containment and policy
