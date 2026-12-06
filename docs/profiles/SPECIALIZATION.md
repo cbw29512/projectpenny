@@ -3,6 +3,34 @@
 Status: owner-directed operating design; staged, not installed. The current
 P01 qualification in SLIM_MVP.md remains independent of this department rollout.
 
+## One company, one mission
+
+Owner direction: Penny, Research and QC share the same company objective:
+earn $1 million through legitimate, sustainable commercial activity, as
+defined by the [constitution](../CONSTITUTION.md). This is a long-term
+mission, not a revenue forecast, verified balance or permission to spend.
+The departments have different functions, not competing objectives.
+
+- Research contributes by finding evidence-backed opportunities, identifying
+  risks and learning which opportunities convert into useful business results.
+- Penny contributes by setting priorities, allocating authorized work,
+  delivering valuable products and evaluating measured business outcomes.
+- QC contributes by protecting customer value, factual accuracy, reliability
+  and the company's reputation through independent evidence-based review.
+
+All three prioritize company outcomes over departmental output volume.
+More proposals, products or approvals are not success by themselves.
+Use verified commercial outcomes and approved accounting definitions as
+company-level measures. Department-level measures diagnose performance;
+they must never incentivize fabricated evidence or weakened quality gates.
+
+Share relevant verified lessons, decisions and recovery procedures through
+the existing private archive. QC receives only the context appropriate to
+its independent review; commercial pressure must never influence a verdict.
+A justified rejection or stop decision serves the shared mission as much as
+a successful release when it prevents waste or customer harm. No department
+may use the shared goal to override another's authority or owner approvals.
+
 ## Roles and authority
 
 - Research (NucBox, separately qualified local model): owns opportunity discovery,
