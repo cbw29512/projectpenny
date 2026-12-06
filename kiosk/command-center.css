@@ -130,3 +130,22 @@
 .agent-card {grid-template-rows:auto auto auto auto auto auto auto}
 .agent-metrics {grid-row:7}
 @media(max-height:720px) {.business-strip {padding:4px 8px;gap:2px 6px}.business-strip strong {font-size:17px}.business-note {font-size:9px}}
+
+/* Persistent department panels; red means an explicit owner action is needed. */
+.command-screen{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
+.command-agents{grid-template-columns:repeat(3,minmax(0,1fr))}
+.department-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.department-strip>section{min-width:0;border:1px solid var(--edge);border-radius:9px;padding:7px 10px;background:var(--panel)}
+.department-strip h2{font-size:clamp(11px,1.1vw,18px);margin:0 0 5px;letter-spacing:.06em}
+.owner-attention-panel[data-state="urgent"]{background:#35171e;border:2px solid #f87171}
+.owner-attention-panel[data-state="urgent"] h2{color:#fca5a5}
+.owner-attention-panel[data-state="unknown"] h2{color:#fbbf24}
+.owner-attention-panel[data-state="clear"] h2{color:var(--muted)}
+#owner-attention-count{float:right}
+.research-suggestions-panel h2{color:#fbbf24}
+.department-items{max-height:clamp(64px,16vh,160px);overflow:auto;display:grid;gap:5px}
+.department-items article{background:#1c2b3c;border-radius:5px;padding:5px 7px;overflow-wrap:anywhere;font-size:clamp(10px,.9vw,15px)}
+.owner-attention-panel[data-state="urgent"] article{background:#47232b}
+.department-items p{margin:2px 0;font-size:clamp(9px,.8vw,14px);color:var(--muted)}
+#research-elapsed{font-size:clamp(12px,1.3vw,21px)}
+@media(max-height:720px){.department-items{max-height:95px}.department-strip>section{padding:5px 7px}}
