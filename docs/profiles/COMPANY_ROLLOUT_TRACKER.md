@@ -151,3 +151,32 @@ The P01 acceptance and existing product commitments remain independent.
 ## Deterministic P01 review check candidate — 2026-12-06
 
 The earlier external intelligence dashboard candidate efdfb82d529805395d2b47fd1473cdd35f40a9bc passed exact-head CI run 47632626248. The new penny/qc/p01_scripture_check.py reuses the owner-assisted private comparison report format and checks exact candidate identity, chapter, edition, declared source digest, verse numbering and normalized verse text against separately pinned reference hashes. Synthetic regressions include changed-word and missing-verse findings with verse numbers, altered punctuation, wrong order, source/edition mismatch and tampered reference bytes. The check does not execute producer code, require model inference, or expose expected verse hashes in the result. It is included by the existing test_qc_* CI discovery. Source bytes still need separate trusted runner verification; a matching declared source digest alone does not establish provenance. No real scripture key is stored in Git. The private reference must be owner-approved after crossword edition reconciliation, and its digest pinned outside producer scope; the checker alone is not an authenticated QC receipt, full four-deliverable validation, task transition, promotion or production approval. Live containment and trusted runner integration remain gates. No services, profiles, scheduler or local files changed.
+
+## Commercial autonomy acceptance — owner direction 2026-12-06
+
+Owner expects actual business operation, not merely code generation: prepare
+and sell digital products through approved storefronts (including Gumroad),
+prepare and publish approved YouTube content, investigate lawful resale and
+other positive-margin commercial opportunities, fulfill orders and reconcile
+actual revenue, costs, fees, refunds and profit. This direction is not a
+specific account authorization, spending budget, publication approval, or
+permission to alter the constitution.
+
+After unattended producer/QC qualification, demonstrate one existing product
+from independently accepted artifact to an approved storefront listing and
+verified fulfillment path. Preserve exact release digest, channel/account,
+authorization reference, platform confirmation and status. Distinguish a
+draft, published listing, verified order, settlement and actual profit.
+A real sale is evidence of demand, not a prerequisite for verifying that a
+listing is technically live; no invented sales or self-purchases. For YouTube,
+prepare a rights-checked video and metadata package; publishing must use the
+approved channel and verified platform permissions. For resale, establish
+all-in costs, sourcing rights, inventory/fulfillment and positive estimated
+margin before seeking an exact bounded spending approval. No debt,
+speculative trading, unapproved purchases or duplicate transactions.
+
+Minimize owner involvement by preparing complete approval-ready packages and
+using the existing trusted exact-action approval mechanism. Any standing
+authorization policy requires separate owner approval and enforceable scope;
+do not infer it from this goal. Keep current P01/dispatch/recovery gates first.
+No new scheduler or department, and no claim any channel integration is live.
