@@ -52,6 +52,26 @@ class ProposalHandoffTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Conflicting replay"):
             plan_proposal(self.s, dict(m, evidence_sha256=self.b), authenticated_role="research")
 
+    def test_historical_replay_preserves_current_revision(self):
+        original = self.message()
+        receipt = self.apply_fixture(original, "research").message_sha256
+        self.apply_fixture(self.message("qc", "research", "request_changes"), "qc")
+        self.apply_fixture(self.message(action="revise", revision=self.b, previous=self.a),
+                           "research")
+        self.s = replace(self.s, applied_message_sha256=receipt)
+        plan = plan_proposal(self.s, original, authenticated_role="research")
+        self.assertEqual(plan.action, "noop")
+        self.assertEqual(plan.revision_sha256, self.b)
+        self.assertEqual(plan.next_state, self.s.state)
+        self.assertEqual(plan.corrections_used, 1)
+        self.assertEqual(plan.state_token, self.s.state_token)
+
+    def test_receipt_cannot_describe_unsubmitted_proposal(self):
+        original = self.message()
+        self.s = replace(self.s, applied_message_sha256=canonical_sha256(original))
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            plan_proposal(self.s, original, authenticated_role="research")
+
     def test_role_run_authority_and_extra_field_rejected(self):
         m = self.message()
         with self.assertRaises(ValueError):
