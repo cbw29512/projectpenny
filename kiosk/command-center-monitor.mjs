@@ -1,4 +1,5 @@
 // Read-only polling of the existing local Hermes and brain-health endpoints.
+import { renderResearch } from "./research-view.mjs";
 import { projectCommandCenter } from "./command-center-state.mjs";
 import { renderCommandCenter, renderCommandOverview, floorAgentStatus } from "./command-center-view.mjs";
 
@@ -35,6 +36,7 @@ export function startCommandCenter(root) {
     const projection = projectCommandCenter(effective, brains, now);
     renderCommandCenter(root, projection, now);
     renderCommandOverview(root.ownerDocument, projection);
+    renderResearch(root.ownerDocument, brains, effective, projection.overview?.board, now);
     paintIndicator("penny-ai-indicator", floorAgentStatus(projection,"penny",now));
     paintIndicator("qc-ai-indicator", floorAgentStatus(projection,"qc",now));
     const updated = document.getElementById("command-updated");
@@ -52,6 +54,7 @@ export function startCommandCenter(root) {
       console.warn("Kiosk render unavailable", error.name);
       root.dataset.connection = "unavailable";
       root.textContent = "Display unavailable · retrying automatically";
+      renderResearch(root.ownerDocument, null, null, null, Math.floor(Date.now()/1000));
       for (const id of ["penny-ai-indicator", "qc-ai-indicator"]) {
         paintIndicator(id, {state:"unknown",label:"UNKNOWN",detail:"Display refresh failed"});
       }
