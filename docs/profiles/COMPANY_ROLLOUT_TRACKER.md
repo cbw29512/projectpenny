@@ -57,3 +57,22 @@ CI runs are enabled for the draft branch. The pull-request workflow run
 47607643299 passed on 877f20f0a9af6222425753521eebce99554a46a2; its duplicate
 push run 47607639963 was cancelled. This does not qualify subsequent commits.
 The pull-request workflow 47608097503 passed on d7df42b0b18561465a942bcbc71e89bb89f1429c before the decision feedback adapter was added. No green claim for a later head until its exact-head results are observed. No new worker or scheduler is commissioned by this PR.
+
+## Native P01 qualification evidence — 2026-12-06
+
+Owner-provided terminal output for candidate a73640082a23e35fac1372ea5d14aef249aca556
+and pinned Hermes a6d60eda2aa6d0bf59189a79647ca8e35600a141 reports six passing
+native probes (Glassbox conflicting/default cwd, SSH, Docker, local, missing
+workspace) and both expected unpatched Glassbox workspace mismatches. The
+runner completed successfully; ERR trap messages during negative controls
+were misleading. The native source behavior gate passed in this reported
+run; upstream pytest and live dispatched containment remain unverified.
+Exact candidate CI run 47629134896 passed. No production changes resulted
+from this test. The supplied earlier inspection showed a running P01 attempt
+but did not locate its sandbox policy; reconcile current task/run before any
+live change. No inference of current status or accepted product.
+
+The dashboard candidate remains offline-qualified, not installed. Existing
+kiosk deployment script pins an older revision and is not evidence of the
+three-agent display deployment. Live proposal, communication, knowledge,
+recovery and business-result feeds remain outstanding.
