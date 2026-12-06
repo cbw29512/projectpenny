@@ -124,5 +124,6 @@
 .company-strip>div {min-width:0;border:1px solid var(--edge);border-radius:7px;background:var(--panel);padding:6px 9px;display:grid;gap:3px}
 .company-strip strong,.company-strip small {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(10px,.9vw,15px)}
 .company-strip small {color:var(--muted)}
-.company-strip .owner-attention {border-color:#f87171}
-.owner-attention strong {color:#f87171}
+.company-strip .owner-attention[data-state="verified"] {border-color:#f87171}
+.owner-attention[data-state="verified"] strong {color:#f87171}
+.owner-attention[data-state="unknown"] strong {color:var(--muted)}
