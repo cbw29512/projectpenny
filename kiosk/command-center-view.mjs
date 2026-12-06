@@ -42,7 +42,7 @@ export function floorAgentStatus(projection, agent, now) {
     if(age>=-2 && age<=30 && event.status==="model_processing")
       return status("thinking","THINKING","Recent model-processing event");
     if(age>=-2 && age<=30 && event.status==="tool_executing")
-      return status("working","WORKING","Recent tool-execution event");
+      return status("working","WORKING",event.tool_name ? "Recent tool: "+event.tool_name : "Recent tool-execution event");
     if(o.queue?.running) return status("unknown","ASSIGNED","Running task · activity not verified");
     if(o.queue?.blocked && !o.queue.ready && !o.queue.rework)
       return status("blocked","BLOCKED","Blocked assignments · no ready work");
