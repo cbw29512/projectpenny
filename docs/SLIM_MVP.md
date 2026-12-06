@@ -63,13 +63,14 @@ self-edit, spending, external communications or publishing.
 ## Native regression runner
 
 Run scripts/qualify_native_glassbox.sh with the absolute path of the
-existing Hermes Git checkout and its existing Python interpreter with pytest.
+existing Hermes Git checkout and its existing runtime Python interpreter.
 The runner archives the pinned revision into a private disposable directory,
-uses an empty HOME/HERMES_HOME, verifies source import origins, executes all
-six patched tests and then the two unpatched Glassbox negative controls.
+uses an empty HOME/HERMES_HOME, verifies source import origins, executes six
+standard-library native probes and two unpatched Glassbox negative controls.
+The installed interpreter lacks pytest; this is not the upstream pytest suite.
 A dependency failure is not a successful regression. No live files, model,
 board, gateway, permissions or configuration are changed. Preserve the
-reported private log and XML files. A pass qualifies source behavior only;
+reported private logs. A pass qualifies source behavior only;
 the actual dispatched worker containment remains an independent gate.
 
 P01 source candidate is WEB Protestant ENGWEBP Genesis 1
