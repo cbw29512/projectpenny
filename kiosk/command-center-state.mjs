@@ -72,6 +72,7 @@ export function projectCommandCenter(hermes, brains, now) {
   const board = projectProduction(connection === "connected" ? hermes.production : null, now);
   if (connection !== "connected") board.connection = connection;
   const pennyGateway = gateway(hermes, "penny", now), qcGateway = gateway(hermes, "qc", now);
+  const researchGateway = gateway(hermes, "research", now);
   const producerTasks = (board.lanes?.running ?? []).filter(t => t.assignee.toLowerCase() === "penny");
   const penny = ["parked","down"].includes(pennyGateway) ? indicator("inactive", "DOWN", `Gateway ${pennyGateway}`)
     : projectPennyAiStatus(hermes && { ...hermes, production: { tasks: producerTasks } }, now);
@@ -110,6 +111,7 @@ export function projectCommandCenter(hermes, brains, now) {
     sources: { hermes: connection, production: board.connection,
       brains: mac.state === "unknown" ? "unavailable" : "connected" },
     indicators: { penny, qc },
+    company: projectCompanyQueue(board, researchGateway),
     overview: { assignment: live ? (producerTasks[0]?.title ?? "No running assignment") : "Scheduler unavailable",
       queue: live ? { ready:ready.filter(t=>t.assignee.toLowerCase()==="penny").length, running:producerTasks.length, rework:rework.filter(t=>t.assignee.toLowerCase()==="penny").length, blocked:blocked.filter(t=>t.assignee.toLowerCase()==="penny").length, review:review.length } : null, exam: exam.metrics ?? null, board, gatewayStates: {penny:pennyGateway,qc:qcGateway}, latestEvent: connection === "connected" ? recent.length ? {status:recent[0].status,timestamp:recent[0].timestamp} : null : null, qcAssignment: running.find(t=>t.assignee.toLowerCase()==="qc")?.title ?? null },
     tiles: [
@@ -145,4 +147,25 @@ export function projectCommandCenter(hermes, brains, now) {
          { label: "Shared inference", detail: mac.summary }]),
     ],
   };
+}
+
+// Only actual scheduler assignments; proposal content and recovery reasons
+// need an independently qualified archive feed, not an inferred task title.
+export function projectCompanyQueue(board, researchGateway) {
+  try {
+    const live = board?.connection === "connected";
+    const lanes = live ? board.lanes : {};
+    const research = rows => (rows ?? []).filter(t => t.assignee.toLowerCase() === "research");
+    const running = research(lanes.running);
+    const assigned = live ? research(lanes.ready).length + running.length : null;
+    const status = ["down", "parked"].includes(researchGateway) ? "DOWN" :
+      running.length ? "ASSIGNED" : researchGateway === "online" ? "ONLINE" : "UNKNOWN";
+    return {status, assignment: live ? running[0]?.title ?? "No running assignment reported" : "Scheduler unavailable",
+      assigned, blocked: live ? (lanes.blocked ?? []).length : null,
+      suggestions: null, ownerDependencies: null, learning: null, communications: null, performance: null};
+  } catch (error) {
+    console.warn("Company queue unavailable", error.name);
+    return {status:"UNKNOWN", assignment:"Scheduler unavailable", assigned:null, blocked:null,
+      suggestions:null, ownerDependencies:null, learning:null, communications:null, performance:null};
+  }
 }
