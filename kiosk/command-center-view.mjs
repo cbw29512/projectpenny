@@ -88,6 +88,8 @@ export function renderCommandOverview(doc, projection) {
     put("research-status", company?.status ?? "UNKNOWN");
     put("research-current", company?.assignment ?? "Scheduler unavailable");
     put("research-assigned", company?.assigned);
+    const intel = company?.intelligence;
+    put("research-suggestions", intel ? `${intel.lead} leads · ${intel.reported} reported · ${intel.corroborated} corroborated` : "Intelligence feed not connected");
     // An ordinary blocked scheduler card is not a verified owner dependency.
     const ownerCard = doc.getElementById("company-owner-card");
     if (ownerCard) ownerCard.dataset.state = "unknown";
