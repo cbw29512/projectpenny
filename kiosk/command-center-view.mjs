@@ -84,6 +84,12 @@ export function renderCommandOverview(doc, projection) {
     const overview = projection.overview;
     const queue = overview?.queue;
     const exam = overview?.exam;
+    const company = projection.company;
+    put("research-status", company?.status ?? "UNKNOWN");
+    put("research-current", company?.assignment ?? "Scheduler unavailable");
+    put("research-assigned", company?.assigned);
+    put("company-owner", company?.blocked == null ? "Owner dependencies unavailable" :
+      company.blocked + " blocked tasks · owner dependency unverified");
     put("penny-current", overview?.assignment);
     put("qc-current", exam?.state==="running" && !exam.stale ? "Qualification · "+exam.current : overview?.qcAssignment ?? "No active QC assignment verified");
     for (const key of ["ready","running","rework","blocked"]) put("penny-"+key, queue?.[key]);
