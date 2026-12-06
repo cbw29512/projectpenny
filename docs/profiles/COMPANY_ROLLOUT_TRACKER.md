@@ -100,3 +100,19 @@ attempt. Do not reapply the workspace patch, restart the gateway, increase the
 time budget, or change permissions merely because this attempt timed out.
 Separate historical task comments from fresh tool evidence when diagnosing.
 No claim of current agent status, production acceptance or revenue.
+
+## P01 owner-assisted scripture comparison — 2026-12-06
+
+Owner-provided MacBook terminal evidence reports the existing producer extractor
+passed syntax, chapter identity, ordered 31-verse coverage and nonempty content
+checks after a narrow owner-assisted repair. Local pinned HTML digest:
+f642020916e5036e12fbc48547cb8e3d1f6718655c9db9ce57c3b4cd656322a6.
+A separate download of the publisher's ENGWEBP verse-per-line archive was used
+for comparison: 31/31 exact normalized text matches, zero mismatches. Only
+whitespace normalization was allowed. This is a reported owner-assisted check,
+not an independently authenticated Hermes QC receipt. The actual candidate and
+comparison report remain private and have not been inspected by this repository
+workflow. No claim of crossword edition reconciliation, full P01 deliverables,
+negative containment, autonomous QC, exact-byte Good promotion or production
+release. Preserve the existing task and compare the next submitted revision to
+the same approved private reference after owner edition reconciliation.
