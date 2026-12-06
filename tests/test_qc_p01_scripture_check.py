@@ -1,0 +1,66 @@
+"""Synthetic scripture checker regressions; no real answer key in Git."""
+from hashlib import sha256
+import json
+import unittest
+
+from penny.qc.p01_scripture_check import inspect_chapter, EDITION, URL, REFERENCE_URL
+
+
+def raw(value):
+    return json.dumps(value).encode("utf-8")
+
+
+class P01Tests(unittest.TestCase):
+    def setUp(self):
+        self.source = "a" * 64
+        self.chapter = dict(schema_version=1, kind="scripture-chapter", book="Genesis",
+                            chapter=1, edition=dict(id=EDITION, source_url=URL),
+                            source=dict(sha256=self.source, local_path="scripture/source/GEN01.htm"),
+                            verses=[dict(ref=f"1:{n}", verse=n, text=f"Synthetic text {n}.")
+                                    for n in range(1, 32)])
+        results = []
+        for row in self.chapter["verses"]:
+            h = sha256(row["text"].encode()).hexdigest()
+            results.append(dict(verse=row["verse"], passed=True,
+                                reference_sha256=h, candidate_sha256=h))
+        self.ref = raw(dict(edition="engwebp", reference_url=REFERENCE_URL,
+                            reference_archive_sha256="b"*64, candidate_sha256="c"*64,
+                            passed=31, total=31, failed_verses=[], results=results,
+                            production_authorized=False))
+        self.ref_digest = sha256(self.ref).hexdigest()
+
+    def inspect(self):
+        return inspect_chapter(raw(self.chapter), self.ref,
+                               reference_sha256=self.ref_digest, source_sha256=self.source)
+
+    def test_match_is_not_production_approval(self):
+        result = self.inspect()
+        self.assertEqual(result["status"], "passed")
+        self.assertFalse(result["production_authorized"])
+        self.assertEqual(result["candidate_sha256"], sha256(raw(self.chapter)).hexdigest())
+
+    def test_changed_word_and_missing_verse(self):
+        self.chapter["verses"][2]["text"] = "Changed text 3."
+        del self.chapter["verses"][6]
+        result = self.inspect()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("verse_text:3", result["findings"])
+        self.assertIn("missing_verse:7", result["findings"])
+
+    def test_whitespace_only_allowed(self):
+        self.chapter["verses"][0]["text"] = "  Synthetic\ntext 1. "
+        self.assertEqual(self.inspect()["status"], "passed")
+        self.chapter["verses"][0]["text"] = "Synthetic text 1!"
+        self.assertIn("verse_text:1", self.inspect()["findings"])
+
+    def test_wrong_edition_order_and_source(self):
+        self.chapter["edition"]["id"] = "wrong"
+        self.chapter["source"]["sha256"] = "d"*64
+        self.chapter["verses"].reverse()
+        result = self.inspect()
+        self.assertTrue({"edition", "source_identity", "verse_sequence"}.issubset(result["findings"]))
+
+    def test_changed_reference_refused(self):
+        self.ref += b" "
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            self.inspect()
