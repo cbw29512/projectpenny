@@ -1,6 +1,6 @@
 # Business learning and continuous improvement
 
-Version: 1.0-candidate. Producer reference. Learning is evidence-based
+Version: 1.1-candidate. Shared, role-scoped reference. Learning is evidence-based
 decision support, not permission to change identity, policy or model weights.
 
 ## Experiment record
