@@ -87,7 +87,12 @@ def plan_proposal(snapshot, message, *, authenticated_role):
             digest(snapshot.applied_message_sha256, "applied receipt")
             if snapshot.applied_message_sha256 != message_hash:
                 raise ValueError("Conflicting replay")
-            return ProposalPlan(snapshot.state_token, snapshot.state, revision,
+            # A historical receipt may be replayed after a later correction.
+            # A no-op must describe current state, never the old message revision.
+            if snapshot.state not in {route[2] for route in TRANSITIONS.values()}:
+                raise ValueError("Applied receipt inconsistent with proposal state")
+            current_revision = digest(snapshot.revision_sha256, "current revision")
+            return ProposalPlan(snapshot.state_token, snapshot.state, current_revision,
                                 message_hash, used, "noop")
 
         if (message["task_id"], message["run_id"], message["authority_ref"]) != (
