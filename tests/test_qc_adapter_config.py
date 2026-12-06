@@ -1,0 +1,23 @@
+"""Configuration budget tests: bytes and model tokens are separate units."""
+import unittest
+from penny.qc.adapter_config import AdapterConfig
+
+DIGEST = "a" * 64
+
+
+class AdapterConfigTests(unittest.TestCase):
+    def test_prompt_byte_limit_is_not_context_token_limit(self):
+        cfg = AdapterConfig("qwen3:14b", DIGEST, 8192, True, 16384, 2048, 65536, 30)
+        self.assertEqual(cfg.max_prompt_bytes, 16384)
+
+    def test_output_budget_must_fit_context(self):
+        with self.assertRaisesRegex(ValueError, "smaller than context"):
+            AdapterConfig("qwen3:14b", DIGEST, 1024, True, 4000, 1024, 65536, 30)
+
+    def test_prompt_budget_has_independent_safety_cap(self):
+        with self.assertRaisesRegex(ValueError, "byte budget"):
+            AdapterConfig("qwen3:14b", DIGEST, 8192, True, 1048577, 2048, 65536, 30)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -12,7 +12,7 @@ def result_sha256(result):
     return canonical_sha256({key: value for key, value in result.items() if key != "result_sha256"})
 
 
-def _validate(result, request, limits, now, authenticated_principal):
+def _validate(result, request, limits, now, authenticated_principal, expected_worker_id):
     exact_object(result, ("schema_version", "review_id", "task_id", "revision", "manifest_sha256",
         "reviewer", "verdict", "reviewed_at", "deterministic_checks", "criteria_results",
         "findings", "limitations", "result_sha256"), "review result")
@@ -31,7 +31,8 @@ def _validate(result, request, limits, now, authenticated_principal):
     if (reviewer["principal"] != principal or principal.casefold() in
             {task["producer_assignee"].casefold(), task["producer_run_id"].casefold()}):
         raise ValueError("QC reviewer identity is not independent")
-    if reviewer["worker_id"] != "nucbox-qc":
+    # Only the trusted deployment chooses the accepted worker identity.
+    if expected_worker_id not in ("nucbox-qc", "qc") or reviewer["worker_id"] != expected_worker_id:
         raise ValueError("Unexpected QC worker identity")
     text(reviewer["model"], "model identifier", limits.max_text_chars)
     digest(reviewer["model_digest"], "model digest")
@@ -116,13 +117,14 @@ def _validate(result, request, limits, now, authenticated_principal):
     return result
 
 
-def validate_review_result(result, request, *, limits, now, authenticated_principal):
-    """Bind a verdict to its exact request and SSH-authenticated reviewer."""
+def validate_review_result(result, request, *, limits, now, authenticated_principal,
+                           expected_worker_id="nucbox-qc"):
+    """Bind a verdict to its request and independently authenticated reviewer."""
     try:
         if not isinstance(limits, ValidationLimits):
             raise ValueError("Explicit measured QC limits are required")
         integer(now, "current time")
-        return _validate(result, request, limits, now, authenticated_principal)
+        return _validate(result, request, limits, now, authenticated_principal, expected_worker_id)
     except Exception as exc:
         logger.warning("QC result rejected (%s)", type(exc).__name__)
         raise

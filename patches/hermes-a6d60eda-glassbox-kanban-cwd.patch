@@ -1,0 +1,74 @@
+diff --git a/gateway/session_kanban.py b/gateway/session_kanban.py
+--- a/gateway/session_kanban.py
++++ b/gateway/session_kanban.py
+@@ -73,6 +73,12 @@
+         if value:
+             params[name] = value
+     policy = build_policy(params, config, private_secrets={} if private is None else private)
++    # Kanban's claimed workspace is an explicit host directory for Glassbox.
++    # Unlike remote backends, Glassbox creates its Seatbelt policy from cwd.
++    terminal = json.loads(policy.terminal_json)
++    if str(terminal.get('TERMINAL_ENV') or '').strip().lower() == 'glassbox':
++        terminal['TERMINAL_CWD'] = policy.cwd
++        policy = replace(policy, terminal_json=json.dumps(terminal))
+     if policy.model is None:
+         model, unresolved = task_model(task, config)
+         if unresolved:
+diff --git a/tests/gateway/test_kanban_glassbox_workspace.py b/tests/gateway/test_kanban_glassbox_workspace.py
+new file mode 100644
+--- /dev/null
++++ b/tests/gateway/test_kanban_glassbox_workspace.py
+@@ -0,0 +1,53 @@
++"""Kanban's validated workspace reaches Glassbox without changing remote cwd."""
++import json
++from dataclasses import asdict
++from types import SimpleNamespace
++
++import pytest
++
++
++@pytest.mark.parametrize("backend,configured,expected", [
++    ("glassbox", "other", "task"),
++    ("glassbox", None, "task"),
++    ("ssh", "/srv/app", "/srv/app"),
++    ("docker", "/workspace/app", "/workspace/app"),
++    ("local", "other", "task"),
++])
++def test_kanban_terminal_workspace(tmp_path, monkeypatch, backend, configured, expected):
++    from gateway.session_kanban import kanban_launch_policy
++    from gateway.session_policy import policy_scope, restore_policy
++    from tools.terminal_tool import _get_env_config
++
++    home = tmp_path / "home"
++    home.mkdir()
++    task_dir = tmp_path / "task"
++    task_dir.mkdir()
++    other = tmp_path / "other"
++    other.mkdir()
++    terminal = {"backend": backend}
++    if configured is not None:
++        terminal["cwd"] = str(other) if configured == "other" else configured
++    config = {"terminal": terminal, "model": {"default": "m", "provider": "custom"}}
++    (home / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
++    monkeypatch.setenv("HERMES_HOME", str(home))
++    task = SimpleNamespace(model_override="m", provider_override="custom",
++                           reasoning_effort=None, assignee="default")
++    policy = kanban_launch_policy(task, str(task_dir), config)
++    assert policy.cwd == str(task_dir)
++    expected_cwd = str(task_dir) if expected == "task" else expected
++    assert json.loads(policy.terminal_json)["TERMINAL_CWD"] == expected_cwd
++    # Exercise actual restored turn scope and the terminal factory's config reader.
++    with policy_scope(restore_policy(asdict(policy))):
++        actual = _get_env_config()
++    assert actual["cwd"] == expected_cwd
++
++
++def test_missing_workspace_refused(tmp_path, monkeypatch):
++    from gateway.session_kanban import kanban_launch_policy
++    from persistence.core.errors import AuthorityRefusal
++
++    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
++    task = SimpleNamespace(model_override="m", provider_override="custom",
++                           reasoning_effort=None, assignee="default")
++    with pytest.raises(AuthorityRefusal):
++        kanban_launch_policy(task, str(tmp_path / "missing"), {})

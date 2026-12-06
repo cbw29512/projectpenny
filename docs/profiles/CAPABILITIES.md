@@ -1,0 +1,49 @@
+# Penny capability register
+
+Version: 1.0-candidate. This is a readiness checklist, not a second scheduler,
+tool registry implementation or deployment authorization. Record actual host,
+tool version, authorized scope, test date, evidence reference and status
+before a capability is used for consequential production work.
+
+Status values: candidate, installed_unverified, verified_limited, qualified,
+blocked, retired. A tool's availability in upstream documentation is not
+proof that Penny has it. Installed is not qualified. Do not guess missing
+tool names, credentials or effective permissions.
+
+| Capability | Candidate implementation | Current evidence / gap | Acceptance check |
+|---|---|---|---|
+| Agent orchestration | Existing Hermes profiles/Kanban | Installed; live handoffs outstanding | Correct task recovery, rework and independent acceptance |
+| Local producer inference | MacBook Ollama Qwen3.8 27B | Prior local endpoint and basic inference check | Representative agent tasks, long-context accuracy, measured memory |
+| Semantic review | Shared MacBook Q8 qc profile | MacBook sequential manual 5/5 decisions, 0/26 tools, no swap; structured smoke passed | Structured profile and native diagnostics, unseen holdout, concurrency and independent evidence |
+| Web research | Hermes approved web search/extract | Effective backend/limits not verified | Retrieve current official source and corroborate claim with URLs |
+| Browser operation | Isolated local browser, Playwright candidate | Not qualified | Exercise actual test page, capture evidence, no real account writes |
+| Coding/workspace | Existing restricted tools and Git | Scope and live end-to-end qualification outstanding | Implement, test, checkpoint and recover assigned sandbox task |
+| Dependency management | Isolated Python env, uv candidate | Runtime dependency policy not qualified | Reproduce locked environment without altering other services |
+| Independent execution | Restricted deterministic sandbox; host not yet selected, no NucBox AI dependency | Outstanding | Reject host/secret/network access; bound processes/resources |
+| Image production | Existing MacBook ComfyUI/SDXL | Prior image and NAS delivery verified; product QA outstanding | Reproduce approved workflow and inspect actual exported asset |
+| Audio/video production | Local audio/FFmpeg workflow candidates | Not qualified | Create, inspect and export a licensed sample with no paid calls |
+| Document/puzzle products | Existing project tooling | Product-specific checks outstanding | Exact source, solvability, render/print inspection, deliverable manifest |
+| Durable knowledge | Hermes memory/skills, versioned reference docs | Effective profile and write controls unverified | Retrieve approved policy and prior result; reject poisoned instructions |
+| Artifact delivery | Existing NucBox private NAS sync | Prior sync verified; revision provenance outstanding | Verify exact immutable output bytes and access restrictions |
+| Market validation | Approved public research and read-only analytics | Access and source coverage not verified | Trace demand claim and traffic metric to actual source/date |
+| Release preparation | Approved channels and packaging tools | No automatic publication authorized | Produce inspectable release bundle; reject unapproved external action |
+| Accounting | Approved private business ledger | Implementation/actual data access outstanding | Reconcile receipts, fees, refunds and costs without invented values |
+| Monitoring/recovery | Existing kiosk and service supervision | QC heartbeat and restart qualification outstanding | Observe genuine worker activity and recover interrupted task |
+| Technology improvement | RESEARCH.md | Proposed policy only | Compare pinned candidate and baseline, record evidence and rollback |
+
+## Operating rule
+
+For each assignment, identify capabilities required by its definition of done.
+Use only the currently authorized tools with evidence appropriate to the task.
+If a required capability is absent or unqualified, document the specific gap;
+choose a safe approved alternative or block only the affected step. Propose
+a capability qualification task through Hermes when permitted. Do not ask
+the owner to perform routine checks that Penny is already authorized to do.
+
+## Qualification order
+
+First qualify research, restricted coding/browser execution, product checks,
+QC transport, review transitions and restart recovery. Then prove a complete
+release-ready product workflow. Add revenue instrumentation and further
+creative tooling as required by actual product opportunities. Retain the
+working image pipeline and inference services until evidence justifies changes.
