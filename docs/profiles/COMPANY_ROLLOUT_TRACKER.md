@@ -15,6 +15,13 @@ business task state. Hermes remains the only task authority.
 | C08 dashboard | Three-agent candidate and queue projection | Qualified proposal, comms, learning, recovery and results feeds; physical screen |
 | C09 deployment | No changes to installed services | Staged deployment, rollback and live verification |
 
+Existing owner-directed work: monster coloring books and WEB Bible Out Loud
+puzzles. Their actual task IDs, approved product specs, progress and release
+status must be reconciled from existing Hermes/private project records; no
+duplicate task admission. New NucBox proposals supplement this workload.
+Penny's selection rationale and measured outcomes feed subsequent research;
+independent QC remains mandatory for product acceptance.
+
 Dashboard labels are not proof of execution. A Research assignment is not
 model activity; a blocked task is not automatically an owner dependency.
 Proposal counts, learning, communications and business results remain unknown
