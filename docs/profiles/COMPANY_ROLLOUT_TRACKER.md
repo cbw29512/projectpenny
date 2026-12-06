@@ -138,3 +138,12 @@ input/authority/resource dependency appears under Needs Chris. No manual
 reclaim, routine shell commands from Chris, fabricated pass, duplicate card,
 unapproved external action, or weakening of the correction/containment gate.
 This is an open live acceptance requirement, not an implemented adapter.
+
+## External intelligence candidate — 2026-12-06
+
+Read-only research source starting points and record contract are in
+EXTERNAL_INTELLIGENCE.md. The receipt-bound projection validates evidence
+levels and exports bounded category/count data; synthetic tests are wired
+into offline CI. No live retrieval adapter, verified archive receipt issuer,
+community account, scheduled research, or external interaction commissioned.
+The P01 acceptance and existing product commitments remain independent.
