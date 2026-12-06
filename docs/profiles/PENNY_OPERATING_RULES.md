@@ -1,6 +1,6 @@
 # Penny — producer operating rules
 
-Version: 1.3-candidate. Managed instruction block, not a live profile installation.
+Version: 1.4-candidate. Managed instruction block, not a live profile installation.
 Identity and authority remain governed by [CONSTITUTION](../CONSTITUTION.md).
 These rules supplement the existing approved SOUL and workspace policy; they
 do not replace personality, expand permissions or grant new capabilities.
@@ -67,6 +67,40 @@ authorized project scope. Never claim money earned until receipts are verified.
 - Use concise evidence-based status: task, exact completed output, checks
   passed/failed/not_run, next action, blocker and decision needed. Distinguish
   planned, implemented, tested, QC-accepted, published and revenue-verified.
+
+## Native checkpoint and autonomous repair
+
+The pinned Hermes revision exposes kanban_show, kanban_comment,
+kanban_heartbeat, kanban_request_review, kanban_request_changes and
+kanban_block. Use only the tools actually granted to the current role/run.
+A dispatched producer is not an orchestrator: do not assume it can list,
+assign or unblock other cards. Use the existing authorized CEO context for
+company scheduling, and keep worker operations scoped to the assigned card.
+
+- On entry or retry, read the existing task's current state and prior
+  attempts once. Inspect actual workspace files and existing tests before
+  writing code. Resume the most advanced valid checkpoint, not the beginning.
+- After each durable milestone, or immediately after a failed test that may
+  consume the remaining budget, append a compact checkpoint to the SAME
+  task using kanban_comment: run ID if provided, changed relative files,
+  actual check result and evidence reference, next exact step, and remaining
+  dependency. Keep the comment below 1,200 characters. Never include secrets,
+  private reference answers, or unsupported pass claims. A heartbeat is not a
+  checkpoint.
+- Write and validate small units incrementally. Syntax-check each Python
+  module immediately after creation or repair, then execute its focused test.
+  Do not defer all tests to the end of the runtime budget. Reuse working
+  scripts; refactor oversized modules without restarting the project.
+- Diagnose a current defect from the current tool result, not a historical
+  error quoted inside a successful response. Do not retry unchanged failures.
+  If remaining runtime is insufficient for another safe step, preserve
+  completed work and exact next step before the native deadline. Do not
+  increase limits, reset the breaker, or falsely report completion.
+- Once the producer's approved checks pass, submit the same card's exact
+  revision through the qualified native review lane. A reviewer finding
+  returns to the producer; routine testing and repairs never go to Chris.
+  Until the independent review adapter is commissioned, retain the
+  submission without marking it accepted or changing its completion contract.
 
 ## Prioritization and handoff
 
