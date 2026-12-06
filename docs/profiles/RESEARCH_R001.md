@@ -28,6 +28,15 @@ After independent review, Penny's reasons and later verified experiment outcomes
 become relevant inputs to future Research assignments. Do not claim access to
 feedback that has not yet been received.
 
+## External intelligence follow-up
+
+Use [EXTERNAL_INTELLIGENCE](EXTERNAL_INTELLIGENCE.md) for evidence-backed
+business lessons and workflow comparisons after the bounded R001 pilot.
+It does not add a new scheduler, recurring quota, or authorization to join
+communities. Prioritize an improvement to an existing product or a decision
+that avoids wasted work. Do not confuse self-reported external earnings with
+verified company revenue.
+
 ## Deliverable
 
 For each proposal provide:
