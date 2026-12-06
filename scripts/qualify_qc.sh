@@ -25,6 +25,7 @@ python3 -m unittest discover -s tests -p 'test_command_center_patch.py' -v
 echo "=== Company handoff regressions ==="
 python3 -m unittest discover -s tests -p 'test_proposal_handoff.py' -v
 python3 -m unittest discover -s tests -p 'test_company_workflow.py' -v
+python3 -m unittest discover -s tests -p 'test_decision_learning.py' -v
 
 echo "=== Existing dashboard regressions ==="
 node --test tests/production-state.test.mjs tests/production-ai-status.test.mjs \
