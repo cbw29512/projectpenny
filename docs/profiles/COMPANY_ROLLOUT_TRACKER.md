@@ -9,7 +9,7 @@ business task state. Hermes remains the only task authority.
 | C02 proposal handoff | Pure planner, eight synthetic test cases | Exact-head CI and live authenticated fenced application |
 | C03 research | R001 supervised assignment contract | Verified live retrieval and evidence |
 | C04 independent review | Existing QC evidence gate; proposal receipt binding | Actual correction and verified proposal round trip |
-| C05 Penny decision | Planner selection/rejection/deferral | Real decision with archived rationale |
+| C05 Penny decision | Planner plus exact-applied-receipt decision-to-learning adapter and regressions | Live persisted decision, archived rationale and Research retrieval |
 | C06 knowledge | Role-scoped receipt-bound learning projection and synthetic regressions | Private archive adapter, access filtering and retrieval from later tasks |
 | C07 recovery | Bounded repair and authenticated escalation planner; synthetic regressions | Trusted runtime execution, actual repair, owner escalation and resume |
 | C08 dashboard | Three-agent candidate and queue projection | Qualified proposal, comms, learning, recovery and results feeds; physical screen |
@@ -21,6 +21,28 @@ status must be reconciled from existing Hermes/private project records; no
 duplicate task admission. New NucBox proposals supplement this workload.
 Penny's selection rationale and measured outcomes feed subsequent research;
 independent QC remains mandatory for product acceptance.
+
+## Existing portfolio source reconciliation
+
+- Monster coloring books: [MonsterColoringBook](https://github.com/cbw29512/MonsterColoringBook)
+  includes [ART_LOOP.md](https://github.com/cbw29512/MonsterColoringBook/blob/main/ART_LOOP.md)
+  and [BESTIARY_ARCHITECT_MEMORY.md](https://github.com/cbw29512/MonsterColoringBook/blob/main/BESTIARY_ARCHITECT_MEMORY.md).
+  Use the approved manifest and one-creature correction loop; review rights,
+  line art, habitat, page layout and printable exports. Historical queue and
+  memory entries are not live Hermes state.
+- WEB Bible puzzles: [WEBBibleOutLoud](https://github.com/cbw29512/WEBBibleOutLoud)
+  documents the existing static website and deployment. It is not evidence of
+  a qualified puzzle generator. The private puzzle spec/artifacts and source
+  edition still require target reconciliation. P01 task t_15b3dc44 is documented
+  in SLIM_MVP.md as the separate 31-verse qualification task, not the full book.
+- No live task status, workspace permissions, or complete product acceptance
+  was established by reading GitHub. Reuse actual Hermes IDs after a read-only
+  board inventory; do not create replacements or infer assignments from titles.
+
+Decision feedback uses the applied message digest and exact rationale digest.
+A deterministic record ID supports archive deduplication. No feedback is
+presented as verified until the trusted archive adapter issues a receipt.
+QC does not receive commercial rationale or pressure as inspection context.
 
 Dashboard labels are not proof of execution. A Research assignment is not
 model activity; a blocked task is not automatically an owner dependency.
@@ -34,4 +56,4 @@ or financial records in Git. Preserve P01 as a separate qualification gate.
 CI runs are enabled for the draft branch. The pull-request workflow run
 47607643299 passed on 877f20f0a9af6222425753521eebce99554a46a2; its duplicate
 push run 47607639963 was cancelled. This does not qualify subsequent commits.
-No green claim for a later head until its exact-head results are observed. No new worker or scheduler is commissioned by this PR.
+The pull-request workflow 47608097503 passed on d7df42b0b18561465a942bcbc71e89bb89f1429c before the decision feedback adapter was added. No green claim for a later head until its exact-head results are observed. No new worker or scheduler is commissioned by this PR.
