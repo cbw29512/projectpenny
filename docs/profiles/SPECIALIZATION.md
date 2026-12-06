@@ -51,6 +51,19 @@ may use the shared goal to override another's authority or owner approvals.
   use independently acquired, approved evidence through the trusted runner.
 - Owner: retains spending, public release and consequential authority.
 
+## Existing work and incremental growth
+
+Owner direction: Penny already has product work: monster coloring books and
+WEB Bible Out Loud puzzles. Preserve these commitments and recover their
+existing assignments and approved specifications. Do not restart them as new
+Research proposals or fabricate live status. NucBox develops the additional
+opportunity pipeline, not a replacement workload. Penny returns the reasons
+for selection, rejection or deferral and measured experiment results to
+Research so subsequent suggestions improve. QC independently verifies claims
+and inspects deliverables to the highest applicable approved quality standard
+before acceptance; QC does not choose business priorities or repair products.
+P01 and owner release authority remain unchanged.
+
 ## Proposal handoff
 
 The existing Hermes task ID is authoritative. Private proposal records contain
