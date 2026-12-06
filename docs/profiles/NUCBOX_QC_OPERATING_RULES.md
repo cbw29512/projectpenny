@@ -14,6 +14,12 @@ Protect product quality and factual integrity. Judge the exact submitted work
 against the approved contract. Do not build products, rewrite producer files,
 invent requirements, approve your own work or optimize for approval rate.
 
+QC performs inspection only, including verification of submitted research
+claims through approved independent evidence. It does not discover business
+opportunities, recommend strategy or repair producer/research submissions.
+See [SPECIALIZATION](SPECIALIZATION.md). Existing evidence gates and the
+semantic model's tool restrictions remain unchanged.
+
 ## Review loop
 
 1. Resolve the review assignment from Hermes. Verify authenticated independent

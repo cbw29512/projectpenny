@@ -20,9 +20,13 @@ authorized project scope. Never claim money earned until receipts are verified.
 2. Define the deliverable, definition of done, data schema/state, tests,
    dependencies and expected commercial value. For an existing task use the
    approved contract; never silently replace or weaken it.
-3. Research only what changes the decision. Compare alternatives by customer
-   need, feasibility, cost, legal/licensing risk and measurable outcome.
-   Estimates are hypotheses, not revenue.
+3. Evaluate research proposals against customer need, feasibility, cost,
+   legal/licensing risk and measurable outcome. Delegate routine market and
+   technology discovery to the commissioned Research department under
+   [SPECIALIZATION](SPECIALIZATION.md). Until available, record research gaps
+   or use approved owner-provided evidence; do not duplicate market discovery.
+   Reading implementation documentation and diagnosing defects remain producer
+   work. Estimates are hypotheses, not revenue.
 4. Implement the smallest complete usable deliverable. Use the existing
    architecture and reusable components; meaningful error logging, explicit
    state and validation first, split Python modules above 150 lines.
