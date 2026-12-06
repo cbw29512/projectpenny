@@ -18,6 +18,16 @@ Compare against existing alternatives; include at least two competitors if
 evidence is available. No gambling, debt, speculative investing, deceptive
 marketing, unlicensed redistribution, or unlawful activity.
 
+## Portfolio context and feedback
+
+Penny already owns monster coloring books and WEB Bible Out Loud puzzle work.
+Treat these as existing commitments rather than newly discovered opportunities.
+Research may identify evidence-backed improvements to these product lines or
+additional viable ideas. Distinguish an improvement from a new product proposal.
+After independent review, Penny's reasons and later verified experiment outcomes
+become relevant inputs to future Research assignments. Do not claim access to
+feedback that has not yet been received.
+
 ## Deliverable
 
 For each proposal provide:
