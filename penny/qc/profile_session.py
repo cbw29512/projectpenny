@@ -29,9 +29,11 @@ def session_from_cli(data):
     return matches[0].decode("ascii")
 
 
-def extract(path, session_id, expected_prompt, model):
+def extract(path, session_id, expected_prompt, model, *, profile="qc"):
     """Require one fresh, matching, tool-free session and exact final text."""
     try:
+        if profile not in ("qc", "penny"):
+            raise ValueError("Unapproved diagnostic profile")
         if not SESSION_ID.fullmatch(session_id):
             raise ValueError("Invalid QC session ID")
         records = bounded_read(path, MAX_EXPORT_BYTES).splitlines()
@@ -40,7 +42,7 @@ def extract(path, session_id, expected_prompt, model):
         row = strict_json(records[0])
         if type(row) is not dict or row.get("id") != session_id:
             raise ValueError("Export session identity mismatch")
-        if row.get("profile_name") != "qc" or row.get("model") != model:
+        if row.get("profile_name") != profile or row.get("model") != model:
             raise ValueError("Export profile or model mismatch")
         if (type(row.get("tool_call_count")) is not int or row["tool_call_count"] != 0
                 or type(row.get("message_count")) is not int or row["message_count"] != 2):
@@ -61,7 +63,7 @@ def extract(path, session_id, expected_prompt, model):
         if not isinstance(fingerprint, str) or not fingerprint:
             raise ValueError("Missing exported system prompt fingerprint")
         return messages[1]["content"], {"session_id": session_id,
-                "model": model, "profile": "qc", "tool_calls": 0,
+                "model": model, "profile": profile, "tool_calls": 0,
                 "system_prompt_hash": fingerprint}
     except Exception as exc:
         logger.warning("QC session rejected: %s", type(exc).__name__)
