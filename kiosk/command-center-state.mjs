@@ -111,7 +111,8 @@ export function projectCommandCenter(hermes, brains, now) {
     sources: { hermes: connection, production: board.connection,
       brains: mac.state === "unknown" ? "unavailable" : "connected" },
     indicators: { penny, qc },
-    company: projectCompanyQueue(board, researchGateway),
+    company: { ...projectCompanyQueue(board, researchGateway),
+      intelligence: projectExternalIntelligence(connection === "connected" ? hermes.external_intelligence : null, now) },
     overview: { assignment: live ? (producerTasks[0]?.title ?? "No running assignment") : "Scheduler unavailable",
       queue: live ? { ready:ready.filter(t=>t.assignee.toLowerCase()==="penny").length, running:producerTasks.length, rework:rework.filter(t=>t.assignee.toLowerCase()==="penny").length, blocked:blocked.filter(t=>t.assignee.toLowerCase()==="penny").length, review:review.length } : null, exam: exam.metrics ?? null, board, gatewayStates: {penny:pennyGateway,qc:qcGateway}, latestEvent: connection === "connected" ? recent.length ? {status:recent[0].status,timestamp:recent[0].timestamp} : null : null, qcAssignment: running.find(t=>t.assignee.toLowerCase()==="qc")?.title ?? null },
     tiles: [
@@ -167,5 +168,36 @@ export function projectCompanyQueue(board, researchGateway) {
     console.warn("Company queue unavailable", error.name);
     return {status:"UNKNOWN", assignment:"Scheduler unavailable", assigned:null, blocked:null,
       suggestions:null, ownerDependencies:null, learning:null, communications:null, performance:null};
+  }
+}
+
+
+// The private trusted exporter verifies receipts; the browser only validates
+// the bounded display schema. Missing/stale evidence never becomes zero.
+export function projectExternalIntelligence(snapshot, now) {
+  try {
+    if (!isRecord(snapshot) || snapshot.schema !== "penny-external-intelligence/v1" ||
+        !isTime(snapshot.sampled_at) || now - snapshot.sampled_at < -2 ||
+        now - snapshot.sampled_at > 45 || !isRecord(snapshot.counts) ||
+        Object.keys(snapshot.counts).length !== 3) return null;
+    const levels = ["lead", "source_reported", "corroborated"];
+    const counts = snapshot.counts;
+    if (!levels.every(level => isTime(counts[level]))) return null;
+    const total = levels.reduce((sum, level) => sum + counts[level], 0);
+    if (total > 100 || !Array.isArray(snapshot.recent) ||
+        snapshot.recent.length !== Math.min(5, total)) return null;
+    const kinds = ["opportunity", "failure", "workflow", "market_signal"];
+    const observed = {lead:0, source_reported:0, corroborated:0};
+    for (const row of snapshot.recent) {
+      if (!isRecord(row) || Object.keys(row).length !== 3 ||
+          !kinds.includes(row.kind) || !levels.includes(row.level) ||
+          !isTime(row.retrieved_at) || row.retrieved_at > snapshot.sampled_at) return null;
+      if (++observed[row.level] > counts[row.level]) return null;
+    }
+    return {lead:counts.lead, reported:counts.source_reported,
+      corroborated:counts.corroborated};
+  } catch (error) {
+    console.warn("External intelligence unavailable", error.name);
+    return null;
   }
 }
