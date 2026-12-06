@@ -116,3 +116,25 @@ workflow. No claim of crossword edition reconciliation, full P01 deliverables,
 negative containment, autonomous QC, exact-byte Good promotion or production
 release. Preserve the existing task and compare the next submitted revision to
 the same approved private reference after owner edition reconciliation.
+
+## Autonomy acceptance — owner direction 2026-12-06
+
+The P01 owner-assisted repair and 31/31 comparison are successful technical
+checks but not autonomous production acceptance. Owner intervention for a
+routine syntax/parser defect fails the unattended recovery requirement.
+The producer instructions now explicitly require native compact checkpoints,
+small incremental checks, evidence-driven resume and same-card review.
+The pinned upstream native checkpoint and review tool interfaces were inspected;
+no live permissions, instruction files, scheduler or board changed.
+
+Qualify without owner programming or routine QA: an existing assigned card
+encounters a seeded correctable defect; Penny diagnoses it, records a durable
+checkpoint, fixes and retests the affected unit; a permitted interruption or
+retry resumes from the verified checkpoint; independent QC rejects a seeded
+content defect and routes the same card back; Penny corrects it and submits a
+new revision; QC independently verifies and exact bytes are promoted locally.
+The next eligible existing card is dispatched by Hermes. Only a real owner
+input/authority/resource dependency appears under Needs Chris. No manual
+reclaim, routine shell commands from Chris, fabricated pass, duplicate card,
+unapproved external action, or weakening of the correction/containment gate.
+This is an open live acceptance requirement, not an implemented adapter.
