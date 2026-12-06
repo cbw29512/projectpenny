@@ -14,7 +14,7 @@ class ProposalHandoffTests(unittest.TestCase):
 
     def message(self, sender="research", recipient="qc", action="submit",
                 revision=None, previous=None):
-        return dict(message_id="message-1", proposal_id="proposal-1",
+        return dict(message_id="message-" + self.s.state_token, proposal_id="proposal-1",
                     task_id=self.s.task_id, run_id=self.s.run_id,
                     sender=sender, recipient=recipient, action=action,
                     revision_sha256=revision or self.a,
