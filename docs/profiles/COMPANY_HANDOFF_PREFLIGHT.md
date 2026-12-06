@@ -17,7 +17,7 @@ decision reasons and recovery lessons; Git contains synthetic fixtures only.
 Run from a clean checkout with the existing Python environment:
 `PYTHONPATH=. python -m unittest discover -s tests -p test_proposal_handoff.py -v`.
 Also run the existing offline suite (`bash scripts/qualify_qc.sh`) before any
-integration. The existing workflow branch filters do not cover this draft.
+integration. The offline workflow now covers this draft branch.
 
 ## Target acceptance (not satisfied by synthetic tests)
 
