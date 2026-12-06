@@ -101,3 +101,17 @@ test("idle requires terminal evidence; blocked tasks and stale gateways differ",
   p=projectCommandCenter(source,null,now);
   assert.equal(floorAgentStatus(p,"penny",now).state,"unknown");
 });
+
+test("Research down and generic blocked cards never imply verified owner escalation", () => {
+  const source = feed(null), root = doc();
+  source.agent_gateways = {research:{state:"down",checked_at:now}};
+  source.production.tasks.push(task("Internal defect","blocked","penny"));
+  renderCommandOverview(root,projectCommandCenter(source,null,now));
+  assert.equal(root.getElementById("research-ai-indicator").dataset.state,"down");
+  assert.equal(root.getElementById("research-status").textContent,"DOWN");
+  assert.equal(root.getElementById("company-owner-card").dataset.state,"unknown");
+  assert.equal(root.getElementById("company-owner").textContent,"Owner dependencies unavailable");
+  renderCommandOverview(root,projectCommandCenter(null,null,now));
+  assert.equal(root.getElementById("research-ai-indicator").dataset.state,"unknown");
+  assert.equal(root.getElementById("research-assigned").textContent,"—");
+});
