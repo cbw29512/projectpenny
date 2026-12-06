@@ -69,7 +69,10 @@ export function renderCommandCenter(root, projection, now) {
       else for(const row of lane.rows){
         const item=element("article","floor-item");item.append(element("strong","floor-item-title",row.title));
         const detail=row.lane==="unverified"?"Done · QC evidence unavailable":row.lane==="rework"?"Defect reason not exported":row.lane==="blocked"?"Block reason not exported":row.lane==="inspecting"?"QC assigned · activity unknown":(row.assignee??"Unassigned")+" · "+(row.status??"planned");
-        item.append(element("small","floor-detail",detail));list.append(item);
+        item.append(element("small","floor-detail",detail));
+        if(row.board) item.append(element("small","floor-detail",row.board + " · " + row.id));
+        if(row.qc_verdict) item.append(element("small","floor-detail","QC verdict: " + row.qc_verdict.toUpperCase()));
+        list.append(item);
       }
       section.append(list,element("small","command-tile-footer",live&&lane.pages>1?"Page "+lane.page+"/"+lane.pages:""));grid.append(section);
     }
@@ -82,6 +85,26 @@ export function renderCommandOverview(doc, projection) {
   const put = (id, value) => { const node = doc.getElementById(id); if (node) node.textContent = value == null ? "—" : String(value); };
   try {
     const overview = projection.overview;
+    const business = projection.business;
+    // Financial and attempt metrics have no authoritative feed yet.
+    // Keep their unavailable values visible rather than reporting fabricated zeros.
+    const money = cents => Number.isSafeInteger(cents) ?
+      (cents / 100).toLocaleString("en-US", {style:"currency",currency:"USD"}) : null;
+    put("business-revenue", money(business?.revenueCents));
+    put("business-profit", money(business?.netProfitCents));
+    put("business-published", business?.publishedProducts);
+    put("business-attempts", business?.runAttempts);
+    put("business-blocked", business?.blockedTasks);
+    put("business-approved", business?.qcApprovedTasks);
+    put("shared-endpoint", projection.sharedEndpoint ?? "Shared endpoint unavailable");
+    for (const agent of ["penny", "qc"]) {
+      const work = projection.agentWork?.[agent];
+      const elapsed = Number.isSafeInteger(work?.elapsedSeconds)
+        ? Math.floor(work.elapsedSeconds / 60) + "m " + (work.elapsedSeconds % 60) + "s elapsed" : "Elapsed unknown";
+      put(agent + "-work-context", !work ? "Scheduler unavailable" : !work.count ? "No running product task"
+        : work.board + " · " + work.taskId + " · " + elapsed +
+          (work.count > 1 ? " · " + work.count + " assignments" : ""));
+    }
     const queue = overview?.queue;
     const exam = overview?.exam;
     put("penny-current", overview?.assignment);
