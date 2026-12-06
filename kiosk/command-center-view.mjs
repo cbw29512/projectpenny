@@ -108,7 +108,7 @@ export function renderCommandOverview(doc, projection) {
     const queue = overview?.queue;
     const exam = overview?.exam;
     put("penny-current", overview?.assignment);
-    put("qc-current", exam?.state==="running" && !exam.stale ? "Qualification · "+exam.current : overview?.qcAssignment ?? "No active QC assignment verified");
+    put("qc-current", overview?.qcAssignment ?? (exam?.state==="running" && !exam.stale ? "Qualification · "+exam.current : "No active QC assignment verified"));
     for (const key of ["ready","running","rework","blocked"]) put("penny-"+key, queue?.[key]);
     put("qc-waiting", queue?.review);
     const meter = doc.getElementById("qc-exam-progress");
