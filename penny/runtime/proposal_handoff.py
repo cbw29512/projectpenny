@@ -38,7 +38,8 @@ class ProposalSnapshot:
     authority_ref: str
     corrections_used: int
     correction_limit: int
-    verified_qc_evidence_sha256: str | None = None
+    # Digest of the exact message whose findings/verdict the trusted runner checked.
+    verified_qc_message_sha256: str | None = None
     # Only a reconciled applied receipt, looked up by message ID.
     applied_message_sha256: str | None = None
 
@@ -112,7 +113,7 @@ def plan_proposal(snapshot, message, *, authenticated_role):
                 raise ValueError("Stale or unexpected revision")
 
         if authenticated_role == "qc":
-            if snapshot.verified_qc_evidence_sha256 != message["evidence_sha256"]:
+            if snapshot.verified_qc_message_sha256 != message_hash:
                 raise ValueError("Independent evidence receipt missing or mismatched")
             if message["action"] == "request_changes" and used >= cap:
                 raise ValueError("Correction budget exhausted; reconcile blocker")
