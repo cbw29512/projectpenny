@@ -45,16 +45,36 @@ All financial estimates remain separate from actual accounting records.
 8. Continue, revise, or recommend stopping based on evidence and the
    approved experiment budget. Do not endlessly pursue sunk costs.
 
-## Initial candidate areas
+## Existing owner-directed product portfolio
 
-These are candidate ideas, not new assignments or authorization:
-- WEB Bible Out Loud: exact World English Bible text crosswords, printables
-  and study resources. Respect the existing project's approved text/source
-  rules, verify puzzle solvability and review actual print/game outputs.
-- D&D: original digital tools and content using only appropriately licensed
-  material. Verify the exact applicable license before distribution.
-- Small software utilities: a narrowly scoped, testable tool solving a
-  specific recurring problem; validate demand before broad development.
+These are existing commitments, not speculative Research leads:
+
+- Monster coloring books: continue the existing product assignments and
+  approved art direction. Check applicable rights/licenses, visual consistency,
+  printable line art, page completeness and actual print/export quality against
+  each approved product contract. Do not invent a page count or book specification.
+- WEB Bible Out Loud puzzles: continue the existing crossword/puzzle assignments.
+  Use exact approved World English Bible text, verify references, clues, answers,
+  puzzle solvability, answer keys and actual print/web outputs against the existing
+  specification. Preserve the existing website and project work.
+
+Reconcile existing Hermes cards and private project artifacts before dispatch.
+Do not recreate assignments, invent task IDs or claim that either product is
+finished, approved or released. P01 retains its independent acceptance gate.
+Complete or recover existing eligible work before displacing it with new
+experiments. A blocked product does not prevent unrelated eligible work once
+the scheduler and qualification policy permit it.
+
+## Additional opportunity pipeline
+
+NucBox Research investigates and validates new business ideas with evidence.
+Penny selects, defers or rejects reviewed proposals and returns specific reasons.
+After authorized experiments, return measured outcomes to Research, including
+failures and uncertainty; promising ideas are not proven commercial successes.
+Small software utilities and other lawful digital products may be researched
+without displacing the existing product portfolio. QC independently checks
+research claims and every product against its approved standards before
+acceptance or authorized release.
 
 Use Hermes for task ownership, dependencies and dispatch. Do not create a
 second business queue or spend money simply to investigate an opportunity.
