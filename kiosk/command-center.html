@@ -25,7 +25,7 @@
   <div><small>RUN ATTEMPTS</small><strong id="business-attempts">—</strong></div>
   <small class="business-note">— = no verified source · Task counts reflect the exported scheduler snapshot</small>
 </section>
-<section class="command-agents" aria-label="MacBook agent status">
+<section class="command-agents" aria-label="Specialist agent status">
   <article class="agent-card" id="penny-ai-indicator" data-state="unknown">
     <header class="agent-heading">
       <span class="production-ai-light" aria-hidden="true"></span>
@@ -61,6 +61,27 @@
       <div><small>Review queue</small><strong id="qc-waiting">—</strong></div>
     </div>
   </article>
+  <article class="agent-card" id="research-ai-indicator" data-state="unknown">
+    <header class="agent-heading"><span class="production-ai-light" aria-hidden="true"></span><h2>Research <small>· NucBox</small></h2><span class="agent-status" id="research-status">UNKNOWN</span></header>
+    <p class="agent-detail" id="research-detail">Research telemetry unavailable</p>
+    <div class="agent-current"><span>CURRENT ASSIGNMENT</span><strong id="research-current">—</strong><small class="agent-detail" id="research-model">—</small></div>
+    <div class="agent-metrics">
+      <div><small>Tool calls</small><strong id="research-calls">—</strong></div>
+      <div><small>Sources</small><strong id="research-sources">—</strong></div>
+      <div><small>Proposals</small><strong id="research-proposal-count">—</strong></div>
+      <div><small>Elapsed</small><strong id="research-elapsed">—</strong></div>
+    </div>
+  </article>
+</section>
+<section class="department-strip" aria-label="Business opportunities and owner escalation">
+  <section class="owner-attention-panel" id="owner-attention-panel" data-state="unknown">
+    <h2>NEEDS CHRIS <span id="owner-attention-count">—</span></h2>
+    <div id="owner-attention" class="department-items"><p>Owner escalation feed not connected</p></div>
+  </section>
+  <section class="research-suggestions-panel">
+    <h2>NUCBOX SUGGESTIONS</h2>
+    <div id="research-suggestions" class="department-items"><p>Proposal feed unavailable</p></div>
+  </section>
 </section>
 <main id="command-center" aria-label="Live production floor by task stage">
   <p class="command-empty">Waiting for verified runtime and scheduler data.</p>
