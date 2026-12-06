@@ -52,7 +52,9 @@ export function startCommandCenter(root) {
       console.warn("Kiosk render unavailable", error.name);
       root.dataset.connection = "unavailable";
       root.textContent = "Display unavailable · retrying automatically";
-      for (const id of ["penny-ai-indicator", "qc-ai-indicator"]) {
+      try { renderCommandOverview(root.ownerDocument, projectCommandCenter(null, null, Math.floor(Date.now() / 1000))); }
+      catch (resetError) { console.warn("Overview reset failed", resetError.name); }
+      for (const id of ["penny-ai-indicator", "qc-ai-indicator", "research-ai-indicator"]) {
         paintIndicator(id, {state:"unknown",label:"UNKNOWN",detail:"Display refresh failed"});
       }
     }
