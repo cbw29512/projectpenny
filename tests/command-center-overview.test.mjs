@@ -101,3 +101,30 @@ test("idle requires terminal evidence; blocked tasks and stale gateways differ",
   p=projectCommandCenter(source,null,now);
   assert.equal(floorAgentStatus(p,"penny",now).state,"unknown");
 });
+
+
+test("business counts and distinct workstream context use validated scheduler evidence", () => {
+  const source=feed();
+  source.production.tasks[0].started_at=940;
+  source.production.tasks[3].started_at=970;
+  source.production.tasks.push(task("Blocked task","blocked","penny"));
+  const p=projectCommandCenter(source,null,now), root=doc();
+  renderCommandOverview(root,p);
+  assert.equal(root.getElementById("business-blocked").textContent,"1");
+  assert.equal(root.getElementById("business-approved").textContent,"0");
+  for (const id of ["business-revenue","business-profit","business-published","business-attempts"])
+    assert.equal(root.getElementById(id).textContent,"—");
+  assert.equal(p.agentWork.penny.assignment,"Build product");
+  assert.equal(p.agentWork.qc.assignment,"Other inspection");
+  assert.equal(root.getElementById("penny-work-context").textContent,"penny-business · Build product · 1m 0s elapsed");
+  assert.equal(root.getElementById("qc-work-context").textContent,"penny-business · Other inspection · 0m 30s elapsed");
+});
+test("stale scheduler clears business counts and both assignment contexts", () => {
+  const root=doc();
+  renderCommandOverview(root,projectCommandCenter(feed(),null,now));
+  renderCommandOverview(root,projectCommandCenter(feed(q,"stale"),null,now));
+  assert.equal(root.getElementById("business-blocked").textContent,"—");
+  assert.equal(root.getElementById("business-approved").textContent,"—");
+  assert.equal(root.getElementById("penny-work-context").textContent,"Scheduler unavailable");
+  assert.equal(root.getElementById("qc-work-context").textContent,"Scheduler unavailable");
+});
