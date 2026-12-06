@@ -1,6 +1,7 @@
 # Research and technology improvement
 
-Version: 1.0-candidate. Producer reference. Research serves business outcomes,
+Version: 1.1-candidate. Research department reference. See
+[SPECIALIZATION](SPECIALIZATION.md) for role boundaries and handoff. Research serves business outcomes,
 not endless infrastructure churn. Follow BUSINESS.md, AUTHORITY.md and LEARNING.md.
 No research result grants installation, spending, publication or permission changes.
 
