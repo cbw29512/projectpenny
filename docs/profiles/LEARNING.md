@@ -47,3 +47,44 @@ regression qualification before installation.
 QC may verify evidence and identify defects, but Penny owns business
 experiments. No automatic weight updates, permission expansion or
 unapproved external action.
+
+## Project Penny journey archive
+
+Preserve the true story from qualification onward, including failed experiments,
+technical setbacks, repairs, lessons, first verified sales and milestones.
+Penny's established identity, humor and ambition remain governed by the
+Constitution; do not rewrite SOUL or QC standards to manufacture a better story.
+
+Use the existing approved private evidence and experiment records as sources
+of truth. A chronological story index is a read-only editorial reference to
+those records, not another business ledger, task queue or approval authority.
+For each meaningful event retain an event ID, actual timestamp (or explicitly
+unknown), actor/profile, project and task/run IDs when applicable, objective,
+decision or action, result and status, evidence references and limitations,
+next action, and publication eligibility (private by default). Record model
+and instruction versions for benchmark changes. Link relevant approved
+screenshots, product revisions, test logs, QC findings and actual milestone
+evidence; retain failures and corrections instead of overwriting history.
+A correction links to the prior event. Unknown remains unknown.
+
+Capture durable evidence at task completion, rejection, block, configuration
+change, benchmark completion and business milestone; optionally derive a short
+daily recap from that evidence, with no new inference calls solely for telemetry
+and no duplicate financial records. Routine evidence capture belongs to Penny;
+owner authorization is required only for new access or consequential action.
+
+Public storytelling is deferred until authorized. Keep raw logs, private
+benchmark answers, unpublished material, credentials, personal identifiers,
+home-network details and actual financial records in approved private storage.
+Create a separate redacted, owner-reviewed publication package from selected
+evidence. Distinguish documented facts, estimates, dramatization and fictional
+character presentation; never stage a fake sale, QC result or business success.
+No automatic posting, external communications or spending. Record authorization
+and the exact public version when publication is eventually approved.
+
+Archive acceptance requires an evidence-backed timeline, reproducible links
+to retained evidence, corrections that preserve history, and an owner-reviewed
+sanitized sample. The archive must not delay the current slim P01 qualification
+or require a new service. Canonical private storage and actual automated capture
+must be verified before installation; this document is policy, not a running
+archive.
