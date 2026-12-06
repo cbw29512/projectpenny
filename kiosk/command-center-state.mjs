@@ -66,6 +66,17 @@ function qcExamination(snapshot, now, connected) {
       { label: "Authorization", detail: "Diagnostic only · not production approval" }],
   };
 }
+// Workstream names come from the board, not an inferred product manifest.
+// Elapsed time is not a completion percentage; only a recorded start is used.
+function agentWork(rows, agent, live, now) {
+  if (!live) return null;
+  const assignments = rows.filter(row => row.assignee.toLowerCase() === agent);
+  const row = assignments[0];
+  if (!row) return { count: 0, assignment: null, board: null, taskId: null, elapsedSeconds: null };
+  return { count: assignments.length, assignment: row.title, board: row.board, taskId: row.id,
+    elapsedSeconds: isTime(row.started_at) ? Math.max(0, now - row.started_at) : null };
+}
+
 export function projectCommandCenter(hermes, brains, now) {
   const connection = ["connected", "stale", "unavailable"].includes(hermes?.connection)
     ? hermes.connection : "unavailable";
@@ -112,6 +123,14 @@ export function projectCommandCenter(hermes, brains, now) {
     indicators: { penny, qc },
     overview: { assignment: live ? (producerTasks[0]?.title ?? "No running assignment") : "Scheduler unavailable",
       queue: live ? { ready:ready.filter(t=>t.assignee.toLowerCase()==="penny").length, running:producerTasks.length, rework:rework.filter(t=>t.assignee.toLowerCase()==="penny").length, blocked:blocked.filter(t=>t.assignee.toLowerCase()==="penny").length, review:review.length } : null, exam: exam.metrics ?? null, board, gatewayStates: {penny:pennyGateway,qc:qcGateway}, latestEvent: connection === "connected" ? recent.length ? {status:recent[0].status,timestamp:recent[0].timestamp} : null : null, qcAssignment: running.find(t=>t.assignee.toLowerCase()==="qc")?.title ?? null },
+    // Extend the existing validated, read-only projection. A missing sales ledger,
+    // product registry or attempt feed is unknown, not a real zero.
+    business: { revenueCents: null, netProfitCents: null, publishedProducts: null,
+      runAttempts: null, blockedTasks: live ? blocked.length : null,
+      qcApprovedTasks: live ? done.length : null },
+    agentWork: { penny: agentWork(running, "penny", live, now),
+      qc: agentWork(running, "qc", live, now) },
+    sharedEndpoint: mac.summary,
     tiles: [
       makeTile("penny", "PENNY · CURRENT WORK", penny.state, penny.detail,
         taskItems(producerTasks, row => `${row.assignee} · ${row.id}`),
