@@ -128,3 +128,10 @@ test("stale scheduler clears business counts and both assignment contexts", () =
   assert.equal(root.getElementById("penny-work-context").textContent,"Scheduler unavailable");
   assert.equal(root.getElementById("qc-work-context").textContent,"Scheduler unavailable");
 });
+
+test("QC product assignment remains visible during diagnostic reporting",()=>{
+  const root=doc();
+  renderCommandOverview(root,projectCommandCenter(feed(),null,now));
+  assert.equal(root.getElementById("qc-current").textContent,"Other inspection");
+  assert.equal(root.getElementById("qc-exam-count").textContent,"16/24");
+});
