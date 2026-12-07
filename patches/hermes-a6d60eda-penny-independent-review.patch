@@ -1,0 +1,16 @@
+diff --git a/tools/kanban_tools.py b/tools/kanban_tools.py
+--- a/tools/kanban_tools.py
++++ b/tools/kanban_tools.py
+@@ -904,3 +904,12 @@
+     # Reviewer is model-supplied free text stored durably on the event payload.
+     reviewer = _redact_opt(args.get("reviewer") or None)
++    # Penny's business board requires an explicitly separate reviewer.
++    # The dispatcher supplies the board and owned task identity; do not infer
++    # review independence from a model name or a free-text report.
++    if (os.environ.get("HERMES_KANBAN_BOARD") == "penny-business"
++            and owned_kanban_task() == tid):
++        producer = _persisted_identity()
++        _check(bool(reviewer) and reviewer.casefold() != producer.casefold(),
++               "Independent review requires an explicit different installed "
++               "reviewer profile. Preserve deliverables; do not self-review.")
+     if reviewer:
