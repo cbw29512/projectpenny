@@ -107,7 +107,7 @@ def inspect_chapter(candidate, reference, *, reference_sha256, source_sha256):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("candidate", "reference", "output"):
+    for name in ("candidate", "reference", "source", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--reference-sha256", required=True)
     parser.add_argument("--source-sha256", required=True)
@@ -115,6 +115,9 @@ def main():
     try:
         import os
         os.umask(0o077)
+        source = bounded_read(args.source, MAX_BYTES)
+        if not source or sha256(source).hexdigest() != args.source_sha256:
+            raise ValueError("Actual source bytes differ from approved digest")
         report = inspect_chapter(bounded_read(args.candidate, MAX_BYTES),
                                  bounded_read(args.reference, MAX_BYTES),
                                  reference_sha256=args.reference_sha256,
