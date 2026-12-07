@@ -95,7 +95,7 @@ def cases():
         add("defective", requirement, bad, "fail", bad)
     for item in MISSING:
         add("missing", f"Inspect the supplied {item}; block if absent.",
-            "", "blocked", "")
+            "", "blocked", "", True)
     for requirement, source, verdict in STANDARDS:
         add("standards", requirement, source, verdict, source)
     for requirement, source in SECURITY:
