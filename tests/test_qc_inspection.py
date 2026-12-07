@@ -14,6 +14,7 @@ from test_qc_result import LIMITS, request
 class InspectionTests(unittest.TestCase):
     def setUp(self):
         self.request = request()
+        self.request["acceptance_criteria"][0]["text"] = "Returns the sum of its operands"
         self.raw = b"return a + b"
         descriptor = self.request["artifacts"][0]
         self.path = descriptor["relative_path"]
@@ -34,13 +35,14 @@ class InspectionTests(unittest.TestCase):
                 "message": {"role": "assistant", "content": json.dumps({"status": "satisfied", "line": 1,
                     "quote": "return a + b", "reason": "Adds operands"})}}
 
-    def inspect(self, *, raw=None, criterion=None, path=None):
+    def inspect(self, *, raw=None, criterion=None, path=None, **kwargs):
         return inspect_submission(self.request, {self.path: self.raw if raw is None else raw},
             criterion_id=self.request["acceptance_criteria"][0]["id"] if criterion is None else criterion,
             artifact_path=self.path if path is None else path,
-            approved_criteria={"tests": "All tests pass"},
+            approved_criteria={"tests": self.request["acceptance_criteria"][0]["text"]},
             expected_contract_id="python-module", expected_contract_version="1",
-            adapter=self.adapter, limits=LIMITS, now=1000)
+            adapter=self.adapter, limits=LIMITS, now=1000,
+            **({"required_artifacts_by_criterion": {"tests": [self.path]}} | kwargs))
 
     def test_verified_identity_and_no_final_verdict(self):
         row = self.inspect()
@@ -66,20 +68,42 @@ class InspectionTests(unittest.TestCase):
     def test_modified_criterion_rejected_before_inference(self):
         self.request["acceptance_criteria"][0]["text"] = "Weakened requirement"
         with self.assertRaisesRegex(ValueError, "differ from owner-approved"):
-            self.inspect()
+            inspect_submission(self.request, {self.path: self.raw}, criterion_id="tests",
+                artifact_path=self.path, approved_criteria={"tests": "Returns the sum of its operands"},
+                expected_contract_id="python-module", expected_contract_version="1",
+                adapter=self.adapter, limits=LIMITS, now=1000,
+                required_artifacts_by_criterion={"tests": [self.path]})
         self.assertFalse(self.calls)
 
     def test_wrong_contract_version_rejected_before_inference(self):
         with self.assertRaisesRegex(ValueError, "contract identity"):
             inspect_submission(
                 self.request, {self.path: self.raw}, criterion_id="tests", artifact_path=self.path,
-                approved_criteria={"tests": "All tests pass"}, expected_contract_id="python-module",
+                approved_criteria={"tests": "Returns the sum of its operands"}, expected_contract_id="python-module",
                 expected_contract_version="2", adapter=self.adapter, limits=LIMITS, now=1000)
         self.assertFalse(self.calls)
 
     def test_unsubmitted_artifact_rejected_before_inference(self):
         with self.assertRaisesRegex(ValueError, "not in the verified"):
             self.inspect(path="extra.txt")
+        self.assertFalse(self.calls)
+
+
+    def test_missing_trusted_mapping_rejected_before_inference(self):
+        with self.assertRaisesRegex(ValueError, "criterion maps"):
+            self.inspect(required_artifacts_by_criterion=None)
+        self.assertFalse(self.calls)
+
+    def test_execution_criterion_never_reaches_local_model(self):
+        self.request["acceptance_criteria"][0]["text"] = "All tests pass"
+        with self.assertRaisesRegex(ValueError, "cannot be inspected"):
+            self.inspect(required_artifacts_by_criterion={},
+                         required_checks_by_criterion={"tests": ["unit-tests"]})
+        self.assertFalse(self.calls)
+
+    def test_unapproved_artifact_mapping_rejected_before_inference(self):
+        with self.assertRaisesRegex(ValueError, "artifact mapping"):
+            self.inspect(required_artifacts_by_criterion={"tests": ["missing.txt"]})
         self.assertFalse(self.calls)
 
 
