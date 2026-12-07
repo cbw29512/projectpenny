@@ -211,3 +211,39 @@ scheduler, automatic production, expenditure or publication is authorized.
 The owner charter targets NucBox QC; retain existing MacBook QC until the
 independent NucBox replacement is qualified. Do not transfer historical
 MacBook evaluation results to that replacement.
+
+
+## MVP integration audit — 2026-12-06
+
+Observed owner-provided MacBook evidence: P01 attempt 6 is running as of
+the supplied 23:21 EST logs, not necessarily now. Inference inputs were
+29461, 38388 and 39841 tokens; three calls consumed 441.9 seconds. The first
+kanban_show returned 24379 characters, including duplicated launch context.
+Existing producer output files and recovery checkpoint were preserved, but
+no new validation report was established by those logs.
+
+Repo repair sequence: compact own-card reads and native staging runner;
+source-bound P01 CLI (actual source required); trusted reviewer selection
+(default Mac qc, explicit qualified nucbox-qc); read-only POSIX workspace
+capture against the exact owner allowlist and immutable manifest; associated
+regressions. The capture helper rejects symlinks, shared hardlinks, special
+files, size/digest mismatches and missing paths. It requires a trusted caller
+and does not establish host identity, sandbox isolation, or a live submission.
+The offline suite at 76d7a4d232c954fdb8ecc0f98a150aa6a22db742 passed CI
+47749827367; subsequent changes require their own exact-head CI. Native
+compact patch installation and current live P01 state are unverified.
+
+Critical path (no new queue or model):
+1. Recover actual P01 run status; finish existing producer checks/report.
+2. Independently pin the source and edition-reconciled answer key; retain
+   actual source-bound deterministic results and negative containment evidence.
+3. Wire trusted workspace capture to the same Hermes review request; bind
+   exact task/run/revision, selected authenticated reviewer and private evidence.
+4. Apply review/rework through native fenced lifecycle and exact-byte local
+   promotion only after acceptance; preserve prior evidence and replay safety.
+5. Route the existing next eligible product, then connect verified Research
+   proposals and read-only activity/owner-blocker projections.
+
+No artificial pass, new duplicate card, additional model examination as a
+substitute for live evidence, permission expansion or unapproved release.
+All live transitions and MacBook/NucBox installation remain unverified.
