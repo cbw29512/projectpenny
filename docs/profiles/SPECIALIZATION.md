@@ -43,13 +43,31 @@ may use the shared goal to override another's authority or owner approvals.
   once commissioned; do not duplicate its work. Reading assigned evidence,
   implementation documentation and diagnosing one's own work are production,
   not a second market research department. Preserve Penny's SOUL and mission.
-- QC (MacBook, independent profile): inspection only. Verify submitted claims
+- QC (NucBox, independent profile — owner-directed target): inspection only. Verify submitted claims
   and artifacts against approved criteria; independently execute approved checks
   through the trusted runner. Return evidenced findings, not repairs or business
   recommendations. No market discovery, strategy, production or self-approval.
   Do not grant the semantic QC model network or shell access to verify sources;
   use independently acquired, approved evidence through the trusted runner.
 - Owner: retains spending, public release and consequential authority.
+
+## Host transition and production hold
+
+The owner charter supplied on 2026-12-06 specifies NucBox Research and
+NucBox QC, with MacBook Penny focused on production. Existing MacBook QC
+diagnostic results remain historical evidence for that profile only.
+Do not stop or migrate the installed MacBook QC profile until an isolated
+NucBox QC candidate passes its own held-out accuracy, evidence, containment,
+resource contention and authenticated review tests. Research and QC must
+have independent instructions, permissions and receipts even if they share
+a physical GPU. Serialize competing inference until concurrent workloads
+are qualified; review work has priority over optional research. Never infer
+either role's active task from a resident model or a shared gateway PID.
+
+The owner retains authorization over spending, public actions and production
+release. Configuration and qualification mode remains in force until explicit
+production authorization. One existing Hermes task authority; Paperclip and
+the kiosk provide communication and read-only operational visibility.
 
 ## Existing work and incremental growth
 
