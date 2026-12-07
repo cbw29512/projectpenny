@@ -115,3 +115,15 @@ test("Research down and generic blocked cards never imply verified owner escalat
   assert.equal(root.getElementById("research-ai-indicator").dataset.state,"unknown");
   assert.equal(root.getElementById("research-assigned").textContent,"—");
 });
+
+test("NucBox endpoint health is visible without claiming Research is working", () => {
+  const source=feed(null), root=doc();
+  const brains={schema:"penny-brain-health/v1",sampled_at:now,
+    local:{model:"qwen3:14b",status:"busy",checked_at:now}};
+  renderCommandOverview(root,projectCommandCenter(source,brains,now));
+  assert.match(root.getElementById("research-brain").textContent,/qwen3:14b.*busy/);
+  assert.equal(root.getElementById("research-status").textContent,"UNKNOWN");
+  assert.equal(root.getElementById("research-ai-indicator").dataset.state,"unknown");
+  renderCommandOverview(root,projectCommandCenter(source,brains,now+31));
+  assert.match(root.getElementById("research-brain").textContent,/unavailable/);
+});
