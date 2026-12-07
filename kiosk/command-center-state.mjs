@@ -102,6 +102,8 @@ export function projectCommandCenter(hermes, brains, now) {
     row.admitted && Number.isSafeInteger(row.artifact_count)) : [];
   const artifactCount = artifacts.reduce((sum, row) => sum + row.artifact_count, 0);
   const mac = modelEndpoint(brains, now, "mac");
+  // Local endpoint health is useful, but is not evidence of a particular role running.
+  const nucbox = modelEndpoint(brains, now, "local");
   const exam = qcExamination(hermes?.qc_exam, now, connection === "connected");
   const qc = ["parked", "down"].includes(qcGateway) ? indicator("inactive", "DOWN", `Gateway ${qcGateway}`)
     : exam.state === "active" ? indicator("active", "WORKING", exam.summary)
@@ -111,7 +113,7 @@ export function projectCommandCenter(hermes, brains, now) {
     sources: { hermes: connection, production: board.connection,
       brains: mac.state === "unknown" ? "unavailable" : "connected" },
     indicators: { penny, qc },
-    company: { ...projectCompanyQueue(board, researchGateway),
+    company: { ...projectCompanyQueue(board, researchGateway), researchBrain: nucbox,
       intelligence: projectExternalIntelligence(connection === "connected" ? hermes.external_intelligence : null, now) },
     overview: { assignment: live ? (producerTasks[0]?.title ?? "No running assignment") : "Scheduler unavailable",
       queue: live ? { ready:ready.filter(t=>t.assignee.toLowerCase()==="penny").length, running:producerTasks.length, rework:rework.filter(t=>t.assignee.toLowerCase()==="penny").length, blocked:blocked.filter(t=>t.assignee.toLowerCase()==="penny").length, review:review.length } : null, exam: exam.metrics ?? null, board, gatewayStates: {penny:pennyGateway,qc:qcGateway}, latestEvent: connection === "connected" ? recent.length ? {status:recent[0].status,timestamp:recent[0].timestamp} : null : null, qcAssignment: running.find(t=>t.assignee.toLowerCase()==="qc")?.title ?? null },
@@ -145,7 +147,8 @@ export function projectCommandCenter(hermes, brains, now) {
       makeTile("nucbox", "MONITORING · CONNECTIONS", connection === "connected" ? "idle" : "unknown",
         `Hermes ${connection} · production ${board.connection}`,
         [{ label: "Penny gateway", detail: pennyGateway }, { label: "QC gateway", detail: qcGateway },
-         { label: "Shared inference", detail: mac.summary }]),
+         { label: "Shared inference", detail: mac.summary },
+         { label: "NucBox inference endpoint", detail: nucbox.summary }]),
     ],
   };
 }
