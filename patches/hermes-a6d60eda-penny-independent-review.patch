@@ -14,3 +14,40 @@ diff --git a/tools/kanban_tools.py b/tools/kanban_tools.py
 +               "Independent review requires an explicit different installed "
 +               "reviewer profile. Preserve deliverables; do not self-review.")
      if reviewer:
+diff --git a/tests/tools/test_kanban_tools.py b/tests/tools/test_kanban_tools.py
+--- a/tests/tools/test_kanban_tools.py
++++ b/tests/tools/test_kanban_tools.py
+@@ -284,1 +284,33 @@
++@pytest.mark.parametrize("reviewer", [None, "test-worker"])
++def test_penny_business_review_requires_independent_profile(monkeypatch, worker_env, reviewer):
++    from hermes_cli import kanban_db as kb
++    from hermes_cli import kanban_db_connect as kbc
++    from tools import kanban_tools as kt
++
++    # Keep the disposable fixture database; set the dispatch board identity
++    # only for the scope guard (the actual fixture pins its DB explicitly).
++    from contextlib import contextmanager
++    @contextmanager
++    def fixture_board(_board):
++        with kbc.connect(db_path=db_path) as conn:
++            yield kb, conn
++    db_path = kb.kanban_db_path()
++    monkeypatch.setattr(kt, "_board", fixture_board)
++    monkeypatch.setenv("HERMES_KANBAN_BOARD", "penny-business")
++    monkeypatch.setattr(kt, "_persisted_identity", lambda: "test-worker")
++    with kbc.connect(db_path=db_path) as conn:
++        before = kb.get_task(conn, worker_env)
++        events = kb.list_events(conn, worker_env)
++    args = {"summary": "Ready for review"}
++    if reviewer is not None:
++        args["reviewer"] = reviewer
++    out = json.loads(kt._handle_request_review(args))
++    assert "Independent review requires" in out["error"]
++    with kbc.connect(db_path=db_path) as conn:
++        after = kb.get_task(conn, worker_env)
++        assert (after.status, after.assignee, after.current_run_id) == (
++            before.status, before.assignee, before.current_run_id)
++        assert kb.list_events(conn, worker_env) == events
++
++
+ def test_request_review_accepts_installed_profile(monkeypatch, worker_env, tmp_path):
