@@ -247,3 +247,45 @@ Critical path (no new queue or model):
 No artificial pass, new duplicate card, additional model examination as a
 substitute for live evidence, permission expansion or unapproved release.
 All live transitions and MacBook/NucBox installation remain unverified.
+
+
+## Native review application candidate
+
+Owner supplied the P01 report and board evidence: attempt 6 ended with
+review_requested; four deliverables were present and producer reported
+7/7 checks passing. Attempt 7 was dispatched to Penny again. The report
+explicitly leaves crossword edition reconciliation unresolved. No
+independent acceptance follows from this evidence.
+
+Pinned Hermes request_review leaves the assignee unchanged if there is no
+explicit reviewer on an initial review. Stage
+patches/hermes-a6d60eda-penny-independent-review.patch to reject absent,
+self or unapproved reviewer profiles for dispatched penny-business
+workers and refuse their direct model completion calls. This is a tool
+guard, not a complete OS/CLI/database security boundary. Do not deploy
+it alone: the trusted QC completion adapter must be installed with its
+authenticated inputs and restricted access first.
+
+penny/qc/hermes_review.py now applies the existing evidence gate through
+native request_changes, block_task or complete_task with the exact live
+reviewer run fence. It requires a producer review_requested event and
+run metadata penny_review_request_sha256 matching the immutable request,
+an explicit independent reviewer profile, authenticated evidence from
+the trusted caller and a bounded correction policy. For acceptance it
+rechecks the exact bytes in the independently protected Good directory.
+The existing P01 handoff has not been demonstrated to contain that
+request hash; reconcile legacy submission before admitting it. No
+fabricated backfill or force-completion. A caller must provide actual
+promotion, evidence persistence, authentication and scheduling invocation;
+this module is not an installed service or an entire review pipeline.
+
+Six integration regressions use the real evidence gate with a simulated
+native kernel boundary (CI 47753019132 passed at
+3ae93de70a36b34f4c3ca1e53add0603534c95df). The new guard has separate
+upstream pytest cases; native execution and target deployment remain
+unverified. Require one actual same-card production -> independent
+review -> bounded correction -> verified Good -> next eligible assignment
+cycle before claiming unattended MVP readiness. No new queue, model or
+duplicate task. P01 remains blocked for acceptance by unresolved edition
+reconciliation; other authorized work may proceed only within its own
+approved scope and functioning review lane.
