@@ -180,3 +180,34 @@ using the existing trusted exact-action approval mechanism. Any standing
 authorization policy requires separate owner approval and enforceable scope;
 do not infer it from this goal. Keep current P01/dispatch/recovery gates first.
 No new scheduler or department, and no claim any channel integration is live.
+
+
+## Live Paperclip and NucBox audit — 2026-12-06
+
+Owner-supplied terminal evidence: Paperclip quiet mode was saved while idle
+with the local custom provider, penny:latest and persistent sessions preserved.
+A subsequent exact sentinel reply was observed in the UI. This is a limited
+communication check, not qualification of failure handling or fresh sessions.
+The managed AGENTS.md was still the original 134-byte default at the last
+filesystem inspection; later charter request showed Working for 16 minutes.
+The terminal result and charter persistence remain unknown. Inspect the actual
+run and managed instruction route before another dispatch or timeout change.
+
+NucBox served static dashboard assets at 0a4bff9192355ce369420e812fc67b7cdf4ef3b8
+after a guarded deployment and kiosk restart. Existing Penny and QC telemetry
+was preserved; physical display inspection remains necessary. Research gateway
+and external intelligence fields were not connected. The existing gateway host
+serves default and penny-research, with a healthy Research cron ticker but no
+Research jobs. The installed penny-research:9b-64k model declares num_ctx 65536;
+the sampled GPU held the default 8K model and was idle. These facts do not
+establish current inference activity or effective Research tool availability.
+
+The default hermes-revenue-engine schedule was active every 720 minutes with
+two consecutive truncation failures. Preserve its history and inspect scope
+before replacing or pausing it. Qualify one bounded Research retrieval and
+report using the existing profile; only then commission recurring work and
+connect authentic progress and proposal receipts to the screen. No new
+scheduler, automatic production, expenditure or publication is authorized.
+The owner charter targets NucBox QC; retain existing MacBook QC until the
+independent NucBox replacement is qualified. Do not transfer historical
+MacBook evaluation results to that replacement.
