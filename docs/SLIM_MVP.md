@@ -9,8 +9,12 @@ existing history. The longer roadmap remains deferred until P01 is accepted.
 
 One real deliverable through Hermes, Penny, independent QC, correction if
 needed, and exact-byte promotion to Good. One board, one dispatcher, one
-task at a time. MacBook Ollama penny:latest, loopback only. NucBox read-only
-display/storage, not a second inference requirement.
+task at a time. MacBook Ollama penny:latest, loopback only. The initial P01 check does not
+require model inference: the deterministic reviewer runs against an independent
+approved reference. The later owner-directed NucBox Research and QC target in
+[Specialization](profiles/SPECIALIZATION.md) supersedes the earlier NucBox
+read-only role restriction for the company rollout, not the independent P01
+acceptance criteria. Preserve MacBook QC until the replacement is qualified.
 
 ## Data and state
 
@@ -53,8 +57,9 @@ and missing workspace refusal. Run them before deployment. Then verify the
 actual dispatched worker policy and audit, including positive project read/write
 and negative protected/Good access. Do not rely on a preview.
 
-Current installation and clean candidate are preserved. All business cards
-stay blocked pending qualification. The isolated candidate has an unresolved
+Current installation and clean candidate are preserved. The existing P01 card
+may run within its approved qualification scope; all other business cards stay
+held unless their own approved workspace and independent review lane are ready. The isolated candidate has an unresolved
 dependency environment; defer that rebuild. Separate standard macOS users
 with restricted permissions remain fallback if Glassbox cannot reliably
 provide producer/reviewer/Good separation. No unrestricted shell, policy
@@ -79,11 +84,17 @@ scripture/genesis-01.json, scripture/source-manifest.json and
 reports/P01-verification.md. The crossword edition and independent owner
 reference still need reconciliation; no inferred approval. The recorded
 task retry policy is separate from the approved QC correction budget.
+The independent P01 CLI now requires `--source` (actual local HTML),
+`--candidate`, `--reference`, `--output`, `--reference-sha256` and
+`--source-sha256`. Both digests must be obtained independently of the producer.
+The CLI refuses mismatched actual source bytes before writing any report. Its
+pass is a deterministic finding only, not a QC receipt or edition reconciliation.
 
 ## Remaining release blockers
 
-- Native patch regression execution, actual worker containment and policy
-  propagation, including settings isolation.
+- Native Glassbox regression was reported passed on the pinned source; actual
+  worker negative containment, policy propagation and settings isolation remain
+  unverified. Positive reads/writes and existing outputs are not proof of isolation.
 - Owner-approved edition-reconciled answer key and correction limit.
 - Independent execution and receipt provenance; safe automatic review,
   correction and exact-byte Good promotion; first owner sample spot check.
