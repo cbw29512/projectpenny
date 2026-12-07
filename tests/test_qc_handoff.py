@@ -109,3 +109,21 @@ class HandoffTests(unittest.TestCase):
                         dict(corrections_used=3), dict(state="running")):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 self.plan(**changes)
+
+    def test_explicit_trusted_nucbox_selection(self):
+        self.setup_case()
+        self.f.result["reviewer"].update(worker_id="nucbox-qc", principal="nucbox-test")
+        self.f.result["result_sha256"] = result_sha256(self.f.result)
+        self.evidence["authenticated_principal"] = "nucbox-test"
+        with self.assertRaisesRegex(ValueError, "worker identity"):
+            self.plan()
+        self.assertEqual(self.plan(expected_worker_id="nucbox-qc").action,
+                         "prepare_promotion")
+        with self.assertRaisesRegex(ValueError, "reviewer selection"):
+            self.plan(expected_worker_id="penny")
+
+    def test_evidence_cannot_override_trusted_reviewer_selection(self):
+        self.setup_case()
+        self.evidence["expected_worker_id"] = "nucbox-qc"
+        with self.assertRaisesRegex(ValueError, "evidence configuration"):
+            self.plan()
