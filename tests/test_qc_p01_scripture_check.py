@@ -1,9 +1,12 @@
 """Synthetic scripture checker regressions; no real answer key in Git."""
 from hashlib import sha256
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-from penny.qc.p01_scripture_check import inspect_chapter, EDITION, URL, REFERENCE_URL
+from penny.qc.p01_scripture_check import inspect_chapter, main, EDITION, URL, REFERENCE_URL
 
 
 def raw(value):
@@ -64,3 +67,38 @@ class P01Tests(unittest.TestCase):
         self.ref += b" "
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
             self.inspect()
+
+    def run_cli(self, folder, source_bytes):
+        # Use synthetic data and independent digest, never real answer keys.
+        root = Path(folder)
+        source = root / "GEN01.htm"
+        candidate = root / "candidate.json"
+        reference = root / "reference.json"
+        output = root / "report.json"
+        trusted_source = b"Approved source bytes"
+        self.chapter["source"]["sha256"] = sha256(trusted_source).hexdigest()
+        source.write_bytes(source_bytes)
+        candidate.write_bytes(raw(self.chapter))
+        reference.write_bytes(self.ref)
+        args = ["p01", "--candidate", str(candidate), "--reference", str(reference),
+                "--source", str(source), "--output", str(output),
+                "--reference-sha256", self.ref_digest,
+                "--source-sha256", sha256(trusted_source).hexdigest()]
+        with patch("sys.argv", args), patch("builtins.print"):
+            status = main()
+        return status, output
+
+    def test_cli_checks_actual_approved_source(self):
+        with TemporaryDirectory() as folder:
+            status, output = self.run_cli(folder, b"Approved source bytes")
+            self.assertEqual(status, 0)
+            report = json.loads(output.read_bytes())
+            self.assertEqual(report["status"], "passed")
+            self.assertFalse(report["production_authorized"])
+
+    def test_cli_rejects_source_changed_despite_matching_declared_hash(self):
+        with TemporaryDirectory() as folder, self.assertLogs(
+                "penny.qc.p01_scripture_check", level="ERROR"):
+            status, output = self.run_cli(folder, b"Changed source bytes")
+            self.assertEqual(status, 2)
+            self.assertFalse(output.exists())
