@@ -105,6 +105,11 @@ class ProxyState:
             expired = self._expired()
             running = not expired and self._operation not in (None, "probe")
             error = "operation-timeout" if expired else (self._error or ("stale-probe" if self._stale() else None))
+            # A dependency probe owns the same operation slot as inspection.
+            # Never advertise readiness while that slot is unavailable, even
+            # when the last cached dependency sample is still fresh.
+            if not expired and self._operation == "probe" and error is None:
+                error = "probe-in-progress"
             # A healthy dependency in held mode is not production readiness.
             if not self.inspection_enabled and error is None:
                 error = "qualification-only"

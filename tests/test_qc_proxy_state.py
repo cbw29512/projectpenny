@@ -1,6 +1,7 @@
 """Exercise real proxy state transitions with mocked local Ollama replies."""
 import json
 from threading import Event, Thread
+from unittest.mock import patch
 import unittest
 
 from penny.qc.adapter_config import AdapterConfig
@@ -112,6 +113,39 @@ class ProxyStateTests(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIsInstance(errors[0], ProxyUnavailable)
         self.assertIsNone(self.state.heartbeat()["last_success_at"])
+
+    def test_active_dependency_probe_cannot_advertise_ready(self):
+        self.assertTrue(self.state.probe())
+        entered, release = Event(), Event()
+        results = []
+        original = self.state.adapter._check_resident
+
+        def held_probe():
+            entered.set()
+            if not release.wait(3):
+                raise RuntimeError("Test gate timed out")
+            return original()
+
+        with patch.object(self.state.adapter, "_check_resident", side_effect=held_probe):
+            thread = Thread(target=lambda: results.append(self.state.probe()))
+            thread.start()
+            try:
+                self.assertTrue(entered.wait(2))
+                row = self.state.heartbeat()
+                self.assertEqual(row["status"], "failed")
+                self.assertEqual(row["last_error_code"], "probe-in-progress")
+                self.assertIsNone(row["current_review_id"])
+                self.assertIsNone(row["model"])
+                with self.assertRaises(ProxyBusy):
+                    self.inspect()
+                self.assertNotIn("/api/chat", self.calls)
+            finally:
+                release.set()
+                thread.join(3)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(results, [True])
+        self.assertEqual(self.state.heartbeat()["status"], "ready")
+        self.assertEqual(self.inspect()["observation"]["status"], "satisfied")
 
     def test_stale_sample_blocks_inspection(self):
         self.state.probe()

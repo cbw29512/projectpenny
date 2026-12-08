@@ -275,3 +275,14 @@ nor a service PID proves the absence of native Research work. The owner
 must ensure an idle window for physical qualification. The actual Research
 admission hook must be identified before an automatic handoff can be safely
 wired; no new scheduler or model-control privilege is granted by this step.
+
+### Dependency sampling readiness
+
+A periodic residency probe occupies the same single operation slot as an
+inspection. With a fresh prior sample, heartbeat now reports failed with
+probe-in-progress during that probe, not ready. Actual dependency failure,
+operation expiry and held inspection policy remain fail-closed. A completed
+successful probe restores readiness (or qualification-only in held mode).
+This is an admission snapshot, not a lease: a concurrent probe can still
+start after a health response. A busy response must not be confused with an
+inspection result; do not retry an uncertain result as if nothing executed.

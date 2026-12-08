@@ -677,3 +677,19 @@ identities retained in private staging bundles. Do not repeat these
 installations unchanged. M04 remains open for effective fresh-session
 behavior and NucBox Research role reconciliation; eight packages remain.
 No semantic model or deployment acceptance inferred.
+
+### M07 truthful readiness during dependency sampling
+
+Exact 4135d9b7 PR CI 48173382084 passed (MacBook identity evidence).
+Fix a proxy state inconsistency: a fresh cached dependency sample previously
+advertised ready during an active dependency probe even though that probe
+owned the sole operation slot and inspection would return busy. Publish
+non-ready with probe-in-progress while a healthy prior sample is being
+refreshed; retain actual failure/expiry codes and exact running-review
+identity. Restore readiness only after successful probe completion. Add a
+threaded regression with a blocked dependency probe and no model inference
+until the slot is free. This is a NucBox proxy repair before commissioning,
+not a GPU reservation or permission to repeat an uncertain inspection.
+The normal time-of-check/time-of-use race still requires callers to handle
+busy safely; never replay ambiguous transport failures. No live service
+changes. M07 remains open; M01/M02 need outstanding target evidence.
