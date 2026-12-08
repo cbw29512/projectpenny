@@ -25,7 +25,8 @@ def read_bounded(path, limit):
     return raw
 
 
-def build(config_path, credential_path):
+def load_settings(config_path, credential_path):
+    """Validate protected settings without opening a listener or calling Ollama."""
     row = exact_object(strict_json(read_bounded(config_path, 16384)),
         ("adapter", "port", "max_body_bytes", "max_idle_age", "probe_interval", "max_operation_age"),
         "proxy configuration")
@@ -41,7 +42,12 @@ def build(config_path, credential_path):
     state = ProxyState(SemanticAdapter(cfg), max_idle_age=row["max_idle_age"],
                        max_operation_age=row["max_operation_age"])
     protocol = ProxyProtocol(state, token=token, max_body_bytes=row["max_body_bytes"])
-    return ProxyServer(row["port"], protocol), interval
+    return row["port"], protocol, interval
+
+
+def build(config_path, credential_path):
+    port, protocol, interval = load_settings(config_path, credential_path)
+    return ProxyServer(port, protocol), interval
 
 
 def serve(server, interval):
