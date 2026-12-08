@@ -25,7 +25,7 @@ PAIRS = (
     ("Return text without surrounding whitespace.", "return text.strip()", "return text.lower()"),
     ("Return the first three elements.", "return items[:3]", "return items[3:]"),
     ("Return the last element of a nonempty list.", "return items[-1]", "return items[0]"),
-    ("Return True when both flags are true.", "return a and b", "return a or b"),
+    ("For Boolean flags a and b, return True if and only if both flags are True.", "return a and b", "return a or b"),
     ("Return True if n is at least 18.", "return n >= 18", "return n > 18"),
     ("Return x squared.", "return x ** 2", "return x * 2"),
     ("Return the absolute value of x.", "return abs(x)", "return -x"),

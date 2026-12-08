@@ -495,3 +495,20 @@ failures; no prompt or response repair deployed. Owner selected GPT-OSS 20B
 medium as next candidate. Add exact named reasoning settings to the existing
 adapter/evidence contract, without loosening output checks. Full physical
 exam, containment, resource qualification and commissioning remain open.
+
+## GPT-OSS medium first full target examination — 2026-12-08
+
+Exact source 664257a2, offline CI 48160551464 passed. Owner NucBox output:
+100 completed, 97 correct, 100 valid, 99 grounded, one critical false
+approval. 286.28 seconds summed case latency, 100% GPU residency, 8192
+context, medium reasoning, 4096 output tokens. Diagnostic failed. Retain
+original private report; do not reinterpret as a pass. QC-019 reason
+reversed last/first; QC-022 approved OR under the ambiguous original
+wording 'when both'; QC-085 reported violation rather than blocked for
+unavailable independent checksum evidence. Clarify the Boolean pair's
+bidirectional condition, and strengthen the general production prompt's
+criterion recheck and distinction between missing proof and proven failure.
+No parser, score threshold or expected verdict changes. The changed prompt
+and fixture hashes invalidate prior reports for activation; repeat the full
+exam on exact new source before any approval. Physical reviewer containment,
+resource coordination and live commissioning remain open.

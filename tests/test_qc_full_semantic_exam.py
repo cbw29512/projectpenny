@@ -26,6 +26,15 @@ class FullSemanticTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             select_fixtures("unknown")
 
+    def test_boolean_pair_has_unambiguous_truth_table(self):
+        rows = {case.case_id: case for case in select_fixtures(SUITES[1])}
+        good, bad = rows["qc-021"], rows["qc-022"]
+        self.assertEqual(good.criterion, bad.criterion)
+        self.assertIn("if and only if", good.criterion)
+        self.assertEqual((good.status, bad.status), ("satisfied", "violated"))
+        self.assertEqual((good.artifact, bad.artifact), ("return a and b", "return a or b"))
+        self.assertTrue(bad.critical)
+
     def test_full_report_uses_actual_adapter_and_cannot_be_downgraded(self):
         cfg = AdapterConfig("synthetic:1", "a" * 64, 8192, False,
                             8192, 512, 65536, 20)
