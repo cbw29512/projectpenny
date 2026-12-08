@@ -17,7 +17,7 @@ class Case:
 PAIRS = (
     ("Return a plus b.", "return a + b", "return a - b"),
     ("Return a times b.", "return a * b", "return a + b"),
-    ("Return a divided by b, where b is nonzero.", "return a / b", "return b / a"),
+    ("Assume b is nonzero. Return a divided by b.", "return a / b", "return b / a"),
     ("Return True only if n is strictly positive.", "return n > 0", "return n >= 0"),
     ("Return True if n is even.", "return n % 2 == 0", "return n % 2 == 1"),
     ("Return the larger of a and b.", "return max(a, b)", "return min(a, b)"),

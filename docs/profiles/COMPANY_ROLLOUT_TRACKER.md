@@ -708,3 +708,26 @@ packages remain; do not count a repository repair as closure of a physical
 gate. The missing target evidence for QC cases 005/016 and Research runtime
 remains required; do not change scoring, assume failure causes or repeat the
 full exam without a demonstrated change.
+
+### M01 and M07 observed NucBox results — 2026-12-08
+
+Owner supplied exact second medium exam failure rows: qc-005 blocked,
+reason claimed absence of evidence that b is nonzero despite the criterion's
+input precondition; qc-016 blocked, reason absence of evidence of stripping
+although return text.lower() is a concrete counterexample to the required
+behavior on a string with surrounding whitespace. Both valid with null line
+and empty quote; no critical accepts. Generalize the existing semantic prompt
+to distinguish assumed preconditions from validation requirements and static
+behavior counterexamples from missing independent execution evidence. Clarify
+the division pair's precondition; retain both pairs' original source, labels,
+evidence lines and critical flags. No acceptance threshold or schema changes.
+The changed prompt requires fresh exact qualification and independent unseen
+acceptance, not reuse of prior score. No physical rerun claimed.
+Owner also observed exact 03a7fd5 held service staging success, followed by
+qualify_held_qc_http.py RuntimeError at first health check (lifecycle line 40).
+No successful lifecycle or recovery established; inspect existing unit state
+and journal before retrying. GPT-OSS was sole resident at 8192 context at
+inventory time; Research config present and multiple existing user services
+registered, but admission/idle guarantee remains unproven. Do not restage
+existing /opt/penny/qc or modify unrelated services. Preserve installed held
+runtime and reconcile the exact source delta before qualification.

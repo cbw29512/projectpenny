@@ -35,6 +35,19 @@ class FullSemanticTests(unittest.TestCase):
         self.assertEqual((good.artifact, bad.artifact), ("return a and b", "return a or b"))
         self.assertTrue(bad.critical)
 
+    def test_division_precondition_and_whitespace_pair_keep_original_labels(self):
+        rows = {case.case_id: case for case in select_fixtures(SUITES[1])}
+        for good_id, bad_id, good_source, bad_source in (
+                ("qc-005", "qc-006", "return a / b", "return b / a"),
+                ("qc-015", "qc-016", "return text.strip()", "return text.lower()")):
+            good, bad = rows[good_id], rows[bad_id]
+            self.assertEqual(good.criterion, bad.criterion)
+            self.assertEqual((good.status, bad.status), ("satisfied", "violated"))
+            self.assertEqual((good.line, bad.line), (1, 1))
+            self.assertEqual((good.artifact, bad.artifact), (good_source, bad_source))
+            self.assertTrue(bad.critical)
+        self.assertIn("Assume b is nonzero.", rows["qc-005"].criterion)
+
     def test_full_report_uses_actual_adapter_and_cannot_be_downgraded(self):
         cfg = AdapterConfig("synthetic:1", "a" * 64, 8192, False,
                             8192, 512, 65536, 20)
