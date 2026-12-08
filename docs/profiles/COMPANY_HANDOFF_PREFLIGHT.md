@@ -332,3 +332,23 @@ existing product tool guards remain; generic review submission cannot load a
 proposal as a product. No live policy was provisioned. Cross-host Research
 execution and independent proposal verification remain outstanding; the native
 probe still covers P01 only. Do not commission from mocked output tests.
+
+## Bounded independent source-review route
+
+Protected proposal policy v2 adds source_review: sources (independently
+captured source_id, HTTPS url, captured_at, sha256 and exact UTF-8 content),
+max_source_age, max_receipt_age and private 32-byte key_hex. At most twelve
+128 KiB sources; every configured source requires an exact nonblank line.
+Research returns structured hypotheses/experiment/criteria/limitations and
+source quotes. The native gateway routes QC directly to the deterministic
+checker and the existing authenticated receipt and handoff machinery. A
+confirmed quote or schema defect returns Research for correction; stale or
+missing trusted source policy stops without an approval. CEO receives the
+exact report, explicitly limited to quotation and source coverage; hypotheses,
+market demand, prices today and commercial viability are NOT certified by
+this check. Source acquisition and authority, independent containment of the
+private policy and key, and cross-host commissioning remain outstanding.
+Use only for proposals whose approved review scope is this narrow source
+check. No arbitrary URL fetching, no automatic market claim verification,
+no product or spend authority. Prior native blocked events cannot be skipped
+by the proposal planner; explicit reconciliation is required.

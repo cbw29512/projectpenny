@@ -316,3 +316,14 @@ and worker lifecycle reconciliation; preserve the reported protected denials
 and intact canaries. The existing P01 candidate and four deliverables remain
 held until the independently approved crossword edition/reference, complete
 contract checks, correction budget and protected runtime are reconciled.
+
+## Integration progress — 2026-12-08
+
+Exact-head CI 48124546834 passed for 66bb4c1 (protected Research/CEO gateway).
+The bounded source-review candidate now connects QC dispatch to actual exact
+quotation comparison and authenticated receipts, using independently supplied
+protected snapshots. This is limited source coverage, not general research
+truth. Remaining debt: provision and verify trusted source acquisition and
+QC credentials/containment; general factual checks; deploy integrated native
+runtime; learning retrieval; authoritative dashboard; live unattended cycle.
+No live task state changed or deployment performed. P01 remains separate.

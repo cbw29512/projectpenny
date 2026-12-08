@@ -8,9 +8,11 @@ from penny.qc.ollama_transport import strict_json
 from penny.qc.private_record import read_private_record
 from penny.runtime.native_decision import validate_archive_root
 from penny.runtime.native_decision_history import DecisionLane
+from penny.runtime.proposal_source_review import SourceReview, parse_source_review
 
 logger = logging.getLogger(__name__)
 SCHEMA = "penny.native-proposal-policy/v1"
+SOURCE_SCHEMA = "penny.native-proposal-policy/v2"
 
 
 @dataclass(frozen=True)
@@ -19,6 +21,7 @@ class ProposalPolicy:
     archive_root: str
     max_context_bytes: int
     max_result_bytes: int
+    source_review: SourceReview | None = None
 
 
 def load_proposal_policy(task_id, *, root=None):
@@ -29,11 +32,13 @@ def load_proposal_policy(task_id, *, root=None):
         row=strict_json(read_private_record(root,key,max_bytes=8*1024*1024))
         if not isinstance(row,dict):
             raise ValueError("Invalid protected business policy")
-        if row.get("schema")!=SCHEMA:
+        if row.get("schema") not in (SCHEMA,SOURCE_SCHEMA):
             # The existing product loader validates its own exact schema.
             return None
+        with_sources=row["schema"]==SOURCE_SCHEMA
         exact_object(row,("schema","lane","archive_root","max_context_bytes",
-                          "max_result_bytes"),"proposal policy")
+                          "max_result_bytes")+(("source_review",) if with_sources else ()),
+                     "proposal policy")
         lane=DecisionLane(**row["lane"])
         if lane.board!="penny-business" or lane.task_id!=task_id or task_id=="t_15b3dc44":
             raise ValueError("Foreign protected proposal task")
@@ -45,7 +50,8 @@ def load_proposal_policy(task_id, *, root=None):
             if not 1<=integer(row[name],name,2*1024*1024):
                 raise ValueError("Missing proposal byte budget")
         return ProposalPolicy(lane,row["archive_root"],row["max_context_bytes"],
-                              row["max_result_bytes"])
+                              row["max_result_bytes"],
+                              parse_source_review(row["source_review"]) if with_sources else None)
     except Exception as exc:
         logger.warning("Protected proposal policy refused (%s)",type(exc).__name__)
         raise

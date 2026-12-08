@@ -107,11 +107,13 @@ def plan_from_history(conn, lane, message, *, archive_root, verified_qc_sha256, 
                 or claim.payload.get("source_status", "ready") != ("review" if sender == "qc" else "ready")):
             raise ValueError("Wrong native proposal worker phase")
         previous = [e for e in events if e.id < claim.id and e.kind in
-                    ("review_requested","changes_requested","completed")]
+                    ("review_requested","changes_requested","completed","blocked")]
         used = sum(e.kind == "changes_requested" for e in previous)
         revision, state, previous_id = None, "new", None
         if previous:
             event = previous[-1]
+            if event.kind=="blocked":
+                raise ValueError("Prior proposal block requires explicit reconciliation")
             prior = unique([r for r in runs if r.id == event.run_id], "prior proposal run")
             prior_claim = unique([e for e in events if e.run_id == prior.id and e.kind == "claimed"],
                                  "prior proposal claim")

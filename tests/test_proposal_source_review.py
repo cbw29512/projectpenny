@@ -1,0 +1,76 @@
+"""Verify actual quote comparison and trusted receipt routing."""
+from contextlib import contextmanager
+from hashlib import sha256
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from penny.qc.common import canonical_bytes
+from penny.runtime.bound_proposal_inputs import ProposalInputs
+from penny.runtime.bound_proposal_review import run_proposal_review
+from penny.runtime.native_decision_history import DecisionLane
+from penny.runtime.proposal_qc_receipt import verify_qc_receipt
+from penny.runtime.proposal_source_review import parse_source_review, inspect_sources, PROPOSAL_FIELDS
+
+
+class SourceReviewTests(unittest.TestCase):
+    def setUp(self):
+        content="Sample observed price: 5 USD\nAnother line."
+        self.cfg={"sources":[{"source_id":"source-1","url":"https://example.org/product",
+            "captured_at":990,"content":content,"sha256":sha256(content.encode()).hexdigest()}],
+            "max_source_age":100,"max_receipt_age":60,"key_hex":"ab"*32}
+        self.review=parse_source_review(self.cfg)
+        self.revision=canonical_bytes({k:"Hypothesis or proposed test" for k in PROPOSAL_FIELDS})
+        self.evidence=canonical_bytes([{"source_id":"source-1","quote":"Sample observed price: 5 USD"}])
+        self.lane=DecisionLane("penny-business","/db","task","/work","proposal",
+            "authority","penny-research","qc",2)
+        self.context={"profile":"qc","task_id":"task","run_id":2}
+
+    def inspect(self,evidence=None):
+        return inspect_sources(self.review,self.revision,
+                               self.evidence if evidence is None else evidence,now=1000)
+
+    def test_exact_quote_and_scope(self):
+        report=self.inspect()
+        self.assertEqual(report["status"],"passed")
+        self.assertFalse(report["hypotheses_verified"])
+        self.assertFalse(report["production_authorized"])
+        self.assertEqual(len(report["checked"]),1)
+
+    def test_fabricated_quote_and_missing_source(self):
+        for claims in ([{"source_id":"source-1","quote":"Sample observed price: 50 USD"}],
+                       [{"source_id":"foreign","quote":"Another line."}],[]):
+            self.assertEqual(self.inspect(canonical_bytes(claims))["status"],"failed")
+
+    def test_tampered_source_and_stale_snapshot_never_approve(self):
+        with self.assertRaises(RuntimeError):
+            inspect_sources(self.review,self.revision,self.evidence,now=1200)
+        self.cfg["sources"][0]["content"]="tampered"
+        with self.assertRaises(ValueError):
+            parse_source_review(self.cfg)
+
+    @contextmanager
+    def connect(self,path):
+        yield object()
+
+    def test_review_routes_and_authenticates_exact_evidence(self):
+        policy=SimpleNamespace(lane=self.lane,archive_root="/archive",source_review=self.review)
+        for evidence,expected in ((self.evidence,"verify"),(b"[]","request_changes")):
+            inputs=ProposalInputs(sha256(self.revision).hexdigest(),"a"*64,self.revision,evidence)
+            with patch("penny.runtime.bound_proposal_review.read_bound_inputs",return_value=inputs), \
+                 patch("penny.runtime.bound_proposal_review.run_bound_company") as run:
+                run_proposal_review(self.context,policy,connect=self.connect,clock=lambda:1000)
+                message=run.call_args.args[2]
+                kw=run.call_args.kwargs
+                self.assertEqual(message["action"],expected)
+                verify_qc_receipt(self.lane,message,kw["evidence"],kw["qc_receipt"],
+                                  key=self.review.key,now=1000,max_age=60)
+
+    def test_stale_source_never_issues_receipt(self):
+        policy=SimpleNamespace(lane=self.lane,archive_root="/archive",source_review=self.review)
+        inputs=ProposalInputs(sha256(self.revision).hexdigest(),"a"*64,self.revision,self.evidence)
+        with patch("penny.runtime.bound_proposal_review.read_bound_inputs",return_value=inputs), \
+             patch("penny.runtime.bound_proposal_review.issue_qc_receipt") as issue:
+            with self.assertRaises(RuntimeError):
+                run_proposal_review(self.context,policy,connect=self.connect,clock=lambda:1200)
+            issue.assert_not_called()
