@@ -11,6 +11,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from company_local_forward import command
 from qualify_company_qc_local import local_bundle,QC_PORT
 from company_qc_live import resident_config
+from penny.qc.semantic_response import parse_observation
 
 
 class LocalForwardTests(unittest.TestCase):
@@ -67,3 +68,24 @@ class LocalForwardTests(unittest.TestCase):
             resident_config("other",transport=transport)
         with self.assertRaises(ValueError):
             resident_config("qc-model",transport=lambda *a,**k:{"models":[row,row]})
+
+    def test_semantic_rejection_reports_safe_specific_code(self):
+        source = ["Export: downloads the current puzzle as a printable PDF."]
+        cases = (
+            ("not JSON", "invalid-json"),
+            ('{"status":"satisfied"}', "invalid-field-set"),
+            ('{"status":"approve","line":1,"quote":"x","reason":"r"}', "invalid-status"),
+            ('{"status":"satisfied","line":1,"quote":"x","reason":null}', "invalid-quote-or-reason"),
+            ('{"status":"blocked","line":1,"quote":"x","reason":"r"}', "blocked-claimed-proof"),
+            ('{"status":"satisfied","line":"1","quote":"x","reason":"r"}', "invalid-line-number"),
+            ('{"status":"satisfied","line":1,"quote":"private-mismatch","reason":"r"}',
+             "nonexact-source-quote"),
+        )
+        for raw, code in cases:
+            with self.subTest(code=code):
+                with self.assertLogs("penny.qc.semantic_response",level="WARNING") as logs:
+                    with self.assertRaises(ValueError):
+                        parse_observation(raw,source)
+                self.assertIn("code="+code,logs.output[0])
+                self.assertNotIn("private-mismatch",logs.output[0])
+                self.assertNotIn(source[0],logs.output[0])

@@ -36,6 +36,7 @@ def build_live_server(token, config, port):
         result = local_request(path,payload,**kwargs)
         if path == "/api/chat":
             calls.append(path)
+            logger.info("Actual QC model response received; applying strict source validation")
         return result
 
     state = ProxyState(SemanticAdapter(config,tracked),

@@ -278,3 +278,15 @@ explicitly loaded; the existing adapter uses keep_alive=-1. Run only with
 no competing model work. This is a smoke test, not model qualification,
 independent source verification, permanent service installation, or live
 Hermes approval. No auto-selection or replacement of the installed Mac QC.
+
+### Actual model response rejection
+
+Owner output at f692845 reached actual NucBox Ollama inference using the
+resident Research model but the strict semantic response parser rejected its
+output. Transport qualification remains passed; inference acceptance is not
+passed. The existing parser now logs a fixed rejection category without raw
+artifact, response, credential or private source text. Validation rules
+remain unchanged (including exact whole-line equality); no repair or automatic
+retry of malformed model output. A repeat of the diagnostic can identify the
+specific failure. The Research model is not an approved independent QC model.
+Do not relax the production gate or rerun SSH provisioning.
