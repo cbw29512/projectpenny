@@ -290,3 +290,19 @@ remain unchanged (including exact whole-line equality); no repair or automatic
 retry of malformed model output. A repeat of the diagnostic can identify the
 specific failure. The Research model is not an approved independent QC model.
 Do not relax the production gate or rerun SSH provisioning.
+
+### Actual model response failure and role-scoped input wiring
+
+Owner target output at ed72053 (CI 48089000442 passed) establishes an actual
+Ollama response rejected as invalid-field-set. Keep the earlier transport
+acceptance, do not rerun the Research-as-QC smoke or relax the schema.
+Evaluate a separate installed QC candidate during an idle maintenance window.
+
+The native role-scoped input reader derives prior handoffs from the current
+authenticated claim and existing terminal reconciliation. QC receives the
+submitted revision and Research evidence; Research correction and CEO also
+receive proven QC evidence. Missing proof, stale claims and mismatched
+revisions fail closed. Recheck the claim before releasing bytes.
+No model-facing archive access, additional scheduler or duplicate ledger.
+Synthetic tests exercise these read routes. Gateway invocation, independent
+source checks and protected credential provisioning remain outstanding.
