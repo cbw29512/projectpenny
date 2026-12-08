@@ -10,6 +10,7 @@ import tempfile
 
 from profile_rules import ROLES, approved_block, compose, digest, read_soul, verify_loaded
 from bound_install_files import write_atomic
+from profile_rule_bundle import verified_bundle
 
 logger = logging.getLogger(__name__)
 PIN = "a6d60eda2aa6d0bf59189a79647ca8e35600a141"
@@ -62,16 +63,7 @@ def verify_live(repo,revision,role,profile,bundle,hermes_source):
         for path in ("agent/prompt_builder.py","agent/system_prompt.py"):
             if (hermes_source/path).read_bytes()!=git("show",PIN+":"+path):
                 raise ValueError("Native prompt source differs from reviewed revision")
-        manifest=json.loads((bundle/"manifest.json").read_bytes())
-        original=(bundle/"original.md").read_bytes()
-        block,docs=approved_block(repo,revision,role)
-        expected=compose(original,block,role)
-        exact={"schema":"penny.profile-rules-stage/v1","revision":revision,"role":role,
-               "profile":str(profile),"before_sha256":digest(original),
-               "after_sha256":digest(expected),"documents":docs,
-               "installed":False,"effective_prompt_verified":False}
-        if manifest!=exact or (bundle/"SOUL.md").read_bytes()!=expected:
-            raise ValueError("Staged instruction evidence differs")
+        _,expected,_=verified_bundle(repo,revision,role,profile,bundle)
         if read_soul(profile)!=expected:
             raise ValueError("Live SOUL differs from staged candidate")
         sys.path.insert(0,str(hermes_source))

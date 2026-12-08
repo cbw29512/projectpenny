@@ -436,3 +436,18 @@ instructions, independent remote inference or production acceptance. Next stage
 and reconcile role instructions, verify protected GitHub access and actual
 worker boundaries, then commission the independent NucBox QC route and one
 bounded private production cycle. P01 remains held; no publication or spend.
+
+## Held role instruction installation tooling
+
+CI 48141469789 passed for the installed-runtime evidence update ccf019a.
+Add protected stage-bundle validation and an explicit owner-only Penny SOUL
+installer. It requires the exact reviewed candidate digest, existing original
+identity, held/no-active-worker checks and exact native loader readback. A
+failed verification restores only the known candidate bytes to the staged
+original; foreign changes are preserved. No automatic gateway restart,
+role release or QC qualification identity modification. This is separate
+owner tooling, not a replacement of installed runtime 517fa7d. The owner
+must keep assignments and concurrent identity edits held during maintenance;
+full fresh-session prompt verification remains separate. Penny's staging
+output and owner review have not yet been supplied. NucBox role versions
+and independent QC commissioning remain outstanding.
