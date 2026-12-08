@@ -84,3 +84,17 @@ its reverse immediately. The probe now asserts the exact guard messages and
 unchanged live synthetic claim. The earlier failed probe is not evidence of
 patched containment or a live production bypass. A fresh target probe remains
 required; never install its failed staging directory.
+
+
+## Qualified target revision
+
+The owner supplied a passing disposable MacBook probe at Penny 24566c5
+on the pinned Hermes source and Python 3.14.9. CI 48068630995 passed.
+See COMPANY_ROLLOUT_TRACKER.md for scope. The staged source can now be used
+for installation preparation without another identical native probe.
+Use scripts/stage_bound_install.py to produce a private install manifest
+and exact selected file bundle from that passed source, rejecting unknown
+local edits and mismatched archive content. It deliberately does not change
+live source, services, permissions, or task state. Installation requires an
+idle maintenance window and preserved live containment; the manifest is a
+staging artifact, not an authority to unblock cards.

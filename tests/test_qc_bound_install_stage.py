@@ -1,0 +1,42 @@
+"""Stage checks must not accept a failed probe or clobber unknown live edits."""
+import importlib.util
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+PATH = Path(__file__).resolve().parents[1] / "scripts/stage_bound_install.py"
+SPEC = importlib.util.spec_from_file_location("stage_bound_install", PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+class BoundInstallStageTests(unittest.TestCase):
+    def test_exact_pass_log_only(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            log = root / "native.log"
+            log.write_text("INFO: probe\n" + json.dumps(MODULE.PASS) + "\n")
+            self.assertEqual(len(MODULE.verify_pass(root)), 64)
+            for record in ({"status": "passed"}, {**MODULE.PASS, "native_cycles": 1},
+                           {**MODULE.PASS, "live_containment": True}):
+                log.write_text(json.dumps(record) + "\n")
+                with self.assertRaisesRegex(ValueError, "qualification"):
+                    MODULE.verify_pass(root)
+
+    def test_unknown_live_edit_is_not_replaced(self):
+        self.assertEqual(MODULE.choose_live("tools.py", b"base", [b"base"], b"new"),
+                         "replace-in-maintenance")
+        self.assertEqual(MODULE.choose_live("tools.py", b"new", [b"base"], b"new"),
+                         "already-staged")
+        with self.assertRaisesRegex(ValueError, "preserve"):
+            MODULE.choose_live("tools.py", b"local edit", [b"base"], b"new")
+
+    def test_symlinked_evidence_is_refused(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            other = root / "other"
+            other.write_text(json.dumps(MODULE.PASS))
+            (root / "native.log").symlink_to(other)
+            with self.assertRaisesRegex(ValueError, "Unsafe"):
+                MODULE.verify_pass(root)

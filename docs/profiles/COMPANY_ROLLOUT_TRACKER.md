@@ -289,3 +289,30 @@ cycle before claiming unattended MVP readiness. No new queue, model or
 duplicate task. P01 remains blocked for acceptance by unresolved edition
 reconciliation; other authorized work may proceed only within its own
 approved scope and functioning review lane.
+
+
+## MacBook native bound-runtime qualification — 2026-12-08
+
+Owner-supplied MacBook terminal output establishes an actual disposable-board
+pass using Python 3.14.9, Hermes a6d60eda2aa6d0bf59189a79647ca8e35600a141
+and Penny 24566c57b1ac3382fd6bda56b0e6f9a41a8aad10. Exact-head offline CI
+48068630995 passed. All three intended patches were applied and immediately
+reverse-verified. The synthetic native probe reported status=passed,
+native_cycles=2, defect_rework=true, exact_completion=true,
+receipt_reconciliation=true and live_containment=false. It exercised real
+native claims, rejected direct self-completion/correction, archived the
+producer submission, independently checked a seeded defective chapter,
+returned the same card for correction, accepted the corrected bytes and
+reconciled the receipts. This closes the disposable pinned-runtime gate for
+that exact revision; do not rerun it absent a relevant source/dependency
+change. The prior nested-checkout failure was repaired and remains historical
+evidence, not a live bypass. Private qualification logs remain on the host.
+
+This is not commissioning, full P01 acceptance, independent NucBox QC,
+actual model execution, restart recovery, or Research handoff proof.
+No live services, board state, profiles, or production policy changed.
+The remaining live file-tool gate needs positive read/search payload evidence
+and worker lifecycle reconciliation; preserve the reported protected denials
+and intact canaries. The existing P01 candidate and four deliverables remain
+held until the independently approved crossword edition/reference, complete
+contract checks, correction budget and protected runtime are reconciled.
