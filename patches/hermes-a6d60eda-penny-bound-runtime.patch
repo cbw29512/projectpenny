@@ -37,12 +37,17 @@ diff --git a/tools/kanban_tools.py b/tools/kanban_tools.py
 diff --git a/gateway/session_kanban.py b/gateway/session_kanban.py
 --- a/gateway/session_kanban.py
 +++ b/gateway/session_kanban.py
-@@ -410,4 +410,11 @@
+@@ -410,4 +410,16 @@
  
  def _run_task_turns(agent, frame, history, context):
 +    if context['board'] == 'penny-business':
 +        if not _bound_claim_is_live(context):
 +            raise AuthorityRefusal('stale_kanban_claim')
++        from penny.runtime.bound_proposal_gateway import run_proposal_turn
++        proposal = run_proposal_turn(agent, frame, history, context,
++                                     turn_author=KANBAN_TURN_AUTHOR)
++        if proposal is not None:
++            return proposal
 +        from penny.qc.bound_runtime import bound_review_phase, run_bound_review
 +        if bound_review_phase(context):
 +            receipt = run_bound_review(context)

@@ -42,6 +42,7 @@ patterns = (
     "test_native_proposal.py",
     "test_bound_company.py",
     "test_bound_proposal_inputs.py",
+    "test_bound_proposal_worker.py",
     "test_company_link.py",
     "test_company_qc_tunnel.py",
     "test_company_qc_local.py",

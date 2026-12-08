@@ -1,0 +1,51 @@
+"""Read an explicitly provisioned proposal lane from the existing protected root."""
+from dataclasses import dataclass
+import logging
+from pathlib import Path
+
+from penny.qc.common import canonical_sha256, exact_object, integer
+from penny.qc.ollama_transport import strict_json
+from penny.qc.private_record import read_private_record
+from penny.runtime.native_decision import validate_archive_root
+from penny.runtime.native_decision_history import DecisionLane
+
+logger = logging.getLogger(__name__)
+SCHEMA = "penny.native-proposal-policy/v1"
+
+
+@dataclass(frozen=True)
+class ProposalPolicy:
+    lane: DecisionLane
+    archive_root: str
+    max_context_bytes: int
+    max_result_bytes: int
+
+
+def load_proposal_policy(task_id, *, root=None):
+    """A product policy is not a proposal policy; malformed data never falls back."""
+    try:
+        root=Path.home()/".penny-native" if root is None else Path(root)
+        key=canonical_sha256({"board":"penny-business","task_id":task_id})
+        row=strict_json(read_private_record(root,key,max_bytes=8*1024*1024))
+        if not isinstance(row,dict):
+            raise ValueError("Invalid protected business policy")
+        if row.get("schema")!=SCHEMA:
+            # The existing product loader validates its own exact schema.
+            return None
+        exact_object(row,("schema","lane","archive_root","max_context_bytes",
+                          "max_result_bytes"),"proposal policy")
+        lane=DecisionLane(**row["lane"])
+        if lane.board!="penny-business" or lane.task_id!=task_id or task_id=="t_15b3dc44":
+            raise ValueError("Foreign protected proposal task")
+        validate_archive_root(lane,row["archive_root"])
+        archive=Path(row["archive_root"])
+        if archive.is_relative_to(root) or root.is_relative_to(archive):
+            raise ValueError("Proposal archive overlaps deployment policy")
+        for name in ("max_context_bytes","max_result_bytes"):
+            if not 1<=integer(row[name],name,2*1024*1024):
+                raise ValueError("Missing proposal byte budget")
+        return ProposalPolicy(lane,row["archive_root"],row["max_context_bytes"],
+                              row["max_result_bytes"])
+    except Exception as exc:
+        logger.warning("Protected proposal policy refused (%s)",type(exc).__name__)
+        raise

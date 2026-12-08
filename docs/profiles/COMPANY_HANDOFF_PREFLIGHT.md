@@ -315,3 +315,20 @@ critical false accepts, smoke gate failed. qc-001 was a false rejection.
 Retain the failure; not qualified. See GENERAL_PRODUCTION.md for owner-directed
 general skill mastery. P01 now delegates shared contract coverage and review
 orchestration to reusable modules while retaining its specific safeguards.
+
+## Native proposal gateway connection
+
+The existing penny-business gateway now distinguishes an explicitly protected
+penny.native-proposal-policy/v1 record from product policies using the same
+private per-task policy lookup. Provision lane (DecisionLane fields), archive_root,
+max_context_bytes and max_result_bytes; no model supplies identities or paths.
+No P01 migration, new board or scheduler. Research and CEO receive only the
+role-scoped previous native input and submit bounded strict JSON final output.
+The trusted worker derives message identity and digests and revalidates input
+before applying the existing bound-company transition. Research claims are
+unverified data, not authenticated retrieval evidence. QC dispatch fails closed
+until the independent source checker and receipt issuer are connected. The
+existing product tool guards remain; generic review submission cannot load a
+proposal as a product. No live policy was provisioned. Cross-host Research
+execution and independent proposal verification remain outstanding; the native
+probe still covers P01 only. Do not commission from mocked output tests.

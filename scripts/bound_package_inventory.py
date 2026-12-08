@@ -5,7 +5,8 @@ import re
 import subprocess
 
 logger = logging.getLogger(__name__)
-COMPANY = frozenset(("bound_company","bound_proposal_inputs","company_knowledge",
+COMPANY = frozenset(("bound_company","bound_proposal_inputs","bound_proposal_policy",
+    "bound_proposal_worker","bound_proposal_gateway","company_knowledge",
     "company_recovery","decision_archive","decision_learning","native_decision",
     "native_decision_history","native_proposal","native_proposal_history",
     "proposal_evidence","proposal_handoff","proposal_qc_receipt"))
