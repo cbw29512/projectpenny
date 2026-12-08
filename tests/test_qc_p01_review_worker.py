@@ -1,0 +1,61 @@
+"""Actual checker -> durable log -> verdict -> native transition, synthetic board."""
+from dataclasses import replace
+import unittest
+from unittest.mock import patch
+
+from penny.qc.adapter_config import AdapterConfig
+from penny.qc.p01_native_check import CHECK_ID
+from penny.qc.p01_review_worker import P01ReviewPolicy, execute_p01_review
+import test_qc_p01_native_check as fixtures
+
+
+class P01ReviewWorkerTests(unittest.TestCase):
+    def setup_case(self, defect=False):
+        self.fixture = fixtures.NativeP01Tests()
+        self.fixture.setup_case(defect=defect)
+        self.addCleanup(self.fixture.doCleanups)
+        c = self.fixture.case
+        self.receipts = c.archive.parent / "receipts"
+        self.good = c.archive.parent / "good"
+        for path in (self.receipts, self.good):
+            path.mkdir(mode=0o700)
+        model = AdapterConfig("synthetic", "c"*64, 8192, True, 20000, 2048, 20000, 30)
+        self.policy = P01ReviewPolicy(frozenset({CHECK_ID}), {},
+                                      {"tests":[CHECK_ID]}, model, "independent-test")
+        c.kb.complete_task.return_value = True
+        c.kb.request_changes.return_value = (True, "penny")
+
+    def execute(self):
+        f, c = self.fixture, self.fixture.case
+        with patch("penny.qc.p01_review_worker.time", return_value=1000), \
+             patch("penny.qc.p01_native_check.time", return_value=1000):
+            return execute_p01_review(c.conn, "task-1", submission_lane=c.lane,
+                review_lane=c.review, reviewer_run_id=2, policy=self.policy,
+                reference=f.reference, limits=fixtures.intake_fixtures.LIMITS,
+                log_root=f.root, receipt_root=self.receipts, good_root=self.good)
+
+    def test_actual_checker_pass_prepares_good_and_completes(self):
+        self.setup_case()
+        result = self.execute()
+        self.assertEqual(result["action"], "prepare_promotion")
+        self.fixture.case.kb.complete_task.assert_called_once()
+        self.assertEqual(len(list(self.fixture.root.glob("*.json"))), 1)
+        self.assertEqual(len(list(self.receipts.glob("*.json"))), 2)
+
+    def test_actual_changed_verse_requests_correction(self):
+        self.setup_case(defect=True)
+        result = self.execute()
+        self.assertEqual(result["action"], "request_changes")
+        kb = self.fixture.case.kb
+        self.assertIn("verse_text:3", kb.request_changes.call_args.kwargs["reason"])
+        kb.complete_task.assert_not_called()
+        self.assertEqual(list(self.good.iterdir()), [])
+
+    def test_missing_executor_is_not_a_pass(self):
+        self.setup_case()
+        self.policy = replace(self.policy,
+            required_check_ids=frozenset({CHECK_ID, "edition-reconciliation"}))
+        with self.assertRaisesRegex(ValueError, "not implemented"):
+            self.execute()
+        self.fixture.case.kb.complete_task.assert_not_called()
+        self.assertEqual(list(self.fixture.root.iterdir()), [])
