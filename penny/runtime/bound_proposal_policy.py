@@ -10,6 +10,7 @@ from penny.runtime.native_decision import validate_archive_root
 from penny.runtime.native_decision_history import DecisionLane
 from penny.runtime.proposal_source_review import SourceReview, parse_source_review
 from penny.runtime.proposal_capture import CapturePlan, parse_plan
+from penny.runtime.bound_learning import LearningScope, parse_learning_scope
 
 logger = logging.getLogger(__name__)
 SCHEMA = "penny.native-proposal-policy/v1"
@@ -25,6 +26,7 @@ class ProposalPolicy:
     max_result_bytes: int
     source_review: SourceReview | None = None
     capture_plan: CapturePlan | None = None
+    learning_scope: LearningScope | None = None
 
 
 def load_proposal_policy(task_id, *, root=None):
@@ -42,7 +44,8 @@ def load_proposal_policy(task_id, *, root=None):
         with_capture=row["schema"]==CAPTURE_SCHEMA
         exact_object(row,("schema","lane","archive_root","max_context_bytes",
                           "max_result_bytes")+(("source_review",) if with_sources else ())
-                          +(("capture_plan",) if with_capture else ()),
+                          +(("capture_plan",) if with_capture else ())
+                          +(("learning_scope",) if "learning_scope" in row else ()),
                      "proposal policy")
         lane=DecisionLane(**row["lane"])
         if lane.board!="penny-business" or lane.task_id!=task_id or task_id=="t_15b3dc44":
@@ -57,7 +60,9 @@ def load_proposal_policy(task_id, *, root=None):
         return ProposalPolicy(lane,row["archive_root"],row["max_context_bytes"],
                               row["max_result_bytes"],
                               parse_source_review(row["source_review"]) if with_sources else None,
-                              parse_plan(row["capture_plan"]) if with_capture else None)
+                              parse_plan(row["capture_plan"]) if with_capture else None,
+                              parse_learning_scope(row["learning_scope"],lane)
+                              if "learning_scope" in row else None)
     except Exception as exc:
         logger.warning("Protected proposal policy refused (%s)",type(exc).__name__)
         raise

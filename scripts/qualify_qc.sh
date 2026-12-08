@@ -45,6 +45,7 @@ patterns = (
     "test_bound_proposal_worker.py",
     "test_proposal_source_review.py",
     "test_proposal_capture.py",
+    "test_bound_learning.py",
     "test_company_link.py",
     "test_company_qc_tunnel.py",
     "test_company_qc_local.py",

@@ -333,3 +333,10 @@ now captures approved public sources automatically in the authenticated native
 Research entry path and reuses immutable evidence in QC. Target egress,
 source selection/relevance, general factual checks and live commissioning
 remain open. No new queue, service or model switch.
+
+Exact-head CI 48128184071 passed for 633acd4. The next candidate connects
+protected predecessor lanes and topic scope to native CEO reconciliation and
+existing decision archive projection in subsequent Research/CEO prompts.
+QC receives no commercial decision context. Explicit predecessor provisioning
+and actual next-assignment evidence remain required; historical decisions are
+not verified market outcomes. No live deployment or new scheduler.

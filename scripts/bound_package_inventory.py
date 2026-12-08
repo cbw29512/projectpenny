@@ -10,7 +10,7 @@ COMPANY = frozenset(("bound_company","bound_proposal_inputs","bound_proposal_pol
     "company_recovery","decision_archive","decision_learning","native_decision",
     "native_decision_history","native_proposal","native_proposal_history",
     "proposal_evidence","proposal_handoff","proposal_qc_receipt",
-    "proposal_source_review","bound_proposal_review","public_source_capture","proposal_capture"))
+    "proposal_source_review","bound_proposal_review","public_source_capture","proposal_capture","bound_learning"))
 
 
 def package_paths(repo,revision):
