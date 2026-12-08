@@ -24,6 +24,9 @@ PATCHES = ("glassbox-kanban-cwd", "compact-own-card-show", "penny-bound-runtime"
 PASS = {"status": "passed", "native_cycles": 2, "defect_rework": True,
         "exact_completion": True, "receipt_reconciliation": True,
         "live_containment": False}
+COMPANY_PASS = {"status":"passed","proposal_turns":6,"defect_rework":True,
+    "independent_source_check":True,"decision_reconciled":True,"next_assignment_learning":True,
+    "actual_model_inference":False,"live_containment":False}
 
 def git(root, *args):
     return subprocess.check_output(["git", "-C", str(root), *args])
@@ -38,16 +41,16 @@ def regular(root, relative):
     return path.read_bytes()
 
 def verify_pass(probe):
-    raw = regular(probe, "native.log")
-    if len(raw) > 4 * 1024 * 1024:
-        raise ValueError("Unexpected qualification log size")
-    rows = []
-    for line in raw.splitlines():
-        if line.startswith(b'{"status":'):
-            rows.append(json.loads(line))
-    if len(rows) != 1 or rows[0] != PASS:
-        raise ValueError("Exact disposable native qualification result missing")
-    return digest(raw)
+    logs = []
+    for name, expected in (("native.log", PASS), ("company.log", COMPANY_PASS)):
+        raw = regular(probe, name)
+        if len(raw) > 4 * 1024 * 1024:
+            raise ValueError("Unexpected qualification log size")
+        rows = [json.loads(line) for line in raw.splitlines() if line.startswith(b'{"status":')]
+        if len(rows) != 1 or rows[0] != expected:
+            raise ValueError("Exact disposable native qualification result missing: " + name)
+        logs.append(digest(raw))
+    return digest((":".join(logs)).encode("ascii"))
 
 def choose_live(relative, live, variants, desired):
     if live == desired:

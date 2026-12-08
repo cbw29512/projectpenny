@@ -364,3 +364,10 @@ helper into inspection_order; the low-level review worker no longer imports
 history or policy loading. Keep the existing authenticated history route and
 complete coverage. Fresh-process import regressions exercise each entry point.
 No deployment from the failed revision; exact-head CI is required again.
+
+CI 48136282933 passed for 9f2d423; the inspection import regression is cleared.
+Deployment preparation now requires a disposable native proposal correction,
+CEO receipt and next-assignment learning pass in addition to the existing
+producer/QC native probe. The new target probe is not yet executed. Both logs
+are required by staging/installation. Actual model/containment, profile rules,
+remote QC and production learning on the target remain unverified.

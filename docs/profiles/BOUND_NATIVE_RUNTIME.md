@@ -160,3 +160,15 @@ known-ancestor reconciliation, held-board checks, backup and rollback.
 Historical probe directories do not authorize newer packages. The P01 probe
 still proves only its native review path; inclusion of company modules does
 not prove proposal gateway dispatch. No live installation performed.
+
+## Integrated company deployment gate
+
+The disposable qualification runner now drives a second actual Hermes board
+through Research submission, deterministic source-check rejection, same-card
+correction, independent QC forwarding, CEO decision reconciliation and a new
+Research assignment receiving the exact archived decision lesson. Synthetic
+model outputs and synthetic pinned source text are used; no real inference or
+public source access is claimed. Both native.log and company.log must contain
+exact passing records before staging; the existing manifest binds their combined
+hash. Older P01-only probes cannot authorize the expanded gateway. A target
+run is required for this changed runtime. No live service changes or release.

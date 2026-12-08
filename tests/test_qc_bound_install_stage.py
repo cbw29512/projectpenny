@@ -19,6 +19,8 @@ class BoundInstallStageTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             log = root / "native.log"
+            company = root / "company.log"
+            company.write_text(json.dumps(MODULE.COMPANY_PASS) + "\n")
             log.write_text("INFO: probe\n" + json.dumps(MODULE.PASS) + "\n")
             self.assertEqual(len(MODULE.verify_pass(root)), 64)
             for record in ({"status": "passed"}, {**MODULE.PASS, "native_cycles": 1},
@@ -26,6 +28,16 @@ class BoundInstallStageTests(unittest.TestCase):
                 log.write_text(json.dumps(record) + "\n")
                 with self.assertRaisesRegex(ValueError, "qualification"):
                     MODULE.verify_pass(root)
+
+    def test_company_learning_evidence_is_required(self):
+        with TemporaryDirectory() as directory:
+            root=Path(directory).resolve()
+            (root/"native.log").write_text(json.dumps(MODULE.PASS)+"\n")
+            with self.assertRaises((ValueError, FileNotFoundError)):
+                MODULE.verify_pass(root)
+            (root/"company.log").write_text(json.dumps({**MODULE.COMPANY_PASS,"next_assignment_learning":False})+"\n")
+            with self.assertRaisesRegex(ValueError,"qualification"):
+                MODULE.verify_pass(root)
 
     def test_unknown_live_edit_is_not_replaced(self):
         self.assertEqual(MODULE.choose_live("tools.py", b"base", [b"base"], b"new"),
