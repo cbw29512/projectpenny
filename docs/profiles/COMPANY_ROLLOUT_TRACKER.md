@@ -340,3 +340,11 @@ existing decision archive projection in subsequent Research/CEO prompts.
 QC receives no commercial decision context. Explicit predecessor provisioning
 and actual next-assignment evidence remain required; historical decisions are
 not verified market outcomes. No live deployment or new scheduler.
+
+Exact-head CI 48133082780 passed for 1400cea (bounded proposal decision learning).
+Production learning now has a separate explicit predecessor scope on project-aware
+text policies. It reconciles the prior correction and later exact accepted revision
+via existing native review receipts, then supplies bounded historical findings to
+Penny before her next producer turn. No raw evidence or approval keys, no new
+ledger, no claim of a verified repair method. Live scope provisioning and actual
+next-assignment use remain outstanding; QC standards are not modified.

@@ -22,6 +22,7 @@ from .text_review_worker import TextReviewPolicy, validate_text_policy
 from .p01_edition import LIVE_P01_TASK
 from .bound_remote_review import RemoteReview, parse_remote
 from .project_review_brief import contextualize_criteria
+from .production_learning_scope import ProductionLearningScope, parse_production_scope
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +40,7 @@ class BoundPolicy:
     receipt_root: str
     good_root: str
     remote: RemoteReview | None = None
+    production_learning_scope: ProductionLearningScope | None = None
 
 
 def load_policy(task_id, *, root=None):
@@ -59,7 +61,8 @@ def load_policy(task_id, *, root=None):
             ("schema", "board", "task_id", "db", "submission", "review", "limits",
              "review_policy", "reference", "artifact_kinds", "log_root",
              "receipt_root", "good_root") + (("remote",) if remote_schema else ())
-             + (("project_brief",) if brief_schema else ()),
+             + (("project_brief",) if brief_schema else ())
+             + (("production_learning_scope",) if brief_schema and "production_learning_scope" in row else ()),
              "native deployment policy")
         if (row["schema"] not in ("penny.native-policy/v1", "penny.native-text-policy/v1",
                                   "penny.native-remote-policy/v1","penny.native-remote-text-policy/v1",
@@ -135,7 +138,9 @@ def load_policy(task_id, *, root=None):
                 raise ValueError("Remote reviewer requires actual semantic criteria")
             remote = parse_remote(row["remote"],workspace=lane.workspace)
         return BoundPolicy(row["db"], lane, review, limits, policy, reference,
-            row["artifact_kinds"], row["log_root"], row["receipt_root"], row["good_root"],remote)
+            row["artifact_kinds"], row["log_root"], row["receipt_root"], row["good_root"],remote,
+            parse_production_scope(row["production_learning_scope"],task_id)
+            if "production_learning_scope" in row else None)
     except Exception as exc:
         logger.warning("Native policy unavailable (%s)", type(exc).__name__)
         raise

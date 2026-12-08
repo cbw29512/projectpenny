@@ -152,3 +152,19 @@ sanitized sample. The archive must not delay the current slim P01 qualification
 or require a new service. Canonical private storage and actual automated capture
 must be verified before installation; this document is policy, not a running
 archive.
+
+## Production review reuse
+
+New project-aware text policies may include production_learning_scope with
+predecessors (up to four exact task_id, contract_id and contract_version entries)
+and max_context_bytes (1–20000). The existing gateway authenticates the current
+Penny producer claim, reconciles the approved predecessor's latest correction and
+subsequent accepted revision, validates the native receipt identities and projects
+historical findings and failed check IDs. Both reviews must predate the current
+assignment. The producer sees the bounded history as data, not additional criteria
+or instructions. No raw artifact, logs, source keys or credentials are projected.
+The owner must approve the cross-task scope and ensure finding summaries are
+appropriate to share. This establishes prior review outcomes, not the exact repair
+method or proof of future performance. The original review archive remains the
+source of truth. Missing/conflicting required evidence blocks retrieval; do not
+silently substitute unverified lessons. P01 is excluded from predecessor scope.
