@@ -49,12 +49,29 @@ def verify_reference(raw, expected_digest):
     return keys
 
 
+def _report(candidate, reference_sha256, source_sha256, failures):
+    """Report a proven artifact defect without treating it as a runner outage."""
+    return {"schema": "penny-p01-check/v1", "candidate_sha256": sha256(candidate).hexdigest(),
+            "reference_sha256": reference_sha256, "source_sha256": source_sha256,
+            "status": "failed" if failures else "passed", "findings": failures,
+            "production_authorized": False}
+
+
 def inspect_chapter(candidate, reference, *, reference_sha256, source_sha256):
     """Return exact candidate identity and findings; no model calls or writes."""
     try:
         keys = verify_reference(reference, reference_sha256)
         digest(source_sha256, "approved source digest")
-        data = strict_json(candidate)
+        # A corrupt trusted reference is a runner failure (above), whereas
+        # malformed archived producer JSON is an evidenced artifact defect.
+        # Keep these cases distinct so Hermes can return the same card for repair.
+        if type(candidate) is not bytes or len(candidate) > MAX_BYTES:
+            raise ValueError("Invalid candidate byte input")
+        try:
+            data = strict_json(candidate)
+        except (ValueError, RecursionError):
+            return _report(candidate, reference_sha256, source_sha256,
+                           ["invalid_candidate_json"])
         failures = []
         if (type(data) is not dict or data.get("schema_version") != 1
                 or data.get("kind") != "scripture-chapter" or data.get("book") != "Genesis"
@@ -89,17 +106,20 @@ def inspect_chapter(candidate, reference, *, reference_sha256, source_sha256):
             if row.get("ref") != f"1:{n}":
                 failures.append(f"verse_reference:{n}")
             value = row.get("text")
-            if (type(value) is not str or not value.strip()
-                    or sha256(" ".join(value.split()).encode("utf-8")).hexdigest() != keys[n]):
+            # Escaped unpaired Unicode surrogates are valid JSON parser input
+            # but cannot represent valid UTF-8 scripture text.
+            try:
+                matches = (type(value) is str and bool(value.strip())
+                    and sha256(" ".join(value.split()).encode("utf-8")).hexdigest() == keys[n])
+            except UnicodeError:
+                matches = False
+            if not matches:
                 failures.append(f"verse_text:{n}")
         for n in sorted(set(keys) - seen):
             failures.append(f"missing_verse:{n}")
         if ordered != list(range(1, 32)):
             failures.append("verse_sequence")
-        return {"schema": "penny-p01-check/v1", "candidate_sha256": sha256(candidate).hexdigest(),
-                "reference_sha256": reference_sha256, "source_sha256": source_sha256,
-                "status": "failed" if failures else "passed", "findings": failures,
-                "production_authorized": False}
+        return _report(candidate, reference_sha256, source_sha256, failures)
     except Exception as exc:
         logger.warning("P01 deterministic inspection unavailable (%s)", type(exc).__name__)
         raise

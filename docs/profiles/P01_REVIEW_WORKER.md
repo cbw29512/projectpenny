@@ -25,3 +25,10 @@ acceptance of the historical P01 artifact or publication.
 
 No task state, live services, profiles, or private reference material
 changed by this commit. No new scheduler, model, dependency or board.
+
+Malformed archived producer JSON (including duplicate keys or non-finite
+constants) now yields a digest-bound failed deterministic check instead of a
+runner exception. Invalid Unicode verse text similarly yields an exact verse
+finding. Corrupt independent reference evidence still stops inspection.
+This lets the existing verdict and correction path handle confirmed product
+defects without retrying an unchanged infrastructure failure.

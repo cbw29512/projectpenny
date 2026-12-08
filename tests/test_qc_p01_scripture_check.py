@@ -63,6 +63,27 @@ class P01Tests(unittest.TestCase):
         result = self.inspect()
         self.assertTrue({"edition", "source_identity", "verse_sequence"}.issubset(result["findings"]))
 
+    def test_malformed_candidate_is_actionable_defect(self):
+        for candidate in (b"", b"{", b'{"a":1,"a":2}', b'{"a":NaN}', b"\xff"):
+            with self.subTest(candidate=candidate):
+                result = inspect_chapter(candidate, self.ref,
+                    reference_sha256=self.ref_digest, source_sha256=self.source)
+                self.assertEqual(result["status"], "failed")
+                self.assertEqual(result["findings"], ["invalid_candidate_json"])
+                self.assertEqual(result["candidate_sha256"], sha256(candidate).hexdigest())
+                self.assertFalse(result["production_authorized"])
+
+    def test_unpaired_surrogate_is_verse_defect(self):
+        self.chapter["verses"][2]["text"] = "\ud800"
+        result = self.inspect()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("verse_text:3", result["findings"])
+
+    def test_bad_reference_still_blocks_even_if_candidate_malformed(self):
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            inspect_chapter(b"{", self.ref + b" ",
+                reference_sha256=self.ref_digest, source_sha256=self.source)
+
     def test_changed_reference_refused(self):
         self.ref += b" "
         with self.assertRaisesRegex(ValueError, "digest mismatch"):

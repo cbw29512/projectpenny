@@ -13,7 +13,7 @@ import test_qc_p01_scripture_check as scripture_fixtures
 
 
 class NativeP01Tests(unittest.TestCase):
-    def setup_case(self, defect=False):
+    def setup_case(self, defect=False, candidate_bytes=None):
         case = intake_fixtures.ReviewIntakeTests()
         case.setUp()
         self.addCleanup(case.doCleanups)
@@ -27,7 +27,8 @@ class NativeP01Tests(unittest.TestCase):
         fixture.chapter["source"]["sha256"] = source_hash
         if defect:
             fixture.chapter["verses"][2]["text"] = "Incorrect verse."
-        candidate = scripture_fixtures.raw(fixture.chapter)
+        candidate = (scripture_fixtures.raw(fixture.chapter)
+                     if candidate_bytes is None else candidate_bytes)
         self.reference = P01Reference(source, source_hash, fixture.ref, fixture.ref_digest)
         request = case.req
         request["artifacts"] = [{"relative_path": CANDIDATE, "size_bytes": len(candidate),
@@ -64,6 +65,14 @@ class NativeP01Tests(unittest.TestCase):
         self.assertEqual(record["status"], "failed")
         self.assertIn("verse_text:3", report["findings"])
         self.case.kb.request_changes.assert_not_called()
+
+    def test_malformed_archive_is_failed_check_with_durable_log(self):
+        self.setup_case(candidate_bytes=b'{"broken":')
+        record, report = self.run_check()
+        self.assertEqual(record["status"], "failed")
+        self.assertEqual(report["findings"], ["invalid_candidate_json"])
+        self.assertTrue((self.root / (record["log_sha256"] + ".json")).is_file())
+        self.case.kb.complete_task.assert_not_called()
 
     def test_unapproved_reference_or_check_refused(self):
         self.setup_case()
