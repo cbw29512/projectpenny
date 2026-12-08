@@ -12,7 +12,7 @@ All live actions remain subject to existing owner authorization.
 
 | Gate | Current evidence | Remaining acceptance |
 |---|---|---|
-| M01 model | Latest corrected medium exam 97/100, 98 valid, 97 grounded, zero critical accepts; failed | Targeted final-answer diagnostics, select measured setting, exact full exam and independent acceptance |
+| M01 model | Medium full exam failed 97/100; targeted medium 7/9 vs high 9/9, all high valid/grounded | Full exam with exact high setting and independent acceptance |
 | M02 resources | Sole residency guard and runtime inventory tool CI-passed | Actual Research admission, serialized handoff and recovery |
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
@@ -791,3 +791,18 @@ three pairs and missing/fabricated/injection controls. No repair of model
 output, threshold changes, new model, or production inference authorization.
 The 18-case diagnostic is not a qualification report. Only after a measured
 improvement run the unchanged full gate and independent acceptance.
+
+### M01 measured reasoning selection — 2026-12-08
+
+Exact f5983c73 targeted diagnostic PR CI 48178013335 passed. Owner
+physical evidence at penny-qc-targeted.wPEUwI9o: medium 7/9 correct,
+8/9 valid; high 9/9 correct, valid and grounded; all nine high controls
+passed, no critical false approvals. Medium qc-005 added a terminal period
+to the exact code quote and was correctly rejected; qc-016 returned blocked
+instead of violated. High resolved both. qc-035 passed at both levels in
+this targeted run; prior medium quotation failure not reproduced. Select
+high for the next full 100-case qualification, holding model, context,
+token budget, prompt, fixtures, strict parser and thresholds unchanged.
+Keep original private configs and reports intact; new candidate config
+changes only adapter.think. Targeted pass is not full or independent
+acceptance; service remains held and installed configuration unchanged.
