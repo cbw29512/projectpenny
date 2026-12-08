@@ -421,3 +421,18 @@ which rechecks the bundle, requires all business cards held and no active
 native workers, backs up source and stops/starts the existing gateway without
 force. Actual installation and restart remain unverified. No card release,
 model switch, credential change or P01 acceptance authorized by this record.
+
+## Integrated MacBook held installation passed — 2026-12-08
+
+Owner-provided terminal output reports installed-held, 91 files, gateway
+PID 87834, commissioned=false for qualified payload 517fa7d using installer
+650e34f. The existing gateway stopped and launchd reloaded successfully.
+The private original-source recovery directory was created and retained.
+The installer verified the staged bytes and enforced held-board/no-active-worker
+checks before installation. Do not reinstall or repeat the qualified disposable
+probes absent a relevant source change or observed regression. A PID and
+installed source bytes are not actual worker containment, effective profile
+instructions, independent remote inference or production acceptance. Next stage
+and reconcile role instructions, verify protected GitHub access and actual
+worker boundaries, then commission the independent NucBox QC route and one
+bounded private production cycle. P01 remains held; no publication or spend.
