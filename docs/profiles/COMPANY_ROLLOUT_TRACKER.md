@@ -371,3 +371,13 @@ CEO receipt and next-assignment learning pass in addition to the existing
 producer/QC native probe. The new target probe is not yet executed. Both logs
 are required by staging/installation. Actual model/containment, profile rules,
 remote QC and production learning on the target remain unverified.
+
+Owner-provided MacBook evidence at 1baa1ad (CI 48138474741 passed): Python
+3.14.9 and pinned Hermes revision verified; all three patches applied and
+reverse-verified. The disposable native probe stopped before any review at
+load_policy: Noncanonical private archive root. macOS TMPDIR used /var while
+Path.resolve returned /private/var. Resolve the newly allocated disposable
+work directory with pwd -P before exporting HOME, HERMES_HOME and TMPDIR.
+Preserve the strict private-record checks; no live policy, board or service
+changed. A new target run is necessary; neither native nor company probe
+passed this attempt.

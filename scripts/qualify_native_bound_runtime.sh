@@ -16,7 +16,11 @@ REV="$(git -C "$ROOT" rev-parse HEAD)"
 git -C "$ROOT" diff --quiet HEAD --
 [[ "$SOURCE" = /* && "$PY" = /* && -x "$PY" ]]
 git -C "$SOURCE" cat-file -e "$PIN^{commit}"
+# macOS exposes /var through a symlink to /private/var. Resolve only the
+# newly allocated disposable directory before passing paths to strict readers.
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/penny-bound-qualification.XXXXXXXX")"
+WORK="$(cd -- "$WORK" && pwd -P)"
+[[ "$WORK" = /* && -d "$WORK" ]]
 mkdir -m 700 "$WORK/source" "$WORK/home" "$WORK/hermes" "$WORK/tmp"
 echo "Private evidence: $WORK"
 git -C "$SOURCE" archive "$PIN" | tar -x -C "$WORK/source"
