@@ -33,6 +33,7 @@ class DeploymentSettingsTests(unittest.TestCase):
     def test_valid_configuration_without_listener(self):
         port, protocol, interval = self.settings()
         self.assertEqual((port, interval), (18883, 30))
+        self.assertTrue(protocol.state.adapter.exclusive_residency)
         self.assertTrue(protocol.authenticated("Bearer " + "a" * 64))
         self.assertFalse(protocol.authenticated("Bearer " + "b" * 64))
 

@@ -57,12 +57,31 @@ SYSTEM = (
 )
 
 
+def validate_residency(config, rows, *, exclusive=False):
+    """Verify exact identity and optionally require sole model residency."""
+    if type(rows) is not list or any(type(row) is not dict for row in rows):
+        raise ValueError("Invalid resident model inventory")
+    if exclusive and len(rows) != 1:
+        raise ValueError("Exclusive QC residency unavailable")
+    matching = [row for row in rows if row.get("name") == config.model]
+    if len(matching) != 1:
+        raise ValueError("Configured model is not uniquely resident")
+    row = matching[0]
+    if row.get("digest") != config.model_digest:
+        raise ValueError("Resident model digest mismatch")
+    if row.get("context_length") != config.context:
+        raise ValueError("Resident context mismatch")
+
+
 class SemanticAdapter:
     """Serial calls to one explicitly configured, already-resident model."""
 
-    def __init__(self, config, transport=local_request):
+    def __init__(self, config, transport=local_request, *, exclusive_residency=False):
         if not isinstance(config, AdapterConfig):
             raise ValueError("Explicit adapter configuration required")
+        if type(exclusive_residency) is not bool:
+            raise ValueError("Explicit residency policy required")
+        self.exclusive_residency = exclusive_residency
         self.config = config
         self._transport = transport
         self._lock = Lock()
@@ -73,14 +92,7 @@ class SemanticAdapter:
 
     def _check_resident(self):
         rows = self._call("/api/ps")["models"]
-        matching = [row for row in rows if row.get("name") == self.config.model]
-        if len(matching) != 1:
-            raise ValueError("Configured model is not uniquely resident")
-        row = matching[0]
-        if row.get("digest") != self.config.model_digest:
-            raise ValueError("Resident model digest mismatch")
-        if row.get("context_length") != self.config.context:
-            raise ValueError("Resident context mismatch")
+        validate_residency(self.config, rows, exclusive=self.exclusive_residency)
 
     def inspect(self, criterion, artifact):
         """Inspect one UTF-8 artifact already verified by the packaging layer."""

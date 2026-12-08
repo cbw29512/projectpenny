@@ -39,7 +39,7 @@ def load_settings(config_path, credential_path, *, inspection_enabled=True):
     if type(row["port"]) is not int or not 1024 <= row["port"] <= 65535:
         raise ValueError("Explicit nonprivileged port required")
     token = read_bounded(credential_path, 257).decode("ascii").rstrip("\n")
-    state = ProxyState(SemanticAdapter(cfg), max_idle_age=row["max_idle_age"],
+    state = ProxyState(SemanticAdapter(cfg, exclusive_residency=True), max_idle_age=row["max_idle_age"],
                        max_operation_age=row["max_operation_age"],
                        inspection_enabled=inspection_enabled)
     protocol = ProxyProtocol(state, token=token, max_body_bytes=row["max_body_bytes"])

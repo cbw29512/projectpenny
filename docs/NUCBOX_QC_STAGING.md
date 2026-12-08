@@ -245,3 +245,17 @@ Do not repair malformed responses, relax the source quotation gate or infer
 a qualified model from an earlier smoke result. Use a fresh private candidate
 configuration and report; preserve the original Qwen report. Only load the
 candidate in an owner-approved idle window, without evicting Research.
+
+## NucBox shared-GPU admission boundary
+
+The deployed held and production proxies require the exact configured QC
+model to be the sole resident model. The existing adapter rechecks this
+before and after every inspection; the diagnostic uses the same inventory
+validator. A competing model causes a failed probe or inspection, never a
+successful evidence record. No unload, eviction, model preload, new queue
+or service change is performed by the proxy. The local MacBook adapter's
+existing default is unchanged. These sampled checks are NOT an atomic GPU
+lease: Research could start and finish between samples. The actual native
+Research admission and model lifecycle must be coordinated and qualified
+on target before unattended operation. Do not treat this guard as proof of
+resource coordination or change Research's existing preload configuration.

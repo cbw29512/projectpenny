@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .ollama_transport import local_request
 from .proxy_main import load_settings
+from .semantic_adapter import validate_residency
 from .semantic_exam import run
 from .semantic_report import verify_report
 from .semantic_exam_suites import SUITES
@@ -28,16 +29,16 @@ def exclusive_transport(config, transport=local_request):
             # Check before every chat, not just at examination startup.
             if path == "/api/chat":
                 inventory = transport("/api/ps", timeout=5, max_response_bytes=65536)
-                rows = inventory["models"]
-                if (len(rows) != 1 or rows[0]["name"] != config.model
-                        or rows[0]["digest"] != config.model_digest
-                        or rows[0]["context_length"] != config.context):
-                    raise RuntimeError("Exclusive resident candidate unavailable")
+                try:
+                    validate_residency(config, inventory["models"], exclusive=True)
+                except ValueError as exc:
+                    raise RuntimeError("Exclusive resident candidate unavailable") from exc
             result = transport(path, payload, **kwargs)
             if path == "/api/ps":
-                rows = result["models"]
-                if len(rows) != 1 or rows[0]["name"] != config.model:
-                    raise RuntimeError("Competing or absent resident model")
+                try:
+                    validate_residency(config, result["models"], exclusive=True)
+                except ValueError as exc:
+                    raise RuntimeError("Competing or absent resident model") from exc
             return result
         except Exception as exc:
             logger.warning("Staged examination transport stopped (%s)", type(exc).__name__)

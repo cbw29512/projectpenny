@@ -17,19 +17,24 @@ class ProxyStateTests(unittest.TestCase):
         self.steady = 0
         self.calls = []
         self.resident = True
+        self.research_resident = False
         self.entered = Event()
         self.release = Event()
         self.slow = False
         self.cfg = AdapterConfig("qwen3:14b", DIGEST, 8192, True, 4000, 2048, 65536, 30)
-        self.state = ProxyState(SemanticAdapter(self.cfg, self.transport),
+        self.state = ProxyState(SemanticAdapter(self.cfg, self.transport, exclusive_residency=True),
             max_idle_age=10, max_operation_age=30,
             clock=lambda: self.now, steady=lambda: self.steady)
 
     def transport(self, path, payload, **kwargs):
         self.calls.append(path)
         if path == "/api/ps":
-            return {"models": [{"name": self.cfg.model, "digest": DIGEST,
-                "context_length": 8192}] if self.resident else []}
+            rows = [{"name": self.cfg.model, "digest": DIGEST,
+                     "context_length": 8192}] if self.resident else []
+            if self.research_resident:
+                rows.append({"name": "research:1", "digest": "b" * 64,
+                             "context_length": 8192})
+            return {"models": rows}
         if self.slow:
             self.entered.set()
             if not self.release.wait(3):
@@ -64,6 +69,49 @@ class ProxyStateTests(unittest.TestCase):
         self.resident = True
         self.assertTrue(self.state.probe())
         self.assertEqual(self.state.heartbeat()["status"], "ready")
+
+    def test_competing_research_blocks_ready_and_recovers(self):
+        self.research_resident = True
+        self.assertFalse(self.state.probe())
+        self.assertEqual(self.state.heartbeat()["status"], "failed")
+        with self.assertRaises(ProxyUnavailable):
+            self.inspect()
+        self.assertNotIn("/api/chat", self.calls)
+        self.research_resident = False
+        self.assertTrue(self.state.probe())
+        self.assertEqual(self.inspect()["observation"]["status"], "satisfied")
+
+    def test_research_arrives_after_ready_no_inference(self):
+        self.assertTrue(self.state.probe())
+        self.research_resident = True
+        with self.assertRaises(ProxyUnavailable):
+            self.inspect()
+        self.assertNotIn("/api/chat", self.calls)
+        self.assertIsNone(self.state.heartbeat()["last_success_at"])
+
+    def test_research_arrives_during_inspection_discards_result(self):
+        self.assertTrue(self.state.probe())
+        self.slow = True
+        errors = []
+
+        def work():
+            try:
+                self.inspect()
+            except Exception as exc:
+                errors.append(exc)
+
+        thread = Thread(target=work)
+        thread.start()
+        try:
+            self.assertTrue(self.entered.wait(2))
+            self.research_resident = True
+        finally:
+            self.release.set()
+            thread.join(3)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(len(errors), 1)
+        self.assertIsInstance(errors[0], ProxyUnavailable)
+        self.assertIsNone(self.state.heartbeat()["last_success_at"])
 
     def test_stale_sample_blocks_inspection(self):
         self.state.probe()

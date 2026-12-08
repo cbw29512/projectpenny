@@ -512,3 +512,15 @@ No parser, score threshold or expected verdict changes. The changed prompt
 and fixture hashes invalidate prior reports for activation; repeat the full
 exam on exact new source before any approval. Physical reviewer containment,
 resource coordination and live commissioning remain open.
+
+### Shared GPU safety guard
+
+NucBox GPT-OSS medium target examination observed 12431/16311 MiB GPU
+usage at 58 C. No simultaneous Research capacity established. The deployed
+QC adapter now fails closed on competing resident models, using the shared
+inventory validation already required by the staged exam. Regressions cover
+competition before readiness, after readiness, and during a chat. This is
+only an admission/observation guard, not cross-department arbitration.
+Native Research scheduling/model handoff and actual target evidence remain
+open. Corrected prompt/fixtures commit 83ff360b passed PR CI 48162759512;
+no corrected physical exam yet. No scope expansion or new scheduler.
