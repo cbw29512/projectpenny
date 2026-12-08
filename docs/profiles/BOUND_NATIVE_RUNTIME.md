@@ -20,8 +20,9 @@ not an overlay. Apply only to a disposable exact pinned Hermes checkout first.
 The business-board request-review handler ignores model metadata, reviewer and
 artifact arguments and calls the trusted submission adapter. Model complete
 and direct request-changes are refused. The gateway bound review frame uses
-the actual native review worker instead of model conversation. Other boards
-retain native behavior. This is a candidate application boundary, NOT an OS
+the actual native review worker instead of model conversation. Every business worker is preflighted against the pinned DB, current phase,
+active lease and exact gateway worker_bound PID before entering a model turn.
+Other boards retain native behavior. This is a candidate application boundary, NOT an OS
 sandbox: verify actual negative access to policy, interpreter/import path,
 board DB, native CLI, archive, reference and Good, including direct shell
 bypasses. No same-user mode bits alone establish isolation.

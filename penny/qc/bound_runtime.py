@@ -1,8 +1,10 @@
 """Bridge the existing Hermes bound worker to the approved native QC lane."""
 import logging
+import os
 from pathlib import Path
 from time import time
 
+from . import hermes_review
 from .bound_runtime_policy import load_policy
 from .hermes_submission import submit_for_review
 from .native_manifest import build_request
@@ -12,8 +14,14 @@ from .semantic_adapter import SemanticAdapter
 logger = logging.getLogger(__name__)
 
 
+def _live(context):
+    from agent.kanban_turn_recovery import worker_claim_is_live
+    return worker_claim_is_live(task_id=context['task_id'], db_path=context['db'],
+        run_id=str(context['run_id']), claim_lock=context['claim_lock'], verify_pid=False)
+
+
 def _claim(conn, context, policy, *, phase, profile):
-    from hermes_cli import kanban_db as kb
+    kb = hermes_review._kernel()
     if (context["board"] != policy.submission.board or context["db"] != policy.db
             or context["workspace"] != policy.submission.workspace
             or context["profile"] != profile or type(context["run_id"]) is not int):
@@ -23,10 +31,16 @@ def _claim(conn, context, policy, *, phase, profile):
             or task.claim_lock != context["claim_lock"] or not task.claim_lock
             or task.assignee != profile or task.workspace_path != context["workspace"]):
         raise ValueError("Stale or foreign bound worker")
-    claims = [e for e in kb.list_events(conn, task.id)
-              if e.kind == "claimed" and e.run_id == context["run_id"]]
+    events = [e for e in kb.list_events(conn, task.id) if e.run_id == context["run_id"]]
+    claims = [e for e in events if e.kind == "claimed"]
     if not claims or claims[-1].payload.get("source_status") != phase:
         raise ValueError("Unexpected bound worker phase")
+    bound = [e for e in events if e.kind == "worker_bound"]
+    if (not bound or bound[-1].id <= claims[-1].id
+            or bound[-1].payload.get("pid") != os.getpid()
+            or bound[-1].payload.get("claim_lock") != context["claim_lock"]
+            or not _live(context)):
+        raise ValueError("Missing live gateway worker binding")
 
 
 def submit_bound_producer(context):
@@ -44,6 +58,7 @@ def submit_bound_producer(context):
             request = build_request(context["task_id"], context["run_id"],
                 lane=policy.submission, artifact_kinds=policy.artifact_kinds,
                 limits=policy.limits, now=now)
+            _claim(conn, context, policy, phase="ready", profile="penny")
             return submit_for_review(conn, request, lane=policy.submission,
                 producer_run_id=context["run_id"], limits=policy.limits, now=now)
     except Exception as exc:
@@ -72,4 +87,27 @@ def run_bound_review(context):
                 receipt_root=policy.receipt_root, good_root=policy.good_root, adapter=adapter)
     except Exception as exc:
         logger.warning("Bound independent review stopped (%s)", type(exc).__name__)
+        raise
+
+def bound_review_phase(context):
+    """Preflight every business worker before it can enter a model turn.
+
+    A legacy self-review assignment or missing policy is not allowed to
+    fall through to a conversation. Nonbusiness boards never call this.
+    """
+    try:
+        from hermes_cli.kanban_db_connect import connect_closing
+        policy = load_policy(context["task_id"])
+        profile = context["profile"]
+        if profile == policy.submission.producer_profile:
+            phase = "ready"
+        elif profile == policy.review.reviewer_profile:
+            phase = "review"
+        else:
+            raise ValueError("Unapproved business worker profile")
+        with connect_closing(Path(policy.db)) as conn:
+            _claim(conn, context, policy, phase=phase, profile=profile)
+        return phase == "review"
+    except Exception as exc:
+        logger.warning("Bound business preflight refused (%s)", type(exc).__name__)
         raise

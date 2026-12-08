@@ -5,11 +5,14 @@ root, interpreter/import path and OS/sandbox isolation outside agent control.
 """
 from dataclasses import dataclass
 import base64
+from hashlib import sha256
 import logging
 from pathlib import Path
 
 from .adapter_config import AdapterConfig
-from .common import ValidationLimits, canonical_sha256, exact_object
+from .common import ValidationLimits, canonical_sha256, exact_object, digest
+from .execution_criteria import validate_criterion_partition
+from .p01_scripture_check import MAX_BYTES, verify_reference
 from .hermes_review import NativeReviewLane
 from .hermes_submission import NativeSubmissionLane
 from .ollama_transport import strict_json
@@ -77,12 +80,28 @@ def load_policy(task_id, *, root=None):
             p = Path(path)
             if not p.is_absolute() or p.resolve(strict=True) != p:
                 raise ValueError("Noncanonical native deployment path")
-        # The policy root must never sit inside a producer-controlled workspace.
-        work = Path(lane.workspace)
-        for path in paths[2:]:
-            other = Path(path)
-            if other.is_relative_to(work) or work.is_relative_to(other):
-                raise ValueError("Native policy/storage overlaps producer workspace")
+        # No policy, DB or private evidence root may overlap the producer.
+        resolved = [Path(p) for p in paths]
+        for i, a in enumerate(resolved):
+            for b in resolved[i+1:]:
+                if a.is_relative_to(b) or b.is_relative_to(a):
+                    raise ValueError("Native policy/storage roots overlap")
+        if not Path(row["db"]).is_file() or not Path(lane.workspace).is_dir():
+            raise ValueError("Missing native DB or workspace")
+        approved = dict(lane.criteria)
+        if len(approved) != len(lane.criteria):
+            raise ValueError("Duplicate approved criteria")
+        validate_criterion_partition(approved, policy.semantic_map,
+                                     policy.execution_map, limits=limits)
+        for ids in policy.execution_map.values():
+            if not set(ids).issubset(policy.required_check_ids):
+                raise ValueError("Unapproved execution check")
+        digest(reference.source_sha256, "approved source digest")
+        if not 0 < len(reference.source) <= MAX_BYTES or sha256(reference.source).hexdigest() != reference.source_sha256:
+            raise ValueError("Invalid approved source bytes")
+        if not 0 < len(reference.comparison) <= MAX_BYTES:
+            raise ValueError("Invalid approved comparison bytes")
+        verify_reference(reference.comparison, reference.comparison_sha256)
         return BoundPolicy(row["db"], lane, review, limits, policy, reference,
             row["artifact_kinds"], row["log_root"], row["receipt_root"], row["good_root"])
     except Exception as exc:
