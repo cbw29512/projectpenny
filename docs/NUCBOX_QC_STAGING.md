@@ -50,3 +50,28 @@ No chat call, model load, SSH changes, or existing service restart is needed.
 A passing held lifecycle is not boot-persistence evidence, model qualification,
 or permission to remove the inspection hold. Production activation remains a
 separate protected gate after exact model examination and target containment.
+
+## Exact staged semantic diagnostic
+
+During an explicitly idle maintenance window, after staging and while the held
+service is stopped, run from the exact checkout on NucBox:
+
+    umask 077
+    python3 -m penny.qc.staged_semantic_exam --config /etc/penny-qc/proxy.json --credential /path/to/private/token --output /path/to/new/private/report.jsonl
+
+The operator must have read access to the staged settings and private token
+(or use a protected owner-run command). Do not copy either credential to Git.
+This uses the existing 24 public semantic fixtures and actual production
+adapter settings, not the older separate exam prompt. The model must already
+be the sole resident candidate with the exact configured digest/context.
+It will not pull or intentionally switch models; it cannot reserve the GPU
+against another client, so the idle window is essential. Existing Research
+and Frigate remain untouched. A failure leaves the report for diagnosis.
+
+Repeat with --verify /path/to/private/report.jsonl instead of --output to
+recompute case scores, exact quotes, token budgets, fixture/prompt/schema
+fingerprints and summary without inference. This verifies consistency, not
+provenance: keep original execution evidence under owner control. The public
+24-case diagnostic is additional to the existing full examination and any
+independent acceptance criteria, never a substitute. No automatic service
+activation, authority grant or product acceptance follows from either command.
