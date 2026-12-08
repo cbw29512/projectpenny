@@ -58,3 +58,16 @@ or out-of-scope semantic mapping or duplicate artifact/criterion fails before
 producer inference, rather than stranding a finished artifact at review.
 This does not implement the missing edition-reconciliation check or approve
 any live policy. The exact owner contract is still required.
+
+## Recover interrupted terminal receipts inside the bound worker
+
+After authenticating the exact live reviewer claim, the worker executes its
+review once. If execution or final receipt persistence raises, it closes the
+first database connection and calls the existing read/reconcile path once on
+a fresh connection. Only an exact proven terminal transition with its durable
+intent and required Good bytes can recover a successful receipt; it never
+repeats completion, correction or blocking. A missing, pending or conflicting
+intent preserves the original error for Hermes. Failed claim authorization
+never enters receipt recovery. This handles an exception during the bound
+worker call, not a killed process, machine outage or historical receipt sweep.
+The live pinned Hermes probe and host commissioning remain required.

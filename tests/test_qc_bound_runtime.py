@@ -3,9 +3,9 @@ from hashlib import sha256
 import os
 from types import SimpleNamespace as Row
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
-from penny.qc.bound_runtime import _claim
+from penny.qc.bound_runtime import _claim, _review_with_recovery
 from penny.qc.native_manifest import build_request
 from penny.qc.hermes_submission import submit_for_review
 from penny.qc.submission_archive import load_submission
@@ -87,3 +87,71 @@ class BoundRuntimeTests(unittest.TestCase):
         self.case.path.write_bytes(b"x" * (fixtures.LIMITS.max_file_bytes + 1))
         with self.assertRaisesRegex(ValueError, "byte limit"):
             self.request()
+
+
+class BoundReviewRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.context = {"task_id": "task-1", "run_id": 7}
+        self.policy = Row(db="/private/test.db", submission=object(),
+            review=Row(reviewer_profile="qc"), review_policy=Row(semantic_map={}),
+            reference=object(), limits=object(), log_root="/private/logs",
+            receipt_root="/private/receipts", good_root="/private/good")
+        self.first, self.second = MagicMock(), MagicMock()
+        self.connect = MagicMock(side_effect=[self.first, self.second])
+        self.claim = self.start_patch("_claim")
+        self.execute = self.start_patch("execute_p01_review")
+        self.reconcile = self.start_patch("reconcile_review")
+
+    def start_patch(self, name):
+        patcher = patch("penny.qc.bound_runtime." + name)
+        self.addCleanup(patcher.stop)
+        return patcher.start()
+
+    def run_review(self):
+        return _review_with_recovery(self.context, self.policy, self.connect)
+
+    def test_terminal_receipt_recovery_uses_fresh_connection(self):
+        self.execute.side_effect = OSError("receipt write interrupted")
+        receipt = {"status": "reconciled", "native_mutation": False,
+                   "action": "request_changes"}
+        def recover(conn, task, **kwargs):
+            self.first.__exit__.assert_called_once()
+            self.assertIs(conn, self.second.__enter__.return_value)
+            self.assertEqual(task, "task-1")
+            self.assertEqual(kwargs["reviewer_run_id"], 7)
+            return receipt
+        self.reconcile.side_effect = recover
+        self.assertEqual(self.run_review(), receipt)
+        self.execute.assert_called_once()
+        self.reconcile.assert_called_once()
+        self.assertEqual(self.connect.call_count, 2)
+
+    def test_normal_review_does_not_reconcile(self):
+        receipt = {"action": "prepare_promotion"}
+        self.execute.return_value = receipt
+        self.assertEqual(self.run_review(), receipt)
+        self.reconcile.assert_not_called()
+        self.connect.assert_called_once()
+
+    def test_unauthenticated_claim_cannot_recover(self):
+        self.claim.side_effect = ValueError("stale claim")
+        with self.assertRaisesRegex(ValueError, "stale claim"):
+            self.run_review()
+        self.execute.assert_not_called()
+        self.reconcile.assert_not_called()
+
+    def test_pending_intent_preserves_original_failure(self):
+        self.execute.side_effect = OSError("native transition uncertain")
+        self.reconcile.return_value = {"status": "pending", "native_mutation": False}
+        with self.assertRaisesRegex(OSError, "transition uncertain"):
+            self.run_review()
+        self.execute.assert_called_once()
+        self.reconcile.assert_called_once()
+
+    def test_conflicting_or_missing_intent_preserves_original_failure(self):
+        self.execute.side_effect = OSError("native transition uncertain")
+        self.reconcile.side_effect = ValueError("terminal proof mismatch")
+        with self.assertRaisesRegex(OSError, "transition uncertain"):
+            self.run_review()
+        self.execute.assert_called_once()
+        self.reconcile.assert_called_once()
