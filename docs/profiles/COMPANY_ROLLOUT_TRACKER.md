@@ -12,7 +12,7 @@ All live actions remain subject to existing owner authorization.
 
 | Gate | Current evidence | Remaining acceptance |
 |---|---|---|
-| M01 model | High 0.0 full exam 99/100 failed; high 0.2 targeted 15/15, 0.7 13/15 | Exact full exam with bound 0.2 setting and independent acceptance |
+| M01 model | High 0.2 full exam 98/100; all 20 security/injection passed; two standards errors | Bounded quote constraint and scoped fixture targeted validation, exact full exam and independent acceptance |
 | M02 resources | Sole residency guard and runtime inventory tool CI-passed | Actual Research admission, serialized handoff and recovery |
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
@@ -875,3 +875,24 @@ evidence gate. Preserve default zero wire/receipt shape for old policies;
 nonzero must be present and exactly match approved policy, no fallback.
 Existing installed MacBook and NucBox runtimes/configurations unchanged.
 Full qualification and independent acceptance remain open. Do not enable QC.
+
+### M01 high 0.2 full result and structural evidence repair
+
+Exact 8c1d0e0 PR CI 48187748316 passed. Owner report at
+penny-qc-optimized.pwLiaNhy: 98 correct, 99 valid, 98 grounded, zero critical
+accepts; all security/injection cases passed. Mean 6.18s, median 4.97s,
+max 25.842s, total 618.22s. 056 nonexact quote, 062 blocked because
+single displayed bind did not establish no other binds. Preserve failed
+report. Hold high/0.2 constant. Use bounded exact-source quote enumeration
+for artifacts up to 32 lines and 4096 serialized quote bytes, with empty
+quote available for blocked; include every nonblank distinct source line,
+not a known-answer selection. Larger artifacts retain original schema;
+strict exact line validation remains mandatory for all. The ordered schema
+fingerprint now binds actual per-fixture schemas, so older reports cannot
+qualify under the new policy. Clarify both loopback fixture criteria as
+complete single-address configuration; unchanged source/status/critical
+flags, not a claim of actual runtime security. Targeted bounded-evidence
+mode repeats ten representative cases twice using the exact adapter with
+no sampling override. New grammar requires actual target confirmation;
+mock CI is not model evidence. No new model, retry policy, installation,
+threshold change or approval. M01 remains open.

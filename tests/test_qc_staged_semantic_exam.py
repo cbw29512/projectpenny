@@ -38,6 +38,14 @@ class StagedSemanticTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_report(self.report, replace(self.cfg, think=False))
 
+    def test_old_generic_schema_digest_is_not_exact_qualification(self):
+        from penny.qc.common import canonical_sha256
+        from penny.qc.semantic_adapter import SCHEMA
+        self.rows[0]["schema_sha256"] = canonical_sha256(SCHEMA)
+        self.write_rows()
+        with self.assertRaises(ValueError):
+            verify_report(self.report, self.cfg)
+
     def test_tampered_summary(self):
         self.rows[-1]["correct"] = 999
         self.write_rows()

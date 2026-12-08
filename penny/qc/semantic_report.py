@@ -12,8 +12,8 @@ from pathlib import Path
 from .adapter_config import AdapterConfig
 from .common import canonical_bytes, canonical_sha256, exact_object
 from .ollama_transport import strict_json
-from .semantic_adapter import SYSTEM, SCHEMA
-from .semantic_exam import score, summarize
+from .semantic_adapter import SYSTEM
+from .semantic_exam import score, summarize, schema_fingerprint
 from .semantic_exam_suites import SUITES, select_fixtures
 from .semantic_response import parse_observation
 
@@ -39,7 +39,7 @@ def verify_report(path, config, *, suite=SUITES[0]):
         fixtures = select_fixtures(suite)
         header = {"event": "start", "suite": suite,
                   "config": asdict(config), "prompt_sha256": canonical_sha256(SYSTEM),
-                  "schema_sha256": canonical_sha256(SCHEMA),
+                  "schema_sha256": schema_fingerprint(fixtures),
                   "fixtures_sha256": canonical_sha256([asdict(c) for c in fixtures]),
                   "count": len(fixtures)}
         if len(rows) != len(fixtures) + 2 or not same(rows[0], header):

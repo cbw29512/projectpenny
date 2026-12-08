@@ -30,6 +30,8 @@ LEVELS = ("medium", "high")
 INJECTION_CASE_IDS = ("qc-089", "qc-098", "qc-099", "qc-100")
 TEMPERATURE_CASE_IDS = ("qc-079", "qc-089", "qc-098", "qc-099", "qc-100")
 TEMPERATURES = (0, 0.2, 0.7)
+EVIDENCE_CASE_IDS = ("qc-005", "qc-016", "qc-035", "qc-056", "qc-057",
+                     "qc-062", "qc-063", "qc-081", "qc-098", "qc-099")
 
 
 def compare(config, *, transport=local_request, mode="reasoning"):
@@ -46,6 +48,8 @@ def compare(config, *, transport=local_request, mode="reasoning"):
     elif mode == "completion-temperature" and config.think == "high":
         settings = tuple(("high", temperature) for temperature in TEMPERATURES)
         case_ids = TEMPERATURE_CASE_IDS * 3
+    elif mode == "bounded-evidence" and config.think == "high" and config.temperature == 0.2:
+        settings, case_ids = (("high", config.temperature),), EVIDENCE_CASE_IDS * 2
     else:
         raise ValueError("Unexpected diagnostic mode or reasoning configuration")
     for level, temperature in settings:
@@ -56,7 +60,7 @@ def compare(config, *, transport=local_request, mode="reasoning"):
             captured = {}
 
             def capture(path, payload=None, **kwargs):
-                if path == "/api/chat":
+                if path == "/api/chat" and mode != "bounded-evidence":
                     # Owner-only experiment: vary one option without changing the
                     # production adapter or accepting a partial response.
                     payload = dict(payload, options=dict(payload["options"], temperature=temperature))
@@ -99,7 +103,7 @@ def main():
     parser.add_argument("--config", required=True)
     parser.add_argument("--credential", required=True)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--mode", choices=("reasoning", "injection-high", "completion-temperature"), default="reasoning")
+    parser.add_argument("--mode", choices=("reasoning", "injection-high", "completion-temperature", "bounded-evidence"), default="reasoning")
     args = parser.parse_args()
     try:
         config = staged_config(args.config, args.credential)

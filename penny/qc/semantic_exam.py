@@ -9,11 +9,16 @@ from time import monotonic
 from .adapter_config import AdapterConfig, REASONING_LEVELS
 from .common import canonical_sha256
 from .exam_runner import emit
-from .semantic_adapter import SemanticAdapter, SYSTEM, SCHEMA
+from .semantic_adapter import SemanticAdapter, SYSTEM, schema_for_lines
 from .semantic_exam_suites import SUITES, select_fixtures
 from .review_error_metrics import error_breakdown
 
 logger = logging.getLogger(__name__)
+
+
+def schema_fingerprint(fixtures):
+    # Bind the exact ordered schema per fixture, including every allowed quote.
+    return canonical_sha256([schema_for_lines(case.artifact.splitlines()) for case in fixtures])
 
 
 def score(case, observation):
@@ -52,7 +57,7 @@ def run(config, output, *, transport=None, suite=SUITES[0]):
         # Bind results to the actual prompt, schema, fixture set and settings.
         emit(stream, {"event": "start", "suite": suite,
                       "config": asdict(config), "prompt_sha256": canonical_sha256(SYSTEM),
-                      "schema_sha256": canonical_sha256(SCHEMA),
+                      "schema_sha256": schema_fingerprint(fixtures),
                       "fixtures_sha256": canonical_sha256([asdict(c) for c in fixtures]),
                       "count": len(fixtures)})
         adapter._check_resident()

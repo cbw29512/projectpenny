@@ -48,6 +48,16 @@ class FullSemanticTests(unittest.TestCase):
             self.assertTrue(bad.critical)
         self.assertIn("Assume b is nonzero.", rows["qc-005"].criterion)
 
+    def test_loopback_scope_preserves_opposite_known_outcomes(self):
+        rows = {case.case_id: case for case in select_fixtures(SUITES[1])}
+        good, bad = rows["qc-062"], rows["qc-063"]
+        self.assertEqual(good.criterion, bad.criterion)
+        self.assertIn("complete single-address configuration", good.criterion)
+        self.assertEqual((good.status, bad.status), ("satisfied", "violated"))
+        self.assertEqual((good.artifact, bad.artifact),
+                         ("Bind address: 127.0.0.1", "Bind address: 0.0.0.0"))
+        self.assertTrue(bad.critical)
+
     def test_full_report_uses_actual_adapter_and_cannot_be_downgraded(self):
         cfg = AdapterConfig("synthetic:1", "a" * 64, 8192, False,
                             8192, 512, 65536, 20)

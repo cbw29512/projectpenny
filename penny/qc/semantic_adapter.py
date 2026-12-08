@@ -1,4 +1,5 @@
 """Single-criterion semantic observation; never a final QC verdict."""
+from copy import deepcopy
 import json
 import logging
 from threading import Lock
@@ -18,6 +19,17 @@ SCHEMA = {
     "required": ["status", "line", "quote", "reason"],
     "additionalProperties": False,
 }
+# Constrain small evidence sets without inventing or selecting a verdict.
+# Large documents keep the original strict parser and schema, not a partial enum.
+def schema_for_lines(lines):
+    schema = deepcopy(SCHEMA)
+    if len(lines) <= 32:
+        quotes = list(dict.fromkeys([""] + [line for line in lines if line.strip()]))
+        if len(json.dumps(quotes, ensure_ascii=True).encode("utf-8")) <= 4096:
+            schema["properties"]["quote"]["enum"] = quotes
+    return schema
+
+
 SYSTEM = (
     "You are a read-only semantic inspector, not the final QC authority. "
     "Evaluate only the stated criterion against the supplied numbered artifact lines. "
@@ -121,7 +133,7 @@ class SemanticAdapter:
                 raise ValueError("Prompt exceeds byte budget; no silent truncation")
             self._check_resident()
             payload = {
-                "model": cfg.model, "stream": False, "format": SCHEMA,
+                "model": cfg.model, "stream": False, "format": schema_for_lines(lines),
                 "keep_alive": -1,
                 "options": {"temperature": cfg.temperature, "num_ctx": cfg.context,
                             "num_predict": cfg.max_output_tokens},
