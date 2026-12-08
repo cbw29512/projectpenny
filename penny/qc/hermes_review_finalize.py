@@ -5,11 +5,12 @@ import logging
 from pathlib import Path
 
 from . import hermes_review
-from .common import canonical_bytes, canonical_sha256
+from .common import canonical_bytes
 from .good_promotion import prepare_good
 from .handoff import plan_handoff
 from .hermes_review_intake import load_native_review
 from .private_record import persist_private_record
+from .review_receipt import intent_key, persist_applied
 
 logger = logging.getLogger(__name__)
 
@@ -53,8 +54,7 @@ def finalize_archived_review(conn, task_id, result, *, submission_lane, review_l
                     raise ValueError("Producer, archive, receipt and Good roots must be disjoint")
         if review_lane.good_workspace is not None:
             raise ValueError("Good destination is selected by finalizer")
-        key = canonical_sha256({"board": review_lane.board, "task_id": task_id,
-                                "reviewer_run_id": reviewer_run_id})
+        key = intent_key(review_lane.board, task_id, reviewer_run_id)
         intent = {"schema": "penny.review-intent/v1", "intent_id": key,
             "reviewer_run_id": reviewer_run_id, "request_sha256": plan.request_sha256,
             "state_token": plan.state_token, "action": plan.action, "result": result,
@@ -80,11 +80,7 @@ def finalize_archived_review(conn, task_id, result, *, submission_lane, review_l
             raise ValueError("Native review changed before final application")
         applied = hermes_review.apply_review(conn, request, result, lane=lane,
             reviewer_run_id=reviewer_run_id, evidence=gate)
-        receipt = {"schema": "penny.review-applied/v1", "intent_id": key,
-                   "intent_sha256": canonical_sha256(intent), "native": applied}
-        applied_key = canonical_sha256({"intent_id": key, "kind": "applied"})
-        persist_private_record(receipt_root, applied_key, canonical_bytes(receipt), require_new=True)
-        return {**applied, "intent_id": key, "receipt_sha256": canonical_sha256(receipt)}
+        return persist_applied(receipt_root, key, intent, applied)
     except Exception as exc:
         logger.warning("Native review finalization stopped (%s)", type(exc).__name__)
         raise

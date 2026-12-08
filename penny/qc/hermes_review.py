@@ -12,6 +12,7 @@ import logging
 from .common import canonical_bytes, canonical_sha256
 from .handoff import ReviewSnapshot, plan_handoff
 from .workspace_capture import capture_artifacts
+from .review_receipt import transition_reason
 
 logger = logging.getLogger(__name__)
 
@@ -107,9 +108,7 @@ def apply_review(conn, request, result, *, lane, reviewer_run_id, evidence):
         if current != snapshot:
             raise ValueError("Native review changed before transition")
         ref = "QC result sha256:" + plan.result_sha256
-        findings = [f"{row['id']}: {row['summary']}" for row in result["findings"]
-                    if row["id"] in plan.finding_ids]
-        reason = "; ".join([plan.reason, *findings, *plan.limitations, ref])
+        reason = transition_reason(plan, result)
         if plan.action == "request_changes":
             ok, detail = kb.request_changes(conn, plan.task_id, reason=reason,
                                             expected_run_id=reviewer_run_id)
