@@ -6,7 +6,7 @@ from .inspection import inspect_submission
 from .native_review_cycle import run_review_cycle
 from .semantic_adapter import SemanticAdapter
 from .remote_client import RemoteClient
-from .inspection_learning import InspectionPriority, ordered_ids
+from .inspection_order import InspectionPriority, ordered_ids
 
 logger = logging.getLogger(__name__)
 

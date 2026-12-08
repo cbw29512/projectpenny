@@ -4,21 +4,15 @@ A prior rejection followed by acceptance proves historical review outcomes,
 not that a reviewer was infallible or that a technique is newly qualified.
 Only exact matching approved checks/criteria can affect execution order.
 """
-from dataclasses import dataclass
 import logging
 from time import time
 
 from .common import canonical_sha256
 from .production_learning import prior_production_lessons
+from .inspection_order import InspectionPriority, ordered_ids
 from . import hermes_review
 
 logger = logging.getLogger(__name__)
-
-
-@dataclass(frozen=True)
-class InspectionPriority:
-    check_ids: frozenset = frozenset()
-    criterion_ids: frozenset = frozenset()
 
 
 def derive_priority(policy, lessons):
@@ -65,15 +59,3 @@ def load_inspection_priority(conn,context,policy,*,clock=time):
         logger.warning("Bound inspection learning stopped (%s)",type(exc).__name__)
         raise
 
-
-def ordered_ids(approved, prioritized):
-    """A permutation of all approved IDs: no omission, duplicate or added check."""
-    try:
-        ids=tuple(approved)
-        if (len(set(ids))!=len(ids) or type(prioritized) is not frozenset
-                or not prioritized.issubset(ids)):
-            raise ValueError("Inspection priority exceeds approved coverage")
-        return sorted(ids,key=lambda key:(key not in prioritized,key))
-    except Exception as exc:
-        logger.warning("Inspection order refused (%s)",type(exc).__name__)
-        raise

@@ -356,3 +356,11 @@ coverage and evidence gates remain unchanged. No additional model inference,
 QC answer-key exposure, new scheduler or live deployment. Qualified new
 inspection procedures and independent adjudication of reviewer errors remain
 outstanding; demonstrate reuse on actual subsequent assignments.
+
+CI 48134668603 failed at 6415091: inspection_learning imported the historical
+policy reader through product_review_worker while bound_runtime_policy was
+still initializing. Extract the dependency-free InspectionPriority and ordering
+helper into inspection_order; the low-level review worker no longer imports
+history or policy loading. Keep the existing authenticated history route and
+complete coverage. Fresh-process import regressions exercise each entry point.
+No deployment from the failed revision; exact-head CI is required again.
