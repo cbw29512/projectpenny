@@ -48,7 +48,7 @@ class BoundInstallStageTests(unittest.TestCase):
             MODULE.choose_live("tools.py", b"local edit", [b"base"], b"new")
 
     def test_prior_qualified_exact_variant_and_unknown_edit(self):
-        from bound_native_variants import extend_prior_variants
+        from bound_native_variants import extend_prior_variants, PRIOR_QUALIFIED
         with TemporaryDirectory() as directory:
             root=Path(directory).resolve()
             variants={"gateway.py":[b"base",b"new"]}
@@ -57,8 +57,11 @@ class BoundInstallStageTests(unittest.TestCase):
                        return_value={"gateway.py":[b"base",b"prior"]}):
                 extend_prior_variants(root,root,root,"new-revision",variants,
                     pin="pinned",targets=("gateway.py",),patches=("fixture",))
-                ancestor.assert_called_once()
-                self.assertIn("--is-ancestor",ancestor.call_args.args[0])
+                self.assertEqual(ancestor.call_count,len(PRIOR_QUALIFIED))
+                for call, revision in zip(ancestor.call_args_list, PRIOR_QUALIFIED):
+                    self.assertIn("--is-ancestor",call.args[0])
+                    self.assertIn(revision,call.args[0])
+                self.assertIn("517fa7ddbe47e79b1233c364ea584ef11efc65a7",PRIOR_QUALIFIED)
             self.assertEqual(MODULE.choose_live("gateway.py",b"prior",variants["gateway.py"],b"new"),
                              "replace-in-maintenance")
             with self.assertRaisesRegex(ValueError,"preserve"):

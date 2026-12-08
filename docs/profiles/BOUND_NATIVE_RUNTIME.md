@@ -172,3 +172,16 @@ public source access is claimed. Both native.log and company.log must contain
 exact passing records before staging; the existing manifest binds their combined
 hash. Older P01-only probes cannot authorize the expanded gateway. A target
 run is required for this changed runtime. No live service changes or release.
+
+### Reconcile the known held 517fa7d installation
+
+The last owner-reported installed held source is 517fa7ddbe47e79b1233c364ea584ef11efc65a7.
+The staging variant allowlist now recognizes that exact previously qualified
+complete native patch stack as well as 24566c5, subject to ancestry verification.
+Package paths still reconcile only exact same-path ancestor bytes. The staging
+summary reports retained/replaced/added counts and candidate revision without
+printing source or secrets. Unknown local edits still refuse. Because the
+producer reference projection and reviewer credential boundary changed since
+517fa7d, run the existing exact-revision disposable qualification before staging
+a new payload; the prior pass logs cannot authorize changed runtime bytes.
+No live mutation or automatic release.

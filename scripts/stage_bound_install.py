@@ -130,5 +130,8 @@ if __name__ == "__main__":
     os.umask(0o077)
     logging.basicConfig(level=logging.INFO)
     manifest = stage(args.repo, args.probe, args.live, args.revision, args.destination)
+    actions = {action: sum(row["action"] == action for row in manifest["files"])
+               for action in ("already-staged", "replace-in-maintenance", "add-in-maintenance")}
     print(json.dumps({"status": "staged", "files": len(manifest["files"]),
+                      "actions": actions, "penny_revision": manifest["penny_revision"],
                       "live_mutation": False, "commissioned": False}))

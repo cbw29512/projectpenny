@@ -613,3 +613,14 @@ legacy policies unchanged. Offline regressions exercise scope, tamper,
 budget and current producer claim. M05 remains open pending approved actual
 education excerpts, installed runtime reconciliation and live proof of
 retrieval/application; do not infer knowledge mastery from context delivery.
+
+### M06 held runtime upgrade preparation
+
+Exact 7910af58 PR CI 48167420056 passed (producer reference context).
+Recognize the actual previously installed/qualified 517fa7d complete native
+stack in the existing staging reconciliation allowlist; retain ancestor
+and exact-byte checks. Staging emits counts of retained/replaced/added
+files and exact revision. The changed runtime still needs the existing
+MacBook disposable probes and a reviewed private staging bundle before held
+installation; historical 517fa7d pass logs are not reusable as new source
+qualification. No installed source or card changed. M06 remains open.
