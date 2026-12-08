@@ -1,6 +1,6 @@
 # Product quality and production-readiness standards
 
-Version: 1.2-candidate. Shared normative reference for new or revised approved
+Version: 1.3-candidate. Shared normative reference for new or revised approved
 contracts. These standards do not silently add criteria to existing tasks.
 The constitution, protected contract, runtime evidence gate and authorization
 controls remain authoritative.
@@ -60,6 +60,28 @@ clearance or the truth of external factual claims. Do not certify unsupported
 properties from a synopsis or producer assertion. For software use explicit
 schema/state, validation, meaningful error handling/logging, bounded resources
 and modular Python; split modules above 150 lines. Preserve existing services.
+
+## Initial project quality guidance
+
+Use these as candidate coverage when preparing or revising an authorized
+contract, not as new requirements imposed on already approved revisions.
+
+| Initial product | Accuracy and customer-facing quality |
+| --- | --- |
+| D&D SRD monster coloring books | Verify applicable edition and permitted source/license, creature details when factual, original or permitted artwork, clean line art, no clipping or stray marks, actual page count, printable layout and print proof. |
+| WEB Bible puzzles | Pin the approved edition and exact source verses; independently compare text, references and answer keys; verify each puzzle is solvable, readable and correctly linked to its solution; render and inspect pages. Retain the separate P01 source/edition gate. |
+| Modern Aesop / original children's animation | Use approved source rights and original expression, coherent age-appropriate lesson, consistent approved character designs, intelligible dialogue, pacing, finished visuals, audio balance and sync, actual playable final export. Verify current platform requirements only where applicable. |
+| Dungeon Court / comics / D&D adventures | Verify applicable rules edition and rights, consistent characters and narrative, complete panels/pages or playable adventure materials, legible dialogue and layout, accurate mechanics where presented as factual. |
+
+For each approved assignment specify measurable checks before building,
+including representative edge cases and actual rendered or executable
+customer deliverables. Verify objective properties deterministically where
+possible. Independent specialist review covers creative and visual properties
+that cannot be established by a text inspector. Do not claim print, video,
+rules, licensing or factual verification without the actual evidence.
+Reuse prior verified procedures, but recheck the new artifact; every changed
+revision needs fresh acceptance. Perfection is the quality objective, not
+an assertion of guaranteed error-free performance.
 
 ## 4. Readiness states
 

@@ -538,3 +538,19 @@ automatic switch. Also separate the remote health socket timeout from the
 long inference timeout and sample receipt time after the response to avoid
 rejecting a valid heartbeat at a second boundary. These are tested transport
 repairs, not a physical coordination or commissioning pass.
+
+### Owner target retest and initial project specialization — 2026-12-08
+
+Owner output at exact 3923afb5: GPT-OSS 20B medium, 100 valid, 98 correct,
+98 grounded, zero critical false approvals; QC-005 and QC-016 failed.
+Prior QC-019/022/085 passed. Diagnostic remains failed on grounding; do not
+promote or discard original evidence. Exact 4c3f5915 CI 48163758523 passed.
+Owner confirms physical fan operates; target at 60 C, 32% requested fan,
+12431/16311 MiB GPU usage. Initial project guidance is included in existing
+managed STANDARDS for Penny and reviewer, with role-specific knowledge-first
+instructions and existing learning history reuse. No new product criteria
+are silently added to active contracts; no media checker, new archive or
+live profile change claimed. Actual private educational materials, effective
+installed profiles, authorized reference access and first real product
+learning reuse remain target verification dependencies. No change to the
+narrow semantic prompt, scoring or acceptance thresholds in this commit.

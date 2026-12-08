@@ -1,6 +1,6 @@
 # Business learning and continuous improvement
 
-Version: 1.4-candidate. Shared, role-scoped reference. Learning is evidence-based
+Version: 1.5-candidate. Shared, role-scoped reference. Learning is evidence-based
 decision support, not permission to change identity, policy or model weights.
 
 ## Experiment record
@@ -94,6 +94,21 @@ category results. This is diagnostic accounting, not an automatic live
 adjudication service, model upgrade or proof of improved performance.
 Use the results during actual integrated work; do not introduce a second
 training queue or delay wiring for another standalone benchmark suite.
+
+## Apply existing knowledge before new work
+
+For each assignment record the relevant approved source/version, prior
+verified lesson or procedure, its applicability to the current contract,
+and the evidence of the new outcome. Read available authorized project
+reference/educational material before inventing a method; distinguish
+actually retrieved material from missing or unverified material. At each
+rejection, correction or acceptance preserve the confirmed defect, repair
+and independently verified outcome in the existing private history.
+On the next comparable assignment use the verified method and measure
+first-pass acceptance, recurring defects and rework; do not infer improvement
+from model agreement, a larger prompt or a changed benchmark. QC's review
+history remains independent of commercial pressure. No new archive or
+automatic model/policy modification.
 
 ## Reusable skill mastery
 

@@ -48,6 +48,16 @@ class ProfileRuleTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MODULE.read_soul(root)
 
+    def test_initial_product_guidance_is_in_managed_standards(self):
+        root=PATH.parents[1]/"docs/profiles"
+        standards=(root/"STANDARDS.md").read_text()
+        for name in ("monster coloring books", "WEB Bible puzzles",
+                     "children's animation", "Dungeon Court"):
+            self.assertIn(name, standards)
+        for role in ("penny", "qc"):
+            self.assertIn("STANDARDS.md", MODULE.ROLES[role])
+        self.assertIn("not as new requirements", standards)
+
     def test_role_doc_separation(self):
         self.assertNotIn("PENNY_OPERATING_RULES.md",MODULE.ROLES["qc"])
         self.assertNotIn("BUSINESS.md",MODULE.ROLES["qc"])

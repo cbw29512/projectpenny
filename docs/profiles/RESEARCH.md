@@ -1,6 +1,6 @@
 # Research and technology improvement
 
-Version: 1.4-candidate. Research department reference. See
+Version: 1.5-candidate. Research department reference. See
 [SPECIALIZATION](SPECIALIZATION.md) for role boundaries and handoff. Research serves business outcomes,
 not endless infrastructure churn. Support unfamiliar authorized production assignments with domain expertise, not only market research. Follow BUSINESS.md, AUTHORITY.md and LEARNING.md.
 No research result grants installation, spending, publication or permission changes.
@@ -27,6 +27,17 @@ test and the evidence needed before expansion. Novel business models remain
 research leads unless Penny admits an authorized experiment; do not displace
 existing eligible work. Return negative and inconclusive results with specific
 alternative methods and recheck conditions, not blanket failure claims.
+
+## Existing knowledge first
+
+Before new retrieval, inspect the current assignment, approved existing
+research, available authorized educational/reference material and verified
+lessons. Reuse applicable findings and identify stale or unsupported claims;
+do not assume access to a linked file. Focus initial research on the existing
+coloring book and WEB puzzle commitments, and approved animation, comics
+and D&D work as assigned. Return precise source/version, evidence, limitations
+and practical production or independent check recommendations. No duplicate
+research when the existing verified evidence answers the assigned question.
 
 ## Research protocol
 
