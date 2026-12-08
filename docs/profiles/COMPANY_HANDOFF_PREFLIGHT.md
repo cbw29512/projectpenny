@@ -146,3 +146,23 @@ digest argument refusal, altered native history and the full corrected
 proposal lifecycle. The synthetic fixture contains no real secret or business
 evidence. This removes the duplicate QC authorization parameter but does not
 commission the live receipt issuer, transport or gateway.
+
+## Bound company execution and evidence integration
+
+The trusted bound-company entry point now connects the native claim verifier,
+existing protected record store, authenticated QC receipt validator and existing
+native handoff/CEO adapters. Research supplies exact proposal and source
+evidence bytes; QC and CEO cannot substitute the revision. QC evidence is
+authenticated before archival; exact scoped content can be retrieved by digest.
+A failed claim never reaches storage or recovery. An uncertain mutation can
+be reconciled on a fresh native connection only after the original claim was
+authenticated and only for the exact message. Evidence records by themselves
+are not authorization or proof of delivery. They may remain after a refused
+transition and must not be exposed as accepted without native proof.
+
+The bridge accepts trusted lane configuration and already retrieved result
+bytes; it is not a model-facing tool. Actual gateway dispatch, protected
+configuration provisioning and the independent cross-host retrieval/checker
+remain required. No new scheduler, task or service. Lower-level native
+adapters remain trusted internal primitives; the future gateway must use the
+bound-company entry point rather than bypass the evidence storage boundary.

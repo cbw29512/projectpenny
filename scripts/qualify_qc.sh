@@ -39,6 +39,7 @@ patterns = (
     "test_decision_archive.py",
     "test_native_decision.py",
     "test_native_proposal.py",
+    "test_bound_company.py",
     "test_proposal_qc_receipt.py",
     "test_external_intelligence.py",
 )
