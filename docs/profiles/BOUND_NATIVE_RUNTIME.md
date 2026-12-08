@@ -113,3 +113,21 @@ departments remain untouched. Existing QC bytecode caches are not copied or
 removed in this read-only step; maintenance installation must handle stale
 bytecode and verify import origins. Fetch full ancestry for historical
 reconciliation, not a new runtime qualification. No live source is changed.
+
+## Held maintenance installation
+
+Owner-supplied MacBook staging output at 22661ff reports 56 reconciled files;
+exact-head CI 48071623152 passed. The new install_bound_held.py consumes that
+private bundle and the exact 24566c5 qualified probe. Revalidate actual
+source hashes, native revision, private pass evidence, inventory, compilation
+and live before-hashes. Read existing boards read-only and refuse an active
+claim, live historical worker or business card outside held/done/archived.
+Use the existing default gateway stop/start without force or interrupt.
+Back up exact original sources before any write, replace only selected files,
+verify installed bytes, invalidate only selected bytecode caches, then start
+the existing gateway. No changes to tasks, policies, profile permissions,
+plugins, Ollama or NucBox. A failed/uncertain operation retains the private
+backup and refuses blind repetition; if rollback is uncertain keep stopped.
+The gateway PID after start is service evidence, not a live worker acceptance.
+This is a held installation only; do not unblock any card or claim full
+commissioning. The target host result remains to be observed.
