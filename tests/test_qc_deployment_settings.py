@@ -27,7 +27,7 @@ class DeploymentSettingsTests(unittest.TestCase):
     def settings(self):
         self.config.write_text(json.dumps(self.row))
         with patch("penny.qc.proxy_main.ProxyServer", side_effect=AssertionError("listener")), \
-             patch("penny.qc.semantic_adapter.local_request", side_effect=AssertionError("inference")):
+             patch("penny.qc.semantic_adapter.SemanticAdapter._check_resident", side_effect=AssertionError("inference")):
             return load_settings(self.config, self.token)
 
     def test_valid_configuration_without_listener(self):

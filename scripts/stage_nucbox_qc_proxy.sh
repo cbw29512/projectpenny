@@ -46,7 +46,8 @@ for path in "$APP" "$ETC" "$UNIT"; do
     fi
 done
 test "$(systemctl show penny-qc-proxy.service -p LoadState --value)" = not-found
-test -z "$(ss -H -ltn 'sport = :18883')"
+listeners="$(ss -H -ltn 'sport = :18883')"
+test -z "$listeners"
 if [ ! -e /opt/penny ] && [ ! -L /opt/penny ]; then
     mkdir -m 0755 /opt/penny
     created_parent=1
@@ -73,7 +74,7 @@ done
 # DynamicUser needs traversal/read access to the isolated interpreter.
 chmod -R a+rX "$APP/venv"
 # Config contains no token; only root may edit it. Token is loaded by systemd.
-install -m 0644 "$CONFIG" "$ETC/proxy.json"
+install -m 0600 "$CONFIG" "$ETC/proxy.json"
 install -m 0600 "$TOKEN" "$ETC/token"
 "$APP/venv/bin/python" -I -B - "$APP/app" "$ETC/proxy.json" "$ETC/token" <<'PY'
 import logging
@@ -88,6 +89,8 @@ except Exception as exc:
     logging.error("QC configuration refused (%s)", type(exc).__name__)
     raise SystemExit(1)
 PY
+# Only the validated non-secret schema is made readable to DynamicUser.
+chmod 0644 "$ETC/proxy.json"
 source="$ROOT/deployment/qc/penny-qc-proxy.service"
 test -f "$source" && test ! -L "$source"
 install -m 0644 "$source" "$UNIT"
