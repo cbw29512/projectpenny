@@ -197,3 +197,17 @@ not supplied to the semantic model. No priority can add or omit a check. This
 is bounded risk-based prioritization of previously observed defects, not proof
 of a newly qualified review method or improved detection accuracy. New check
 methods still need independent adjudication and held-out validation.
+
+### Existing educational material preflight
+
+Use scripts/inspect_penny_education.py --bundle /absolute/existing/bundle
+with optional repeatable --profile /absolute/existing/profile on the owner
+host. The bounded inventory reads manifest and SOUL digests only, skips
+symlinks, and never reads curriculum answers or emits document contents.
+It is not a lesson loader, access proof, training run or agent-facing tool.
+Reconcile actual role-visible approved reference paths and relevant lesson
+identities before a fresh isolated native assignment; require actual
+successful file-tool retrieval of an approved nonsecret lesson and use of
+that lesson in the deliverable. Keep answer keys and reviewer-only records
+outside producer scope; deny them in actual sandbox tests. Preserve existing
+education installations and use the existing learning archive.

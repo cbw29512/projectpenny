@@ -586,3 +586,18 @@ owner-reviewed digest and fresh session verification are still required.
 Research host revision and native maintenance boundary are not established;
 do not generalize the MacBook installer to that host without evidence.
 M04 remains open. No live identity or model prompt changed.
+
+### M05 existing education inventory
+
+Exact 8dddf456 PR CI 48165868359 passed (held MacBook QC orchestrator
+identity installer). Existing owner-reported education bundle v0.11 on
+NucBox is historical evidence; the current installed reference locations
+and actual role-visible paths are not established. Add a bounded owner-only
+read-only inventory for an explicit existing bundle and profile directories.
+It reports manifest digests, group counts, skipped symlinks and profile
+identity digests without reading answer keys or printing document contents.
+No new archive, role access grant, inference or live change. The report
+cannot establish sandbox permissions or actual retrieval; next reconcile
+approved lesson paths and use positive controls in a real held assignment.
+M05 remains open until evidence is obtained. Do not reinstall education
+or duplicate previously qualified material merely to obtain an inventory.
