@@ -67,3 +67,26 @@ No new ledger, task, scheduler, release authority or model tool. The private
 root and transport authentication still require owner/runtime provisioning;
 this adapter does not issue a native applied receipt or certify a live exchange.
 The existing offline suite exercises the actual archive with synthetic receipts.
+
+## Native CEO decision and feedback boundary
+
+The staged native_decision adapter uses the existing live bound-worker claim
+authentication and native complete_task(expected_run_id=...) on the already
+assigned proposal card. It requires an owner-provisioned DecisionLane (exact
+board DB, task, workspace, proposal, authority, profiles and correction cap),
+independently verified QC message, and native Research->QC->Penny review
+history binding the exact revision and QC message digest. The same native
+metadata keys must be used by the upstream Research and QC adapters.
+Do not use the P01 production card for this route. Prepare an immutable intent
+before completion, recheck the fence, commit once, then reconcile exact
+terminal run/event and metadata before writing the existing decision-learning
+archive. A failed acknowledgement is recoverable on a fresh connection;
+pending/conflicting evidence does not repeat a transition. No product card,
+publication or spending is authorized by completion of a proposal. The
+existing private archive provides feedback; QC does not receive it. The
+new tests exercise native API boundaries with simulated rows and real private
+storage. This does not authenticate the remote QC evidence itself, commission
+a role, install a model tool, or prove a live three-role exchange. The
+Research submission and QC review entry points still need to create these
+exact native handoffs under qualified transport and policy. Preserve existing
+R001 records and the separate P01 acceptance gate.
