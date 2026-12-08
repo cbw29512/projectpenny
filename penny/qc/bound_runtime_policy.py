@@ -11,13 +11,12 @@ from pathlib import Path
 
 from .adapter_config import AdapterConfig
 from .common import ValidationLimits, canonical_sha256, exact_object, digest
-from .execution_criteria import validate_criterion_partition
 from .p01_scripture_check import MAX_BYTES, verify_reference
 from .hermes_review import NativeReviewLane
 from .hermes_submission import NativeSubmissionLane
 from .ollama_transport import strict_json
 from .p01_native_check import P01Reference
-from .p01_review_worker import P01ReviewPolicy
+from .p01_review_worker import P01ReviewPolicy, validate_p01_review_policy
 from .private_record import read_private_record
 
 logger = logging.getLogger(__name__)
@@ -88,14 +87,9 @@ def load_policy(task_id, *, root=None):
                     raise ValueError("Native policy/storage roots overlap")
         if not Path(row["db"]).is_file() or not Path(lane.workspace).is_dir():
             raise ValueError("Missing native DB or workspace")
-        approved = dict(lane.criteria)
-        if len(approved) != len(lane.criteria):
-            raise ValueError("Duplicate approved criteria")
-        validate_criterion_partition(approved, policy.semantic_map,
-                                     policy.execution_map, limits=limits)
-        for ids in policy.execution_map.values():
-            if not set(ids).issubset(policy.required_check_ids):
-                raise ValueError("Unapproved execution check")
+        # The same executable coverage gate runs before producer inference
+        # and at review. Unsupported policies must not strand finished work.
+        validate_p01_review_policy(policy, lane, limits=limits)
         digest(reference.source_sha256, "approved source digest")
         if not 0 < len(reference.source) <= MAX_BYTES or sha256(reference.source).hexdigest() != reference.source_sha256:
             raise ValueError("Invalid approved source bytes")

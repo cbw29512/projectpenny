@@ -5,7 +5,8 @@ from unittest.mock import patch
 
 from penny.qc.adapter_config import AdapterConfig
 from penny.qc.p01_native_check import CHECK_ID
-from penny.qc.p01_review_worker import P01ReviewPolicy, execute_p01_review
+from penny.qc.p01_review_worker import (P01ReviewPolicy, execute_p01_review,
+                                        validate_p01_review_policy)
 import test_qc_p01_native_check as fixtures
 
 
@@ -59,3 +60,29 @@ class P01ReviewWorkerTests(unittest.TestCase):
             self.execute()
         self.fixture.case.kb.complete_task.assert_not_called()
         self.assertEqual(list(self.fixture.root.iterdir()), [])
+ 
+    def test_preflight_rejects_unimplemented_checks(self):
+        self.setup_case()
+        policy = replace(self.policy,
+            required_check_ids=frozenset({CHECK_ID, "edition-reconciliation"}))
+        with self.assertRaisesRegex(ValueError, "not implemented"):
+            validate_p01_review_policy(policy, self.fixture.case.lane,
+                limits=fixtures.intake_fixtures.LIMITS)
+        self.fixture.case.kb.complete_task.assert_not_called()
+
+    def test_preflight_rejects_missing_candidate_and_invalid_semantic_maps(self):
+        self.setup_case()
+        lane = self.fixture.case.lane
+        limits = fixtures.intake_fixtures.LIMITS
+        with self.assertRaisesRegex(ValueError, "candidate"):
+            validate_p01_review_policy(self.policy,
+                replace(lane, approved_paths=frozenset({"other.txt"})), limits=limits)
+        lane = replace(lane, criteria=lane.criteria + (("semantic", "Independent inspection"),))
+        for artifacts in ([], ["unapproved.txt"], ["scripture/genesis-01.json"] * 2):
+            with self.subTest(artifacts=artifacts), self.assertRaises(ValueError):
+                validate_p01_review_policy(replace(self.policy,
+                    semantic_map={"semantic": artifacts}), lane, limits=limits)
+        valid = replace(self.policy,
+            semantic_map={"semantic": ["scripture/genesis-01.json"]})
+        self.assertEqual(validate_p01_review_policy(valid, lane, limits=limits),
+                         dict(lane.criteria))

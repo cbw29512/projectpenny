@@ -10,12 +10,12 @@ from pathlib import Path
 from time import time
 
 from .adapter_config import AdapterConfig
-from .common import canonical_bytes, canonical_sha256
+from .common import canonical_bytes, canonical_sha256, relative_path, text
 from .execution_criteria import validate_criterion_partition
 from .hermes_review_intake import load_native_review
 from .inspection import inspect_submission
 from .native_review_cycle import run_review_cycle
-from .p01_native_check import CHECK_ID, run_native_p01_check
+from .p01_native_check import CANDIDATE, CHECK_ID, run_native_p01_check
 from .private_record import read_private_record
 from .ollama_transport import strict_json
 from .semantic_adapter import SemanticAdapter
@@ -34,6 +34,49 @@ class P01ReviewPolicy:
     principal: str
 
 
+def validate_p01_review_policy(policy, submission_lane, *, limits):
+    """Fail before dispatch if the approved contract has no executable review.
+
+    The loader and reviewer share this validation; it cannot select checks
+    or reduce an owner-approved criterion set to get a pass.
+    """
+    try:
+        if (type(policy) is not P01ReviewPolicy or type(policy.model) is not AdapterConfig
+                or type(policy.required_check_ids) is not frozenset
+                or policy.required_check_ids != frozenset({CHECK_ID})):
+            raise ValueError("Required P01 check coverage is not implemented")
+        approved = dict(submission_lane.criteria)
+        if not approved or len(approved) != len(submission_lane.criteria):
+            raise ValueError("Missing or duplicate approved criteria")
+        text(policy.principal, "independent reviewer principal", limits.max_text_chars)
+        validate_criterion_partition(approved, policy.semantic_map,
+                                     policy.execution_map, limits=limits)
+        paths = submission_lane.approved_paths
+        if (type(paths) is not frozenset or CANDIDATE not in paths
+                or len(paths) > limits.max_artifacts):
+            raise ValueError("Required P01 candidate is not in approved artifacts")
+        for path in paths:
+            relative_path(path, limits)
+        for ids in policy.execution_map.values():
+            if not set(ids).issubset(policy.required_check_ids):
+                raise ValueError("Required execution criterion has no approved executor")
+        # Reject unsatisfiable semantic maps before spending inference or
+        # collecting a submission that the independent reviewer cannot inspect.
+        for criterion_id, artifacts in policy.semantic_map.items():
+            text(criterion_id, "semantic criterion ID", 80)
+            if type(artifacts) is not list or not 1 <= len(artifacts) <= limits.max_artifacts:
+                raise ValueError("Semantic criterion requires explicit artifacts")
+            seen = set()
+            for artifact in artifacts:
+                path = relative_path(artifact, limits)
+                if path not in paths or path in seen:
+                    raise ValueError("Unapproved or duplicate semantic artifact")
+                seen.add(path)
+        return approved
+    except Exception as exc:
+        logger.warning("P01 review policy refused (%s)", type(exc).__name__)
+        raise
+
 def execute_p01_review(conn, task_id, *, submission_lane, review_lane,
                        reviewer_run_id, policy, reference, limits, log_root,
                        receipt_root, good_root, adapter=None):
@@ -45,16 +88,7 @@ def execute_p01_review(conn, task_id, *, submission_lane, review_lane,
     Never silently drop a required check or substitute a model opinion.
     """
     try:
-        if (type(policy) is not P01ReviewPolicy or type(policy.model) is not AdapterConfig
-                or type(policy.required_check_ids) is not frozenset
-                or policy.required_check_ids != frozenset({CHECK_ID})):
-            raise ValueError("Required P01 check coverage is not implemented")
-        approved = dict(submission_lane.criteria)
-        validate_criterion_partition(approved, policy.semantic_map,
-                                     policy.execution_map, limits=limits)
-        for ids in policy.execution_map.values():
-            if not set(ids).issubset(policy.required_check_ids):
-                raise ValueError("Required execution criterion has no approved executor")
+        approved = validate_p01_review_policy(policy, submission_lane, limits=limits)
         if policy.semantic_map and (not isinstance(adapter, (SemanticAdapter, RemoteClient))
                                     or adapter.config != policy.model):
             raise ValueError("Approved semantic inspector unavailable")

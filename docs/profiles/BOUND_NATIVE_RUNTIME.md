@@ -49,3 +49,12 @@ ordinary claims omit source_status; treat that omission as ready, just like
 Hermes' own retry-status logic, while review explicitly names its phase.
 The native probe must be executed on the target runtime before installation;
 offline Python tests are not a substitute for it.
+
+## Fail early on unsupported review policy
+
+The protected policy loader and P01 reviewer now share the same executable
+coverage validation. A missing deterministic executor, absent candidate, empty
+or out-of-scope semantic mapping or duplicate artifact/criterion fails before
+producer inference, rather than stranding a finished artifact at review.
+This does not implement the missing edition-reconciliation check or approve
+any live policy. The exact owner contract is still required.
