@@ -1,12 +1,12 @@
 # Project Penny company rollout tracker
 
-Status: staged, not installed. This tracks engineering qualification, not
+Status: MacBook runtime installed-held; company not commissioned. This tracks engineering qualification, not
 business task state. Hermes remains the only task authority.
 
 ## Current critical path — audited 2026-12-08
 
-Latest reviewed source 151c4c1a passed PR CI 48165104379. Nine outstanding
-MVP work packages, not individual defect counts. Historical gate evidence
+Latest qualified installed MacBook runtime 3be5b4a0 passed PR CI 48167769223.
+Eight outstanding MVP work packages, not individual defect counts. Historical gate evidence
 below remains retained; do not repeat passed physical probes unchanged.
 All live actions remain subject to existing owner authorization.
 
@@ -15,9 +15,9 @@ All live actions remain subject to existing owner authorization.
 | M01 model | GPT-OSS medium 98/100, no critical accepts, 98 grounded | Diagnose 005/016, full gate and independent acceptance |
 | M02 resources | Sole residency guard and runtime inventory tool CI-passed | Actual Research admission, serialized handoff and recovery |
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
-| M04 roles | Project-aware managed instructions CI-passed; installer Penny-only | Protected effective fresh-session role install for all three |
-| M05 knowledge | Existing learning adapters; historical producer learning-contract reads | Inventory current private educational bundle, approved scope and actual retrieval |
-| M06 runtime | MacBook held payload 517fa7d; both disposable native probes passed | Reconcile/install required subsequent source deltas and verify affected gates |
+| M04 roles | Project-aware instructions and Penny/QC held installers CI-passed | Stage/review/install effective roles; Research host reconciliation |
+| M05 knowledge | Producer reference context CI-passed and included in held runtime | Inventory current private education, provision approved scope and verify actual application |
+| M06 runtime — CLOSED | 3be5b4a0 target probes, 101-file staging and held installation passed; gateway PID 18731 | No repeat unless relevant source changes; live behavior and containment tracked separately |
 | M07 QC service | Authenticated link physically passed; staging, activation and commissioning tooling | Held lifecycle, exact private activation evidence, live health, restart/reboot and remote review |
 | M08 production | P01 owner-assisted 31/31; native synthetic correction/promotion | Reconcile existing product cards/edition; real independent fail/rework/pass, exact Good and next dispatch |
 | M09 learning/visibility | Native proposal learning disposable pass; production history ordering offline | Real subsequent product reuse, authoritative activity/owner blockers and dashboard readback |
@@ -624,3 +624,23 @@ files and exact revision. The changed runtime still needs the existing
 MacBook disposable probes and a reviewed private staging bundle before held
 installation; historical 517fa7d pass logs are not reusable as new source
 qualification. No installed source or card changed. M06 remains open.
+
+### M06 held runtime upgrade accepted — 2026-12-08
+
+Owner terminal evidence at exact 3be5b4a0ff6decb1507b62faec7467e2ce79baf1
+(Python 3.14.9, pinned Hermes a6d60eda, PR CI 48167769223) reports all
+three patches applied and reverse-verified; two native cycles and six
+company proposal turns passed, including defect rework, exact completion,
+receipt reconciliation, independent source checking and next-assignment
+learning. Staging reconciled 101 files: 79 unchanged, 12 replacements,
+10 additions. The existing held installer retained a private recovery
+backup, stopped the MacBook gateway, recovered the unloaded launchd job
+and reported installed-held, files=101, gateway PID 18731, commissioned=false.
+M06 closed for this exact runtime. Eight MVP packages remain. Do not repeat
+the successful disposable probes or installation unchanged. Actual model
+inference and live containment were explicitly false in the disposable
+results. No role instruction installation, education access, remote QC
+commissioning, business release or P01 acceptance is established by this
+result. M04/M05 and M01–M03/M07–M09 remain open. Next stage exact managed
+Penny and QC identity candidates and independently review original identity
+conflicts and candidate digests before installation.
