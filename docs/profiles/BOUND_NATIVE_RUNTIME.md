@@ -71,3 +71,16 @@ intent preserves the original error for Hermes. Failed claim authorization
 never enters receipt recovery. This handles an exception during the bound
 worker call, not a killed process, machine outage or historical receipt sweep.
 The live pinned Hermes probe and host commissioning remain required.
+
+## Nested checkout staging failure
+
+The owner-supplied MacBook probe at 96c5610 stopped on the synthetic
+self-completion rejection. Reproduced the underlying staging defect: when
+TMPDIR is inside the Penny Git checkout, git apply run in the archived Hermes
+subdirectory silently skips patch paths outside the enclosing repository
+prefix, even with a successful --check. Initialize an isolated Git root in
+the fresh disposable archive, verify its root, apply each patch and verify
+its reverse immediately. The probe now asserts the exact guard messages and
+unchanged live synthetic claim. The earlier failed probe is not evidence of
+patched containment or a live production bypass. A fresh target probe remains
+required; never install its failed staging directory.

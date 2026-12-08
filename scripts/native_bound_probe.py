@@ -91,8 +91,13 @@ def run():
             task = kb.claim_task(conn, tid, ttl_seconds=300)
             assert task is not None
             context = bind(conn, task, db)
-            assert json.loads(kt._handle_complete({"summary":"fake pass"})).get("error")
-            assert json.loads(kt._handle_request_changes({"reason":"fake correction"})).get("error")
+            assert kt.owned_kanban_task() == tid, "Synthetic worker ownership missing"
+            refused = json.loads(kt._handle_complete({"summary":"fake pass"}))
+            assert "Independent QC completion is required" in refused.get("error", ""), refused
+            refused = json.loads(kt._handle_request_changes({"reason":"fake correction"}))
+            assert "Independent QC correction must use" in refused.get("error", ""), refused
+            current = kb.get_task(conn, tid)
+            assert current.status == "running" and current.current_run_id == task.current_run_id
             submitted = json.loads(kt._handle_request_review({
                 "summary":"synthetic handoff","reviewer":"penny",
                 "metadata":{"penny_review_request_sha256":"0"*64}}))

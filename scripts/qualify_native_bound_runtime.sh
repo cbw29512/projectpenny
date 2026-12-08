@@ -19,10 +19,10 @@ echo "Private evidence: $WORK"
 git -C "$SOURCE" archive "$PIN" | tar -x -C "$WORK/source"
 cd "$WORK/source"
 # Reproduce all three intended patches together, excluding superseded review patch.
-for patch in glassbox-kanban-cwd compact-own-card-show penny-bound-runtime; do
-    git apply --check "$ROOT/patches/hermes-a6d60eda-$patch.patch"
-    git apply "$ROOT/patches/hermes-a6d60eda-$patch.patch"
-done
+bash "$ROOT/scripts/apply_isolated_native_patches.sh" "$WORK/source" \
+    "$ROOT/patches/hermes-a6d60eda-glassbox-kanban-cwd.patch" \
+    "$ROOT/patches/hermes-a6d60eda-compact-own-card-show.patch" \
+    "$ROOT/patches/hermes-a6d60eda-penny-bound-runtime.patch"
 # Copy only the repository's existing package and synthetic probe fixtures.
 cp -R "$ROOT/penny" "$WORK/source/penny"
 cp "$ROOT/scripts/native_bound_probe.py" "$WORK/source/native_bound_probe.py"

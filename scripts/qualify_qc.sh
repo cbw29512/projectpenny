@@ -12,6 +12,8 @@ echo "=== Dashboard deployment script syntax ==="
 bash -n scripts/deploy_mac_agent_monitor.sh
 bash -n scripts/deploy_nucbox_agent_monitor.sh
 bash -n scripts/qualify_native_glassbox.sh
+bash -n scripts/qualify_native_bound_runtime.sh
+bash -n scripts/apply_isolated_native_patches.sh
 bash -n scripts/stage_native_compact_show.sh
 bash -n scripts/deploy_kiosk_layout.sh
 
