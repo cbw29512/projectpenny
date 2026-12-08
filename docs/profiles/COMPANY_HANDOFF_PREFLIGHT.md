@@ -51,3 +51,19 @@ integration. The offline workflow now covers this draft branch.
 No automatic handoff or new scheduling until target evidence satisfies these
 gates and the owner-controlled scope is reconciled. The P01 acceptance gate
 remains separate. This preflight does not qualify the live transport.
+
+## Durable decision feedback adapter
+
+The existing decision-learning mapper now has an immutable private archive
+adapter in penny/runtime/decision_archive.py. It stores the exact applied
+message, rationale, reconciled AppliedDecision and derived lesson under the
+applied message digest using the same protected private record helper as QC.
+Exact replay is idempotent; conflicting records, changed rationale or lesson,
+and missing evidence fail closed. On restart the trusted handoff adapter
+must supply the independently reconciled receipts, not discover authority
+by scanning files. The adapter reconstructs the lesson and uses the existing
+role/topic-scoped learning projection; QC receives no decision content.
+No new ledger, task, scheduler, release authority or model tool. The private
+root and transport authentication still require owner/runtime provisioning;
+this adapter does not issue a native applied receipt or certify a live exchange.
+The existing offline suite exercises the actual archive with synthetic receipts.
