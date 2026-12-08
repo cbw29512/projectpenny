@@ -6,8 +6,7 @@ from time import time
 
 from . import hermes_review
 from .bound_runtime_policy import load_policy
-from .hermes_submission import submit_for_review
-from .native_manifest import build_request
+from .bound_submission import submit_with_recovery
 from .p01_review_worker import execute_p01_review
 from .review_recovery import reconcile_review
 from .semantic_adapter import SemanticAdapter
@@ -53,15 +52,7 @@ def submit_bound_producer(context):
     try:
         from hermes_cli.kanban_db_connect import connect_closing
         policy = load_policy(context["task_id"])
-        with connect_closing(Path(policy.db)) as conn:
-            _claim(conn, context, policy, phase="ready", profile="penny")
-            now = int(time())
-            request = build_request(context["task_id"], context["run_id"],
-                lane=policy.submission, artifact_kinds=policy.artifact_kinds,
-                limits=policy.limits, now=now)
-            _claim(conn, context, policy, phase="ready", profile="penny")
-            return submit_for_review(conn, request, lane=policy.submission,
-                producer_run_id=context["run_id"], limits=policy.limits, now=now)
+        return submit_with_recovery(context, policy, connect_closing, claim=_claim)
     except Exception as exc:
         logger.warning("Bound producer submission refused (%s)", type(exc).__name__)
         raise

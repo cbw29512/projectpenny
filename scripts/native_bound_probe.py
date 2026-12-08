@@ -18,6 +18,8 @@ from penny.qc.private_record import persist_private_record
 from penny.qc.p01_native_check import CHECK_ID, CANDIDATE
 from penny.qc.review_recovery import reconcile_review
 from penny.qc.bound_runtime_policy import load_policy
+from penny.qc.bound_submission import reconcile_submission
+from penny.qc.submission_archive import load_submission
 from test_qc_p01_scripture_check import P01Tests, raw
 
 logger = logging.getLogger(__name__)
@@ -96,6 +98,14 @@ def run():
                 "metadata":{"penny_review_request_sha256":"0"*64}}))
             assert submitted.get("ok"), submitted
             assert kb.get_task(conn, tid).assignee == "qc"
+            producer_run = next(r for r in kb.list_runs(conn, tid) if r.id == task.current_run_id)
+            request_hash = producer_run.metadata["penny_review_request_sha256"]
+            archived, _ = load_submission(archive, request_hash, limits=limits,
+                                         now=int(__import__("time").time()))
+            recovered_submission = reconcile_submission(conn, archived, lane=policy.submission,
+                producer_run_id=task.current_run_id, claim_lock=context["claim_lock"],
+                limits=limits, now=int(__import__("time").time()))
+            assert recovered_submission["request_sha256"] == request_hash
             review = kb.claim_review_task(conn, tid, ttl_seconds=300)
             assert review is not None
             context = bind(conn, review, db)

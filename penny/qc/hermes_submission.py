@@ -50,14 +50,8 @@ def _snapshot(kb, conn, request, lane, run_id):
     return (task.claim_lock, claims[-1].id, run.started_at)
 
 
-def submit_for_review(conn, request, *, lane, producer_run_id, limits, now):
-    """Capture/archive and call the native run-fenced handoff exactly once.
-
-    Caller must authenticate the producer run, pin the board connection,
-    resolve the approved contract/revision and quiesce artifact writes.
-    The lane and request are trusted-runtime inputs, not direct agent arguments.
-    Archive success is not review acceptance; native refusal requires reconciliation.
-    """
+def validate_submission_request(request, *, lane, producer_run_id, limits, now):
+    """Share the exact contract validation between submission and recovery."""
     try:
         if (type(lane) is not NativeSubmissionLane or lane.board != "penny-business"
                 or lane.producer_profile != "penny"
@@ -75,6 +69,26 @@ def submit_for_review(conn, request, *, lane, producer_run_id, limits, now):
                 or tuple((row["id"], row["text"]) for row in
                          request["acceptance_criteria"]) != lane.criteria):
             raise ValueError("Submission criteria differ from approved contract")
+        if frozenset(row["relative_path"] for row in request["artifacts"]) != lane.approved_paths:
+            raise ValueError("Submitted artifacts differ from approved allowlist")
+        return request
+    except Exception as exc:
+        logger.warning("Native submission contract refused (%s)", type(exc).__name__)
+        raise
+
+
+def submit_for_review(conn, request, *, lane, producer_run_id, limits, now):
+    """Capture/archive and call the native run-fenced handoff exactly once.
+
+    Caller must authenticate the producer run, pin the board connection,
+    resolve the approved contract/revision and quiesce artifact writes.
+    The lane and request are trusted-runtime inputs, not direct agent arguments.
+    Archive success is not review acceptance; native refusal requires reconciliation.
+    """
+    try:
+        request = validate_submission_request(request, lane=lane,
+            producer_run_id=producer_run_id, limits=limits, now=now)
+        task, sub = request["task"], request["submission"]
         kb = _kernel()
         snapshot = _snapshot(kb, conn, request, lane, producer_run_id)
         captured = capture_artifacts(request, approved_workspace=lane.workspace,

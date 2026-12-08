@@ -58,3 +58,17 @@ stale claims, archive conflicts and native refusal. On the pinned Hermes
 runtime, qualify the actual trusted trigger, archive permissions, review
 dispatch, exact metadata, refusal/restart reconciliation and the existing
 review gate. Do not commission merely on a simulated native kernel pass.
+
+## Bound producer acknowledgement recovery
+
+The existing authenticated bound producer captures one request and attempts
+its native submission once. If the call raises, including after a native
+commit, it closes that connection and uses a new connection to prove the
+exact historical producer handoff. The proof binds the approved request and
+manifest digests, exact archive bytes, original run/worker binding, review
+request event and reviewer. No current-state transition or resubmission is
+issued. If history is missing or conflicts, propagate the original failure.
+A recovered handoff does not mean QC passed or the card is still in review.
+No new queue or receipt ledger; the native producer run is the receipt.
+The disposable pinned-runtime probe now exercises the native proof after a
+real synthetic submission. It remains a target qualification, not live evidence.
