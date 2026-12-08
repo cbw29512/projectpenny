@@ -24,6 +24,8 @@ from .reviewer_credentials import ReviewerReference, parse_reference
 from .project_review_brief import contextualize_criteria
 from .production_learning_scope import ProductionLearningScope, parse_production_scope
 
+from .production_reference_context import ProductionReferenceContext, parse_reference_context
+
 logger = logging.getLogger(__name__)
 
 
@@ -41,6 +43,7 @@ class BoundPolicy:
     good_root: str
     remote: ReviewerReference | None = None
     production_learning_scope: ProductionLearningScope | None = None
+    production_reference_context: ProductionReferenceContext | None = None
 
 
 def load_policy(task_id, *, root=None):
@@ -72,7 +75,8 @@ def validate_policy(row, task_id, *, root):
              "review_policy", "reference", "artifact_kinds", "log_root",
              "receipt_root", "good_root") + (("remote",) if remote_schema else ())
              + (("project_brief",) if brief_schema else ())
-             + (("production_learning_scope",) if brief_schema and "production_learning_scope" in row else ()),
+             + (("production_learning_scope",) if brief_schema and "production_learning_scope" in row else ())
+             + (("production_reference_context",) if brief_schema and "production_reference_context" in row else ()),
              "native deployment policy")
         if (row["schema"] not in ("penny.native-policy/v1", "penny.native-text-policy/v1",
                                   "penny.native-remote-policy/v1","penny.native-remote-text-policy/v1",
@@ -151,7 +155,10 @@ def validate_policy(row, task_id, *, root):
         return BoundPolicy(row["db"], lane, review, limits, policy, reference,
             row["artifact_kinds"], row["log_root"], row["receipt_root"], row["good_root"],remote,
             parse_production_scope(row["production_learning_scope"],task_id)
-            if "production_learning_scope" in row else None)
+            if "production_learning_scope" in row else None,
+            parse_reference_context(row["production_reference_context"], task_id=task_id,
+                contract_id=lane.contract_id, contract_version=lane.contract_version)
+            if "production_reference_context" in row else None)
     except Exception as exc:
         logger.warning("Native policy unavailable (%s)", type(exc).__name__)
         raise

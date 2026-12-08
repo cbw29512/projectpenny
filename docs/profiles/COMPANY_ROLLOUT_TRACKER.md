@@ -601,3 +601,15 @@ cannot establish sandbox permissions or actual retrieval; next reconcile
 approved lesson paths and use positive controls in a real held assignment.
 M05 remains open until evidence is obtained. Do not reinstall education
 or duplicate previously qualified material merely to obtain an inventory.
+
+### M05 producer knowledge projection
+
+Exact ccd00e3c PR CI 48166589222 passed. Add optional task/contract-bound
+owner-selected production reference excerpts to existing project-aware v2
+policies, reusing the already wired authenticated production context hook.
+No new gateway patch, prompt changes for QC, unbounded reference search or
+learning store. Exact excerpt digests and bounded rendered context checked;
+legacy policies unchanged. Offline regressions exercise scope, tamper,
+budget and current producer claim. M05 remains open pending approved actual
+education excerpts, installed runtime reconciliation and live proof of
+retrieval/application; do not infer knowledge mastery from context delivery.

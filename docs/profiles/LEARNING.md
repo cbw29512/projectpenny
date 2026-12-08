@@ -211,3 +211,22 @@ successful file-tool retrieval of an approved nonsecret lesson and use of
 that lesson in the deliverable. Keep answer keys and reviewer-only records
 outside producer scope; deny them in actual sandbox tests. Preserve existing
 education installations and use the existing learning archive.
+
+### Approved project reference context before production
+
+New project-aware text v2 policies may include production_reference_context
+(schema penny.production-reference-context/v1, exact task_id, contract_id,
+contract_version, max_context_bytes 1–12000 and one to four references).
+Each reference has reference_id, source_version, sha256 of exact UTF-8
+content, and content. The owner selects and verifies relevant nonsecret
+excerpts from existing educational/project materials; do not include hidden
+answer keys, credentials or reviewer-only material. The trusted native
+producer hook authenticates the current claim, renders the bounded excerpts
+before prior review outcomes and rechecks the claim before returning context.
+Missing/malformed configured content fails closed; no silent truncation.
+Legacy policies remain unchanged. This is approved context projection,
+not proof of model comprehension, independently verified source truth or
+permission to alter criteria. QC receives the existing approved criterion
+and project brief, not the producer's extra reference context. No new store,
+retrieval tool or external action. Target provision and actual task evidence
+remain necessary.
