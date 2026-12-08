@@ -20,7 +20,7 @@ LIMITS = ValidationLimits(65536, 1, 16384, 16384, 1, 1, 1, 1, 1, 2000, 256)
 CRITERION = "Return the exact synthetic source line for transport qualification."
 
 
-def build_server(token, artifact):
+def build_server(token, artifact, *, port=0):
     calls = []
 
     def fake_ollama(path, payload=None, **kwargs):
@@ -45,7 +45,7 @@ def build_server(token, artifact):
     if not state.probe():
         raise RuntimeError("Synthetic proxy probe failed")
     protocol = ProxyProtocol(state,token=token,max_body_bytes=65536)
-    return ProxyServer(0,protocol), calls
+    return ProxyServer(port,protocol), calls
 
 
 def inspect_client(port, token, artifact):

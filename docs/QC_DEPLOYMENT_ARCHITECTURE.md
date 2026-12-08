@@ -31,6 +31,8 @@ The reviewer profile is independent from Penny by identity, run, workspace polic
 
 ## Tunnel and network boundary
 
+**Target correction (2026-12-08):** MacBook's installed connection-specific SSH policy forbids reverse forwarding. Preserve it. The candidate now uses a MacBook-initiated local forward to a dedicated NucBox forwarding-only account with one allowed loopback destination (18883). The reverse design below is historical, not a deployment instruction. See COMPANY_HANDOFF_PREFLIGHT.md for target evidence.
+
 The NucBox initiates a dedicated reverse SSH tunnel to a MacBook loopback port. The tunnel uses a separate key and account restricted to the single approved remote-forward listen address. It has no PTY, shell, agent forwarding, X11 forwarding, arbitrary command or general port-forwarding permissions. The reviewer connects only to the MacBook loopback endpoint. The proxy itself binds only to NucBox loopback and calls only the local Ollama endpoint.
 
 A dedicated application-level authenticator should additionally bind each request to the review ID and authenticated reviewer principal. The shared secret must be stored outside Git with restrictive file permissions. Do not reuse Penny's existing brain tunnel or SSH key.

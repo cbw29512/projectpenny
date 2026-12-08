@@ -215,3 +215,19 @@ on the Linux runner). Classify remote failures without exposing raw stderr.
 This fixes a definite bundle defect, not proof that it was the only target
 failure. Repeat the disposable tunnel probe on the corrected exact revision.
 Do not alter SSH policy or existing services to force a pass.
+
+### Target forwarding denial and corrected direction
+
+Owner output confirms MacBook connection-specific Match User/Address policy
+allows local forwarding only and PermitListen none. Preserve that policy.
+The old reverse-tunnel probe remains historical and cannot pass on this
+configuration. Instead the MacBook initiates a local SSH forward to NucBox.
+Candidate dedicated NucBox user penny-qc-link accepts only a MacBook source-
+restricted key and forwards exclusively to 127.0.0.1:18883. The reviewed
+sshd Match template prevents sessions and reverse forwarding; owner must
+validate effective settings and provision the pinned NucBox host key.
+The new qualify_company_qc_local.py reuses the synthetic proxy, existing QC
+client and verified operator command channel to launch the temporary Mac
+local forward. A fixed NucBox loopback port is shared with the candidate
+policy; port collision fails rather than changing another service.
+No automatic installation, live QC activation or gateway changes.
