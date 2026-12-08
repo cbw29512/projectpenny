@@ -20,6 +20,7 @@ from .p01_review_worker import P01ReviewPolicy, validate_p01_review_policy
 from .private_record import read_private_record
 from .text_review_worker import TextReviewPolicy, validate_text_policy
 from .p01_edition import LIVE_P01_TASK
+from .bound_remote_review import RemoteReview, parse_remote
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ class BoundPolicy:
     log_root: str
     receipt_root: str
     good_root: str
+    remote: RemoteReview | None = None
 
 
 def load_policy(task_id, *, root=None):
@@ -47,11 +49,16 @@ def load_policy(task_id, *, root=None):
     try:
         root = Path.home() / ".penny-native" if root is None else Path(root)
         key = canonical_sha256({"board": "penny-business", "task_id": task_id})
-        row = exact_object(strict_json(read_private_record(root, key, max_bytes=8*1024*1024)),
+        row = strict_json(read_private_record(root, key, max_bytes=8*1024*1024))
+        remote_schema = isinstance(row,dict) and row.get("schema") in (
+            "penny.native-remote-policy/v1","penny.native-remote-text-policy/v1")
+        exact_object(row,
             ("schema", "board", "task_id", "db", "submission", "review", "limits",
              "review_policy", "reference", "artifact_kinds", "log_root",
-             "receipt_root", "good_root"), "native deployment policy")
-        if (row["schema"] not in ("penny.native-policy/v1", "penny.native-text-policy/v1")
+             "receipt_root", "good_root") + (("remote",) if remote_schema else ()),
+             "native deployment policy")
+        if (row["schema"] not in ("penny.native-policy/v1", "penny.native-text-policy/v1",
+                                  "penny.native-remote-policy/v1","penny.native-remote-text-policy/v1")
                 or row["board"] != "penny-business"
                 or row["task_id"] != task_id):
             raise ValueError("Native policy identity mismatch")
@@ -64,7 +71,7 @@ def load_policy(task_id, *, root=None):
         policy = dict(row["review_policy"])
         policy["required_check_ids"] = frozenset(policy["required_check_ids"])
         policy["model"] = AdapterConfig(**policy["model"])
-        is_text = row["schema"] == "penny.native-text-policy/v1"
+        is_text = row["schema"] in ("penny.native-text-policy/v1","penny.native-remote-text-policy/v1")
         if is_text:
             if task_id == LIVE_P01_TASK:
                 raise ValueError("P01 cannot use text-only contract")
@@ -80,7 +87,8 @@ def load_policy(task_id, *, root=None):
             reference = P01Reference(**reference)
         if (lane.board != row["board"] or review.board != lane.board
                 or lane.producer_profile != "penny" or lane.reviewer_profile != review.reviewer_profile
-                or review.reviewer_profile != "qc" or review.worker_id != "qc"
+                or review.reviewer_profile != "qc"
+                or review.worker_id != ("nucbox-qc" if remote_schema else "qc")
                 or review.good_workspace is not None or type(review.correction_limit) is not int
                 or review.correction_limit < 0
                 or set(row["artifact_kinds"]) != lane.approved_paths):
@@ -111,8 +119,13 @@ def load_policy(task_id, *, root=None):
             if not 0 < len(reference.comparison) <= MAX_BYTES:
                 raise ValueError("Invalid approved comparison bytes")
             verify_reference(reference.comparison, reference.comparison_sha256)
+        remote = None
+        if remote_schema:
+            if not policy.semantic_map:
+                raise ValueError("Remote reviewer requires actual semantic criteria")
+            remote = parse_remote(row["remote"],workspace=lane.workspace)
         return BoundPolicy(row["db"], lane, review, limits, policy, reference,
-            row["artifact_kinds"], row["log_root"], row["receipt_root"], row["good_root"])
+            row["artifact_kinds"], row["log_root"], row["receipt_root"], row["good_root"],remote)
     except Exception as exc:
         logger.warning("Native policy unavailable (%s)", type(exc).__name__)
         raise

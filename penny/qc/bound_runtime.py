@@ -10,7 +10,7 @@ from .bound_submission import submit_with_recovery
 from .p01_review_worker import execute_p01_review
 from .text_review_worker import TextReviewPolicy, execute_text_review
 from .review_recovery import reconcile_review
-from .semantic_adapter import SemanticAdapter
+from .bound_remote_review import open_review_adapter
 
 logger = logging.getLogger(__name__)
 
@@ -67,15 +67,14 @@ def _review_with_recovery(context, policy, connect):
             _claim(conn, context, policy, phase="review", profile=policy.review.reviewer_profile)
             # Recovery is only available to the already authenticated bound run.
             authenticated = True
-            adapter = (SemanticAdapter(policy.review_policy.model)
-                       if policy.review_policy.semantic_map else None)
             execute = (execute_text_review if type(policy.review_policy) is TextReviewPolicy
                        else execute_p01_review)
-            return execute(conn, context["task_id"],
-                submission_lane=policy.submission, review_lane=policy.review,
-                reviewer_run_id=context["run_id"], policy=policy.review_policy,
-                reference=policy.reference, limits=policy.limits, log_root=policy.log_root,
-                receipt_root=policy.receipt_root, good_root=policy.good_root, adapter=adapter)
+            with open_review_adapter(policy) as adapter:
+                return execute(conn, context["task_id"],
+                    submission_lane=policy.submission, review_lane=policy.review,
+                    reviewer_run_id=context["run_id"], policy=policy.review_policy,
+                    reference=policy.reference, limits=policy.limits, log_root=policy.log_root,
+                    receipt_root=policy.receipt_root, good_root=policy.good_root, adapter=adapter)
     except Exception:
         if authenticated:
             try:

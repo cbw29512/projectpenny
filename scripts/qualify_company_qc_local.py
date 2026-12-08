@@ -57,6 +57,7 @@ def local_bundle(config):
             for name in source.namelist():
                 target.writestr(name,source.read(name))
             target.write(ROOT/"scripts"/"company_local_forward.py","company_local_forward.py")
+            target.write(ROOT/"penny"/"qc"/"local_forward.py","penny/qc/local_forward.py")
             target.writestr("local.json",json.dumps(config))
     return out.getvalue()
 

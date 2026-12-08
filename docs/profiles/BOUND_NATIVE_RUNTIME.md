@@ -131,3 +131,21 @@ backup and refuses blind repetition; if rollback is uncertain keep stopped.
 The gateway PID after start is service evidence, not a live worker acceptance.
 This is a held installation only; do not unblock any card or claim full
 commissioning. The target host result remains to be observed.
+
+## Remote reviewer integration candidate
+
+The bound worker now opens the same MacBook-initiated dedicated SSH local
+forward used by the successful transport qualification, then constructs
+the existing RemoteClient, authenticates health, and keeps the tunnel alive
+for the native review. The context manager closes only its own SSH process.
+Remote failures never fall back to the local model. Existing local policy
+schemas and worker identity remain unchanged. Explicit protected
+penny.native-remote-policy/v1 and penny.native-remote-text-policy/v1 schemas
+add remote {host,key,known,token,max_health_age}; native dispatcher profile
+remains qc, semantic worker ID is nucbox-qc. Destination account and port
+are fixed to the provisioned dedicated QC route. No secrets in Git.
+This wires the remote inspection route to the existing native evidence
+gate. The installed NucBox proxy, protected credentials, actual model
+selection and containment still need commissioning. Deterministic checks
+run in the trusted native review worker; do not claim those execute on
+NucBox. No automatic model approval or live task transition in this commit.
