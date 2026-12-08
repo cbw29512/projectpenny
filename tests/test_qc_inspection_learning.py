@@ -33,6 +33,12 @@ class InspectionLearningTests(unittest.TestCase):
         self.lesson["contract_version"]="1"
         self.assertEqual(derive_priority(self.policy,[self.lesson]),InspectionPriority())
 
+    def test_positive_history_cannot_remove_or_deprioritize_required_checks(self):
+        positive=dict(self.lesson, outcome_rank=1, findings=[], failed_checks=[])
+        self.assertEqual(derive_priority(self.policy,[positive]),InspectionPriority())
+        self.assertEqual(derive_priority(self.policy,[positive,self.lesson]),
+                         derive_priority(self.policy,[self.lesson]))
+
     def test_invalid_priority_cannot_add_check(self):
         with self.assertRaises(ValueError):
             ordered_ids(("a","z"),frozenset({"foreign"}))

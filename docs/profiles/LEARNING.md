@@ -1,6 +1,6 @@
 # Business learning and continuous improvement
 
-Version: 1.5-candidate. Shared, role-scoped reference. Learning is evidence-based
+Version: 1.6-candidate. Shared, role-scoped reference. Learning is evidence-based
 decision support, not permission to change identity, policy or model weights.
 
 ## Experiment record
@@ -173,10 +173,9 @@ archive.
 New project-aware text policies may include production_learning_scope with
 predecessors (up to four exact task_id, contract_id and contract_version entries)
 and max_context_bytes (1–20000). The existing gateway authenticates the current
-Penny producer claim, reconciles the approved predecessor's latest correction and
-subsequent accepted revision, validates the native receipt identities and projects
-historical findings and failed check IDs. Both reviews must predate the current
-assignment. The producer sees the bounded history as data, not additional criteria
+Penny producer claim, reconciles the approved predecessor's accepted revision and, if present,
+its latest preceding correction, validates the native receipt identities and projects
+historical findings and failed check IDs. All referenced reviews must predate the current assignment. The producer sees the bounded history as data, not additional criteria
 or instructions. No raw artifact, logs, source keys or credentials are projected.
 The owner must approve the cross-task scope and ensure finding summaries are
 appropriate to share. This establishes prior review outcomes, not the exact repair
@@ -230,3 +229,21 @@ permission to alter criteria. QC receives the existing approved criterion
 and project brief, not the producer's extra reference context. No new store,
 retrieval tool or external action. Target provision and actual task evidence
 remain necessary.
+
+### Outcome ranking through use
+
+Owner requirement: accuracy before speed, with QC throughput sufficient for
+production. Record independently supported successful production outcomes
+as +1 and verified failed outcomes as -1, not a model self-assigned grade.
+Unverified, blocked or ambiguous outcomes do not establish success or
+failure; retain them without a positive/negative quality rank. Keep both
+negative evidence and later positive corrections. Rankings describe observed
+revision outcomes, not the causal effectiveness of a method or QC accuracy.
+The existing approved predecessor projection now includes accepted revisions
+without recorded rework, as well as failed/accepted revision pairs. Reuse
+native receipts, scope and byte caps. Never use positive history to omit a
+required inspection. Establish QC's own positive/negative accuracy evidence
+only through independent adjudication, not agreement with its own verdict.
+For method-level learning, record the actual versioned procedure and later
+verified result, including failed attempts; compare comparable cases before
+ranking a method. No model weight updates, additional queue or store.

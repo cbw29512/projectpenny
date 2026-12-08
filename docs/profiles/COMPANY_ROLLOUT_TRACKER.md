@@ -806,3 +806,18 @@ token budget, prompt, fixtures, strict parser and thresholds unchanged.
 Keep original private configs and reports intact; new candidate config
 changes only adapter.think. Targeted pass is not full or independent
 acceptance; service remains held and installed configuration unchanged.
+
+### M09 positive and negative production outcome reuse
+
+Owner confirms learning through actual use: retain successful and failed
+methods with evidence-backed positive/negative ranks, accuracy before speed
+but monitor QC throughput. Existing predecessor projection skipped clean
+accepted revisions. Correct this gap using the same native receipt verifier:
++1 verified acceptance, -1 preceding verified rejection where present;
+acceptance without recorded rework has no fabricated failed receipt.
+These are revision outcomes, not method scores or reviewer correctness.
+QC ordering still uses only matched negative findings/check IDs, and never
+omits required checks. Added clean-pass, false completion and unchanged
+inspection priority regressions. Existing archive and native lifecycle are
+unchanged; no new feature lane. Actual subsequent reuse, procedure attribution
+and independent QC adjudication remain unverified on target. M09 remains open.

@@ -40,6 +40,7 @@ class ProductionLearningTests(unittest.TestCase):
     def test_project_exact_historical_defect_and_acceptance(self):
         row=self.retrieve()[0]
         self.assertEqual(row["failed_checks"],["structure"])
+        self.assertEqual((row["prior_outcome_rank"],row["outcome_rank"]),(-1,1))
         self.assertEqual(row["findings"][0]["summary"],"Character name changed")
         self.assertNotIn("evidence_ref",row["findings"][0])
         self.assertIn("repair method not established",row["scope"])
@@ -55,6 +56,26 @@ class ProductionLearningTests(unittest.TestCase):
         self.accepted["revision"]="a"*64
         with self.assertRaises(ValueError):
             self.retrieve()
+
+    def test_acceptance_without_rework_is_positive_evidence(self):
+        self.events=self.events[1:]
+        with patch("penny.qc.production_learning.load_policy",return_value=self.previous), \
+             patch("penny.qc.production_learning.hermes_review._kernel") as kernel, \
+             patch("penny.qc.production_learning._verified_result",
+                   return_value=(self.accepted,"c"*64)) as verify:
+            kernel.return_value.list_events.return_value=self.events
+            kernel.return_value.list_runs.return_value=self.runs
+            row=prior_production_lessons(None,self.policy,before=50)[0]
+            self.assertEqual(row["outcome"],"accepted_without_recorded_rework")
+            self.assertEqual(row["outcome_rank"],1)
+            self.assertEqual(row["accepted_review_receipt"],"c"*64)
+            self.assertIsNone(row["failed_review_receipt"])
+            self.assertEqual(row["findings"],[])
+            self.assertIn("reviewer accuracy not established",row["scope"])
+            verify.assert_called_once()
+            self.accepted["verdict"]="fail"
+            with self.assertRaises(ValueError):
+                prior_production_lessons(None,self.policy,before=50)
 
     def test_no_self_or_p01_scope(self):
         for task in ("next","t_15b3dc44"):
