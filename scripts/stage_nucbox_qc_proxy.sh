@@ -52,11 +52,10 @@ if [ ! -e /opt/penny ] && [ ! -L /opt/penny ]; then
     mkdir -m 0755 /opt/penny
     created_parent=1
 fi
-# Root-controlled parent; a DynamicUser must not modify the application.
-test -d /opt/penny && test ! -L /opt/penny
-test "$(stat -c %u /opt/penny)" = 0
-mode="$(stat -c %a /opt/penny)"
-(( (8#$mode & 0022) == 0 ))
+# Existing parent directories must permit a different service UID to traverse.
+# Do not silently chmod an existing shared parent.
+source "$ROOT/scripts/qc_directory_access.sh"
+qc_traversable / /opt /opt/penny /etc /etc/systemd /etc/systemd/system
 mkdir -m 0755 "$APP"
 created_app=1
 mkdir -m 0755 "$ETC"
@@ -102,6 +101,9 @@ source="$ROOT/deployment/qc/penny-qc-proxy-production.service"
 test -f "$source" && test ! -L "$source"
 install -m 0644 "$source" "$APP/units/production.service"
 systemd-analyze verify "$UNIT"
+# A root-only parser and systemd-analyze do not prove service-UID traversal.
+qc_traversable "$APP" "$APP/app" "$APP/app/penny" "$APP/app/penny/qc" \
+    "$APP/venv" "$APP/venv/bin" "$ETC"
 # No daemon-reload, enable, start, Ollama calls or approval in this staging step.
 passed=1
 echo "QC PROXY STAGED — disabled and uncommissioned; model and target gates remain."

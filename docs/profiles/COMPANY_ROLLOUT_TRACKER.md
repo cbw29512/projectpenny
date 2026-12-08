@@ -731,3 +731,17 @@ inventory time; Research config present and multiple existing user services
 registered, but admission/idle guarantee remains unproven. Do not restage
 existing /opt/penny/qc or modify unrelated services. Preserve installed held
 runtime and reconcile the exact source delta before qualification.
+
+### M07 observed CHDIR failure and traversal preflight repair
+
+Exact 0179aec6 PR CI 48174752700 passed (semantic prompt correction).
+Owner journal shows first held lifecycle failed before Python: 200/CHDIR,
+permission denied changing to /opt/penny/qc/app, five automatic restart
+attempts, unit failed/disabled, port empty. GPT-OSS remains sole resident.
+Original stage checked shared parent ownership and write bits but not other
+execute permission. New helper refuses nontraversable or writable
+root-managed path components before staging and verifies explicit installed
+directories. Regression checks permission bits without requiring root or
+systemd. Actual inaccessible component/ACL not established by journal;
+no shared permission changes or new starts until target path evidence.
+Existing staged 03a7fd5 payload remains held; semantic delta not installed.

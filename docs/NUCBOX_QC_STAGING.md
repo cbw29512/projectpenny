@@ -286,3 +286,16 @@ successful probe restores readiness (or qualification-only in held mode).
 This is an admission snapshot, not a lease: a concurrent probe can still
 start after a health response. A busy response must not be confused with an
 inspection result; do not retry an uncertain result as if nothing executed.
+
+### Working-directory access preflight
+
+Target staging at 03a7fd5 completed, but systemd returned 200/CHDIR before
+Python executed. Check every path component using namei -l, including /opt
+and /opt/penny. Existing root-owned shared parents may lack other traversal
+permission despite having no group/world write bit. Staging now refuses
+such parents and checks its explicit application/config directories as well.
+This mode-bit check is not a full ACL or systemd namespace access proof.
+Do not recursively chmod /opt, change DynamicUser, disclose credentials or
+restage an existing deployment. Diagnose exact path/ACL first and authorize
+only the necessary targeted repair. Reset failure state only on the dedicated
+unit before retrying a materially corrected held installation.

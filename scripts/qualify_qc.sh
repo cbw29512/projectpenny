@@ -12,6 +12,7 @@ echo "=== Dashboard deployment script syntax ==="
 bash -n scripts/deploy_mac_agent_monitor.sh
 bash -n scripts/provision_company_qc_link.sh
 bash -n scripts/stage_nucbox_qc_proxy.sh
+bash -n scripts/qc_directory_access.sh
 bash -n scripts/qualify_nucbox_qc_service.sh
 bash -n scripts/provision_nucbox_qc_activation.sh
 bash -n scripts/commission_nucbox_qc.sh
