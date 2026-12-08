@@ -14,12 +14,12 @@ State: active review -> actual deterministic execution -> read and verify
 log -> collect approved semantic observations -> assemble result -> final
 gate -> native correction/block or exact-byte Good preparation/completion.
 
-Only p01-scripture-exact has an implemented independent executor here.
-Unknown additional required checks fail closed. This is deliberately not
-the complete live P01 acceptance contract: crossword-edition reconciliation,
-all original deliverables/checks, approved reference and correction limit,
-negative isolation, actual runner authentication and worker lifecycle hook
-must be resolved. Never reduce the approved check set to get a pass.
+The original candidate implemented p01-scripture-exact; the successor below
+adds the independent edition check. Unknown required checks fail closed.
+This is not yet the complete live P01 acceptance contract: the actual owner
+key, original deliverables/checks, approved reference and correction limit,
+live isolation and runner commissioning must be resolved. Never reduce the
+approved check set to get a pass.
 The synthetic tests demonstrate the narrow executor composition, not
 acceptance of the historical P01 artifact or publication.
 
@@ -55,3 +55,10 @@ Owner key, complete approved criteria, correction cap, live containment and
 owner spot check are still required. New runtime source needs target native
 qualification before installation; do not silently overwrite the previously
 qualified held bundle. No real key or policy is committed.
+
+The successor disposable native probe now includes both checks in each of
+its two native review runs, asserts four persisted execution logs, and
+retains the defect/correction/Good/receipt assertions. The old 24566c5 pass
+is valid for its exact revision only; this is a relevant change requiring
+one new target native qualification. The original held install bundle is
+unchanged and must not be represented as containing the new edition gate.

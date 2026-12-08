@@ -16,6 +16,8 @@ from penny.qc.common import ValidationLimits, canonical_sha256, canonical_bytes
 from penny.qc.adapter_config import AdapterConfig
 from penny.qc.private_record import persist_private_record
 from penny.qc.p01_native_check import CHECK_ID, CANDIDATE
+from penny.qc.p01_edition import EDITION_CHECK_ID
+from penny.qc.p01_scripture_check import EDITION
 from penny.qc.review_recovery import reconcile_review
 from penny.qc.bound_runtime_policy import load_policy
 from penny.qc.bound_submission import reconcile_submission
@@ -68,6 +70,11 @@ def run():
         # Synthetic narrow contract ONLY. Never copy this policy to a live card.
         limits = ValidationLimits(65536, 8, 32768, 65536, 8, 8, 16, 16, 4, 4000, 256)
         cfg = AdapterConfig("synthetic", "c"*64, 8192, True, 20000, 2048, 20000, 30)
+        # Synthetic key deliberately generated from fixture text, never a live owner key.
+        key_bytes = canonical_bytes({"schema":"penny.p01-owner-key/v1", "edition":EDITION,
+            "book":"Genesis", "chapter":1, "original_source_sha256":sha256(b"synthetic key").hexdigest(),
+            "verses":[{"verse":n,"sha256":sha256(f"Synthetic text {n}.".encode()).hexdigest()}
+                      for n in range(1,32)]})
         row = {"schema":"penny.native-policy/v1", "board":"penny-business", "task_id":tid,
             "db":str(db), "submission":{"board":"penny-business", "producer_profile":"penny",
                 "reviewer_profile":"qc", "workspace":str(work), "archive_root":str(archive),
@@ -75,12 +82,14 @@ def run():
                 "contract_version":"1", "criteria":[["exact","Exact synthetic text"]]},
             "review":{"board":"penny-business","reviewer_profile":"qc","worker_id":"qc",
                       "correction_limit":1,"good_workspace":None},
-            "limits":asdict(limits), "review_policy":{"required_check_ids":[CHECK_ID],
-                "semantic_map":{}, "execution_map":{"exact":[CHECK_ID]},
+            "limits":asdict(limits), "review_policy":{"required_check_ids":[CHECK_ID, EDITION_CHECK_ID],
+                "semantic_map":{}, "execution_map":{"exact":[CHECK_ID, EDITION_CHECK_ID]},
                 "model":asdict(cfg), "principal":"synthetic-independent-runner"},
             "reference":{"source":base64.b64encode(approved_source).decode(),
                 "source_sha256":source_sha,"comparison":base64.b64encode(fixture.ref).decode(),
-                "comparison_sha256":fixture.ref_digest},
+                "comparison_sha256":fixture.ref_digest,
+                "owner_key":base64.b64encode(key_bytes).decode(),
+                "owner_key_sha256":sha256(key_bytes).hexdigest()},
             "artifact_kinds":{CANDIDATE:"build-output"}, "log_root":str(logs),
             "receipt_root":str(receipts), "good_root":str(good)}
         key = canonical_sha256({"board":"penny-business","task_id":tid})
@@ -129,6 +138,7 @@ def run():
                 fixture.chapter["verses"][2]["text"] = "Synthetic text 3."
                 candidate.write_bytes(raw(fixture.chapter))
         assert len(list(good.glob("[0-9a-f]*"))) == 1
+        assert len(list(logs.glob("*.json"))) == 4, "Expected both checks on each review"
         print(json.dumps({"status":"passed","native_cycles":2,"defect_rework":True,
             "exact_completion":True,"receipt_reconciliation":True,"live_containment":False}))
 

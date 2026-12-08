@@ -43,6 +43,7 @@ def validate_p01_review_policy(policy, submission_lane, *, limits, task_id=None,
         if (type(policy) is not P01ReviewPolicy or type(policy.model) is not AdapterConfig
                 or type(policy.required_check_ids) is not frozenset
                 or CHECK_ID not in policy.required_check_ids
+                or len(policy.required_check_ids) > limits.max_checks
                 or not policy.required_check_ids.issubset({CHECK_ID, EDITION_CHECK_ID})):
             raise ValueError("Required P01 check coverage is not implemented")
         approved = dict(submission_lane.criteria)
@@ -91,10 +92,8 @@ def execute_p01_review(conn, task_id, *, submission_lane, review_lane,
                        receipt_root, good_root, adapter=None):
     """Run the implemented checks and inspection, then derive native verdict.
 
-    Only the currently implemented scripture check is supported here.
-    Other required checks, including edition reconciliation if specified,
-    must have real trusted executors before this path can be commissioned.
-    Never silently drop a required check or substitute a model opinion.
+    Execute the approved scripture and, when required, edition checks.
+    Other checks still require trusted executors; never substitute model opinion.
     """
     try:
         approved = validate_p01_review_policy(policy, submission_lane, limits=limits,
