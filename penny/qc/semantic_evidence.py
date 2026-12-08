@@ -2,6 +2,7 @@
 import json
 import logging
 
+from .adapter_config import valid_thinking
 from .bundle import verify_artifact_bytes
 from .common import canonical_bytes, canonical_sha256, digest, exact_object, integer, relative_path, text
 from .result import validate_review_result
@@ -52,7 +53,7 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
             raise ValueError("Semantic observations exceed payload limit")
         if (type(expected_context) is not int or expected_context <= 0
                 or type(max_output_tokens) is not int or not 0 < max_output_tokens < expected_context
-                or (expected_think is not None and type(expected_think) is not bool)):
+                or not valid_thinking(expected_think)):
             raise ValueError("Invalid approved model settings")
         if type(required) is not dict or type(observations) is not list:
             raise ValueError("Invalid semantic evidence inputs")

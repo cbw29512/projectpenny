@@ -6,7 +6,7 @@ import logging
 from pathlib import Path
 from time import monotonic
 
-from .adapter_config import AdapterConfig
+from .adapter_config import AdapterConfig, REASONING_LEVELS
 from .common import canonical_sha256
 from .exam_runner import emit
 from .semantic_adapter import SemanticAdapter, SYSTEM, SCHEMA
@@ -87,13 +87,13 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--digest", required=True)
     parser.add_argument("--context", required=True, type=int)
-    parser.add_argument("--think", required=True, choices=("on", "off", "default"))
+    parser.add_argument("--think", required=True, choices=("on", "off", "default", *REASONING_LEVELS))
     parser.add_argument("--output", required=True)
     parser.add_argument("--suite", choices=SUITES, default=SUITES[0])
     args = parser.parse_args()
     try:
         cfg = AdapterConfig(args.model, args.digest, args.context,
-            {"on": True, "off": False, "default": None}[args.think],
+            {"on": True, "off": False, "default": None}.get(args.think, args.think),
             4000, 2048, 2 * 1024 * 1024, 300)
         return run(cfg, args.output, suite=args.suite)
     except Exception as exc:

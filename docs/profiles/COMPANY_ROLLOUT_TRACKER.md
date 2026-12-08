@@ -483,3 +483,15 @@ QC service: actual strict-client known-answer checks before/after automatic
 process recovery, then boot enablement, with stop/disable on failure.
 Physical execution, contention, reboot persistence and full remote native
 cycle remain outstanding. No further synthetic SSH provisioning is needed.
+
+## Actual QC candidate result and owner selection — 2026-12-08
+
+Owner target evidence at 53befec8 (CI 48154670653 passed): Qwen3.5 9B Q8
+at 8192 context, thinking false, completed the 100-case suite: 60 correct,
+60 valid, 60 grounded, 40 invalid and zero critical false approvals.
+Diagnostic gate failed. Six-case retest: thinking false 1/6, true 3/6
+(three length terminations), isolated input field rename 4/6. Preserve all
+failures; no prompt or response repair deployed. Owner selected GPT-OSS 20B
+medium as next candidate. Add exact named reasoning settings to the existing
+adapter/evidence contract, without loosening output checks. Full physical
+exam, containment, resource qualification and commissioning remain open.

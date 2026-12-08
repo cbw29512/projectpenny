@@ -1,5 +1,6 @@
 """Offline qualification of the production semantic diagnostic runner."""
 import json
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -37,6 +38,21 @@ class SemanticExamTests(unittest.TestCase):
                 "message": {"role": "assistant", "content": json.dumps({
                     "status": case.status, "line": case.line, "quote": quote,
                     "reason": "Synthetic test response"})}}
+
+    def test_named_reasoning_sent_without_coercion(self):
+        from penny.qc.semantic_adapter import SemanticAdapter
+        cfg = replace(self.cfg, think="medium")
+        case = self.fixtures[0]
+
+        def transport(path, payload, **kwargs):
+            if path == "/api/chat":
+                self.assertEqual(payload["think"], "medium")
+                self.assertIs(type(payload["think"]), str)
+            return self.fake_transport(path, payload, **kwargs)
+
+        row = SemanticAdapter(cfg, transport).inspect(case.criterion, case.artifact.encode())
+        self.assertEqual(row["think"], "medium")
+        self.assertTrue(score(case, row)["correct"])
 
     def test_fixture_coverage_and_unique_identity(self):
         self.assertEqual(len(self.fixtures), 24)

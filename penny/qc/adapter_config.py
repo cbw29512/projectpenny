@@ -5,6 +5,13 @@ from .common import digest, text
 MAX_PROMPT_BYTES = 1024 * 1024
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 MAX_TIMEOUT_SECONDS = 300
+REASONING_LEVELS = ("low", "medium", "high")
+
+
+def valid_thinking(value):
+    """Preserve exact typed Ollama thinking controls; no coercion."""
+    return (value is None or type(value) is bool
+            or (type(value) is str and value in REASONING_LEVELS))
 
 
 @dataclass(frozen=True)
@@ -12,7 +19,7 @@ class AdapterConfig:
     model: str
     model_digest: str
     context: int
-    think: bool | None
+    think: bool | str | None
     max_prompt_bytes: int
     max_output_tokens: int
     max_response_bytes: int
@@ -21,7 +28,7 @@ class AdapterConfig:
     def __post_init__(self):
         text(self.model, "model name", 160)
         digest(self.model_digest, "model digest")
-        if self.think is not None and type(self.think) is not bool:
+        if not valid_thinking(self.think):
             raise ValueError("Invalid thinking configuration")
         values = (self.context, self.max_prompt_bytes, self.max_output_tokens,
                   self.max_response_bytes, self.timeout_seconds)

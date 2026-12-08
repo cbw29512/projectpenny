@@ -232,3 +232,16 @@ Boot enablement is not reboot proof: after an owner-authorized reboot,
 verify actual active state, authenticated model heartbeat and native remote
 review. No automatic reboot is performed. The maintenance window remains
 necessary because a resident inventory check cannot reserve the GPU.
+
+## Explicit GPT-OSS reasoning setting
+
+The owner selected installed gpt-oss:20b with medium reasoning. AdapterConfig
+and semantic evidence accept the exact named levels low, medium, high in
+addition to existing boolean/null controls. The existing adapter transmits
+the named value unchanged; the report and remote evidence bind its type and
+value. A named request is not independent proof of effective inference effort:
+verify the installed model's supported thinking values on the target first.
+Do not repair malformed responses, relax the source quotation gate or infer
+a qualified model from an earlier smoke result. Use a fresh private candidate
+configuration and report; preserve the original Qwen report. Only load the
+candidate in an owner-approved idle window, without evicting Research.
