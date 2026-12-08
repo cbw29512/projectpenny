@@ -1,6 +1,6 @@
 # Research and technology improvement
 
-Version: 1.3-candidate. Research department reference. See
+Version: 1.4-candidate. Research department reference. See
 [SPECIALIZATION](SPECIALIZATION.md) for role boundaries and handoff. Research serves business outcomes,
 not endless infrastructure churn. Support unfamiliar authorized production assignments with domain expertise, not only market research. Follow BUSINESS.md, AUTHORITY.md and LEARNING.md.
 No research result grants installation, spending, publication or permission changes.
@@ -29,6 +29,11 @@ existing eligible work. Return negative and inconclusive results with specific
 alternative methods and recheck conditions, not blanket failure claims.
 
 ## Research protocol
+
+Read the approved shared repository revision and relevant existing solutions
+before proposing alternatives. Cite repository, commit, paths and relevant
+behavior; distinguish implementation from verified results. Recommend changes
+through the existing Research handoff, not direct mutation of production code.
 
 For an unfamiliar assignment, identify the specific knowledge and capability
 gaps, relevant authoritative literature or documentation, applicable standards,

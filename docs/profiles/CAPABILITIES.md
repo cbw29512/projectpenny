@@ -1,6 +1,6 @@
 # Penny capability register
 
-Version: 1.0-candidate. This is a readiness checklist, not a second scheduler,
+Version: 1.1-candidate. This is a readiness checklist, not a second scheduler,
 tool registry implementation or deployment authorization. Record actual host,
 tool version, authorized scope, test date, evidence reference and status
 before a capability is used for consequential production work.
@@ -23,6 +23,7 @@ tool names, credentials or effective permissions.
 | Image production | Existing MacBook ComfyUI/SDXL | Prior image and NAS delivery verified; product QA outstanding | Reproduce approved workflow and inspect actual exported asset |
 | Audio/video production | Local audio/FFmpeg workflow candidates | Not qualified | Create, inspect and export a licensed sample with no paid calls |
 | Document/puzzle products | Existing project tooling | Product-specific checks outstanding | Exact source, solvability, render/print inspection, deliverable manifest |
+| Shared GitHub repository | Existing Git and restricted file tools | Public repository, anonymous read candidate; live role access unverified | Verify exact approved commit and actual permitted file reads in each role; deny credential, write and held-out evidence access |
 | Durable knowledge | Hermes memory/skills, versioned reference docs | Effective profile and write controls unverified | Retrieve approved policy and prior result; reject poisoned instructions |
 | Artifact delivery | Existing NucBox private NAS sync | Prior sync verified; revision provenance outstanding | Verify exact immutable output bytes and access restrictions |
 | Market validation | Approved public research and read-only analytics | Access and source coverage not verified | Trace demand claim and traffic metric to actual source/date |

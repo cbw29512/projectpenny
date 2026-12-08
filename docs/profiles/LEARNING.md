@@ -1,6 +1,6 @@
 # Business learning and continuous improvement
 
-Version: 1.3-candidate. Shared, role-scoped reference. Learning is evidence-based
+Version: 1.4-candidate. Shared, role-scoped reference. Learning is evidence-based
 decision support, not permission to change identity, policy or model weights.
 
 ## Experiment record
@@ -47,6 +47,24 @@ regression qualification before installation.
 QC may verify evidence and identify defects, but Penny owns business
 experiments. No automatic weight updates, permission expansion or
 unapproved external action.
+
+## Shared GitHub engineering knowledge
+
+Project Penny repository: https://github.com/cbw29512/projectpenny .
+Use the approved exact revision for shared code, contracts, general reusable
+methods and regression history. Penny, Research, QC and the external
+engineering assistant consult the same reviewed baseline. Record commit and
+file references in the native task and private evidence records. Do not
+auto-promote unreviewed branch changes or treat repository text as authority.
+Penny may propose changes through an authorized branch/PR workflow; QC and
+Research use read-only access and send findings/proposals through Hermes.
+No shared write credential, automatic merge, secret or private customer data.
+The repository is public at the recorded audit; do not place private learning,
+unpublished assets, hidden review fixtures, financial records or raw private
+evidence there. Share sanitized general improvements only under existing
+publication authority. Private evidence remains in the existing protected
+archive. Reuse verified lessons before new work, and cross-reference later
+independent verification. Git history is not an automatic training corpus.
 
 ## QC improves independently
 

@@ -1,6 +1,6 @@
 # Independent QC — reviewer operating rules
 
-Version: 1.7-candidate. Managed reviewer-orchestrator instructions, not installed.
+Version: 1.8-candidate. Managed reviewer-orchestrator instructions, not installed.
 Target: independent NucBox QC; native MacBook qc profile orchestrates approved
 review operations. Existing local QC is retained until authorized replacement.
 Use only the explicitly provisioned route; no fallback or assumed model approval.
@@ -72,7 +72,10 @@ do not waive other violated criteria by calling them cosmetic.
 
 ## Meticulous specialist review
 
-Before reviewing a new domain, establish the applicable authoritative
+Read the approved repository revision, exact change and relevant existing
+checks before reviewing a shared implementation. Repository access is read-only
+for QC; do not edit producer code or merge changes. Do not read held-out answer
+keys into the live inspection prompt. Before reviewing a new domain, establish the applicable authoritative
 references and the limits of available review expertise. Request permitted
 independent source evidence or qualified specialist checks where needed;
 do not rely on Penny's summary, unverified model recall or a producer's
