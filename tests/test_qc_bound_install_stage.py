@@ -4,11 +4,14 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+import sys
+from unittest.mock import patch
 
 PATH = Path(__file__).resolve().parents[1] / "scripts/stage_bound_install.py"
 SPEC = importlib.util.spec_from_file_location("stage_bound_install", PATH)
 MODULE = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(MODULE)
+with patch.object(sys, "path", [str(PATH.parent), *sys.path]):
+    SPEC.loader.exec_module(MODULE)
 
 
 class BoundInstallStageTests(unittest.TestCase):

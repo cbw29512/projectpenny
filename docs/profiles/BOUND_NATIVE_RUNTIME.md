@@ -98,3 +98,18 @@ local edits and mismatched archive content. It deliberately does not change
 live source, services, permissions, or task state. Installation requires an
 idle maintenance window and preserved live containment; the manifest is a
 staging artifact, not an authority to unblock cards.
+
+### Existing package reconciliation
+
+The owner-provided installation staging attempt stopped on an existing live
+Penny namespace after the three native source targets reconciled. This is not
+an installation failure or a reason to overwrite the package. Staging now
+checks exact QC paths individually against the qualified bytes and the same
+path in bounded qualified-revision ancestry. A known historical version can
+be staged for replacement with its original SHA-256 and commit recorded;
+identical files are retained and missing files staged. Unknown bytes, symlinks,
+nonempty root initializers and unexpected QC entries stop staging. Other Penny
+departments remain untouched. Existing QC bytecode caches are not copied or
+removed in this read-only step; maintenance installation must handle stale
+bytecode and verify import origins. Fetch full ancestry for historical
+reconciliation, not a new runtime qualification. No live source is changed.

@@ -13,6 +13,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from bound_install_inventory import package_row, validate_namespace
+
 logger = logging.getLogger(__name__)
 PIN = "a6d60eda2aa6d0bf59189a79647ca8e35600a141"
 TARGETS = ("gateway/session_kanban.py", "tools/kanban_tools.py",
@@ -109,20 +111,18 @@ def stage(repo, probe, live, revision, destination):
                 rows.append({"path": p, "before_sha256": digest(current),
                              "after_sha256": digest(desired[p]), "action": action})
                 contents[p] = desired[p]
-            # The namespace package in the passing probe has no root init.
-            # Never overlay another installed Penny package or unknown files.
-            if os.path.lexists(live / "penny"):
-                raise ValueError("Existing live penny namespace requires reconciliation")
+            # Existing packages may be from an earlier Penny deployment.
+            # Reconcile only the qualified QC paths, never other departments.
             names = git(repo, "ls-tree", "-r", "--name-only", revision, "--", "penny/qc").decode().splitlines()
             if not names or any(not p.startswith("penny/qc/") or not p.endswith(".py") for p in names):
                 raise ValueError("Unexpected qualified package inventory")
+            validate_namespace(live, names)
             for p in names:
                 raw = git(repo, "show", revision + ":" + p)
                 if regular(source, p) != raw:
                     raise ValueError("Qualified package changed: " + p)
                 contents[p] = raw
-                rows.append({"path": p, "before_sha256": None,
-                             "after_sha256": digest(raw), "action": "add-in-maintenance"})
+                rows.append(package_row(repo, live, revision, p, raw))
             # Publish only a complete private bundle; no live destination writes.
             bundle = root / "bundle"
             bundle.mkdir(mode=0o700)
