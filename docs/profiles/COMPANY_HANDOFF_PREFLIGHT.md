@@ -231,3 +231,21 @@ client and verified operator command channel to launch the temporary Mac
 local forward. A fixed NucBox loopback port is shared with the candidate
 policy; port collision fails rather than changing another service.
 No automatic installation, live QC activation or gateway changes.
+
+### Dedicated NucBox link provisioning
+
+Run scripts/provision_company_qc_link.sh once as spare on NucBox after
+reviewing its fixed paths and account. It creates a dedicated key and pinned
+NucBox host-key file on MacBook through the existing verified operator SSH
+channel. It never changes MacBook sshd policy or the existing operator key.
+On NucBox it refuses existing account/group/policy objects, creates a
+no-home nologin system account and source-IP-restricted public key, validates
+sshd syntax and every critical effective Match rule before reloading the
+existing SSH service. Failure rolls back only newly created NucBox objects;
+MacBook key/pin remain to support retry. No private key enters Git or stdout.
+Successful provisioning is not a successful tunnel test. Run the local
+transport qualification separately. MacBook owner-held key is not proof of
+OS isolation from model workers sharing that UID; independent service-side
+credential containment and negative access tests remain required before
+commissioning. The fixed port is the proposed QC port, not a production
+service activation.

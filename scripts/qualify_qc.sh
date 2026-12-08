@@ -10,6 +10,7 @@ node --version
 
 echo "=== Dashboard deployment script syntax ==="
 bash -n scripts/deploy_mac_agent_monitor.sh
+bash -n scripts/provision_company_qc_link.sh
 bash -n scripts/deploy_nucbox_agent_monitor.sh
 bash -n scripts/qualify_native_glassbox.sh
 bash -n scripts/qualify_native_bound_runtime.sh
