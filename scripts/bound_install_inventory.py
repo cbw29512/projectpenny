@@ -24,7 +24,7 @@ def private_source(root, relative):
 def validate_namespace(live, names):
     """Preserve other Penny departments; reject unqualified QC import paths."""
     try:
-        for relative in ("penny", "penny/qc"):
+        for relative in ("penny", "penny/qc", "penny/runtime"):
             path = live / relative
             if os.path.lexists(path):
                 if path.resolve(strict=True) != path or not path.is_dir():
@@ -34,6 +34,10 @@ def validate_namespace(live, names):
             # The qualified root is a namespace package. Do not execute an
             # unknown initializer before importing the trusted QC adapter.
             raise ValueError("Nonempty live Penny initializer requires reconciliation")
+        if any(p.startswith("penny/runtime/") for p in names):
+            runtime_init = live / "penny/runtime/__init__.py"
+            if os.path.lexists(runtime_init) and private_source(live, "penny/runtime/__init__.py").strip():
+                raise ValueError("Nonempty live runtime initializer requires reconciliation")
         qc = live / "penny/qc"
         if qc.is_dir():
             expected = set(names)

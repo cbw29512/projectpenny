@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 
 from bound_install_inventory import package_row, validate_namespace
+from bound_package_inventory import package_paths, verify_probe_revision
 
 logger = logging.getLogger(__name__)
 PIN = "a6d60eda2aa6d0bf59189a79647ca8e35600a141"
@@ -24,14 +25,11 @@ PASS = {"status": "passed", "native_cycles": 2, "defect_rework": True,
         "exact_completion": True, "receipt_reconciliation": True,
         "live_containment": False}
 
-
 def git(root, *args):
     return subprocess.check_output(["git", "-C", str(root), *args])
 
-
 def digest(raw):
     return sha256(raw).hexdigest()
-
 
 def regular(root, relative):
     path = root / relative
@@ -39,9 +37,7 @@ def regular(root, relative):
         raise ValueError("Unsafe source path: " + relative)
     return path.read_bytes()
 
-
 def verify_pass(probe):
-    # A successful disposable log is not an owner approval or live evidence.
     raw = regular(probe, "native.log")
     if len(raw) > 4 * 1024 * 1024:
         raise ValueError("Unexpected qualification log size")
@@ -53,14 +49,12 @@ def verify_pass(probe):
         raise ValueError("Exact disposable native qualification result missing")
     return digest(raw)
 
-
 def choose_live(relative, live, variants, desired):
     if live == desired:
         return "already-staged"
     if live not in variants:
         raise ValueError("Unknown live modification; preserve and reconcile: " + relative)
     return "replace-in-maintenance"
-
 
 def stage(repo, probe, live, revision, destination):
     try:
@@ -76,10 +70,9 @@ def stage(repo, probe, live, revision, destination):
             raise ValueError("Exact qualified Penny revision required")
         if git(live, "rev-parse", "HEAD").decode().strip() != PIN:
             raise ValueError("Installed Hermes revision changed")
+        verify_probe_revision(probe, revision)
         evidence = verify_pass(probe)
         source = probe / "source"
-        # Reconstruct the known native target variants without importing live
-        # modules, running inference, or applying anything to live files.
         with tempfile.TemporaryDirectory(dir=destination.parent) as folder:
             root = Path(folder).resolve()
             native = root / "native"
@@ -111,11 +104,7 @@ def stage(repo, probe, live, revision, destination):
                 rows.append({"path": p, "before_sha256": digest(current),
                              "after_sha256": digest(desired[p]), "action": action})
                 contents[p] = desired[p]
-            # Existing packages may be from an earlier Penny deployment.
-            # Reconcile only the qualified QC paths, never other departments.
-            names = git(repo, "ls-tree", "-r", "--name-only", revision, "--", "penny/qc").decode().splitlines()
-            if not names or any(not p.startswith("penny/qc/") or not p.endswith(".py") for p in names):
-                raise ValueError("Unexpected qualified package inventory")
+            names = package_paths(repo, revision)
             validate_namespace(live, names)
             for p in names:
                 raw = git(repo, "show", revision + ":" + p)
@@ -123,7 +112,6 @@ def stage(repo, probe, live, revision, destination):
                     raise ValueError("Qualified package changed: " + p)
                 contents[p] = raw
                 rows.append(package_row(repo, live, revision, p, raw))
-            # Publish only a complete private bundle; no live destination writes.
             bundle = root / "bundle"
             bundle.mkdir(mode=0o700)
             for p, raw in contents.items():
@@ -136,7 +124,6 @@ def stage(repo, probe, live, revision, destination):
                         "files": rows, "live_mutation": False, "commissioned": False}
             (bundle / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
             (bundle / "manifest.json").chmod(0o600)
-            # Refuse overwriting another staging artifact.
             if destination.exists() or destination.is_symlink():
                 raise ValueError("Staging destination appeared")
             bundle.rename(destination)
@@ -144,7 +131,6 @@ def stage(repo, probe, live, revision, destination):
     except Exception:
         logger.exception("Held installation staging stopped; live runtime unchanged")
         raise
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

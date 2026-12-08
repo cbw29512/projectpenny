@@ -149,3 +149,14 @@ gate. The installed NucBox proxy, protected credentials, actual model
 selection and containment still need commissioning. Deterministic checks
 run in the trusted native review worker; do not claim those execute on
 NucBox. No automatic model approval or live task transition in this commit.
+
+## Integrated deployment repair
+
+The held installer now accepts the explicit exact candidate revision instead
+of hardcoded 24566c5. The probe records its revision and exports tracked
+package bytes. Stage and install verify that marker and include the explicit
+company lifecycle modules alongside QC. Preserve unrelated runtime modules,
+known-ancestor reconciliation, held-board checks, backup and rollback.
+Historical probe directories do not authorize newer packages. The P01 probe
+still proves only its native review path; inclusion of company modules does
+not prove proposal gateway dispatch. No live installation performed.

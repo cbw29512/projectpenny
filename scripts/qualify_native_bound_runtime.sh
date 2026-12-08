@@ -11,6 +11,9 @@ if [[ $# != 2 ]]; then
 fi
 SOURCE="$1"
 PY="$2"
+REV="$(git -C "$ROOT" rev-parse HEAD)"
+[[ "$REV" =~ ^[a-f0-9]{40}$ ]]
+git -C "$ROOT" diff --quiet HEAD --
 [[ "$SOURCE" = /* && "$PY" = /* && -x "$PY" ]]
 git -C "$SOURCE" cat-file -e "$PIN^{commit}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/penny-bound-qualification.XXXXXXXX")"
@@ -24,7 +27,8 @@ bash "$ROOT/scripts/apply_isolated_native_patches.sh" "$WORK/source" \
     "$ROOT/patches/hermes-a6d60eda-compact-own-card-show.patch" \
     "$ROOT/patches/hermes-a6d60eda-penny-bound-runtime.patch"
 # Copy only the repository's existing package and synthetic probe fixtures.
-cp -R "$ROOT/penny" "$WORK/source/penny"
+git -C "$ROOT" archive "$REV" penny | tar -x -C "$WORK/source"
+printf '%s\n' "$REV" > "$WORK/penny-revision"
 cp "$ROOT/scripts/native_bound_probe.py" "$WORK/source/native_bound_probe.py"
 cp "$ROOT/tests/test_qc_p01_scripture_check.py" "$WORK/source/test_qc_p01_scripture_check.py"
 env -i PATH="$PATH" HOME="$WORK/home" HERMES_HOME="$WORK/hermes" \

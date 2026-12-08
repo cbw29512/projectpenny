@@ -13,22 +13,23 @@ import time
 from bound_install_files import digest, install_files, plan_files, restore_files, read_path, write_atomic
 from bound_install_inventory import validate_namespace
 from stage_bound_install import PIN, TARGETS, git, verify_pass
+from bound_package_inventory import package_paths, verify_probe_revision
 
 logger = logging.getLogger(__name__)
-QUALIFIED = "24566c57b1ac3382fd6bda56b0e6f9a41a8aad10"
 
 
-def verified_rows(repo, probe, bundle, live):
+def verified_rows(repo, probe, bundle, live, revision):
+    verify_probe_revision(probe, revision)
     manifest = json.loads(read_path(bundle, "manifest.json"))
     if (manifest.get("schema") != "penny.bound-install-stage/v1"
-            or manifest.get("penny_revision") != QUALIFIED
+            or manifest.get("penny_revision") != revision
             or manifest.get("hermes_revision") != PIN
             or manifest.get("commissioned") is not False
             or manifest.get("live_mutation") is not False
             or manifest.get("qualification_log_sha256") != verify_pass(probe)
             or git(live, "rev-parse", "HEAD").decode().strip() != PIN):
         raise ValueError("Staged qualification identity mismatch")
-    names = git(repo, "ls-tree", "-r", "--name-only", QUALIFIED, "--", "penny/qc").decode().splitlines()
+    names = package_paths(repo, revision)
     validate_namespace(live, names)
     expected = set(TARGETS) | set(names)
     rows = manifest["files"]
@@ -39,7 +40,7 @@ def verified_rows(repo, probe, bundle, live):
         approved = read_path(probe / "source", name)
         if approved is None or digest(approved) != row["after_sha256"]:
             raise ValueError("Qualified source changed: " + name)
-        if name in names and git(repo, "show", QUALIFIED + ":" + name) != approved:
+        if name in names and git(repo, "show", revision + ":" + name) != approved:
             raise ValueError("Qualified package changed: " + name)
     return rows
 
@@ -66,7 +67,7 @@ def check_boards(home, worker_alive):
                     raise ValueError("Existing worker has not exited")
 
 
-def lifecycle(live, home, cli, repo, probe, bundle, backup):
+def lifecycle(live, home, cli, repo, probe, bundle, backup, revision):
     # Import only pinned installed native helpers, not a second scheduler.
     sys.path.insert(0, str(live))
     from hermes_cli.gateway import find_gateway_pids
@@ -84,7 +85,7 @@ def lifecycle(live, home, cli, repo, probe, bundle, backup):
             time.sleep(0.5)
         raise RuntimeError("Gateway did not reach requested state")
 
-    rows = verified_rows(repo, probe, bundle, live)
+    rows = verified_rows(repo, probe, bundle, live, revision)
     plan = plan_files(live, bundle, rows)
     check_boards(home, _worker_alive)
     if all(current == desired for _, current, desired, _ in plan):
@@ -130,6 +131,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("repo","probe","bundle","backup"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--revision", required=True)
     args = parser.parse_args()
     try:
         if sys.platform != "darwin":
@@ -141,7 +143,7 @@ if __name__ == "__main__":
             raise ValueError("Expected existing runtime paths")
         lifecycle(live, home, cli, args.repo.resolve(strict=True),
                   args.probe.resolve(strict=True), args.bundle.resolve(strict=True),
-                  args.backup.absolute())
+                  args.backup.absolute(), args.revision)
     except Exception:
         logger.exception("Installation stopped; no task releases authorized")
         sys.exit(1)
