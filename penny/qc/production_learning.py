@@ -103,6 +103,7 @@ def prior_production_lessons(conn, policy, *, before, root=None):
             lessons.append({"task_id":predecessor.task_id,"contract_id":lane.contract_id,
                 "contract_version":lane.contract_version,
                 "criteria_sha256":{k:canonical_sha256(v) for k,v in lane.criteria},
+                "outcome":"accepted_after_rework","prior_outcome_rank":-1,"outcome_rank":1,
                 "failed_revision":defect["revision"],
                 "accepted_revision":accepted["revision"],"failed_review_receipt":fail_receipt,
                 "accepted_review_receipt":pass_receipt,

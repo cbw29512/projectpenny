@@ -821,3 +821,12 @@ omits required checks. Added clean-pass, false completion and unchanged
 inspection priority regressions. Existing archive and native lifecycle are
 unchanged; no new feature lane. Actual subsequent reuse, procedure attribution
 and independent QC adjudication remain unverified on target. M09 remains open.
+
+### M09 outcome projection regression repair
+
+Exact 6ad00b9 CI 48179211028 failed: 570 tests ran, one error in the
+historical defect/acceptance projection (missing prior_outcome_rank).
+Populate both ranks and the accepted-after-rework outcome only after the
+existing distinct revision and reconciled receipt checks succeed. No
+threshold, receipt validation, or inspection coverage changes. Existing
+regression retained. Require exact repair CI; no target deployment claimed.
