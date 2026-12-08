@@ -90,3 +90,22 @@ a role, install a model tool, or prove a live three-role exchange. The
 Research submission and QC review entry points still need to create these
 exact native handoffs under qualified transport and policy. Preserve existing
 R001 records and the separate P01 acceptance gate.
+
+## Native upstream proposal adapter
+
+Research submits and revises, QC requests correction or forwards to Penny,
+using the existing native request_review and request_changes run fences.
+The adapter derives state from the previous native terminal event and its
+protected intent, checks the revision, correction budget and independent QC
+message digest, authenticates the current bound claim, writes an exclusive
+intent and rechecks the fence before mutating once. Terminal evidence can
+be reconciled without another mutation. The digest-bound native history is
+compatible with the existing CEO decision adapter and durable feedback.
+The synthetic integration test exercises the entire five-run correction and
+decision chain against simulated native rows and actual private storage.
+The gateway entry point, actual cross-host transport/evidence authentication,
+reference provisioning and live R001 commissioning are still outstanding.
+No new task or scheduler, no inferred approval of actual research, no public
+release. The trusted caller must independently authenticate QC evidence;
+a matching hash alone is not proof of its origin. Preserve the existing
+research report and correction evidence, do not create duplicate assignments.
