@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-from profile_rules import ROLES, approved_block, compose, digest, read_soul, verify_loaded
+from profile_rules import ROLES, approved_block, compose_candidate, digest, read_soul, verify_loaded, REPLACE_QC
 from bound_install_files import write_atomic
 from profile_rule_bundle import verified_bundle
 
@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 PIN = "a6d60eda2aa6d0bf59189a79647ca8e35600a141"
 
 
-def stage(repo,revision,role,profile,destination,expected_before):
+def stage(repo,revision,role,profile,destination,expected_before,*,mode="preserve"):
     """Private candidate, exact original backup and hash manifest; no profile edit."""
     try:
         if profile.name!=role or not destination.is_absolute() or destination.exists():
@@ -29,11 +29,13 @@ def stage(repo,revision,role,profile,destination,expected_before):
         if digest(original)!=expected_before:
             raise ValueError("Existing identity changed; review before staging")
         block, docs=approved_block(repo,revision,role)
-        candidate=compose(original,block,role)
+        candidate=compose_candidate(original,block,role,mode)
         row={"schema":"penny.profile-rules-stage/v1","revision":revision,"role":role,
              "profile":str(profile),"before_sha256":digest(original),
              "after_sha256":digest(candidate),"documents":docs,
              "installed":False,"effective_prompt_verified":False}
+        if mode == REPLACE_QC:
+            row.update(schema="penny.profile-rules-stage/v2", migration=mode)
         with tempfile.TemporaryDirectory(dir=destination.parent) as work:
             root=Path(work).resolve()/"bundle"
             root.mkdir(mode=0o700)
@@ -90,12 +92,16 @@ def main():
     parser.add_argument("--profile",required=True,type=Path)
     parser.add_argument("--bundle",required=True,type=Path)
     parser.add_argument("--expected-before")
+    parser.add_argument("--replace-qualified-qc",action="store_true")
     parser.add_argument("--hermes-source",type=Path)
     args=parser.parse_args()
     try:
         if args.mode=="stage":
-            row=stage(args.repo,args.revision,args.role,args.profile,args.bundle,args.expected_before)
+            row=stage(args.repo,args.revision,args.role,args.profile,args.bundle,args.expected_before,
+                      mode=REPLACE_QC if args.replace_qualified_qc else "preserve")
         else:
+            if args.replace_qualified_qc:
+                raise ValueError("Migration selection is only for staging")
             if args.hermes_source is None:
                 raise ValueError("Pinned Hermes source required for verification")
             row=verify_live(args.repo,args.revision,args.role,args.profile,args.bundle,args.hermes_source)

@@ -644,3 +644,20 @@ commissioning, business release or P01 acceptance is established by this
 result. M04/M05 and M01–M03/M07–M09 remain open. Next stage exact managed
 Penny and QC identity candidates and independently review original identity
 conflicts and candidate digests before installation.
+
+### M04 target identity conflict and migration repair
+
+Owner evidence: both profile candidates staged from exact 3be5b4a0.
+Penny's reported original operational discipline is compatible with the
+managed production rules. QC's original is explicitly controlled
+qualification-only, with one JSON semantic observation and no production
+authority. Do not install its contradictory appended v1 candidate.
+Add explicit v2 migration only for the owner-observed exact original QC
+SHA-256 7b539ccc2c66672a746b013ed903067e0049bb8848f972f9f3c3c8c43ae984bb.
+Preserve original.md privately, compose a standalone held orchestrator
+candidate, require explicit migration selection and exact candidate approval,
+retain the existing native loader and rollback safeguards. Never change the
+semantic adapter protocol or commission the NucBox model through this change.
+Penny's existing v1 staged bundle remains compatible with its exact source.
+No live profile changes observed. M04 stays open; fresh session and Research
+role verification remain outstanding.

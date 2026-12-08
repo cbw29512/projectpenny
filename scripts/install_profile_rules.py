@@ -1,7 +1,7 @@
 """Owner-authorized MacBook producer or reviewer-orchestrator identity update.
 
-All business cards must stay held. Never install into a qualification-only
-identity or assume a different host's Hermes revision.
+All business cards must stay held. Known qualification-only QC migration
+requires explicit replacement, not contradictory appended rules.
 """
 import argparse
 import json
@@ -15,13 +15,14 @@ from bound_install_files import write_atomic
 from install_bound_held import check_boards
 from manage_profile_rules import verify_live
 from profile_rule_bundle import verified_bundle
-from profile_rules import digest, read_soul
+from profile_rules import digest, read_soul, REPLACE_QC
 
 logger=logging.getLogger(__name__)
 
 
 def apply_candidate(repo,revision,profile,bundle,approved_after,hermes_source,*,
-                    idle,verify=verify_live,role="penny",reviewer_orchestrator=False):
+                    idle,verify=verify_live,role="penny",reviewer_orchestrator=False,
+                    replace_qualified_qc=False):
     """Exact approved candidate or no write. Preserve original on verify failure."""
     try:
         if (role not in ("penny","qc") or profile.name!=role
@@ -32,7 +33,10 @@ def apply_candidate(repo,revision,profile,bundle,approved_after,hermes_source,*,
         original,expected,row=verified_bundle(repo,revision,role,profile,bundle)
         # A qualification-only SOUL must be reconciled separately, not
         # promoted by appending a conflicting managed production block.
-        if role=="qc" and (b"controlled qualification only" in original.lower()
+        migration = row.get("migration") == REPLACE_QC
+        if type(replace_qualified_qc) is not bool or migration != replace_qualified_qc:
+            raise ValueError("Explicit matching qualification migration approval required")
+        if role=="qc" and not migration and (b"controlled qualification only" in original.lower()
                           or b"you have no production approval authority" in original.lower()):
             raise ValueError("Qualification-only QC identity; reconcile separately")
         if digest(expected)!=approved_after:
@@ -79,6 +83,7 @@ def main():
     parser.add_argument("--revision",required=True)
     parser.add_argument("--approved-after",required=True)
     parser.add_argument("--role",choices=("penny","qc"),default="penny")
+    parser.add_argument("--replace-qualified-qc",action="store_true")
     parser.add_argument("--reviewer-orchestrator",action="store_true",
                         help="Confirm qc is the native reviewer, not the narrow exam identity")
     args=parser.parse_args()
@@ -94,7 +99,8 @@ def main():
         from hermes_cli.kanban_db_dispatch import _worker_alive
         result=apply_candidate(args.repo,args.revision,profile,args.bundle,
             args.approved_after,source,idle=lambda:check_boards(home,_worker_alive),
-            role=args.role,reviewer_orchestrator=args.reviewer_orchestrator)
+            role=args.role,reviewer_orchestrator=args.reviewer_orchestrator,
+            replace_qualified_qc=args.replace_qualified_qc)
         print(json.dumps(result,sort_keys=True))
         return 0
     except Exception as exc:

@@ -76,6 +76,36 @@ def compose(original, block, role):
         raise
 
 
+# Exact owner-observed MacBook qualification-only identity, not a general
+# permission to replace identities. The original is retained in the bundle.
+QUALIFICATION_QC_SHA256 = "7b539ccc2c66672a746b013ed903067e0049bb8848f972f9f3c3c8c43ae984bb"
+REPLACE_QC = "replace-qualified-qc"
+
+
+def compose_candidate(original, block, role, mode="preserve"):
+    """Explicit migration of the known narrow QC identity only."""
+    try:
+        if mode == "preserve":
+            return compose(original, block, role)
+        if (mode != REPLACE_QC or role != "qc"
+                or digest(original) != QUALIFICATION_QC_SHA256
+                or b"controlled qualification only" not in original.lower()
+                or b"you have no production approval authority" not in original.lower()
+                or BEGIN in original or END in original):
+            raise ValueError("Unknown qualification identity; preserve for reconciliation")
+        # The original semantic identity remains in original.md. The native
+        # orchestrator must never treat its own prose as an acceptance receipt.
+        base = (b"# Independent QC - native reviewer orchestrator\n\n"
+                b"Use only the authenticated native review lane and validated evidence. "
+                b"No model self-approval, production release, or task transition "
+                b"outside the trusted runtime. The narrow semantic inspector "
+                b"remains separately qualified by its own exact protocol.\n")
+        return compose(base, block, role)
+    except Exception as exc:
+        logger.warning("Profile migration refused (%s)", type(exc).__name__)
+        raise
+
+
 def read_soul(profile):
     try:
         profile=Path(profile)

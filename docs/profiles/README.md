@@ -116,3 +116,16 @@ model. No task release, gateway restart or permission change follows.
 The NucBox Research installer remains intentionally unsupported until the
 actual host revision, profile identity and native maintenance boundary are
 verified. Do not bypass the pinned loader check to install it.
+
+### Exact qualification-only QC migration
+
+The observed MacBook QC SOUL is a narrow exam identity, not a native reviewer
+orchestrator. Do not install the earlier appended candidate. Stage a fresh
+private bundle with manage_profile_rules.py stage --replace-qualified-qc
+and the exact existing original digest. Only the specifically reconciled
+original identity is allowed; preserve its exact bytes in original.md.
+Review the new candidate digest and install with both --reviewer-orchestrator
+and --replace-qualified-qc, using the existing held-board/native-loader
+transaction. A mismatch or failed verification refuses or restores the
+original. No NucBox exam prompt, model settings, permissions or acceptance
+authority change. The original v1 producer staging path remains compatible.

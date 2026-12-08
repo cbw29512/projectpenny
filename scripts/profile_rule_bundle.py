@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import stat
 
-from profile_rules import approved_block, compose, digest, MAX_CHARS
+from profile_rules import approved_block, compose_candidate, digest, MAX_CHARS, REPLACE_QC
 
 logger=logging.getLogger(__name__)
 
@@ -42,11 +42,14 @@ def verified_bundle(repo,revision,role,profile,bundle):
         manifest=json.loads(private_bytes(bundle,"manifest.json",16384))
         original=private_bytes(bundle,"original.md",4*MAX_CHARS)
         block,docs=approved_block(repo,revision,role)
-        expected=compose(original,block,role)
+        mode = REPLACE_QC if manifest.get("schema") == "penny.profile-rules-stage/v2" else "preserve"
+        expected=compose_candidate(original,block,role,mode)
         exact={"schema":"penny.profile-rules-stage/v1","revision":revision,"role":role,
                "profile":str(profile),"before_sha256":digest(original),
                "after_sha256":digest(expected),"documents":docs,
                "installed":False,"effective_prompt_verified":False}
+        if mode == REPLACE_QC:
+            exact.update(schema="penny.profile-rules-stage/v2", migration=mode)
         if manifest!=exact or private_bytes(bundle,"SOUL.md",4*MAX_CHARS)!=expected:
             raise ValueError("Staged instruction evidence differs")
         return original,expected,exact

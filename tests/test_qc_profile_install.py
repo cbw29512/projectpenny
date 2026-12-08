@@ -128,3 +128,40 @@ class ReviewerInstallTests(unittest.TestCase):
                     apply_candidate(root,"a"*40,profile,bundle,row["after_sha256"],root,
                         idle=lambda:None,verify=lambda *a:{},role="qc",reviewer_orchestrator=True)
                 self.assertEqual(target.read_bytes(),original)
+
+    def test_known_qualification_migration_requires_exact_digest_and_explicit_approval(self):
+        from profile_rules import REPLACE_QC
+        with TemporaryDirectory() as folder:
+            root=Path(folder).resolve()
+            profile=root/"qc"
+            profile.mkdir()
+            target=profile/"SOUL.md"
+            original=b"controlled qualification only. You have no production approval authority."
+            target.write_bytes(original)
+            block=b"\n\n".join((BEGIN,b"Managed role: qc\nSource revision: "+b"a"*40,
+                               b"Reviewer rules",END))
+            bundle=root/"bundle"
+            with patch("manage_profile_rules.approved_block",return_value=(block,{})), \
+                 patch("profile_rule_bundle.approved_block",return_value=(block,{})), \
+                 patch.dict(os.environ,{"HERMES_HOME":str(profile)}):
+                with self.assertRaises(ValueError):
+                    stage(root,"a"*40,"qc",profile,bundle,digest(original),mode=REPLACE_QC)
+                with patch("profile_rules.QUALIFICATION_QC_SHA256",digest(original)):
+                    row=stage(root,"a"*40,"qc",profile,bundle,digest(original),mode=REPLACE_QC)
+                    self.assertEqual((bundle/"original.md").read_bytes(),original)
+                    self.assertNotIn(original,(bundle/"SOUL.md").read_bytes())
+                    def apply(verify,**kwargs):
+                        return apply_candidate(root,"a"*40,profile,bundle,row["after_sha256"],
+                            root,idle=lambda:None,verify=verify,role="qc",
+                            reviewer_orchestrator=True,**kwargs)
+                    with self.assertRaises(ValueError):
+                        apply(lambda *a:{})
+                    def fail(*args):
+                        raise ValueError("Loader refused")
+                    with self.assertRaises(ValueError):
+                        apply(fail,replace_qualified_qc=True)
+                    self.assertEqual(target.read_bytes(),original)
+                    result=apply(lambda *a:{"status":"passed"},replace_qualified_qc=True)
+                    self.assertTrue(result["installed"])
+                    self.assertEqual(target.read_bytes(),(bundle/"SOUL.md").read_bytes())
+                    self.assertEqual((bundle/"original.md").read_bytes(),original)
