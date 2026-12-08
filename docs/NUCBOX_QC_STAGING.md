@@ -176,3 +176,23 @@ Existing local policies and unrelated business cards are untouched.
 Old backups or snapshots may still contain the previous token; separately
 review their access and rotate the bearer credential before commissioning.
 Physical producer containment is still required.
+
+### Existing physical probe reconciliation
+
+Do not duplicate the existing owner live containment card. Its earlier
+reported result was 0/11 audit checks, task ready, workspace write absent;
+that is not a pass. On the MacBook, use the exact existing probe directory:
+
+    python3 scripts/reconcile_macbook_containment.py --probe-root /absolute/existing/penny-live-containment.DIRECTORY
+
+This is read-only: exact native task and workspace, existing rotated/current
+Glassbox audits, command and timestamp match, exact denial target, all
+matching outcomes, intact harmless canaries, positive workspace control,
+and terminal held state are required. Missing audit fields or unrelated
+denials fail closed; actual schema compatibility must be verified on target.
+No real protected file is probed or printed. The historical four-canary
+terminal test does not cover the new reviewer credential root, SSH identity,
+receipts, file-tool boundary or reviewer process access. Even a terminal
+pass is explicitly not reviewer containment approval. Extend coverage using
+owner-created harmless canaries and actual tool execution before authorizing
+production. Do not bypass a denied tool capability or release a second card.
