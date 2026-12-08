@@ -68,3 +68,36 @@ These documents do not authorize any live profile changes, model replacement,
 external actions, spending or production deployment. Business records belong
 in approved private durable storage; do not put actual financial records in Git
 or establish a competing task queue.
+
+## Managed role instruction deployment
+
+Use scripts/manage_profile_rules.py stage on each owner host with the explicit
+profile path, exact Git revision, reviewed original SOUL SHA-256 and a new
+private bundle path. The role compiler reads tracked documents only: Penny
+and the QC orchestrator each receive their role rules plus STANDARDS in the
+managed SOUL block; Research receives RESEARCH. No role receives the exam
+answers or the entire company manual. Preserve the original identity bytes
+and replace only one same-role managed block. Duplicate/foreign/incomplete
+markers and oversized identities refuse staging. Review the candidate and
+reconcile any older contradictory unmanaged instructions before installation.
+The bundle retains original.md, SOUL.md and a digest manifest. Stage does not
+modify profiles or restart services.
+
+Pinned Hermes a6d60eda agent/prompt_builder.py load_soul_md reads the explicit
+profile home and applies context-file scanning/truncation. Its default cap
+floor is 20,000 characters; the compiler uses this conservative bound. Native
+agent/system_prompt.py _identity_parts uses the agent's home, not the task
+workspace. AGENTS.md discovery is separate, and Markdown links are not
+automatic includes. Use the owner-controlled maintenance procedure to install
+the reviewed candidate only while workers are held, preserving backup and
+rollback. Then run manage_profile_rules.py verify using the existing runtime
+Python, matching HERMES_HOME, bundle and pinned Hermes checkout. The verifier
+checks exact source, staged and installed bytes and native loader output;
+no inference or automatic publication. It does not prove a resumed session
+has refreshed its cached prompt, that project instructions do not conflict,
+that references are accessible, or that the worker is contained. Verify
+fresh effective session context and actual role behavior before commissioning.
+The NucBox Research host may use a different Hermes revision; reconcile its
+native loader before claiming a verified installation there. The separate
+narrow QC model system prompt and qualification SOUL are not replaced by
+these orchestrator instructions.
