@@ -13,7 +13,7 @@ from .semantic_report import verify_report
 from .semantic_exam_suites import SUITES
 
 logger = logging.getLogger(__name__)
-MODULES = tuple("__init__ adapter_config common heartbeat request result ollama_transport proxy_http proxy_main proxy_protocol proxy_state semantic_adapter semantic_response activation_gate semantic_report semantic_exam semantic_exam_suites semantic_exam_cases exam_fixtures exam_runner exam_score review_error_metrics".split())
+MODULES = tuple("__init__ adapter_config common heartbeat request result ollama_transport proxy_http proxy_main proxy_protocol proxy_state semantic_adapter semantic_response activation_gate semantic_report semantic_exam semantic_exam_suites semantic_exam_cases exam_fixtures exam_runner exam_score review_error_metrics activation_bundle".split())
 EVIDENCE_KEYS = ("held_lifecycle", "target_resources", "reviewer_containment",
                  "independent_model_acceptance")
 SCHEMA = "penny.qc-activation/v1"

@@ -451,3 +451,7 @@ must keep assignments and concurrent identity edits held during maintenance;
 full fresh-session prompt verification remains separate. Penny's staging
 output and owner review have not yet been supplied. NucBox role versions
 and independent QC commissioning remain outstanding.
+
+## NucBox QC deployment debt — 2026-12-08
+
+Exact-head CI 48148244789 passed d205880f9201b37d0c8da544b9e1753a4a3a0103 (production activation gate). Protected bundle provisioning/held rollback tooling added in the successor; its CI and target execution remain outstanding. No live approval, service activation, reboot proof or automatic product acceptance. See docs/NUCBOX_QC_STAGING.md for the remaining physical gates.

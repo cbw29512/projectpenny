@@ -63,7 +63,7 @@ mkdir -m 0755 "$ETC"
 created_etc=1
 install -d -m 0755 "$APP/app/penny/qc"
 # Copy only the existing proxy's runtime modules; no Hermes, kiosk or model changes.
-for module in __init__ adapter_config common heartbeat request result ollama_transport proxy_http proxy_main proxy_protocol proxy_state semantic_adapter semantic_response activation_gate semantic_report semantic_exam semantic_exam_suites semantic_exam_cases exam_fixtures exam_runner exam_score review_error_metrics; do
+for module in __init__ adapter_config common heartbeat request result ollama_transport proxy_http proxy_main proxy_protocol proxy_state semantic_adapter semantic_response activation_gate semantic_report semantic_exam semantic_exam_suites semantic_exam_cases exam_fixtures exam_runner exam_score review_error_metrics activation_bundle; do
     source="$ROOT/penny/qc/$module.py"
     test -f "$source" && test ! -L "$source"
     install -m 0644 "$source" "$APP/app/penny/qc/$module.py"
@@ -95,6 +95,12 @@ source="$ROOT/deployment/qc/penny-qc-proxy.service"
 test -f "$source" && test ! -L "$source"
 install -m 0644 "$source" "$UNIT"
 created_unit=1
+# Preserve exact owner-reviewed templates for provisioning and rollback.
+install -d -m 0755 "$APP/units"
+install -m 0644 "$source" "$APP/units/held.service"
+source="$ROOT/deployment/qc/penny-qc-proxy-production.service"
+test -f "$source" && test ! -L "$source"
+install -m 0644 "$source" "$APP/units/production.service"
 systemd-analyze verify "$UNIT"
 # No daemon-reload, enable, start, Ollama calls or approval in this staging step.
 passed=1

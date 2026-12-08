@@ -105,3 +105,29 @@ to owner-reviewed records, not a cryptographic assertion that tests ran.
 The manager and root installation remain the trusted boundary. Actual
 evidence collection and owner-approved provisioning/rollback are separate
 outstanding steps. No release, task completion or publishing is authorized.
+
+## Provisioning and rollback
+After independent approval and physical tests, prepare a root-owned mode-0700
+bundle directory outside Git. The six files must be root-owned mode 0600:
+activation.json, semantic-report.jsonl, held_lifecycle.json,
+target_resources.json, reviewer_containment.json, independent_model_acceptance.json.
+The latter four are the actual reviewed acceptance records, not placeholders.
+Their raw bytes must match the approval digests. Run only from an owner-reviewed
+exact checkout, with the dedicated QC unit stopped and disabled:
+
+    sudo bash scripts/provision_nucbox_qc_activation.sh provision /absolute/private/bundle
+
+This validates the full report and all evidence digests before switching the
+existing unit to the installed production template. It stages private credentials
+and restores the held template on ordinary failure. It neither starts nor
+enables the unit. After target commissioning or if aborting, explicitly stop
+and disable only penny-qc-proxy.service before running:
+
+    sudo bash scripts/provision_nucbox_qc_activation.sh rollback
+
+Rollback restores the held template and removes only the provisioned approval
+and report copies. Original private evidence is retained. An interrupted
+provision can be reconciled by rollback while stopped/disabled. Never use
+these scripts to replace an unknown unit or a unit with drop-ins. Physical
+execution, successful authenticated startup, resource contention and reboot
+persistence still require observed target evidence.

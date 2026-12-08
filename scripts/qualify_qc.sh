@@ -13,6 +13,7 @@ bash -n scripts/deploy_mac_agent_monitor.sh
 bash -n scripts/provision_company_qc_link.sh
 bash -n scripts/stage_nucbox_qc_proxy.sh
 bash -n scripts/qualify_nucbox_qc_service.sh
+bash -n scripts/provision_nucbox_qc_activation.sh
 python3 -m py_compile scripts/qualify_held_qc_http.py
 bash -n scripts/deploy_nucbox_agent_monitor.sh
 bash -n scripts/qualify_native_glassbox.sh
