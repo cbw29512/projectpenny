@@ -25,7 +25,7 @@ def read_bounded(path, limit):
     return raw
 
 
-def load_settings(config_path, credential_path):
+def load_settings(config_path, credential_path, *, inspection_enabled=True):
     """Validate protected settings without opening a listener or calling Ollama."""
     row = exact_object(strict_json(read_bounded(config_path, 16384)),
         ("adapter", "port", "max_body_bytes", "max_idle_age", "probe_interval", "max_operation_age"),
@@ -40,13 +40,15 @@ def load_settings(config_path, credential_path):
         raise ValueError("Explicit nonprivileged port required")
     token = read_bounded(credential_path, 257).decode("ascii").rstrip("\n")
     state = ProxyState(SemanticAdapter(cfg), max_idle_age=row["max_idle_age"],
-                       max_operation_age=row["max_operation_age"])
+                       max_operation_age=row["max_operation_age"],
+                       inspection_enabled=inspection_enabled)
     protocol = ProxyProtocol(state, token=token, max_body_bytes=row["max_body_bytes"])
     return row["port"], protocol, interval
 
 
-def build(config_path, credential_path):
-    port, protocol, interval = load_settings(config_path, credential_path)
+def build(config_path, credential_path, *, inspection_enabled=True):
+    port, protocol, interval = load_settings(config_path, credential_path,
+                                             inspection_enabled=inspection_enabled)
     return ProxyServer(port, protocol), interval
 
 
@@ -80,12 +82,15 @@ def serve(server, interval):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
+    parser.add_argument("--qualification-only", action="store_true",
+                        help="Probe residency but refuse all inspection requests")
     args = parser.parse_args()
     try:
         directory = os.environ.get("CREDENTIALS_DIRECTORY")
         if not directory:
             raise ValueError("Systemd credential directory required")
-        server, interval = build(args.config, Path(directory) / "qc-token")
+        server, interval = build(args.config, Path(directory) / "qc-token",
+                                 inspection_enabled=not args.qualification_only)
         serve(server, interval)
         return 0
     except Exception as exc:

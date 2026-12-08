@@ -31,3 +31,22 @@ and malformed input rejection; process restart and reboot persistence;
 same-card independent fail/rework/pass and byte-exact Good promotion.
 Do not activate automatic acceptance or replace the existing MacBook QC
 until these are proven. Never log or commit the token or private evidence.
+
+## Held service lifecycle qualification
+
+The staged unit now starts with --qualification-only: it samples the configured
+resident model via /api/ps, but refuses every valid inspection with HTTP 503.
+The public health schema intentionally remains failed with qualification-only
+after a successful dependency probe. It must never display production-ready.
+
+After staging the exact CI-qualified revision, with the chosen model already
+resident, run sudo bash scripts/qualify_nucbox_qc_service.sh from that checkout.
+It refuses active/enabled units, unexpected unit files/drop-ins and mismatched
+installed Python modules. It temporarily starts only the dedicated held service,
+tests authenticated heartbeat, wrong token and malformed/held inspection
+responses, then kills only its main process and checks automatic recovery with
+a different PID. It stops the service on exit and leaves it disabled.
+No chat call, model load, SSH changes, or existing service restart is needed.
+A passing held lifecycle is not boot-persistence evidence, model qualification,
+or permission to remove the inspection hold. Production activation remains a
+separate protected gate after exact model examination and target containment.
