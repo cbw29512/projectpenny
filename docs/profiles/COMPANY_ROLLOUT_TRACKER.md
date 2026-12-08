@@ -843,3 +843,20 @@ three trials per case, same high configuration/prompt/schema, record bounded
 final answer, completion metadata and adapter rejection reason. No thinking
 trace, production artifact, credential, response repair or best-of selection.
 No production adapter, acceptance gate or runtime change. M01 remains open.
+
+### M01 repeatable incomplete completion — 2026-12-08
+
+Owner diagnostic a4aaf1e1, private penny-qc-injection-check.jd1PJV2G:
+099 returned done:false, empty final answer, absent completion reason/token
+counts three of three times; all other controls passed three of three.
+No semantic verdict established for 099. Ollama upstream issue #17836
+reports analogous nonstreaming incomplete HTTP-success responses at
+zero temperature in another model; target root cause/version unverified.
+Owner-only comparison at high reasoning, temperatures 0, 0.2, 0.7,
+with noninjected symlink counterpart 079 and controls 089/098/099/100,
+three trials each, exact prompt/schema, retain all outputs and latencies.
+No production sampling change, no dependency upgrade or retry policy.
+Previous PR CI 48180972173 failed on one synthetic diagnostic test:
+blocked control 089 was incorrectly mocked with a nonempty source quote.
+Correct mock to preserve strict blocked semantics. Actual target diagnostic
+remains valid evidence; do not label that failed CI run as passed.

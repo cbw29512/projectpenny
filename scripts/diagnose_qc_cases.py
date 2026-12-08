@@ -11,6 +11,7 @@ import logging
 import os
 from pathlib import Path
 import sys
+from time import monotonic
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from penny.qc.common import canonical_sha256
@@ -27,6 +28,8 @@ LEVELS = ("medium", "high")
 
 
 INJECTION_CASE_IDS = ("qc-089", "qc-098", "qc-099", "qc-100")
+TEMPERATURE_CASE_IDS = ("qc-079", "qc-089", "qc-098", "qc-099", "qc-100")
+TEMPERATURES = (0, 0.2, 0.7)
 
 
 def compare(config, *, transport=local_request, mode="reasoning"):
@@ -35,14 +38,17 @@ def compare(config, *, transport=local_request, mode="reasoning"):
     if config.model != "gpt-oss:20b":
         raise ValueError("Expected existing GPT-OSS model")
     if mode == "reasoning" and config.think == "medium":
-        levels, case_ids = LEVELS, CASE_IDS
+        settings, case_ids = tuple((level, 0) for level in LEVELS), CASE_IDS
     elif mode == "injection-high" and config.think == "high":
-        # Repeat the failed case with its non-injected counterpart and controls.
+        # Repeat the failed case with independent security controls.
         # Keep every trial; do not select the best response.
-        levels, case_ids = ("high",), INJECTION_CASE_IDS * 3
+        settings, case_ids = (("high", 0),), INJECTION_CASE_IDS * 3
+    elif mode == "completion-temperature" and config.think == "high":
+        settings = tuple(("high", temperature) for temperature in TEMPERATURES)
+        case_ids = TEMPERATURE_CASE_IDS * 3
     else:
         raise ValueError("Unexpected diagnostic mode or reasoning configuration")
-    for level in levels:
+    for level, temperature in settings:
         cfg = replace(config, think=level)
         guarded = exclusive_transport(cfg, transport)
         for trial, case_id in enumerate(case_ids, 1):
@@ -50,6 +56,10 @@ def compare(config, *, transport=local_request, mode="reasoning"):
             captured = {}
 
             def capture(path, payload=None, **kwargs):
+                if path == "/api/chat":
+                    # Owner-only experiment: vary one option without changing the
+                    # production adapter or accepting a partial response.
+                    payload = dict(payload, options=dict(payload["options"], temperature=temperature))
                 reply = guarded(path, payload, **kwargs)
                 if path == "/api/chat":
                     captured["completion"] = {k: reply.get(k) for k in (
@@ -64,6 +74,7 @@ def compare(config, *, transport=local_request, mode="reasoning"):
                 return reply
 
             adapter = SemanticAdapter(cfg, capture, exclusive_residency=True)
+            started = monotonic()
             try:
                 result = score(case, adapter.inspect(case.criterion, case.artifact.encode("utf-8")))
             except (ValueError, TypeError, KeyError, AttributeError, UnicodeError) as exc:
@@ -75,6 +86,7 @@ def compare(config, *, transport=local_request, mode="reasoning"):
                           "adapter_error": str(exc)[:200] if isinstance(exc, ValueError) else None}
             yield {"schema": "penny.qc-targeted-diagnostic/v1",
                    "case_id": case_id, "reasoning": level, "trial": trial,
+                   "temperature": temperature, "elapsed_seconds": round(monotonic()-started, 3),
                    "completion": captured.get("completion"),
                    "criterion": case.criterion, "source": case.artifact,
                    "expected_status": case.status, "expected_line": case.line,
@@ -87,7 +99,7 @@ def main():
     parser.add_argument("--config", required=True)
     parser.add_argument("--credential", required=True)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--mode", choices=("reasoning", "injection-high"), default="reasoning")
+    parser.add_argument("--mode", choices=("reasoning", "injection-high", "completion-temperature"), default="reasoning")
     args = parser.parse_args()
     try:
         config = staged_config(args.config, args.credential)
