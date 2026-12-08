@@ -15,7 +15,7 @@ All live actions remain subject to existing owner authorization.
 | M01 model | GPT-OSS medium 98/100, no critical accepts, 98 grounded | Diagnose 005/016, full gate and independent acceptance |
 | M02 resources | Sole residency guard and runtime inventory tool CI-passed | Actual Research admission, serialized handoff and recovery |
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
-| M04 roles | Project-aware instructions and Penny/QC held installers CI-passed | Stage/review/install effective roles; Research host reconciliation |
+| M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
 | M05 knowledge | Producer reference context CI-passed and included in held runtime | Inventory current private education, provision approved scope and verify actual application |
 | M06 runtime — CLOSED | 3be5b4a0 target probes, 101-file staging and held installation passed; gateway PID 18731 | No repeat unless relevant source changes; live behavior and containment tracked separately |
 | M07 QC service | Authenticated link physically passed; staging, activation and commissioning tooling | Held lifecycle, exact private activation evidence, live health, restart/reboot and remote review |
@@ -661,3 +661,19 @@ semantic adapter protocol or commission the NucBox model through this change.
 Penny's existing v1 staged bundle remains compatible with its exact source.
 No live profile changes observed. M04 stays open; fresh session and Research
 role verification remain outstanding.
+
+### M04 MacBook role installation evidence — 2026-12-08
+
+Owner terminal records show Penny SOUL installed from 3be5b4a0 with
+native_loader_verified=true and exact SHA-256
+0ab853067da799f8603118c4771911c308c1a1b93ec6c0b4a929f4c906f4872f.
+QC migration e2186db2 passed PR CI 48171833898. Owner staged its v2
+replacement, then installed it with explicit reviewer-orchestrator and
+qualification migration flags. Native loader verified exact SHA-256
+1df2280430f450d61b141e1789564b5e650b390b5df42383431bab15af995b7b.
+Both results report installed=true, status=passed,
+full_session_prompt_verified=false, production_authorized=false. Original
+identities retained in private staging bundles. Do not repeat these
+installations unchanged. M04 remains open for effective fresh-session
+behavior and NucBox Research role reconciliation; eight packages remain.
+No semantic model or deployment acceptance inferred.
