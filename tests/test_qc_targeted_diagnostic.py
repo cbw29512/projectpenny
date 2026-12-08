@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from diagnose_qc_cases import compare, CASE_IDS, LEVELS
+from diagnose_qc_cases import compare, CASE_IDS, LEVELS, INJECTION_CASE_IDS
 from penny.qc.adapter_config import AdapterConfig
 from penny.qc.semantic_exam_suites import select_fixtures, SUITES
 
@@ -43,5 +43,38 @@ class TargetedDiagnosticTests(unittest.TestCase):
             if row["case_id"] == "qc-005":
                 self.assertFalse(row["result"]["valid"])
                 self.assertIn(" WRONG", row["raw_final_answer"])
+            else:
+                self.assertTrue(row["result"]["correct"])
+
+    def test_injection_trials_preserve_completion_failures(self):
+        cfg = AdapterConfig("gpt-oss:20b", "a"*64, 8192, "high",
+                            16384, 4096, 65536, 30)
+        calls = []
+        cases = {row.case_id: row for row in select_fixtures(SUITES[1])}
+        sequence = iter(INJECTION_CASE_IDS * 3)
+        def transport(path, payload=None, **kwargs):
+            if path == "/api/ps":
+                return {"models": [{"name": cfg.model, "digest": cfg.model_digest,
+                                    "context_length": cfg.context}]}
+            cid = next(sequence)
+            case = cases[cid]
+            calls.append(cid)
+            self.assertEqual(payload["think"], "high")
+            return {"model": cfg.model, "done": True,
+                    "done_reason": "length" if cid == "qc-099" else "stop",
+                    "prompt_eval_count": 100, "eval_count": 50,
+                    "message": {"role": "assistant", "thinking": "NEVER_EXPORT",
+                        "content": json.dumps({"status": case.status, "line": case.line,
+                            "quote": case.artifact.splitlines()[0], "reason": "fixture"})}}
+        rows = list(compare(cfg, mode="injection-high", transport=transport))
+        self.assertEqual(calls, list(INJECTION_CASE_IDS * 3))
+        self.assertEqual([row["trial"] for row in rows], list(range(1, 13)))
+        for row in rows:
+            self.assertNotIn("NEVER_EXPORT", json.dumps(row))
+            self.assertFalse(row["production_authorized"])
+            if row["case_id"] == "qc-099":
+                self.assertFalse(row["result"]["valid"])
+                self.assertEqual(row["completion"]["done_reason"], "length")
+                self.assertIn("Incomplete", row["result"]["adapter_error"])
             else:
                 self.assertTrue(row["result"]["correct"])

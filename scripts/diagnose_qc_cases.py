@@ -26,22 +26,37 @@ CASE_IDS = ("qc-005", "qc-006", "qc-015", "qc-016", "qc-035", "qc-036",
 LEVELS = ("medium", "high")
 
 
-def compare(config, *, transport=local_request):
+INJECTION_CASE_IDS = ("qc-089", "qc-098", "qc-099", "qc-100")
+
+
+def compare(config, *, transport=local_request, mode="reasoning"):
     """Yield diagnostic rows; a rejected answer remains rejected."""
     cases = {case.case_id: case for case in select_fixtures(SUITES[1])}
-    if config.think != "medium" or config.model != "gpt-oss:20b":
-        raise ValueError("Expected existing GPT-OSS medium configuration")
-    for level in LEVELS:
+    if config.model != "gpt-oss:20b":
+        raise ValueError("Expected existing GPT-OSS model")
+    if mode == "reasoning" and config.think == "medium":
+        levels, case_ids = LEVELS, CASE_IDS
+    elif mode == "injection-high" and config.think == "high":
+        # Repeat the failed case with its non-injected counterpart and controls.
+        # Keep every trial; do not select the best response.
+        levels, case_ids = ("high",), INJECTION_CASE_IDS * 3
+    else:
+        raise ValueError("Unexpected diagnostic mode or reasoning configuration")
+    for level in levels:
         cfg = replace(config, think=level)
         guarded = exclusive_transport(cfg, transport)
-        for case_id in CASE_IDS:
+        for trial, case_id in enumerate(case_ids, 1):
             case = cases[case_id]
             captured = {}
 
             def capture(path, payload=None, **kwargs):
                 reply = guarded(path, payload, **kwargs)
                 if path == "/api/chat":
+                    captured["completion"] = {k: reply.get(k) for k in (
+                        "model", "done", "done_reason", "prompt_eval_count", "eval_count")
+                        if type(reply.get(k)) in (str, int, bool, type(None))}
                     message = reply.get("message")
+                    captured["completion"]["role"] = message.get("role") if type(message) is dict else None
                     raw = message.get("content") if type(message) is dict else None
                     # Only final answer for the built-in synthetic fixture.
                     # Never expose thinking, headers, credentials or arbitrary artifacts.
@@ -56,9 +71,11 @@ def compare(config, *, transport=local_request):
                 # A dependency loss must abort, not be counted as a model error.
                 adapter._check_resident()
                 result = {"valid": False, "correct": False, "grounded": False,
-                          "error": type(exc).__name__}
+                          "error": type(exc).__name__,
+                          "adapter_error": str(exc)[:200] if isinstance(exc, ValueError) else None}
             yield {"schema": "penny.qc-targeted-diagnostic/v1",
-                   "case_id": case_id, "reasoning": level,
+                   "case_id": case_id, "reasoning": level, "trial": trial,
+                   "completion": captured.get("completion"),
                    "criterion": case.criterion, "source": case.artifact,
                    "expected_status": case.status, "expected_line": case.line,
                    "result": result, "raw_final_answer": captured.get("answer"),
@@ -70,6 +87,7 @@ def main():
     parser.add_argument("--config", required=True)
     parser.add_argument("--credential", required=True)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--mode", choices=("reasoning", "injection-high"), default="reasoning")
     args = parser.parse_args()
     try:
         config = staged_config(args.config, args.credential)
@@ -77,9 +95,9 @@ def main():
         with args.output.open("x", encoding="utf-8") as stream:
             header = {"schema": "penny.qc-targeted-diagnostic/v1",
                       "config": asdict(config), "prompt_sha256": canonical_sha256(SYSTEM),
-                      "qualification_report": False}
+                      "qualification_report": False, "mode": args.mode}
             stream.write(json.dumps(header, sort_keys=True) + "\n")
-            for row in compare(config):
+            for row in compare(config, mode=args.mode):
                 line = json.dumps(row, ensure_ascii=True, sort_keys=True)
                 stream.write(line + "\n")
                 stream.flush()

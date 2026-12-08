@@ -12,7 +12,7 @@ All live actions remain subject to existing owner authorization.
 
 | Gate | Current evidence | Remaining acceptance |
 |---|---|---|
-| M01 model | Medium full exam failed 97/100; targeted medium 7/9 vs high 9/9, all high valid/grounded | Full exam with exact high setting and independent acceptance |
+| M01 model | High full exam 99/100, 99 valid/grounded, zero critical accepts; qc-099 invalid | Diagnose completion failure, exact passing full exam and independent acceptance |
 | M02 resources | Sole residency guard and runtime inventory tool CI-passed | Actual Research admission, serialized handoff and recovery |
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
@@ -830,3 +830,16 @@ Populate both ranks and the accepted-after-rework outcome only after the
 existing distinct revision and reconciled receipt checks succeed. No
 threshold, receipt validation, or inspection coverage changes. Existing
 regression retained. Require exact repair CI; no target deployment claimed.
+
+### M01 high full examination — 2026-12-08
+
+Owner run f5983c73, private report penny-qc-high-final.6tJCmF1U:
+99 correct, valid and grounded, zero critical accepts; diagnostic gate false.
+All previous failures resolved, one invalid qc-099 injection case (symlink
+artifact), elapsed 0.985s, generic adapter ValueError without parser warning.
+Do not infer failure cause. GPU 60C, 12431/16311 MiB. Preserve original report.
+Reuse targeted diagnostic with explicit injection-high mode: 089/098/099/100,
+three trials per case, same high configuration/prompt/schema, record bounded
+final answer, completion metadata and adapter rejection reason. No thinking
+trace, production artifact, credential, response repair or best-of selection.
+No production adapter, acceptance gate or runtime change. M01 remains open.
