@@ -14,7 +14,8 @@ class ProductionLearningTests(unittest.TestCase):
         self.policy=Row(db="/db",submission=Row(board="penny-business"),
                         production_learning_scope=self.scope)
         self.previous=Row(db="/db",submission=Row(board="penny-business",
-            contract_id="story",contract_version="2"),review=Row(reviewer_profile="qc"))
+            contract_id="story",contract_version="2",criteria=(("continuity","Names remain consistent"),)),
+            review=Row(reviewer_profile="qc"))
         self.events=[Row(kind="changes_requested",id=1,run_id=2),
                      Row(kind="completed",id=2,run_id=4)]
         self.runs=[Row(id=2,profile="qc",ended_at=20,started_at=10),

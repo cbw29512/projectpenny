@@ -168,3 +168,17 @@ appropriate to share. This establishes prior review outcomes, not the exact repa
 method or proof of future performance. The original review archive remains the
 source of truth. Missing/conflicting required evidence blocks retrieval; do not
 silently substitute unverified lessons. P01 is excluded from predecessor scope.
+
+## Inspection history reuse
+
+For a project-aware text review with an approved production_learning_scope,
+the authenticated native QC worker reconciles the predecessor's correction and
+later acceptance before starting the current inspection. Only matching contract
+ID/version, installed check IDs and exact criterion-text hashes influence check
+order. All current required checks and mapped artifacts still run; the criterion
+text, evidence schema, observation prompt, final gate and correction rules are
+unchanged. Historical free text, commercial decisions and expected answers are
+not supplied to the semantic model. No priority can add or omit a check. This
+is bounded risk-based prioritization of previously observed defects, not proof
+of a newly qualified review method or improved detection accuracy. New check
+methods still need independent adjudication and held-out validation.

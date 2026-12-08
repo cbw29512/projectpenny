@@ -348,3 +348,11 @@ via existing native review receipts, then supplies bounded historical findings t
 Penny before her next producer turn. No raw evidence or approval keys, no new
 ledger, no claim of a verified repair method. Live scope provisioning and actual
 next-assignment use remain outstanding; QC standards are not modified.
+
+Exact-head CI 48133824954 passed for 49a2987 (production learning).
+The native text QC path now reuses reconciled production review history to
+prioritize exact matching criteria and already approved checks. Complete
+coverage and evidence gates remain unchanged. No additional model inference,
+QC answer-key exposure, new scheduler or live deployment. Qualified new
+inspection procedures and independent adjudication of reviewer errors remain
+outstanding; demonstrate reuse on actual subsequent assignments.

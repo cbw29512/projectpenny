@@ -44,7 +44,8 @@ def validate_text_policy(policy,lane,reference,*,task_id,limits):
 
 
 def execute_text_review(conn,task_id,*,submission_lane,review_lane,reviewer_run_id,
-                        policy,reference,limits,log_root,receipt_root,good_root,adapter=None):
+                        policy,reference,limits,log_root,receipt_root,good_root,adapter=None,
+                        inspection_priority=None):
     try:
         approved,specs=validate_text_policy(policy,submission_lane,reference,
                                             task_id=task_id,limits=limits)
@@ -89,7 +90,8 @@ def execute_text_review(conn,task_id,*,submission_lane,review_lane,reviewer_run_
         return execute_product_review(conn,task_id,submission_lane=submission_lane,
             review_lane=review_lane,reviewer_run_id=reviewer_run_id,policy=policy,
             approved=approved,limits=limits,log_root=log_root,receipt_root=receipt_root,
-            good_root=good_root,adapter=adapter,execute_check=execute,verify_log=verify,clock=time)
+            good_root=good_root,adapter=adapter,execute_check=execute,verify_log=verify,clock=time,
+            inspection_priority=inspection_priority)
     except Exception as exc:
         logger.warning("Native text review stopped (%s)",type(exc).__name__)
         raise

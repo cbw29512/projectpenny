@@ -6,6 +6,7 @@ from .inspection import inspect_submission
 from .native_review_cycle import run_review_cycle
 from .semantic_adapter import SemanticAdapter
 from .remote_client import RemoteClient
+from .inspection_learning import InspectionPriority, ordered_ids
 
 logger = logging.getLogger(__name__)
 
@@ -13,7 +14,7 @@ logger = logging.getLogger(__name__)
 def execute_product_review(conn, task_id, *, submission_lane, review_lane,
                            reviewer_run_id, policy, approved, limits, log_root,
                            receipt_root, good_root, adapter, execute_check,
-                           verify_log, clock):
+                           verify_log, clock, inspection_priority=None):
     """Trusted caller validates contract and supplies installed check/log adapters.
 
     No executable command or callback can come from agent input.
@@ -30,8 +31,13 @@ def execute_product_review(conn, task_id, *, submission_lane, review_lane,
         request, artifacts = load_native_review(conn, task_id,
             submission_lane=submission_lane, review_lane=review_lane,
             reviewer_run_id=reviewer_run_id, limits=limits, now=int(clock()))
+        priority = InspectionPriority() if inspection_priority is None else inspection_priority
+        if type(priority) is not InspectionPriority:
+            raise ValueError("Invalid trusted inspection priority")
+        check_order=ordered_ids(policy.required_check_ids,priority.check_ids)
+        criterion_order=ordered_ids(policy.semantic_map,priority.criterion_ids)
         records, summaries = [], {}
-        for check_id in sorted(policy.required_check_ids):
+        for check_id in check_order:
             record, report, failure_summary = execute_check(check_id)
             if record["check_id"] != check_id:
                 raise ValueError("Independent checker returned foreign check")
@@ -41,8 +47,8 @@ def execute_product_review(conn, task_id, *, submission_lane, review_lane,
             if record["status"] == "failed":
                 summaries[check_id] = failure_summary
         observations = []
-        for criterion, paths in sorted(policy.semantic_map.items()):
-            for path in sorted(paths):
+        for criterion in criterion_order:
+            for path in sorted(policy.semantic_map[criterion]):
                 observations.append(inspect_submission(request, dict(artifacts),
                     criterion_id=criterion, artifact_path=path, approved_criteria=approved,
                     expected_contract_id=submission_lane.contract_id,

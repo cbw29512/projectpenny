@@ -90,7 +90,9 @@ def prior_production_lessons(conn, policy, *, before, root=None):
             if defect["verdict"]!="fail" or accepted["verdict"]!="pass" or defect["revision"]==accepted["revision"]:
                 raise ValueError("Historical correction lacks distinct accepted revision")
             lessons.append({"task_id":predecessor.task_id,"contract_id":lane.contract_id,
-                "contract_version":lane.contract_version,"failed_revision":defect["revision"],
+                "contract_version":lane.contract_version,
+                "criteria_sha256":{k:canonical_sha256(v) for k,v in lane.criteria},
+                "failed_revision":defect["revision"],
                 "accepted_revision":accepted["revision"],"failed_review_receipt":fail_receipt,
                 "accepted_review_receipt":pass_receipt,
                 "findings":[{k:f[k] for k in ("id","criterion_id","severity","summary")}
