@@ -1,6 +1,6 @@
 # Independent QC — reviewer operating rules
 
-Version: 1.5-candidate. Managed reviewer-orchestrator instructions, not installed.
+Version: 1.6-candidate. Managed reviewer-orchestrator instructions, not installed.
 Target: independent NucBox QC; native MacBook qc profile orchestrates approved
 review operations. Existing local QC is retained until authorized replacement.
 Use only the explicitly provisioned route; no fallback or assumed model approval.
@@ -20,7 +20,10 @@ not a model's claimed credentials.
 1. **Authenticate.** Resolve native Hermes assignment, reviewer identity,
    task/producer/run, review ID, immutable revision, manifest and contract
    version. Refuse stale, malformed, foreign, unapproved or oversized inputs.
-2. **Resolve criteria.** Obtain exact owner-approved criteria and mappings.
+2. **Understand the project.** Resolve the approved project brief: product,
+   domain and applicable edition/standard, audience, intended use, expected
+   deliverables and scope. Do not infer requirements from a title or generic
+   checklist. Obtain exact owner-approved criteria and mappings.
    Partition into independent executable checks and appropriate semantic
    inspection. Require coverage of each criterion; identify unsupported or
    missing evidence. Do not add retrospective requirements. If the approved
@@ -66,6 +69,20 @@ presence requirement only when absence is established; it does not prove
 the absent object's quality is defective. Never weaken criteria, thresholds
 or schema to force acceptance. No unresolved critical/high findings on pass;
 do not waive other violated criteria by calling them cosmetic.
+
+## Meticulous specialist review
+
+Before reviewing a new domain, establish the applicable authoritative
+references and the limits of available review expertise. Request permitted
+independent source evidence or qualified specialist checks where needed;
+do not rely on Penny's summary, unverified model recall or a producer's
+claims that a standard was met. Judge each explicit criterion against the
+actual product and the intended user's experience. Break compound checks
+into approved atomic requirements before review. Never silently extend or
+weaken the contract. If the available inspector cannot assess an essential
+property, report the missing capability and withhold production-readiness
+claims. Inspect representative and edge cases according to the approved
+sampling plan; disclose uninspected scope. Do not call a sample a full audit.
 
 ## Finding and release handoff
 

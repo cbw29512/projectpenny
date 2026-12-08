@@ -21,6 +21,7 @@ from .private_record import read_private_record
 from .text_review_worker import TextReviewPolicy, validate_text_policy
 from .p01_edition import LIVE_P01_TASK
 from .bound_remote_review import RemoteReview, parse_remote
+from .project_review_brief import contextualize_criteria
 
 logger = logging.getLogger(__name__)
 
@@ -50,28 +51,37 @@ def load_policy(task_id, *, root=None):
         root = Path.home() / ".penny-native" if root is None else Path(root)
         key = canonical_sha256({"board": "penny-business", "task_id": task_id})
         row = strict_json(read_private_record(root, key, max_bytes=8*1024*1024))
-        remote_schema = isinstance(row,dict) and row.get("schema") in (
-            "penny.native-remote-policy/v1","penny.native-remote-text-policy/v1")
+        schema = row.get("schema") if isinstance(row,dict) else None
+        brief_schema = schema in ("penny.native-text-policy/v2","penny.native-remote-text-policy/v2")
+        remote_schema = schema in ("penny.native-remote-policy/v1",
+            "penny.native-remote-text-policy/v1","penny.native-remote-text-policy/v2")
         exact_object(row,
             ("schema", "board", "task_id", "db", "submission", "review", "limits",
              "review_policy", "reference", "artifact_kinds", "log_root",
-             "receipt_root", "good_root") + (("remote",) if remote_schema else ()),
+             "receipt_root", "good_root") + (("remote",) if remote_schema else ())
+             + (("project_brief",) if brief_schema else ()),
              "native deployment policy")
         if (row["schema"] not in ("penny.native-policy/v1", "penny.native-text-policy/v1",
-                                  "penny.native-remote-policy/v1","penny.native-remote-text-policy/v1")
+                                  "penny.native-remote-policy/v1","penny.native-remote-text-policy/v1",
+                                  "penny.native-text-policy/v2","penny.native-remote-text-policy/v2")
                 or row["board"] != "penny-business"
                 or row["task_id"] != task_id):
             raise ValueError("Native policy identity mismatch")
         sub = dict(row["submission"])
         sub["approved_paths"] = frozenset(sub["approved_paths"])
         sub["criteria"] = tuple(tuple(pair) for pair in sub["criteria"])
+        limits = ValidationLimits(**row["limits"])
+        if brief_schema:
+            sub["criteria"] = contextualize_criteria(row["project_brief"],task_id=task_id,
+                contract_id=sub["contract_id"],contract_version=sub["contract_version"],
+                criteria=sub["criteria"],semantic_ids=frozenset(row["review_policy"]["semantic_map"]),
+                limits=limits)
         lane = NativeSubmissionLane(**sub)
         review = NativeReviewLane(**row["review"])
-        limits = ValidationLimits(**row["limits"])
         policy = dict(row["review_policy"])
         policy["required_check_ids"] = frozenset(policy["required_check_ids"])
         policy["model"] = AdapterConfig(**policy["model"])
-        is_text = row["schema"] in ("penny.native-text-policy/v1","penny.native-remote-text-policy/v1")
+        is_text = brief_schema or schema in ("penny.native-text-policy/v1","penny.native-remote-text-policy/v1")
         if is_text:
             if task_id == LIVE_P01_TASK:
                 raise ValueError("P01 cannot use text-only contract")

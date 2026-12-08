@@ -1,6 +1,6 @@
 # Product quality and production-readiness standards
 
-Version: 1.1-candidate. Shared normative reference for new or revised approved
+Version: 1.2-candidate. Shared normative reference for new or revised approved
 contracts. These standards do not silently add criteria to existing tasks.
 The constitution, protected contract, runtime evidence gate and authorization
 controls remain authoritative.
@@ -14,6 +14,17 @@ requirements. Assign every criterion to a qualified independent check or
 appropriate semantic/specialist inspection. Use the existing versioned
 contract; reuse approved criteria and procedures where applicable. An
 unimplemented required capability is a dependency, not a pass.
+
+For new text-product contracts, use the protected project-aware v2 policy.
+The brief must identify the product, domain, intended audience, actual use and
+applicable standard/edition. Scope it to the exact task and contract version.
+Define granular checks with specific expected behavior, approved evidence
+sources, measurement or inspection method and acceptance boundaries before
+production. Context describes the assignment; it is not proof of compliance.
+Reuse existing check IDs for equivalent mechanics. Include independently
+verified references and qualified domain checks where required. If essential
+review capability is missing, report the dependency rather than reducing
+the standard.
 
 ## 2. Required release candidate contents
 

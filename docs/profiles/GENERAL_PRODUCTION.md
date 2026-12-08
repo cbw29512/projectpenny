@@ -80,3 +80,21 @@ accepted package and applicable rights before making that claim. The
 existing native remote-review route is implemented but not commissioned.
 Wire and exercise the company before prolonged optimization; preserve
 verified learning from each assignment without adding another scheduler.
+
+## Project-aware review contracts
+
+The new protected penny.native-text-policy/v2 and
+penny.native-remote-text-policy/v2 schemas require project_brief with exactly
+schema=penny.project-review-brief/v1, task_id, contract_id, contract_version,
+product, domain, audience, intended_use, applicable_standard. The trusted
+loader validates identity and compiles context into the exact existing
+semantic criterion text before the producer request is built. The native
+request archive, criterion comparisons, local inspector and remote criterion
+hash carry the same content. No new wire schema, response format, scheduler
+or evidence gate. Objective check criteria remain unchanged. Context is not
+evidence of source truth or specialist qualification. Scope/standard changes
+require a new approved contract version and fresh submission; do not migrate
+existing archives silently. Preserve legacy v1 policies for reconciliation;
+use v2 for new text-product admission. P01 remains on its separate edition
+and source-bound path. Media and specialist factual checkers still require
+actual implementation and commissioning.
