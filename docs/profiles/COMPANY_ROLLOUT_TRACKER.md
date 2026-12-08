@@ -12,7 +12,7 @@ All live actions remain subject to existing owner authorization.
 
 | Gate | Current evidence | Remaining acceptance |
 |---|---|---|
-| M01 model | GPT-OSS medium 98/100, no critical accepts; 005/016 diagnosed and correction CI-passed | Fresh exact full exam and independent acceptance |
+| M01 model | Latest corrected medium exam 97/100, 98 valid, 97 grounded, zero critical accepts; failed | Targeted final-answer diagnostics, select measured setting, exact full exam and independent acceptance |
 | M02 resources | Sole residency guard and runtime inventory tool CI-passed | Actual Research admission, serialized handoff and recovery |
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
@@ -777,3 +777,17 @@ using exact corrected CI-passed source and unchanged private settings,
 then reconcile changed installed modules while stopped and disabled.
 Do not claim independent model acceptance, resource coordination, reviewer
 containment, production commissioning or reboot proof. Eight packages remain.
+
+### M01 corrected full examination regression — 2026-12-08
+
+Owner report at c6308a15: 97 correct, 98 valid, 97 grounded, zero
+critical accepts, failed gate; private evidence penny-qc-final-exam.LngH5kDC.
+QC-005 and QC-035 rejected for nonexact-source-quote; QC-016 still blocked
+instead of violated. GPU 57C, 12431/16311 MiB. Do not infer rejected quote
+contents from error code. Preserve both earlier reports. Stop blind prompt
+expansion; use bounded synthetic-only final-answer capture via the existing
+adapter and exclusive residency checks. Compare medium/high on the same
+three pairs and missing/fabricated/injection controls. No repair of model
+output, threshold changes, new model, or production inference authorization.
+The 18-case diagnostic is not a qualification report. Only after a measured
+improvement run the unchanged full gate and independent acceptance.
