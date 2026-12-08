@@ -210,3 +210,25 @@ session-scoped Glassbox denial lines for the four file tools and each owner
 canary, never unrelated errors or approximate path matches. It deliberately
 does not certify positive controls, worker exit or production authorization.
 Use trusted private native logs, not a model's summary; never publish logs.
+
+## Commission the provisioned production unit
+
+Only after the protected owner-approved activation bundle is provisioned,
+during an idle maintenance window on NucBox:
+
+    sudo bash scripts/commission_nucbox_qc.sh
+
+This requires the existing production unit to be inactive and disabled,
+the runtime to match the reviewed checkout, and the exact approved model
+to be the sole resident candidate. Startup itself revalidates authorization.
+It checks fresh authenticated readiness, wrong-token and malformed-body
+rejection, a real known-answer semantic inspection through the existing
+strict client, and a fresh successful completion heartbeat. It kills only
+the dedicated QC main process, verifies automatic recovery, and repeats
+the live checks before enabling the unit. On ordinary failure it stops and
+disables only QC; use the separate rollback procedure to restore the held
+template. No SSH changes, model download, unrelated restart or task release.
+Boot enablement is not reboot proof: after an owner-authorized reboot,
+verify actual active state, authenticated model heartbeat and native remote
+review. No automatic reboot is performed. The maintenance window remains
+necessary because a resident inventory check cannot reserve the GPU.

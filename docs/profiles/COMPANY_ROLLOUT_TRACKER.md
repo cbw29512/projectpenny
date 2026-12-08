@@ -476,3 +476,10 @@ NucBox QC software stages passed offline; physical model examination,
 resource contention, separate reviewer root/SSH/receipts containment and
 persistent commissioning remain outstanding. MacBook held installation
 was observed at 517fa7d; it does not include later source changes.
+
+CI 48154142072 passed ed67e99246ee777342c1039f933140d97a2ace78.
+Successor adds owner-run commissioning of the already provisioned dedicated
+QC service: actual strict-client known-answer checks before/after automatic
+process recovery, then boot enablement, with stop/disable on failure.
+Physical execution, contention, reboot persistence and full remote native
+cycle remain outstanding. No further synthetic SSH provisioning is needed.
