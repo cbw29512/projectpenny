@@ -18,6 +18,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from company_qc_tunnel_fixture import build_server
+from company_tunnel_diagnostics import failure_code, FAILURE_CODES
 
 logger = logging.getLogger(__name__)
 # The zip contains only checked-out Python modules and a disposable synthetic
@@ -47,7 +48,7 @@ def bundle_bytes(port, token, artifact):
         z.writestr("penny/__init__.py","")
         # Reuse the exact QC client modules from this checked-out revision.
         for name in ("__init__","adapter_config","common","heartbeat",
-                     "ollama_transport","remote_client","remote_transport",
+                     "ollama_transport","remote_client","remote_transport","request","result",
                      "proxy_http","proxy_protocol","proxy_state",
                      "semantic_adapter","semantic_response"):
             path = ROOT/"penny"/"qc"/(name+".py")
@@ -92,8 +93,10 @@ def qualify(host, user, identity, mac_python):
         start = monotonic()
         result = subprocess.run(command,input=payload,capture_output=True,
                                 timeout=45,check=False)
-        if result.returncode != 0 or len(result.stdout)>4096:
-            raise RuntimeError("SSH forwarding or remote QC fixture failed")
+        if result.returncode != 0:
+            raise RuntimeError(failure_code(result.returncode,result.stderr))
+        if len(result.stdout)>4096:
+            raise RuntimeError("oversized-remote-response")
         row = json.loads(result.stdout)
         expected = {"schema":"penny.qc-tunnel-fixture/v1",
                     "artifact_sha256":sha256(artifact).hexdigest(),
@@ -105,6 +108,8 @@ def qualify(host, user, identity, mac_python):
                 "actual_model_inference":False}
     except Exception as exc:
         logger.error("QC tunnel qualification stopped (%s)",type(exc).__name__)
+        if isinstance(exc,RuntimeError) and str(exc) in FAILURE_CODES:
+            logger.error("Diagnostic: %s",str(exc))
         raise
     finally:
         if thread is not None:

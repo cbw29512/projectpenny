@@ -203,3 +203,15 @@ does not establish a production restricted key/account, actual model accuracy,
 clock policy for live receipts, independent proposal checks, or gateway dispatch.
 No port forwarding configuration is changed by the probe. If forwarding is
 refused, inspect existing SSH settings rather than relaxing them blindly.
+
+### Corrected target bundle packaging
+
+Owner target run at 5d5a9df exited with an opaque RuntimeError despite
+passing CI 48082675223. Source inspection identified omitted request.py and
+result.py imports required by the QC package initializer in the transferred
+zip. Include those exact files and exercise the complete bootstrap in a
+separate isolated interpreter in CI (only its Darwin assertion is relaxed
+on the Linux runner). Classify remote failures without exposing raw stderr.
+This fixes a definite bundle defect, not proof that it was the only target
+failure. Repeat the disposable tunnel probe on the corrected exact revision.
+Do not alter SSH policy or existing services to force a pass.
