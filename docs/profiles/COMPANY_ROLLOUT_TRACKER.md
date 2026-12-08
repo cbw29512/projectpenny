@@ -745,3 +745,18 @@ directories. Regression checks permission bits without requiring root or
 systemd. Actual inaccessible component/ACL not established by journal;
 no shared permission changes or new starts until target path evidence.
 Existing staged 03a7fd5 payload remains held; semantic delta not installed.
+
+### M07 exact target directory defect
+
+Exact 3c51768d PR CI 48175475742 passed (traversal guard). Owner namei
+output now identifies /opt/penny/qc/app as root:root mode 0700, while
+/opt, /opt/penny, /opt/penny/qc, venv/bin and /etc/penny-qc are traversable.
+The implicit intermediate directory creation did not produce a traversable
+application on this target; local reproduction did not replicate that mode.
+Avoid relying on implicit parent creation: explicitly mkdir each of the
+three application directories mode 0755 and check exact mode, with a
+restrictive-umask regression. No sandbox or token permission changes.
+Repair only the existing three known application directories if their mode
+and root ownership match the expected staging objects; no recursive chmod,
+shared parent changes or restaging. Reset only the dedicated failed unit
+before rerunning the exact installed held lifecycle. M07 remains open.

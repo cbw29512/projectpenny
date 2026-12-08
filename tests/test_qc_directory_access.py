@@ -30,3 +30,12 @@ qc_traversable "$2"
             result = subprocess.run(["bash", "-c", script, "test", str(helper),
                                      str(alias)], capture_output=True, check=False)
             self.assertNotEqual(result.returncode, 0)
+
+    def test_explicit_application_parents_under_private_umask(self):
+        helper = Path(__file__).resolve().parents[1] / "scripts/qc_directory_access.sh"
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            subprocess.run(["bash", "-ec", 'umask 077; source "$1"; qc_make_app_tree "$2"',
+                            "test", str(helper), str(root)], check=True)
+            for relative in ("app", "app/penny", "app/penny/qc"):
+                self.assertEqual((root / relative).stat().st_mode & 0o777, 0o755)

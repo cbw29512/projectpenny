@@ -299,3 +299,10 @@ Do not recursively chmod /opt, change DynamicUser, disclose credentials or
 restage an existing deployment. Diagnose exact path/ACL first and authorize
 only the necessary targeted repair. Reset failure state only on the dedicated
 unit before retrying a materially corrected held installation.
+
+Target namei identified /opt/penny/qc/app mode 0700 (root-owned), not a
+shared parent problem. The installer now creates app, app/penny and
+app/penny/qc explicitly at mode 0755, checking each mode under umask 077.
+Repair only these exact known root-owned application directories in an
+existing held deployment after checking their source inventory and modes;
+leave private credentials, systemd sandbox and unrelated paths unchanged.

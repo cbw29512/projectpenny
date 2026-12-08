@@ -60,7 +60,7 @@ mkdir -m 0755 "$APP"
 created_app=1
 mkdir -m 0755 "$ETC"
 created_etc=1
-install -d -m 0755 "$APP/app/penny/qc"
+qc_make_app_tree "$APP"
 # Copy only the existing proxy's runtime modules; no Hermes, kiosk or model changes.
 for module in __init__ adapter_config common heartbeat request result ollama_transport proxy_http proxy_main proxy_protocol proxy_state semantic_adapter semantic_response activation_gate semantic_report semantic_exam semantic_exam_suites semantic_exam_cases exam_fixtures exam_runner exam_score review_error_metrics activation_bundle; do
     source="$ROOT/penny/qc/$module.py"
