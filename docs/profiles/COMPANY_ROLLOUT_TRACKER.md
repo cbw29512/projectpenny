@@ -12,13 +12,13 @@ All live actions remain subject to existing owner authorization.
 
 | Gate | Current evidence | Remaining acceptance |
 |---|---|---|
-| M01 model | GPT-OSS medium 98/100, no critical accepts, 98 grounded | Diagnose 005/016, full gate and independent acceptance |
+| M01 model | GPT-OSS medium 98/100, no critical accepts; 005/016 diagnosed and correction CI-passed | Fresh exact full exam and independent acceptance |
 | M02 resources | Sole residency guard and runtime inventory tool CI-passed | Actual Research admission, serialized handoff and recovery |
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
 | M05 knowledge | Producer reference context CI-passed and included in held runtime | Inventory current private education, provision approved scope and verify actual application |
 | M06 runtime — CLOSED | 3be5b4a0 target probes, 101-file staging and held installation passed; gateway PID 18731 | No repeat unless relevant source changes; live behavior and containment tracked separately |
-| M07 QC service | Authenticated link physically passed; staging, activation and commissioning tooling | Held lifecycle, exact private activation evidence, live health, restart/reboot and remote review |
+| M07 QC service | Held lifecycle physically passed at 03a7fd5 after exact directory correction; inactive/disabled | Reconcile semantic runtime delta, exact private activation evidence, production health/recovery/reboot and remote review |
 | M08 production | P01 owner-assisted 31/31; native synthetic correction/promotion | Reconcile existing product cards/edition; real independent fail/rework/pass, exact Good and next dispatch |
 | M09 learning/visibility | Native proposal learning disposable pass; production history ordering offline | Real subsequent product reuse, authoritative activity/owner blockers and dashboard readback |
 
@@ -760,3 +760,20 @@ Repair only the existing three known application directories if their mode
 and root ownership match the expected staging objects; no recursive chmod,
 shared parent changes or restaging. Reset only the dedicated failed unit
 before rerunning the exact installed held lifecycle. M07 remains open.
+
+### M07 held lifecycle accepted — 2026-12-08
+
+Exact c6308a15 PR CI 48175810917 passed (explicit directory creation).
+Owner target log confirms corrected three application directories mode
+0755 root:root, dedicated unit failure reset, two successful authenticated
+held dependency checks before and after automatic main-process recovery,
+and final inactive/disabled state. The installed source matches exact
+03a7fd5 by the existing lifecycle preflight. The held lifecycle subgate is
+accepted for that runtime; do not repeat unchanged. Token mode 0600 was
+verified by recovery command. No production inspection was authorized.
+The semantic correction at 0179aec6 passed PR CI 48174752700 but is not
+installed in the NucBox proxy. Next obtain a fresh full semantic report
+using exact corrected CI-passed source and unchanged private settings,
+then reconcile changed installed modules while stopped and disabled.
+Do not claim independent model acceptance, resource coordination, reviewer
+containment, production commissioning or reboot proof. Eight packages remain.
