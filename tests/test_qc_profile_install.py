@@ -73,3 +73,58 @@ class ProfileInstallTests(unittest.TestCase):
         candidate.symlink_to(self.target)
         with self.assertRaises(OSError):
             verified_bundle(self.root,self.revision,"penny",self.profile,self.bundle)
+
+
+class ReviewerInstallTests(unittest.TestCase):
+    def test_explicit_reviewer_install_and_rollback(self):
+        with TemporaryDirectory() as folder:
+            root=Path(folder).resolve()
+            profile=root/"qc"
+            profile.mkdir()
+            target=profile/"SOUL.md"
+            original=b"Existing native reviewer identity"
+            target.write_bytes(original)
+            revision="a"*40
+            block=b"\n\n".join((BEGIN,b"Managed role: qc\nSource revision: "+b"a"*40,
+                               b"Independent reviewer rules",END))
+            bundle=root/"bundle"
+            with patch("manage_profile_rules.approved_block",return_value=(block,{})), \
+                 patch("profile_rule_bundle.approved_block",return_value=(block,{})), \
+                 patch.dict(os.environ,{"HERMES_HOME":str(profile)}):
+                row=stage(root,revision,"qc",profile,bundle,digest(original))
+                def apply(verify,**kwargs):
+                    return apply_candidate(root,revision,profile,bundle,row["after_sha256"],
+                        root,idle=lambda:None,verify=verify,**kwargs)
+                with self.assertRaises(ValueError):
+                    apply(lambda *a:{},role="qc")
+                self.assertEqual(target.read_bytes(),original)
+                def fail(*args):
+                    self.assertEqual(args[2],"qc")
+                    raise ValueError("Native loader refused")
+                with self.assertRaises(ValueError):
+                    apply(fail,role="qc",reviewer_orchestrator=True)
+                self.assertEqual(target.read_bytes(),original)
+                result=apply(lambda *a:{"status":"passed","role":a[2]},
+                             role="qc",reviewer_orchestrator=True)
+                self.assertTrue(result["installed"])
+                self.assertEqual(result["role"],"qc")
+
+    def test_qualification_identity_is_not_promoted(self):
+        with TemporaryDirectory() as folder:
+            root=Path(folder).resolve()
+            profile=root/"qc"
+            profile.mkdir()
+            target=profile/"SOUL.md"
+            original=b"Version: 1.1-candidate -- controlled qualification only."
+            target.write_bytes(original)
+            block=b"\n\n".join((BEGIN,b"Managed role: qc\nSource revision: "+b"a"*40,
+                               b"Reviewer rules",END))
+            bundle=root/"bundle"
+            with patch("manage_profile_rules.approved_block",return_value=(block,{})), \
+                 patch("profile_rule_bundle.approved_block",return_value=(block,{})), \
+                 patch.dict(os.environ,{"HERMES_HOME":str(profile)}):
+                row=stage(root,"a"*40,"qc",profile,bundle,digest(original))
+                with self.assertRaisesRegex(ValueError,"Qualification-only"):
+                    apply_candidate(root,"a"*40,profile,bundle,row["after_sha256"],root,
+                        idle=lambda:None,verify=lambda *a:{},role="qc",reviewer_orchestrator=True)
+                self.assertEqual(target.read_bytes(),original)

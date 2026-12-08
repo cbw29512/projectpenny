@@ -572,3 +572,17 @@ live profile change claimed. Actual private educational materials, effective
 installed profiles, authorized reference access and first real product
 learning reuse remain target verification dependencies. No change to the
 narrow semantic prompt, scoring or acceptance thresholds in this commit.
+
+### M04 role installation repair
+
+Tracker consolidation 0e516c41 passed PR CI 48165503904. Extend the existing
+held MacBook identity transaction to the explicit native qc orchestrator;
+retain exact candidate approval, protected bundle, original rollback and
+native loader verification. Reject known qualification-only identities and
+require explicit orchestrator selection. Existing Penny call remains
+compatible. Offline tests exercise explicit role selection, rollback and
+qualification identity refusal. Actual staged original/profile inventory,
+owner-reviewed digest and fresh session verification are still required.
+Research host revision and native maintenance boundary are not established;
+do not generalize the MacBook installer to that host without evidence.
+M04 remains open. No live identity or model prompt changed.

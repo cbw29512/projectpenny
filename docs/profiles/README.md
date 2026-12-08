@@ -101,3 +101,18 @@ The NucBox Research host may use a different Hermes revision; reconcile its
 native loader before claiming a verified installation there. The separate
 narrow QC model system prompt and qualification SOUL are not replaced by
 these orchestrator instructions.
+
+### Held MacBook reviewer identity installation
+
+The existing install_profile_rules.py transaction now also accepts explicit
+--role qc --reviewer-orchestrator for the native MacBook reviewer only.
+Use the same independently reviewed staged candidate digest, exact profile
+HERMES_HOME, pinned native loader, held-board and no-live-worker safeguards.
+The owner must keep the gateway/assignments held and exclude concurrent
+identity edits. Known qualification-only identity markers refuse installation;
+review the original SOUL for other conflicts before approving. This is not a
+migration of the separate GPT-OSS semantic prompt or an approval of the QC
+model. No task release, gateway restart or permission change follows.
+The NucBox Research installer remains intentionally unsupported until the
+actual host revision, profile identity and native maintenance boundary are
+verified. Do not bypass the pinned loader check to install it.
