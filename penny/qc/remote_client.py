@@ -21,9 +21,11 @@ class RemoteClient:
         self.limits, self.max_health_age, self.clock = limits, max_health_age, clock
 
     def health(self):
+        # Sample the receiver clock after the response. A legitimate heartbeat
+        # may be generated in the next second while the request is in flight.
+        payload = self.transport.request("/v1/health")
         now = int(self.clock())
-        row = validate_heartbeat(self.transport.request("/v1/health"),
-                                 limits=self.limits, now=now)
+        row = validate_heartbeat(payload, limits=self.limits, now=now)
         if now - row["checked_at"] > self.max_health_age:
             raise RuntimeError("QC heartbeat is stale")
         if (row["status"] != "failed" and

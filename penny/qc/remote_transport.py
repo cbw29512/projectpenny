@@ -37,7 +37,10 @@ class ProxyTransport:
             if raw is not None:
                 headers["Content-Type"] = "application/json"
             # http.client never follows redirects or environment proxies.
-            connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=self.timeout)
+            # Health is a cached sample, not an inference operation. Do not
+            # inherit a several-minute inference timeout when checking readiness.
+            timeout = min(self.timeout, 5) if path == "/v1/health" else self.timeout
+            connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=timeout)
             connection.request("GET" if raw is None else "POST", path, body=raw, headers=headers)
             response = connection.getresponse()
             if response.status != 200:

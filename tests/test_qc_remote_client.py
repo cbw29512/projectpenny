@@ -81,6 +81,31 @@ class RemoteTests(TestCase):
                 self.inspect(mapping={})
             call.assert_not_called()
 
+    def test_health_clock_sampled_after_request(self):
+        current = [1000]
+        original = self.transport.request
+
+        def crossing_second(path, payload=None):
+            row = original(path, payload)
+            current[0] = 1001
+            row["checked_at"] = current[0]
+            return row
+
+        self.client.clock = lambda: current[0]
+        with patch.object(self.transport, "request", side_effect=crossing_second):
+            self.assertEqual(self.client.health()["checked_at"], 1001)
+
+    def test_health_timeout_does_not_inherit_inference_budget(self):
+        self.transport.timeout = 330
+        import http.client
+        original = http.client.HTTPConnection
+        with patch("penny.qc.remote_transport.http.client.HTTPConnection",
+                   wraps=original) as connection:
+            self.client.health()
+            self.assertEqual(connection.call_args.kwargs["timeout"], 5)
+            self.inspect()
+            self.assertEqual(connection.call_args.kwargs["timeout"], 330)
+
     def test_stale_health_blocks_inference(self):
         self.client.clock = lambda: 1011
         with self.assertRaisesRegex(RuntimeError, "stale"):

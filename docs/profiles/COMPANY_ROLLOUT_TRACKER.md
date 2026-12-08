@@ -524,3 +524,17 @@ only an admission/observation guard, not cross-department arbitration.
 Native Research scheduling/model handoff and actual target evidence remain
 open. Corrected prompt/fixtures commit 83ff360b passed PR CI 48162759512;
 no corrected physical exam yet. No scope expansion or new scheduler.
+
+### Native resource handoff preflight and transport readiness
+
+Exact 3923afb5 PR CI 48163196541 passed. The native Research runtime
+actually installed on NucBox is not established by this repository's
+MacBook proposal gateway alone. Do not add an advisory lock that Research
+can ignore. Owner-run inspect_nucbox_research_runtime.sh reports service
+identities/states, installed Hermes revision and local model residency,
+without configuration content, secrets, mutation or inference. Use this
+evidence to identify the existing admission boundary before wiring an
+automatic switch. Also separate the remote health socket timeout from the
+long inference timeout and sample receipt time after the response to avoid
+rejecting a valid heartbeat at a second boundary. These are tested transport
+repairs, not a physical coordination or commissioning pass.

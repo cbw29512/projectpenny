@@ -259,3 +259,19 @@ lease: Research could start and finish between samples. The actual native
 Research admission and model lifecycle must be coordinated and qualified
 on target before unattended operation. Do not treat this guard as proof of
 resource coordination or change Research's existing preload configuration.
+
+### Read-only Research runtime preflight
+
+As the normal NucBox operator (no sudo), from the reviewed checkout run:
+
+    bash scripts/inspect_nucbox_research_runtime.sh
+
+This lists only matching unit names and selected status/path properties,
+Hermes executable location and checkout revision if present, and current
+Ollama inventory. It does not dump environment, command arguments, config
+contents, secrets, logs, or board data. An unavailable user manager is
+reported as unavailable, not proof of inactivity. Neither a resident model
+nor a service PID proves the absence of native Research work. The owner
+must ensure an idle window for physical qualification. The actual Research
+admission hook must be identified before an automatic handoff can be safely
+wired; no new scheduler or model-control privilege is granted by this step.
