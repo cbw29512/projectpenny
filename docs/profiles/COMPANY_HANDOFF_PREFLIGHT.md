@@ -249,3 +249,14 @@ OS isolation from model workers sharing that UID; independent service-side
 credential containment and negative access tests remain required before
 commissioning. The fixed port is the proposed QC port, not a production
 service activation.
+
+### Provisioning parser repair
+
+Owner target output at 29fd923 stopped in the MacBook public-key derivation
+before NucBox account creation or policy installation. The embedded awk
+program contained an unmatched quote; bash syntax validation cannot detect
+that error. Use the standard two-field awk print form consistently and
+execute all three actual parser expressions against a synthetic public key
+in the existing regression suite. Also syntax-check the remote shell body.
+The existing generated MacBook key is retained and validated on retry.
+No SSH policy relaxation or repeated physical connectivity test is needed.

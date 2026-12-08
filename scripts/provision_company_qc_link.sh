@@ -52,7 +52,7 @@ test -f "$POLICY"
 test -x /usr/sbin/nologin
 # Obtain the NucBox host pin directly from its existing public host key,
 # not from unauthenticated ssh-keyscan. Send only that public key to Mac.
-HOST_PUB=$(awk 'NR==1 {print $1" "$2}' /etc/ssh/ssh_host_ed25519_key.pub)
+HOST_PUB=$(awk 'NR==1 {print $1, $2}' /etc/ssh/ssh_host_ed25519_key.pub)
 [[ "$HOST_PUB" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+$ ]]
 printf '%s\n' "$HOST_PUB" > "$WORK/host.pub"
 ssh-keygen -lf "$WORK/host.pub"
@@ -77,8 +77,8 @@ fi
 test -f "$KEY" && test ! -L "$KEY"
 test -f "$KEY.pub" && test ! -L "$KEY.pub"
 test "$(stat -f '%Lp' "$KEY")" = 600
-PUB=$(/usr/bin/ssh-keygen -y -P '' -f "$KEY" | awk '{print $1" "$2"}')
-test "$PUB" = "$(awk 'NR==1 {print $1" "$2}' "$KEY.pub")"
+PUB=$(/usr/bin/ssh-keygen -y -P '' -f "$KEY" | awk '{print $1, $2}')
+test "$PUB" = "$(awk 'NR==1 {print $1, $2}' "$KEY.pub")"
 PIN="192.168.50.50 $1"
 if [ ! -e "$KNOWN" ] && [ ! -L "$KNOWN" ]; then
     (set -o noclobber; printf '%s\n' "$PIN" > "$KNOWN")

@@ -2,6 +2,8 @@
 from io import BytesIO
 from pathlib import Path
 import sys
+import re
+import subprocess
 import unittest
 from zipfile import ZipFile
 
@@ -36,3 +38,18 @@ class LocalForwardTests(unittest.TestCase):
                      "PermitOpen 127.0.0.1:18883","PermitListen none","MaxSessions 0",
                      "AuthenticationMethods publickey","PasswordAuthentication no"):
             self.assertIn(line,policy)
+
+    def test_provisioning_public_key_parsers_execute(self):
+        root=Path(__file__).resolve().parents[1]
+        script=(root/"scripts/provision_company_qc_link.sh").read_text()
+        # bash -n cannot check the awk programs or remote heredoc body.
+        remote=script.split("<<'MAC'\n",1)[1].split("\nMAC\n",1)[0]
+        subprocess.run(["bash","-n"],input=remote,text=True,check=True)
+        programs=re.findall(r"awk '([^']+)'",script)
+        self.assertEqual(len(programs),3)
+        sample="ssh-ed25519 AAAAFixtureOnly comment\n"
+        for program in programs:
+            with self.subTest(program=program):
+                result=subprocess.run(["awk",program],input=sample,text=True,
+                                      capture_output=True,check=True)
+                self.assertEqual(result.stdout,"ssh-ed25519 AAAAFixtureOnly\n")
