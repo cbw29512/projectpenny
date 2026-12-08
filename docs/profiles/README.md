@@ -17,7 +17,8 @@ files by filename or recursively loads links.
 | [AUTHORITY](AUTHORITY.md) | Shared | Permissions and approval boundaries |
 | [STANDARDS](STANDARDS.md) | Shared | Product contracts and evidence requirements |
 | [RECOVERY](RECOVERY.md) | Shared | Checkpoint, bounded recovery and escalation |
-| [LEARNING](LEARNING.md) | Producer | Outcome measurement and improvement |
+| [LEARNING](LEARNING.md) | Shared | Evidence-backed skill reuse and improvement |
+| [GENERAL_PRODUCTION](GENERAL_PRODUCTION.md) | Shared | Reusable production and mastery lifecycle |
 | [SPECIALIZATION](SPECIALIZATION.md) | Owner-directed | Department boundaries and proposal handoff |
 | [RESEARCH](RESEARCH.md) | Research department | Current research and controlled technology improvement |
 | [CAPABILITIES](CAPABILITIES.md) | Shared | Evidence-backed readiness and qualification |
@@ -37,6 +38,16 @@ in SOUL.md or include business strategy in the NucBox semantic model prompt.
 The reviewer needs the approved contract, not revenue pressure or producer
 priorities. Exact contracts and runtime controls remain authoritative; generic
 standards cannot change an existing task's criteria.
+
+## Release-readiness and instruction scope
+
+Penny and the reviewer must receive the relevant STANDARDS acceptance rules
+and the exact task contract through verified context loading. Use the compact
+role rules as managed instructions; references are loaded on demand, not
+assumed to be recursively included. The narrow semantic model keeps its
+separate four-field inspection protocol; do not inject the entire company
+manual or business pressures into that prompt. Production-ready is a
+verified exact-package status, distinct from narrow QC pass or external release.
 
 ## Installation gate
 

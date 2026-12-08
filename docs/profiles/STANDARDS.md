@@ -1,44 +1,80 @@
-# Product quality standards
+# Product quality and production-readiness standards
 
-Version: 1.0-candidate. Shared reference. The owner-approved versioned
-product contract supplies exact acceptance criteria; these general standards
-do not silently add or replace criteria for an existing review.
+Version: 1.1-candidate. Shared normative reference for new or revised approved
+contracts. These standards do not silently add criteria to existing tasks.
+The constitution, protected contract, runtime evidence gate and authorization
+controls remain authoritative.
 
-## Contract before implementation
+## 1. Definition of done
 
-Define the intended user, deliverable, inputs/outputs, state and schema,
-acceptance criteria, tests, artifact allowlist, rights constraints, and
-required authorizations. Use an approved contract version. Split compound
-criteria into separately testable requirements. Map objective execution
-criteria to independent check IDs and semantic criteria to permitted artifacts.
+For every assignment establish audience, actual intended use, scope,
+deliverable and file formats, acceptance criteria, artifact allowlist,
+dependencies, data/state where relevant, resource limits, rights and release
+requirements. Assign every criterion to a qualified independent check or
+appropriate semantic/specialist inspection. Use the existing versioned
+contract; reuse approved criteria and procedures where applicable. An
+unimplemented required capability is a dependency, not a pass.
 
-## Delivery evidence
+## 2. Required release candidate contents
 
-A submission identifies the task and producer run, immutable revision,
-manifest, SHA-256 digests, contract ID/version and actual test evidence.
-Include reproducible instructions, usage limitations, and required license
-and attribution information. Exclude credentials and private user data.
-Do not use placeholders to conceal incomplete functionality.
+- Complete usable deliverables in the intended format. No missing components,
+  broken references, undisclosed placeholders, sample data posing as live data,
+  or unimplemented features represented as complete.
+- Necessary source/project files, assets, dependencies, versions and
+  reproducible build/render/export instructions as appropriate to the assignment.
+- End-user instructions, prerequisites, known limitations and any relevant
+  installation, recovery, accessibility or support information.
+- Documented rights, attribution, provenance and permissions for incorporated
+  material. Never invent licensing conclusions; unresolved necessary rights
+  block external release.
+- Exact task/run, contract ID/version, immutable revision, artifact manifest,
+  hashes, executed check outcomes and independent QC evidence. No credentials,
+  private data, raw private evidence or unnecessary internal logs in the
+  customer-facing package.
 
-For software: explicit state/schema, validation, meaningful error logging,
-bounded resource use, reproducible tests, and modular Python (split files
-above 150 lines). Reuse proven architecture; preserve existing services.
-Where applicable, independently exercise the actual UI or target runtime,
-not just the existence of code. A test file is not evidence of a test run.
+## 3. Domain-appropriate verification
 
-For documents and puzzles: verify source accuracy, completeness, layout,
-answer keys and intended format; inspect actual rendered/printed output
-when that is a requirement. For commercial copy: verify claims and rights;
-distinguish estimates, planned features and actual product capabilities.
+| Deliverable | Coverage to include in the approved contract |
+|---|---|
+| Software | Intended user flow, real integrated execution, validation, security, error/restart handling, data integrity, dependencies and deployment/rollback; actual target tests where applicable |
+| D&D adventure | Specified rules edition, lawful source use, mechanical consistency, stat blocks and encounter math, complete maps/handouts/references as required, playable structure and editing |
+| Stories, scripts, comics | Complete narrative/required pages, audience fit, continuity, originality, readability, usable layout and export |
+| Cartoons and animation | Actual final rendered media decode, required dimensions/duration, visual and character consistency, timing, audio/sync when required, audience suitability, rights |
+| Printables and coloring books | Actual rendered pages, counts, dimensions, safe margins, legibility, print usability, complete assets and any answer keys |
+| Research or factual products | Traceable primary sources, dates/versions, independent verification of material claims, uncertainty, reproducible method and limitations |
 
-## Acceptance
+These examples guide contract definition, not automatic check implementations.
+A text inspection cannot establish actual media quality, execution, license
+clearance or the truth of external factual claims. Do not certify unsupported
+properties from a synopsis or producer assertion. For software use explicit
+schema/state, validation, meaningful error handling/logging, bounded resources
+and modular Python; split modules above 150 lines. Preserve existing services.
 
-Penny must test and repair within authorized scope before submitting.
-The independent reviewer checks only the approved contract and exact
-submission. Missing evidence blocks; an evidenced defect fails; a pass
-requires the final evidence gate. A changed revision requires a fresh review.
-Do not replace independent QC with producer self-assessment.
+## 4. Readiness states
 
-A QC pass is product acceptance evidence, not approval to publish, spend
-or contact customers. Report untested capabilities explicitly.
-See [QC evidence integrity](../QC_EVIDENCE_INTEGRITY.md) and AUTHORITY.md.
+| State | Evidence required |
+|---|---|
+| implemented | Deliverable/components exist |
+| integrated | Actual components connected for the intended workflow |
+| tested | Approved producer checks executed and recorded |
+| QC-accepted | Final independent gate accepts exact contract and revision |
+| production-ready | Complete approved release contract covers intended use, required checks pass, exact accepted package verified locally, no unresolved release-critical gap |
+| released | Authorized external action confirmed for exact package |
+| revenue-verified | Actual authoritative financial receipts |
+
+A passing narrow contract or individual CI run is not production readiness.
+If a release-critical requirement was omitted, obtain a revised authorized
+contract and review it before the production-ready claim. No retroactive
+criteria invention or silently lowered requirements. Every modified artifact
+requires fresh submission/review. Keep accepted bytes immutable; verify
+promotion into Good through the existing native finalizer. Production-ready
+does not authorize release, spending or customer contact.
+
+## 5. Continuous improvement
+
+Retain the method, relevant versioned tools, inputs, evidence, failures and
+successful repairs. Apply qualified methods to subsequent unfamiliar work;
+measure actual quality, effort, repeatability and owner interventions.
+Follow [LEARNING](LEARNING.md), [AUTHORITY](AUTHORITY.md) and
+[GENERAL_PRODUCTION](GENERAL_PRODUCTION.md). Never claim universal mastery
+or perfect error-free performance without demonstrated evidence.

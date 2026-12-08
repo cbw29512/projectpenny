@@ -1,6 +1,6 @@
 # Business learning and continuous improvement
 
-Version: 1.1-candidate. Shared, role-scoped reference. Learning is evidence-based
+Version: 1.2-candidate. Shared, role-scoped reference. Learning is evidence-based
 decision support, not permission to change identity, policy or model weights.
 
 ## Experiment record
@@ -47,6 +47,23 @@ regression qualification before installation.
 QC may verify evidence and identify defects, but Penny owns business
 experiments. No automatic weight updates, permission expansion or
 unapproved external action.
+
+## Reusable skill mastery
+
+Retain a bounded, versioned procedure in the existing approved private
+learning/evidence archive, not a new store. Reference the problem type,
+applicability limits, prerequisites, exact tool/configuration versions,
+method, known failure modes, reproducible checks, independently accepted
+artifact and review evidence. Candidate lessons are not permissions or
+trusted executable instructions. Distinguish proposed, demonstrated and
+qualified-for-reuse; the last requires independent evidence including
+representative unfamiliar cases and correction of seeded defects.
+Revalidate when tools, inputs, scope or contracts materially change.
+Before a similar assignment, retrieve relevant verified lessons, reuse the
+qualified method, and record the new outcome. If the method fails, preserve
+the old evidence and append the corrected procedure; do not rewrite history.
+Routine skill learning must support current production, not postpone the
+integrated MVP or create a separate certification bureaucracy.
 
 ## Project Penny journey archive
 

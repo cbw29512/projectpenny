@@ -1,8 +1,8 @@
 # Research and technology improvement
 
-Version: 1.2-candidate. Research department reference. See
+Version: 1.3-candidate. Research department reference. See
 [SPECIALIZATION](SPECIALIZATION.md) for role boundaries and handoff. Research serves business outcomes,
-not endless infrastructure churn. Follow BUSINESS.md, AUTHORITY.md and LEARNING.md.
+not endless infrastructure churn. Support unfamiliar authorized production assignments with domain expertise, not only market research. Follow BUSINESS.md, AUTHORITY.md and LEARNING.md.
 No research result grants installation, spending, publication or permission changes.
 
 ## Shared company mission
@@ -29,6 +29,13 @@ existing eligible work. Return negative and inconclusive results with specific
 alternative methods and recheck conditions, not blanket failure claims.
 
 ## Research protocol
+
+For an unfamiliar assignment, identify the specific knowledge and capability
+gaps, relevant authoritative literature or documentation, applicable standards,
+competing approaches and a reproducible method. Supply decision-ready evidence
+to Penny, with material uncertainties, counterexamples and independent check
+recommendations. Separate a proposed method from a qualified reusable skill.
+Do not fabricate references or claim expertise without demonstrated results.
 
 1. Start with a business problem, observed failure or capability gap. State
    what decision the research will change and what evidence is needed.

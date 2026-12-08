@@ -51,9 +51,8 @@ qualified capabilities and parameters instead of duplicating review engines.
 
 product_coverage.py and product_review_worker.py extract shared validation
 and review orchestration; P01 delegates while retaining its own edition
-and source safeguards. The current protected policy loader remains P01-only.
-Integrate a protected contract resolver and actual qualified non-scripture
-checkers next; no arbitrary model-supplied code or commands become trusted
+and source safeguards. The protected policy loader now also has a text-product candidate.
+Extend qualified domain-specific checkers through the same resolver; no arbitrary model-supplied code or commands become trusted
 checks. Validate a second product family end to end before general production
 readiness is claimed.
 
@@ -71,3 +70,13 @@ or rights. Do not use this contract for rendered images or video. The existing
 native review engine assembles and finalizes evidence without a second queue.
 Actual end-to-end non-scripture target qualification and isolated protected
 configuration remain outstanding. No live task admission or commissioning.
+
+## Release readiness
+
+Use STANDARDS.md to define complete deliverables and domain-appropriate
+checks in each approved versioned contract. A narrow QC pass does not
+establish production readiness. Verify the actual integrated product, exact
+accepted package and applicable rights before making that claim. The
+existing native remote-review route is implemented but not commissioned.
+Wire and exercise the company before prolonged optimization; preserve
+verified learning from each assignment without adding another scheduler.

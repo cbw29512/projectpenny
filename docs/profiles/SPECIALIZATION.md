@@ -69,6 +69,16 @@ release. Configuration and qualification mode remains in force until explicit
 production authorization. One existing Hermes task authority; Paperclip and
 the kiosk provide communication and read-only operational visibility.
 
+## Integration and mastery
+
+Connect the entire authorized company workflow before prolonged optimization.
+Repair actual integrated failures; preserve successful component evidence
+without repeating unchanged exams. Use approved contract templates, actual
+domain-specific checks and the shared [STANDARDS](STANDARDS.md) release
+requirements. Each assignment should yield both the complete verified product
+and evidence-backed reusable skills under [LEARNING](LEARNING.md). This is
+disciplined expert-level problem solving, not a guarantee of universal expertise.
+
 ## Existing work and incremental growth
 
 Owner direction: Penny already has product work: monster coloring books and
