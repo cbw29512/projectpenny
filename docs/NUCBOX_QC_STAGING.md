@@ -61,8 +61,9 @@ service is stopped, run from the exact checkout on NucBox:
 
 The operator must have read access to the staged settings and private token
 (or use a protected owner-run command). Do not copy either credential to Git.
-This uses the existing 24 public semantic fixtures and actual production
-adapter settings, not the older separate exam prompt. The model must already
+This defaults to the existing 100 known-answer fixtures adapted to the actual
+production semantic protocol and exact staged adapter settings. Use
+--suite production-semantic-v1 for the separate 24-case diagnostic. The model must already
 be the sole resident candidate with the exact configured digest/context.
 It will not pull or intentionally switch models; it cannot reserve the GPU
 against another client, so the idle window is essential. Existing Research
@@ -71,7 +72,9 @@ and Frigate remain untouched. A failure leaves the report for diagnosis.
 Repeat with --verify /path/to/private/report.jsonl instead of --output to
 recompute case scores, exact quotes, token budgets, fixture/prompt/schema
 fingerprints and summary without inference. This verifies consistency, not
-provenance: keep original execution evidence under owner control. The public
-24-case diagnostic is additional to the existing full examination and any
-independent acceptance criteria, never a substitute. No automatic service
+provenance: keep original execution evidence under owner control. The 100-case suite reuses the existing examination coverage, with blocked
+observations required to contain no quote and all false approvals critical.
+The 24-case diagnostic cannot substitute for the 100-case examination;
+verification requires the same explicit suite. Neither public suite replaces
+independent acceptance criteria or proves execution provenance. No automatic service
 activation, authority grant or product acceptance follows from either command.

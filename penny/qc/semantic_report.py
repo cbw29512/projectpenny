@@ -14,7 +14,7 @@ from .common import canonical_bytes, canonical_sha256, exact_object
 from .ollama_transport import strict_json
 from .semantic_adapter import SYSTEM, SCHEMA
 from .semantic_exam import score, summarize
-from .semantic_exam_cases import cases
+from .semantic_exam_suites import SUITES, select_fixtures
 from .semantic_response import parse_observation
 
 logger = logging.getLogger(__name__)
@@ -26,7 +26,7 @@ def same(actual, expected):
     return canonical_bytes(actual) == canonical_bytes(expected)
 
 
-def verify_report(path, config):
+def verify_report(path, config, *, suite=SUITES[0]):
     """Require exact settings, current fixtures, ordered cases and recomputed pass."""
     try:
         if not isinstance(config, AdapterConfig):
@@ -36,8 +36,8 @@ def verify_report(path, config):
         if not raw or len(raw) > MAX_REPORT_BYTES or not raw.endswith(b"\n"):
             raise ValueError("Missing, incomplete or oversized report")
         rows = [strict_json(line) for line in raw.decode("utf-8").splitlines()]
-        fixtures = cases()
-        header = {"event": "start", "suite": "production-semantic-v1",
+        fixtures = select_fixtures(suite)
+        header = {"event": "start", "suite": suite,
                   "config": asdict(config), "prompt_sha256": canonical_sha256(SYSTEM),
                   "schema_sha256": canonical_sha256(SCHEMA),
                   "fixtures_sha256": canonical_sha256([asdict(c) for c in fixtures]),
@@ -75,7 +75,7 @@ def verify_report(path, config):
         if not summary["diagnostic_gate_pass"]:
             raise ValueError("Semantic diagnostic did not pass")
         return {"report_sha256": sha256(raw).hexdigest(), "summary": summary,
-                "production_authorized": False}
+                "suite": suite, "production_authorized": False}
     except Exception as exc:
         logger.warning("Semantic diagnostic report rejected (%s)", type(exc).__name__)
         raise

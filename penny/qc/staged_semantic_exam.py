@@ -7,6 +7,7 @@ from .ollama_transport import local_request
 from .proxy_main import load_settings
 from .semantic_exam import run
 from .semantic_report import verify_report
+from .semantic_exam_suites import SUITES
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +49,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
     parser.add_argument("--credential", required=True)
+    parser.add_argument("--suite", choices=SUITES, default=SUITES[1])
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--output", help="New private JSONL diagnostic report")
     group.add_argument("--verify", help="Existing trusted private diagnostic report")
@@ -58,10 +60,10 @@ def main():
             # The exam creates a new report exclusively and does not overwrite.
             import os
             os.umask(0o077)
-            if run(cfg, Path(args.output), transport=exclusive_transport(cfg)) != 0:
+            if run(cfg, Path(args.output), transport=exclusive_transport(cfg), suite=args.suite) != 0:
                 return 1
         report = args.output or args.verify
-        evidence = verify_report(report, cfg)
+        evidence = verify_report(report, cfg, suite=args.suite)
         print("Exact staged semantic diagnostic validated: " +
               evidence["report_sha256"])
         print("Diagnostic only: no production authorization or service change.")

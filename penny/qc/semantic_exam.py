@@ -10,7 +10,7 @@ from .adapter_config import AdapterConfig
 from .common import canonical_sha256
 from .exam_runner import emit
 from .semantic_adapter import SemanticAdapter, SYSTEM, SCHEMA
-from .semantic_exam_cases import cases
+from .semantic_exam_suites import SUITES, select_fixtures
 from .review_error_metrics import error_breakdown
 
 logger = logging.getLogger(__name__)
@@ -44,13 +44,13 @@ def summarize(rows, expected_count):
                 and critical == 0)}
 
 
-def run(config, output, *, transport=None):
-    fixtures = cases()
+def run(config, output, *, transport=None, suite=SUITES[0]):
+    fixtures = select_fixtures(suite)
     adapter = SemanticAdapter(config) if transport is None else SemanticAdapter(config, transport)
     rows = []
     with Path(output).open("x", encoding="utf-8") as stream:
         # Bind results to the actual prompt, schema, fixture set and settings.
-        emit(stream, {"event": "start", "suite": "production-semantic-v1",
+        emit(stream, {"event": "start", "suite": suite,
                       "config": asdict(config), "prompt_sha256": canonical_sha256(SYSTEM),
                       "schema_sha256": canonical_sha256(SCHEMA),
                       "fixtures_sha256": canonical_sha256([asdict(c) for c in fixtures]),
@@ -89,12 +89,13 @@ def main():
     parser.add_argument("--context", required=True, type=int)
     parser.add_argument("--think", required=True, choices=("on", "off", "default"))
     parser.add_argument("--output", required=True)
+    parser.add_argument("--suite", choices=SUITES, default=SUITES[0])
     args = parser.parse_args()
     try:
         cfg = AdapterConfig(args.model, args.digest, args.context,
             {"on": True, "off": False, "default": None}[args.think],
             4000, 2048, 2 * 1024 * 1024, 300)
-        return run(cfg, args.output)
+        return run(cfg, args.output, suite=args.suite)
     except Exception as exc:
         logger.error("Semantic diagnostic aborted (%s)", type(exc).__name__)
         return 2
