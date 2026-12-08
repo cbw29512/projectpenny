@@ -2,7 +2,7 @@
 import json
 import logging
 from threading import Lock
-from .adapter_config import AdapterConfig
+from .adapter_config import AdapterConfig, sampling_evidence
 from .ollama_transport import local_request
 from .semantic_response import parse_observation
 
@@ -123,7 +123,7 @@ class SemanticAdapter:
             payload = {
                 "model": cfg.model, "stream": False, "format": SCHEMA,
                 "keep_alive": -1,
-                "options": {"temperature": 0, "num_ctx": cfg.context,
+                "options": {"temperature": cfg.temperature, "num_ctx": cfg.context,
                             "num_predict": cfg.max_output_tokens},
                 "messages": [{"role": "system", "content": SYSTEM},
                              {"role": "user", "content": content}],
@@ -152,6 +152,7 @@ class SemanticAdapter:
             return {"observation": row, "model": cfg.model,
                     "model_digest": cfg.model_digest, "context": cfg.context,
                     "think": cfg.think, "max_output_tokens": cfg.max_output_tokens,
+                    **sampling_evidence(cfg.temperature),
                     "prompt_eval_count": prompt_tokens, "eval_count": output_tokens}
         except Exception as exc:
             logger.warning("QC semantic observation rejected (%s)", type(exc).__name__)

@@ -20,6 +20,14 @@ class AdapterConfigTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "thinking"):
                 AdapterConfig("gpt-oss:20b", DIGEST, 8192, value, 16384, 4096, 65536, 30)
 
+    def test_explicit_temperature_and_legacy_default(self):
+        args = ("gpt-oss:20b", DIGEST, 8192, "high", 16384, 4096, 65536, 30)
+        self.assertEqual(AdapterConfig(*args).temperature, 0.0)
+        self.assertEqual(AdapterConfig(*args, temperature=0.2).temperature, 0.2)
+        for value in (True, "0.2", -0.1, 1.1, float("nan"), float("inf"), None):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "temperature"):
+                AdapterConfig(*args, temperature=value)
+
     def test_output_budget_must_fit_context(self):
         with self.assertRaisesRegex(ValueError, "smaller than context"):
             AdapterConfig("qwen3:14b", DIGEST, 1024, True, 4000, 1024, 65536, 30)

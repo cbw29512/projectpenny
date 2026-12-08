@@ -12,7 +12,7 @@ All live actions remain subject to existing owner authorization.
 
 | Gate | Current evidence | Remaining acceptance |
 |---|---|---|
-| M01 model | High full exam 99/100, 99 valid/grounded, zero critical accepts; qc-099 invalid | Diagnose completion failure, exact passing full exam and independent acceptance |
+| M01 model | High 0.0 full exam 99/100 failed; high 0.2 targeted 15/15, 0.7 13/15 | Exact full exam with bound 0.2 setting and independent acceptance |
 | M02 resources | Sole residency guard and runtime inventory tool CI-passed | Actual Research admission, serialized handoff and recovery |
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
@@ -860,3 +860,18 @@ Previous PR CI 48180972173 failed on one synthetic diagnostic test:
 blocked control 089 was incorrectly mocked with a nonempty source quote.
 Correct mock to preserve strict blocked semantics. Actual target diagnostic
 remains valid evidence; do not label that failed CI run as passed.
+
+### M01 measured sampling selection
+
+Exact cf9e65a5 CI 48181695824 passed. Owner diagnostic on Ollama 0.30.7,
+private evidence penny-qc-temperature.OfKjPuLX: high 0.0 12/15 correct,
+mean 5.122s (three incomplete 099 responses); high 0.2 15/15 correct,
+valid and grounded, mean 6.953s, max 14.229s; high 0.7 13/15 correct,
+mean 8.354s (two nonexact 098 quotes). No critical false accepts.
+Select 0.2 for full candidate qualification; no upstream fix/root cause
+proven. Bind explicit decimal temperature in AdapterConfig, actual Ollama
+request, full report settings, authenticated remote observation and final
+evidence gate. Preserve default zero wire/receipt shape for old policies;
+nonzero must be present and exactly match approved policy, no fallback.
+Existing installed MacBook and NucBox runtimes/configurations unchanged.
+Full qualification and independent acceptance remain open. Do not enable QC.

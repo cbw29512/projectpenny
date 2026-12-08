@@ -14,6 +14,21 @@ def valid_thinking(value):
             or (type(value) is str and value in REASONING_LEVELS))
 
 
+def valid_temperature(value):
+    """Explicit finite JSON decimal in the supported sampling range."""
+    return type(value) is float and 0.0 <= value <= 1.0
+
+
+def sampling_evidence(temperature):
+    """Preserve historical zero-temperature wire/receipt identity.
+
+    Nonzero settings must be explicitly present and checked end to end.
+    """
+    if not valid_temperature(temperature):
+        raise ValueError("Invalid sampling temperature")
+    return {} if temperature == 0.0 else {"temperature": temperature}
+
+
 @dataclass(frozen=True)
 class AdapterConfig:
     model: str
@@ -24,12 +39,15 @@ class AdapterConfig:
     max_output_tokens: int
     max_response_bytes: int
     timeout_seconds: int
+    temperature: float = 0.0
 
     def __post_init__(self):
         text(self.model, "model name", 160)
         digest(self.model_digest, "model digest")
         if not valid_thinking(self.think):
             raise ValueError("Invalid thinking configuration")
+        if not valid_temperature(self.temperature):
+            raise ValueError("Invalid sampling temperature")
         values = (self.context, self.max_prompt_bytes, self.max_output_tokens,
                   self.max_response_bytes, self.timeout_seconds)
         if any(type(value) is not int or value <= 0 for value in values):

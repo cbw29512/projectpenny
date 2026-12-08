@@ -66,6 +66,8 @@ def execute_product_review(conn, task_id, *, submission_lane, review_lane,
             expected_model=cfg.model, expected_model_digest=cfg.model_digest,
             expected_context=cfg.context, expected_think=cfg.think,
             max_output_tokens=cfg.max_output_tokens, authenticated_principal=policy.principal)
+        if cfg.temperature != 0.0:
+            evidence["expected_temperature"] = cfg.temperature
         return run_review_cycle(conn, task_id, submission_lane=submission_lane,
             review_lane=review_lane, reviewer_run_id=reviewer_run_id,
             limits=limits, now=int(clock()), evidence=evidence, failure_summaries=summaries,

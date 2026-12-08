@@ -1,4 +1,5 @@
 """Exercise the reviewer-to-proxy path over real loopback HTTP."""
+from dataclasses import replace
 from hashlib import sha256
 import json
 from threading import Thread
@@ -74,6 +75,22 @@ class RemoteTests(TestCase):
         self.assertEqual(row["contract_id"], "python-module")
         self.assertNotIn("verdict", row)
         self.assertEqual(self.calls.count("/api/chat"), 1)
+
+    def test_nonzero_sampling_bound_across_http(self):
+        cfg = replace(self.cfg, temperature=0.2)
+        self.state.adapter.config = cfg
+        self.client.config = cfg
+        with patch.object(self.state.adapter, "_transport", wraps=self.fake_ollama) as send:
+            row = self.inspect()
+            self.assertEqual(row["temperature"], 0.2)
+            chat = [call for call in send.call_args_list if call.args[0] == "/api/chat"]
+            self.assertEqual(chat[0].args[1]["options"]["temperature"], 0.2)
+        self.client.config = self.cfg
+        with self.assertRaises(ValueError):
+            self.inspect()
+        self.client.config = replace(cfg, temperature=0.7)
+        with self.assertRaisesRegex(ValueError, "identity or model"):
+            self.inspect()
 
     def test_unapproved_mapping_rejected_before_network(self):
         with patch.object(self.transport, "request") as call:
