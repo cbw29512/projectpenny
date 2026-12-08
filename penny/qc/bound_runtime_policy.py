@@ -53,6 +53,16 @@ def load_policy(task_id, *, root=None):
         root = Path.home() / ".penny-native" if root is None else Path(root)
         key = canonical_sha256({"board": "penny-business", "task_id": task_id})
         row = strict_json(read_private_record(root, key, max_bytes=8*1024*1024))
+        return validate_policy(row, task_id, root=root)
+    except Exception as exc:
+        logger.warning("Native policy unavailable (%s)", type(exc).__name__)
+        raise
+
+
+def validate_policy(row, task_id, *, root):
+    """Validate owner-supplied candidate bytes before publishing a migrated policy."""
+    try:
+        root = Path(root)
         schema = row.get("schema") if isinstance(row,dict) else None
         brief_schema = schema in ("penny.native-text-policy/v2","penny.native-remote-text-policy/v2")
         remote_schema = schema in ("penny.native-remote-policy/v1",

@@ -39,14 +39,17 @@ def parse_reference(row, *, task_id, policy_root, workspace, protected_paths):
         raise
 
 
+def reviewer_key(task_id):
+    return canonical_sha256({"board": "penny-business", "task_id": task_id,
+                             "purpose": "remote-reviewer"})
+
+
 def read_reviewer(reference):
     """Read only after the trusted runtime has authenticated a live QC claim."""
     try:
         if type(reference) is not ReviewerReference:
             raise ValueError("Explicit reviewer reference required")
-        key = canonical_sha256({"board": "penny-business",
-                               "task_id": reference.task_id,
-                               "purpose": "remote-reviewer"})
+        key = reviewer_key(reference.task_id)
         from hashlib import sha256
         raw = read_private_record(reference.root, key, max_bytes=16384)
         if sha256(raw).hexdigest() != reference.credential_sha256:

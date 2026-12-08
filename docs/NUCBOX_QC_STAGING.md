@@ -155,3 +155,24 @@ unless the actual producer sandbox denies them. Before commissioning, prove
 negative producer reads of this root, SSH identity, task policy, protected
 database/receipts and reviewer process access using the actual live sandbox.
 Do not put real credentials in diagnostic output or Git.
+
+### Held migration of existing remote policies
+
+Use only the owner-reviewed checkout and a maintenance window with the
+existing gateway stopped and all native business tasks held. Prevent any
+other operator or service manager from restarting it during maintenance.
+Use the MacBook's existing compatible Hermes Python environment:
+
+    python3 scripts/migrate_macbook_reviewer_policy.py --task-id EXACT_EXISTING_TASK_ID
+
+The command checks the existing native board and worker inventory without
+mutating task state. It validates the candidate through the same native
+policy parser, persists the immutable private credential first, then
+atomically replaces only the selected task policy. A retry reconciles
+an identical private credential; conflicting credentials fail closed.
+Already migrated policies are validated without replacement. It prints
+no credential bytes and does not start the gateway or release tasks.
+Existing local policies and unrelated business cards are untouched.
+Old backups or snapshots may still contain the previous token; separately
+review their access and rotate the bearer credential before commissioning.
+Physical producer containment is still required.
