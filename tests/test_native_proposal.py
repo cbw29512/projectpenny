@@ -1,4 +1,5 @@
 """Exercise the complete native handoff chain with real private intents."""
+from hashlib import sha256
 import unittest
 from types import SimpleNamespace as Row
 from unittest.mock import patch
@@ -6,6 +7,7 @@ from unittest.mock import patch
 from penny.qc.common import canonical_sha256
 from penny.runtime.native_proposal import apply_native_handoff, reconcile_native_handoff
 from penny.runtime.native_decision import apply_native_decision
+from penny.runtime.proposal_qc_receipt import issue_qc_receipt
 import test_native_decision as fixtures
 
 
@@ -41,7 +43,14 @@ class ProposalTests(unittest.TestCase):
         self.message = dict(c.message, message_id=f"m{rid}",run_id=str(rid),
             sender=role,recipient=recipient,action=action,revision_sha256=revision,
             previous_revision_sha256=previous)
-        self.verified = canonical_sha256(self.message) if role=="qc" else None
+        self.qc_args = {}
+        if role == "qc":
+            evidence = b"synthetic independent QC evidence"
+            self.message["evidence_sha256"] = sha256(evidence).hexdigest()
+            key = b"q" * 32  # Synthetic fixture, never a deployment secret.
+            self.qc_args = {"qc_evidence":evidence, "qc_key":key, "max_qc_age":60,
+                "qc_receipt":issue_qc_receipt(c.lane, self.message, evidence,
+                                              key=key, now=run.started_at)}
 
     def review(self, conn, task_id, **kw):
         r = self.run
@@ -65,7 +74,7 @@ class ProposalTests(unittest.TestCase):
     def apply(self):
         c = self.case
         return apply_native_handoff(c.conn,c.lane,self.context,self.message,
-            archive_root=c.archive,verified_qc_sha256=self.verified,now=self.run.started_at)
+            archive_root=c.archive,now=self.run.started_at,**self.qc_args)
 
     def recover(self):
         c = self.case
@@ -113,7 +122,7 @@ class ProposalTests(unittest.TestCase):
         self.start("research","submit","qc")
         self.apply()
         self.start("qc","verify","penny")
-        self.verified=None
+        self.qc_args={}
         with self.assertRaisesRegex(ValueError,"receipt"):
             self.apply()
         self.case.kb.request_review.assert_called_once()
@@ -123,5 +132,14 @@ class ProposalTests(unittest.TestCase):
         self.apply()
         self.start("qc","verify","penny","b"*64)
         with self.assertRaisesRegex(ValueError,"revision"):
+            self.apply()
+        self.case.kb.request_review.assert_called_once()
+
+    def test_forged_receipt_cannot_forward(self):
+        self.start("research","submit","qc")
+        self.apply()
+        self.start("qc","verify","penny")
+        self.qc_args["qc_receipt"]["tag"] = "0"*64
+        with self.assertRaisesRegex(ValueError,"authentication"):
             self.apply()
         self.case.kb.request_review.assert_called_once()

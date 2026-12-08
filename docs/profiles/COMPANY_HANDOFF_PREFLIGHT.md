@@ -109,3 +109,25 @@ No new task or scheduler, no inferred approval of actual research, no public
 release. The trusted caller must independently authenticate QC evidence;
 a matching hash alone is not proof of its origin. Preserve the existing
 research report and correction evidence, do not create duplicate assignments.
+
+## Authenticated QC proposal receipt candidate
+
+The native upstream handoff now derives its verified QC digest from a
+versioned HMAC-SHA256 receipt and exact evidence bytes, not a caller-supplied
+digest. The receipt binds the board, configured QC profile, complete proposal
+message (including run, revision, action and authority), evidence digest and
+issue time. A trusted service supplies a dedicated randomly generated 32-byte
+secret and bounded freshness policy; no key is written to Git or model input.
+The signing service must run the independent evidence checks first. HMAC
+authenticates holders of the secret, not the truth of their claims: the
+receiver is trusted too, and neither agent may access the secret or issuer.
+The candidate limit is 2 MiB per evidence record and 1–3600 seconds for
+configured freshness; qualify these bounds on the target.
+An immutable v2 private intent retains the receipt after verification;
+recovery trusts that protected intent and reconciles native events without
+requiring a fresh signature. No live v1 intent migration is implied; inventory
+any pre-existing intents before installation and do not silently reinterpret
+them. The CEO adapter still requires independently supplied QC provenance.
+The authenticated network route, trusted checker/issuer, key provisioning,
+clock agreement and actual gateway wiring remain uncommissioned. No new
+service, scheduler, model-facing tool or permission has been installed.

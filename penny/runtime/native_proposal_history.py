@@ -1,14 +1,15 @@
 """Read existing native Research/QC handoff history and protected intents."""
 import logging
 
-from penny.qc.common import canonical_bytes, canonical_sha256, exact_object
+from penny.qc.common import canonical_bytes, canonical_sha256, digest, exact_object, integer
 from penny.qc.ollama_transport import strict_json
 from penny.qc.private_record import read_private_record
 from penny.runtime.native_decision_history import kernel, metadata, unique, validate_lane
 from penny.runtime.proposal_handoff import FIELDS, ProposalSnapshot, plan_proposal
+from penny.runtime.proposal_qc_receipt import BODY_FIELDS, SCHEMA as RECEIPT_SCHEMA
 
 logger = logging.getLogger(__name__)
-SCHEMA = "penny.native-proposal-intent/v1"
+SCHEMA = "penny.native-proposal-intent/v2"
 MAX_BYTES = 32768
 ACTIONS = {"submit": ("research", "qc", "review"),
            "revise": ("research", "qc", "review"),
@@ -32,7 +33,7 @@ def summary(message):
 def read_intent(root, lane, run_id):
     key = intent_key(lane, run_id)
     raw = read_private_record(root, key, max_bytes=MAX_BYTES)
-    row = exact_object(strict_json(raw), ("schema","key","message","verified_qc_sha256",
+    row = exact_object(strict_json(raw), ("schema","key","message","verified_qc_sha256","qc_receipt",
                                          "state_token","prepared_at"), "proposal intent")
     if row["schema"] != SCHEMA or row["key"] != key or canonical_bytes(row) != raw:
         raise ValueError("Invalid proposal intent")
@@ -40,6 +41,20 @@ def read_intent(root, lane, run_id):
     if (msg["task_id"], msg["run_id"], msg["proposal_id"], msg["authority_ref"]) != (
             lane.task_id, str(run_id), lane.proposal_id, lane.authority_ref):
         raise ValueError("Proposal intent identity mismatch")
+    # Recovery reads only a service-owned immutable intent created after
+    # authentication. Do not require a fresh receipt or re-send a transition.
+    receipt = row["qc_receipt"]
+    if msg["sender"] == "qc":
+        exact_object(receipt, (*BODY_FIELDS, "tag"), "archived QC receipt")
+        if (receipt["schema"] != RECEIPT_SCHEMA or receipt["board"] != lane.board
+                or receipt["profile"] != lane.qc_profile
+                or receipt["message_sha256"] != canonical_sha256(msg)
+                or row["verified_qc_sha256"] != receipt["message_sha256"]
+                or integer(receipt["issued_at"], "receipt time") > row["prepared_at"]):
+            raise ValueError("Archived QC receipt differs")
+        digest(receipt["tag"], "archived QC tag")
+    elif receipt is not None or row["verified_qc_sha256"] is not None:
+        raise ValueError("Unexpected archived QC receipt")
     return row
 
 

@@ -1,7 +1,7 @@
 """Use native Hermes transitions for Research -> QC -> rework or CEO.
 
 Only trusted bound-worker/transport code may call this adapter. The private
-evidence archive and independent QC receipt must already be authenticated.
+evidence archive must be protected; QC messages require authenticated receipts.
 No new task, queue, scheduler, or model-facing authority.
 """
 import logging
@@ -13,6 +13,7 @@ from penny.qc.common import canonical_bytes, canonical_sha256
 from penny.qc.private_record import persist_private_record
 from penny.runtime.native_decision import validate_archive_root
 from penny.runtime.native_decision_history import kernel, metadata
+from penny.runtime.proposal_qc_receipt import verify_qc_receipt
 from penny.runtime.native_proposal_history import (
     ACTIONS, MAX_BYTES, SCHEMA, intent_key, plan_from_history, profile,
     prove_terminal, read_intent, summary)
@@ -21,14 +22,20 @@ logger = logging.getLogger(__name__)
 
 
 def apply_native_handoff(conn, lane, context, message, *, archive_root,
-                         verified_qc_sha256=None, now):
+                         qc_receipt=None, qc_evidence=None, qc_key=None, max_qc_age=None, now):
     """Commit exactly one authenticated handoff, with an exclusive intent."""
     try:
         validate_archive_root(lane, archive_root)
         if context["task_id"] != lane.task_id or str(context["run_id"]) != message["run_id"]:
             raise ValueError("Foreign proposal worker")
         sender, recipient, _ = ACTIONS[message["action"]]
-        if sender == "research" and verified_qc_sha256 is not None:
+        # Derive QC authorization inside the trusted adapter. A bare digest
+        # from a caller (or model) is no longer sufficient.
+        verified_qc_sha256 = None
+        if sender == "qc":
+            verified_qc_sha256 = verify_qc_receipt(lane, message, qc_evidence,
+                qc_receipt, key=qc_key, now=now, max_age=max_qc_age)
+        elif any(value is not None for value in (qc_receipt, qc_evidence, qc_key, max_qc_age)):
             raise ValueError("Research cannot supply QC authorization")
         policy = SimpleNamespace(db=lane.db, submission=lane)
         phase = "review" if sender == "qc" else "ready"
@@ -39,7 +46,7 @@ def apply_native_handoff(conn, lane, context, message, *, archive_root,
             raise ValueError("Proposal run is not active")
         key = intent_key(lane, run.id)
         row = {"schema":SCHEMA,"key":key,"message":message,
-               "verified_qc_sha256":verified_qc_sha256,
+               "verified_qc_sha256":verified_qc_sha256, "qc_receipt":qc_receipt,
                "state_token":plan.state_token,"prepared_at":now}
         raw = canonical_bytes(row)
         if len(raw) > MAX_BYTES:
