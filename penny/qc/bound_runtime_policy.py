@@ -18,6 +18,8 @@ from .ollama_transport import strict_json
 from .p01_native_check import P01Reference
 from .p01_review_worker import P01ReviewPolicy, validate_p01_review_policy
 from .private_record import read_private_record
+from .text_review_worker import TextReviewPolicy, validate_text_policy
+from .p01_edition import LIVE_P01_TASK
 
 logger = logging.getLogger(__name__)
 
@@ -28,8 +30,8 @@ class BoundPolicy:
     submission: NativeSubmissionLane
     review: NativeReviewLane
     limits: ValidationLimits
-    review_policy: P01ReviewPolicy
-    reference: P01Reference
+    review_policy: P01ReviewPolicy | TextReviewPolicy
+    reference: P01Reference | list
     artifact_kinds: dict
     log_root: str
     receipt_root: str
@@ -49,7 +51,8 @@ def load_policy(task_id, *, root=None):
             ("schema", "board", "task_id", "db", "submission", "review", "limits",
              "review_policy", "reference", "artifact_kinds", "log_root",
              "receipt_root", "good_root"), "native deployment policy")
-        if (row["schema"] != "penny.native-policy/v1" or row["board"] != "penny-business"
+        if (row["schema"] not in ("penny.native-policy/v1", "penny.native-text-policy/v1")
+                or row["board"] != "penny-business"
                 or row["task_id"] != task_id):
             raise ValueError("Native policy identity mismatch")
         sub = dict(row["submission"])
@@ -61,13 +64,20 @@ def load_policy(task_id, *, root=None):
         policy = dict(row["review_policy"])
         policy["required_check_ids"] = frozenset(policy["required_check_ids"])
         policy["model"] = AdapterConfig(**policy["model"])
-        policy = P01ReviewPolicy(**policy)
-        reference = dict(row["reference"])
-        for field in ("source", "comparison"):
-            reference[field] = base64.b64decode(reference[field], validate=True)
-        if reference.get("owner_key") is not None:
-            reference["owner_key"] = base64.b64decode(reference["owner_key"], validate=True)
-        reference = P01Reference(**reference)
+        is_text = row["schema"] == "penny.native-text-policy/v1"
+        if is_text:
+            if task_id == LIVE_P01_TASK:
+                raise ValueError("P01 cannot use text-only contract")
+            policy = TextReviewPolicy(**policy)
+            reference = row["reference"]
+        else:
+            policy = P01ReviewPolicy(**policy)
+            reference = dict(row["reference"])
+            for field in ("source", "comparison"):
+                reference[field] = base64.b64decode(reference[field], validate=True)
+            if reference.get("owner_key") is not None:
+                reference["owner_key"] = base64.b64decode(reference["owner_key"], validate=True)
+            reference = P01Reference(**reference)
         if (lane.board != row["board"] or review.board != lane.board
                 or lane.producer_profile != "penny" or lane.reviewer_profile != review.reviewer_profile
                 or review.reviewer_profile != "qc" or review.worker_id != "qc"
@@ -91,13 +101,16 @@ def load_policy(task_id, *, root=None):
             raise ValueError("Missing native DB or workspace")
         # The same executable coverage gate runs before producer inference
         # and at review. Unsupported policies must not strand finished work.
-        validate_p01_review_policy(policy, lane, limits=limits, task_id=task_id, reference=reference)
-        digest(reference.source_sha256, "approved source digest")
-        if not 0 < len(reference.source) <= MAX_BYTES or sha256(reference.source).hexdigest() != reference.source_sha256:
-            raise ValueError("Invalid approved source bytes")
-        if not 0 < len(reference.comparison) <= MAX_BYTES:
-            raise ValueError("Invalid approved comparison bytes")
-        verify_reference(reference.comparison, reference.comparison_sha256)
+        if is_text:
+            validate_text_policy(policy,lane,reference,task_id=task_id,limits=limits)
+        else:
+            validate_p01_review_policy(policy, lane, limits=limits, task_id=task_id, reference=reference)
+            digest(reference.source_sha256, "approved source digest")
+            if not 0 < len(reference.source) <= MAX_BYTES or sha256(reference.source).hexdigest() != reference.source_sha256:
+                raise ValueError("Invalid approved source bytes")
+            if not 0 < len(reference.comparison) <= MAX_BYTES:
+                raise ValueError("Invalid approved comparison bytes")
+            verify_reference(reference.comparison, reference.comparison_sha256)
         return BoundPolicy(row["db"], lane, review, limits, policy, reference,
             row["artifact_kinds"], row["log_root"], row["receipt_root"], row["good_root"])
     except Exception as exc:

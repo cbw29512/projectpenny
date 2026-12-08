@@ -56,3 +56,18 @@ Integrate a protected contract resolver and actual qualified non-scripture
 checkers next; no arbitrary model-supplied code or commands become trusted
 checks. Validate a second product family end to end before general production
 readiness is claimed.
+
+## Protected text-product candidate
+
+The bound runtime now recognizes an explicit penny.native-text-policy/v1
+schema under the same protected per-task root. Existing penny.native-policy/v1
+remains the scripture path. The live P01 task cannot use the text schema.
+Text policies supply exact approved artifact paths, word ranges and required
+whole lines; a reusable UTF-8 structural checker produces actual findings
+and durable revision-bound logs. All text artifacts need specifications and
+the contract needs independent semantic criteria in addition to structure.
+This is structural validation, not proof of creative quality, rules accuracy
+or rights. Do not use this contract for rendered images or video. The existing
+native review engine assembles and finalizes evidence without a second queue.
+Actual end-to-end non-scripture target qualification and isolated protected
+configuration remain outstanding. No live task admission or commissioning.
