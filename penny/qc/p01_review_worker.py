@@ -4,20 +4,19 @@ Only a qualified runtime with an authenticated reviewer, approved contract
 and protected storage may call this. No model-facing tool or new dispatcher.
 """
 from dataclasses import dataclass
-from hashlib import sha256
 import logging
 from pathlib import Path
 from time import time
 
 from .adapter_config import AdapterConfig
-from .common import canonical_bytes, canonical_sha256, relative_path, text
+from .common import relative_path, text
 from .execution_criteria import validate_criterion_partition
 from .hermes_review_intake import load_native_review
 from .inspection import inspect_submission
 from .native_review_cycle import run_review_cycle
 from .p01_native_check import CANDIDATE, CHECK_ID, run_native_p01_check
-from .private_record import read_private_record
-from .ollama_transport import strict_json
+from .p01_edition import EDITION_CHECK_ID, LIVE_P01_TASK, LIVE_P01_PATHS, reconcile_answer_key
+from .p01_execution_log import verify_check_log
 from .semantic_adapter import SemanticAdapter
 from .remote_client import RemoteClient
 
@@ -34,7 +33,7 @@ class P01ReviewPolicy:
     principal: str
 
 
-def validate_p01_review_policy(policy, submission_lane, *, limits):
+def validate_p01_review_policy(policy, submission_lane, *, limits, task_id=None, reference=None):
     """Fail before dispatch if the approved contract has no executable review.
 
     The loader and reviewer share this validation; it cannot select checks
@@ -43,7 +42,8 @@ def validate_p01_review_policy(policy, submission_lane, *, limits):
     try:
         if (type(policy) is not P01ReviewPolicy or type(policy.model) is not AdapterConfig
                 or type(policy.required_check_ids) is not frozenset
-                or policy.required_check_ids != frozenset({CHECK_ID})):
+                or CHECK_ID not in policy.required_check_ids
+                or not policy.required_check_ids.issubset({CHECK_ID, EDITION_CHECK_ID})):
             raise ValueError("Required P01 check coverage is not implemented")
         approved = dict(submission_lane.criteria)
         if not approved or len(approved) != len(submission_lane.criteria):
@@ -55,6 +55,15 @@ def validate_p01_review_policy(policy, submission_lane, *, limits):
         if (type(paths) is not frozenset or CANDIDATE not in paths
                 or len(paths) > limits.max_artifacts):
             raise ValueError("Required P01 candidate is not in approved artifacts")
+        if task_id == LIVE_P01_TASK and (EDITION_CHECK_ID not in policy.required_check_ids
+                or not LIVE_P01_PATHS.issubset(paths)):
+            raise ValueError("Live P01 requires edition reconciliation and all original deliverables")
+        if EDITION_CHECK_ID in policy.required_check_ids:
+            if reference is None:
+                raise ValueError("Independent owner answer key required")
+            reconcile_answer_key(reference.owner_key, key_sha256=reference.owner_key_sha256,
+                                 comparison=reference.comparison,
+                                 comparison_sha256=reference.comparison_sha256)
         for path in paths:
             relative_path(path, limits)
         for ids in policy.execution_map.values():
@@ -88,7 +97,8 @@ def execute_p01_review(conn, task_id, *, submission_lane, review_lane,
     Never silently drop a required check or substitute a model opinion.
     """
     try:
-        approved = validate_p01_review_policy(policy, submission_lane, limits=limits)
+        approved = validate_p01_review_policy(policy, submission_lane, limits=limits,
+                                               task_id=task_id, reference=reference)
         if policy.semantic_map and (not isinstance(adapter, (SemanticAdapter, RemoteClient))
                                     or adapter.config != policy.model):
             raise ValueError("Approved semantic inspector unavailable")
@@ -100,20 +110,20 @@ def execute_p01_review(conn, task_id, *, submission_lane, review_lane,
         request, artifacts = load_native_review(conn, task_id,
             submission_lane=submission_lane, review_lane=review_lane,
             reviewer_run_id=reviewer_run_id, limits=limits, now=int(time()))
-        # Execute the actual pinned checker, never a producer assertion.
-        record, report = run_native_p01_check(conn, task_id,
-            submission_lane=submission_lane, review_lane=review_lane,
-            reviewer_run_id=reviewer_run_id, reference=reference,
-            approved_check_ids=policy.required_check_ids, limits=limits, log_root=log_root)
-        raw = read_private_record(log_root, record["log_sha256"], max_bytes=limits.max_payload_bytes)
-        log = strict_json(raw)
-        if (sha256(raw).hexdigest() != record["log_sha256"] or canonical_bytes(log) != raw
-                or log["request_sha256"] != canonical_sha256(request)
-                or log["reviewer_run_id"] != reviewer_run_id or log["report"] != report
-                or log["report"]["status"] != record["status"]
-                or any(log[k] != record[k] for k in ("review_id", "task_id", "revision",
-                    "manifest_sha256", "check_id", "finished_at"))):
-            raise ValueError("Independent P01 execution log does not reconcile")
+        records, summaries = [], {}
+        # Execute only explicitly approved independent checks. Each has its
+        # own actual digest-bound log; the existing verdict gate requires all.
+        for check_id in sorted(policy.required_check_ids):
+            record, report = run_native_p01_check(conn, task_id,
+                submission_lane=submission_lane, review_lane=review_lane,
+                reviewer_run_id=reviewer_run_id, reference=reference,
+                approved_check_ids=policy.required_check_ids, limits=limits,
+                log_root=log_root, check_id=check_id)
+            verify_check_log(log_root, record, report, request,
+                             reviewer_run_id=reviewer_run_id, limits=limits)
+            records.append(record)
+            if record["status"] == "failed":
+                summaries[check_id] = "Scripture comparison failed: " + ", ".join(report["findings"])
         observations = []
         for criterion, paths in sorted(policy.semantic_map.items()):
             for path in sorted(paths):
@@ -124,11 +134,8 @@ def execute_p01_review(conn, task_id, *, submission_lane, review_lane,
                     adapter=adapter, limits=limits, now=int(time()),
                     required_artifacts_by_criterion=policy.semantic_map,
                     required_checks_by_criterion=policy.execution_map))
-        summaries = {}
-        if record["status"] == "failed":
-            summaries[CHECK_ID] = "Scripture comparison failed: " + ", ".join(report["findings"])
         cfg = policy.model
-        evidence = dict(observations=observations, execution_records=[record],
+        evidence = dict(observations=observations, execution_records=records,
             approved_criteria=approved, required_artifacts_by_criterion=policy.semantic_map,
             required_checks_by_criterion=policy.execution_map,
             required_check_ids=policy.required_check_ids,

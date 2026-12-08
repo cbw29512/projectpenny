@@ -32,3 +32,26 @@ runner exception. Invalid Unicode verse text similarly yields an exact verse
 finding. Corrupt independent reference evidence still stops inspection.
 This lets the existing verdict and correction path handle confirmed product
 defects without retrying an unchanged infrastructure failure.
+
+## Independent crossword edition reconciliation
+
+The additional explicit p01-edition-reconciliation check uses a separately
+approved owner key and the existing independent publisher comparison. The
+new normalized input contract penny.p01-owner-key/v1 requires the exact
+edition, Genesis chapter 1, original-source SHA-256, and 31 ordered verse
+SHA-256 values (whitespace-only normalization). This is a proposed private
+interchange format, not a claim that the original crossword uses it. The
+owner/trusted importer must supply and independently approve the key digest
+and its provenance; never derive the owner key from the publisher comparison
+or producer output. A disagreement blocks reference readiness, naming affected
+verse numbers without revealing private answer hashes. It is not a producer
+defect to repair. The policy preflight and native checker both independently
+validate the reference. Every approved check has its own actual log, which
+is read back before the existing multi-check verdict gate. The real existing
+P01 task ID now refuses the narrow synthetic policy and requires all four
+original deliverable paths and the edition check; this does not authorize a
+reduced criterion set or replace independent review of the other deliverables.
+Owner key, complete approved criteria, correction cap, live containment and
+owner spot check are still required. New runtime source needs target native
+qualification before installation; do not silently overwrite the previously
+qualified held bundle. No real key or policy is committed.

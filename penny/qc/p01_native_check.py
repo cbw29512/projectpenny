@@ -13,6 +13,7 @@ from . import hermes_review
 from .common import canonical_bytes, canonical_sha256, digest
 from .hermes_review_intake import load_native_review
 from .p01_scripture_check import MAX_BYTES, inspect_chapter
+from .p01_edition import EDITION_CHECK_ID, reconcile_answer_key
 from .private_record import persist_private_record
 
 logger = logging.getLogger(__name__)
@@ -28,11 +29,13 @@ class P01Reference:
     source_sha256: str
     comparison: bytes
     comparison_sha256: str
+    owner_key: bytes | None = None
+    owner_key_sha256: str | None = None
 
 
 def run_native_p01_check(conn, task_id, *, submission_lane, review_lane,
                          reviewer_run_id, reference, approved_check_ids,
-                         limits, log_root):
+                         limits, log_root, check_id=CHECK_ID):
     """Run one actual independent check and persist its exact log.
 
     No model inference, producer code execution, mutable source reads or
@@ -42,7 +45,8 @@ def run_native_p01_check(conn, task_id, *, submission_lane, review_lane,
     try:
         if (type(reference) is not P01Reference
                 or type(approved_check_ids) is not frozenset
-                or CHECK_ID not in approved_check_ids):
+                or check_id not in (CHECK_ID, EDITION_CHECK_ID)
+                or check_id not in approved_check_ids):
             raise ValueError("Missing approved P01 check/reference")
         for raw, expected in ((reference.source, reference.source_sha256),
                               (reference.comparison, reference.comparison_sha256)):
@@ -70,15 +74,20 @@ def run_native_p01_check(conn, task_id, *, submission_lane, review_lane,
         # is also in the submission, require exact identity with that input.
         if SOURCE in artifacts and artifacts[SOURCE] != reference.source:
             raise ValueError("Archived P01 source differs from approved source")
-        report = inspect_chapter(artifacts[CANDIDATE], reference.comparison,
-            reference_sha256=reference.comparison_sha256, source_sha256=reference.source_sha256)
+        if check_id == EDITION_CHECK_ID:
+            report = reconcile_answer_key(reference.owner_key,
+                key_sha256=reference.owner_key_sha256, comparison=reference.comparison,
+                comparison_sha256=reference.comparison_sha256)
+        else:
+            report = inspect_chapter(artifacts[CANDIDATE], reference.comparison,
+                reference_sha256=reference.comparison_sha256, source_sha256=reference.source_sha256)
         finished = int(time())
         if finished < now:
             raise ValueError("P01 execution clock moved backward")
         identity = {"review_id": request["review_id"], "task_id": task_id,
             "revision": request["submission"]["revision"],
             "manifest_sha256": request["submission"]["manifest_sha256"],
-            "check_id": CHECK_ID}
+            "check_id": check_id}
         log = {"schema": "penny.p01-execution-log/v1", **identity,
                "request_sha256": canonical_sha256(request),
                "reviewer_run_id": reviewer_run_id, "finished_at": finished,

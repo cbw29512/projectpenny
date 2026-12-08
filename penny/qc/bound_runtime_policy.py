@@ -65,6 +65,8 @@ def load_policy(task_id, *, root=None):
         reference = dict(row["reference"])
         for field in ("source", "comparison"):
             reference[field] = base64.b64decode(reference[field], validate=True)
+        if reference.get("owner_key") is not None:
+            reference["owner_key"] = base64.b64decode(reference["owner_key"], validate=True)
         reference = P01Reference(**reference)
         if (lane.board != row["board"] or review.board != lane.board
                 or lane.producer_profile != "penny" or lane.reviewer_profile != review.reviewer_profile
@@ -89,7 +91,7 @@ def load_policy(task_id, *, root=None):
             raise ValueError("Missing native DB or workspace")
         # The same executable coverage gate runs before producer inference
         # and at review. Unsupported policies must not strand finished work.
-        validate_p01_review_policy(policy, lane, limits=limits)
+        validate_p01_review_policy(policy, lane, limits=limits, task_id=task_id, reference=reference)
         digest(reference.source_sha256, "approved source digest")
         if not 0 < len(reference.source) <= MAX_BYTES or sha256(reference.source).hexdigest() != reference.source_sha256:
             raise ValueError("Invalid approved source bytes")

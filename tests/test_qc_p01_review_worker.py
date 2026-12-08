@@ -5,6 +5,8 @@ from unittest.mock import patch
 
 from penny.qc.adapter_config import AdapterConfig
 from penny.qc.p01_native_check import CHECK_ID
+from penny.qc.p01_edition import EDITION_CHECK_ID, LIVE_P01_TASK
+from test_qc_p01_edition import owner_key
 from penny.qc.p01_review_worker import (P01ReviewPolicy, execute_p01_review,
                                         validate_p01_review_policy)
 import test_qc_p01_native_check as fixtures
@@ -86,3 +88,32 @@ class P01ReviewWorkerTests(unittest.TestCase):
             semantic_map={"semantic": ["scripture/genesis-01.json"]})
         self.assertEqual(validate_p01_review_policy(valid, lane, limits=limits),
                          dict(lane.criteria))
+
+    def test_two_independent_checks_gate_native_completion(self):
+        self.setup_case()
+        import hashlib
+        key = owner_key(self.fixture.reference.comparison)
+        self.fixture.reference = replace(self.fixture.reference, owner_key=key,
+            owner_key_sha256=hashlib.sha256(key).hexdigest())
+        self.policy = replace(self.policy,
+            required_check_ids=frozenset({CHECK_ID, EDITION_CHECK_ID}),
+            execution_map={"tests":[CHECK_ID, EDITION_CHECK_ID]})
+        result = self.execute()
+        self.assertEqual(result["action"], "prepare_promotion")
+        self.assertEqual(len(list(self.fixture.root.glob("*.json"))), 2)
+        self.fixture.case.kb.complete_task.assert_called_once()
+
+    def test_live_p01_cannot_use_narrow_synthetic_contract(self):
+        self.setup_case()
+        with self.assertRaisesRegex(ValueError, "all original deliverables"):
+            validate_p01_review_policy(self.policy, self.fixture.case.lane,
+                limits=fixtures.intake_fixtures.LIMITS, task_id=LIVE_P01_TASK)
+        self.fixture.case.kb.complete_task.assert_not_called()
+
+    def test_edition_check_without_owner_key_never_completes(self):
+        self.setup_case()
+        self.policy = replace(self.policy,
+            required_check_ids=frozenset({CHECK_ID, EDITION_CHECK_ID}))
+        with self.assertRaises(ValueError):
+            self.execute()
+        self.fixture.case.kb.complete_task.assert_not_called()
