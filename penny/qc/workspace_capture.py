@@ -96,3 +96,41 @@ def capture_artifacts(request, *, approved_workspace, approved_paths, limits, no
     except Exception as exc:
         logger.warning("QC workspace capture rejected (%s)", type(exc).__name__)
         raise
+
+def snapshot_workspace(workspace, approved_paths, *, limits):
+    """Read an exact bounded allowlist before a manifest exists.
+
+    Same directory-relative no-follow reader as the existing QC capture.
+    The trusted runtime must quiesce producer writes across the submission.
+    """
+    try:
+        if (type(approved_paths) is not frozenset or not approved_paths
+                or len(approved_paths) > limits.max_artifacts):
+            raise ValueError("Invalid approved snapshot paths")
+        root = Path(workspace)
+        if not root.is_absolute() or root == Path("/") or root.resolve(strict=True) != root:
+            raise ValueError("Noncanonical snapshot workspace")
+        captured, total = {}, 0
+        with ExitStack() as stack:
+            fd = os.open("/", os.O_RDONLY | os.O_DIRECTORY)
+            stack.callback(os.close, fd)
+            for part in root.parts[1:]:
+                fd = _open_directory(fd, part, stack)
+            for raw_path in sorted(approved_paths):
+                path = relative_path(raw_path, limits)
+                with ExitStack() as branch:
+                    parent = fd
+                    parts = path.split("/")
+                    for part in parts[:-1]:
+                        parent = _open_directory(parent, part, branch)
+                    info = os.stat(parts[-1], dir_fd=parent, follow_symlinks=False)
+                    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                        raise ValueError("Unsafe snapshot artifact")
+                    total += info.st_size
+                    if info.st_size > limits.max_file_bytes or total > limits.max_total_bytes:
+                        raise ValueError("Snapshot exceeds configured byte limit")
+                    captured[path] = _read_artifact(fd, path, info.st_size, limits.max_file_bytes)
+        return captured
+    except Exception as exc:
+        logger.warning("Native workspace snapshot refused (%s)", type(exc).__name__)
+        raise

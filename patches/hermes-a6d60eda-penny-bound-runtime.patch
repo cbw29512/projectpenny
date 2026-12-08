@@ -1,0 +1,50 @@
+diff --git a/tools/kanban_tools.py b/tools/kanban_tools.py
+--- a/tools/kanban_tools.py
++++ b/tools/kanban_tools.py
+@@ -744,4 +744,6 @@
+     """Mark the current task done with a structured handoff."""
+     tid = _worker_guard("kanban_complete", args)
++    if os.environ.get("HERMES_KANBAN_BOARD") == "penny-business" and owned_kanban_task() == tid:
++        raise _Reject("Independent QC completion is required; use the native review lane.")
+     summary = _redact_opt(args.get("summary"))
+     result = _redact_opt(args.get("result"))
+@@ -891,4 +893,18 @@
+     """Move implementation into the first-class review phase."""
+     tid = _worker_guard("kanban_request_review", args)
++    if os.environ.get("HERMES_KANBAN_BOARD") == "penny-business" and owned_kanban_task() == tid:
++        # Trust the gateway's pinned worker environment, not the tool arguments.
++        from penny.qc.bound_runtime import submit_bound_producer
++        try:
++            submit_bound_producer({
++                'board': 'penny-business', 'task_id': tid, 'run_id': _worker_run_id(tid),
++                'claim_lock': os.environ['HERMES_KANBAN_CLAIM_LOCK'],
++                'db': os.environ['HERMES_KANBAN_DB'],
++                'workspace': os.environ['HERMES_KANBAN_WORKSPACE'],
++                'profile': os.environ['HERMES_PROFILE']})
++        except Exception:
++            return tool_error("Trusted submission unavailable; preserve deliverables and inspect native evidence.")
++        with _board(None) as (kb, conn):
++            return _ok_landed(kb, conn, tid, "review")
+     summary = _redact(_require_text(
+         args, "summary", "summary is required — describe what was implemented and how it "
+@@ -936,4 +952,6 @@
+     """Return a reviewer-owned running task to its implementer."""
+     tid = _worker_guard("kanban_request_changes", args)
++    if os.environ.get("HERMES_KANBAN_BOARD") == "penny-business" and owned_kanban_task() == tid:
++        raise _Reject("Independent QC correction must use the native review lane.")
+     reason = _redact(
+         _require_text(args, "reason", "reason is required — describe the changes needed"))
+diff --git a/gateway/session_kanban.py b/gateway/session_kanban.py
+--- a/gateway/session_kanban.py
++++ b/gateway/session_kanban.py
+@@ -410,4 +410,10 @@
+ 
+ def _run_task_turns(agent, frame, history, context):
++    if context['board'] == 'penny-business' and context['profile'] in ('qc', 'nucbox-qc'):
++        if not _bound_claim_is_live(context):
++            raise AuthorityRefusal('stale_kanban_claim')
++        from penny.qc.bound_runtime import run_bound_review
++        receipt = run_bound_review(context)
++        return {'completed': True, 'final_response': 'Native independent QC: ' + receipt['action']}
+     from agent.skill_commands import build_preloaded_skills_prompt
+     skills, loaded, missing = build_preloaded_skills_prompt(context['skills'], task_id=agent.session_id)
