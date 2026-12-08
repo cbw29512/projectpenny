@@ -63,7 +63,7 @@ mkdir -m 0755 "$ETC"
 created_etc=1
 install -d -m 0755 "$APP/app/penny/qc"
 # Copy only the existing proxy's runtime modules; no Hermes, kiosk or model changes.
-for module in __init__ adapter_config common heartbeat request result ollama_transport proxy_http proxy_main proxy_protocol proxy_state semantic_adapter semantic_response; do
+for module in __init__ adapter_config common heartbeat request result ollama_transport proxy_http proxy_main proxy_protocol proxy_state semantic_adapter semantic_response activation_gate semantic_report semantic_exam semantic_exam_suites semantic_exam_cases exam_fixtures exam_runner exam_score review_error_metrics; do
     source="$ROOT/penny/qc/$module.py"
     test -f "$source" && test ! -L "$source"
     install -m 0644 "$source" "$APP/app/penny/qc/$module.py"

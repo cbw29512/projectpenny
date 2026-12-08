@@ -13,7 +13,7 @@ APP=/opt/penny/qc
 test -f "$FILE" && test ! -L "$FILE"
 cmp -s "$FILE" "$ROOT/deployment/qc/$UNIT"
 grep -Eq '^ExecStart=.* --qualification-only$' "$FILE"
-for module in __init__ adapter_config common heartbeat request result ollama_transport proxy_http proxy_main proxy_protocol proxy_state semantic_adapter semantic_response; do
+for module in __init__ adapter_config common heartbeat request result ollama_transport proxy_http proxy_main proxy_protocol proxy_state semantic_adapter semantic_response activation_gate semantic_report semantic_exam semantic_exam_suites semantic_exam_cases exam_fixtures exam_runner exam_score review_error_metrics; do
     cmp -s "$APP/app/penny/qc/$module.py" "$ROOT/penny/qc/$module.py"
 done
 # Refresh the manager's view only; never restart unrelated units.

@@ -89,8 +89,20 @@ def main():
         directory = os.environ.get("CREDENTIALS_DIRECTORY")
         if not directory:
             raise ValueError("Systemd credential directory required")
-        server, interval = build(args.config, Path(directory) / "qc-token",
-                                 inspection_enabled=not args.qualification_only)
+        # Production requires an independent root-provisioned approval and report.
+        # Validate the exact parsed settings before creating a listening socket.
+        raw = read_bounded(args.config, 16384)
+        port, protocol, interval = load_settings(
+            args.config, Path(directory) / "qc-token",
+            inspection_enabled=not args.qualification_only)
+        if read_bounded(args.config, 16384) != raw:
+            raise ValueError("Configuration changed during startup")
+        if not args.qualification_only:
+            from .activation_gate import authorize
+            if port != 18883:
+                raise ValueError("Unexpected production QC port")
+            authorize(raw, protocol.state.adapter.config, directory)
+        server = ProxyServer(port, protocol)
         serve(server, interval)
         return 0
     except Exception as exc:

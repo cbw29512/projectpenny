@@ -78,3 +78,30 @@ The 24-case diagnostic cannot substitute for the 100-case examination;
 verification requires the same explicit suite. Neither public suite replaces
 independent acceptance criteria or proves execution provenance. No automatic service
 activation, authority grant or product acceptance follows from either command.
+
+## Production authorization boundary
+
+The normal service entry point now refuses to open a listener without both
+manager-provisioned activation and full examination report credentials.
+The held unit is unchanged. Staging includes the same runtime and examination
+modules so startup can recompute the full 100-case result without inference.
+The candidate production unit is deployment/qc/penny-qc-proxy-production.service;
+it is not installed or enabled by these tools. Use the existing unit name only
+after separate owner-approved commissioning. Do not run both units.
+
+Activation schema penny.qc-activation/v1 has approval_id (explicit owner
+approval reference), config_sha256 (exact staged JSON bytes), runtime_sha256
+(activation_gate.runtime_fingerprint over the installed module inventory),
+report_sha256 (exact full report bytes), and evidence (exact keys:
+held_lifecycle, target_resources, reviewer_containment,
+independent_model_acceptance; each is the SHA-256 of its independently
+reviewed private acceptance record). All hashes are lowercase SHA-256.
+The root-managed files activation.json and semantic-report.jsonl must be
+private mode 0600 outside Git, loaded through systemd credentials. Do not
+create these records from synthetic tests or placeholder hashes. The service
+checks the approval record shape, exact configuration/runtime/report binding
+and recomputed full-suite pass at startup. The evidence hashes are references
+to owner-reviewed records, not a cryptographic assertion that tests ran.
+The manager and root installation remain the trusted boundary. Actual
+evidence collection and owner-approved provisioning/rollback are separate
+outstanding steps. No release, task completion or publishing is authorized.
