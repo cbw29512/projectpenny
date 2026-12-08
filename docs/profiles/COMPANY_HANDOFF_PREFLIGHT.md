@@ -260,3 +260,21 @@ execute all three actual parser expressions against a synthetic public key
 in the existing regression suite. Also syntax-check the remote shell body.
 The existing generated MacBook key is retained and validated on retry.
 No SSH policy relaxation or repeated physical connectivity test is needed.
+
+### Observed dedicated transport acceptance and actual model smoke
+
+Owner output at f719188 reports successful provisioning and authenticated
+MacBook-to-NucBox local QC round trip (795 ms), with exact synthetic artifact
+and rejected wrong credential. Exact-head CI 48087452161 passed. Do not
+re-provision or repeat the unchanged synthetic network gate. The dedicated
+account is installed; live production remains held.
+
+The existing local qualification script now optionally accepts an explicit
+--live-model. It reads actual Ollama residency, rejects multiple/other
+resident models, binds the observed model digest and allocated context,
+and uses the same proxy and MacBook client for one known-answer synthetic
+release-note inspection against actual inference. No model is pulled or
+explicitly loaded; the existing adapter uses keep_alive=-1. Run only with
+no competing model work. This is a smoke test, not model qualification,
+independent source verification, permanent service installation, or live
+Hermes approval. No auto-selection or replacement of the installed Mac QC.

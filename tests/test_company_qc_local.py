@@ -10,6 +10,7 @@ from zipfile import ZipFile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from company_local_forward import command
 from qualify_company_qc_local import local_bundle,QC_PORT
+from company_qc_live import resident_config
 
 
 class LocalForwardTests(unittest.TestCase):
@@ -53,3 +54,16 @@ class LocalForwardTests(unittest.TestCase):
                 result=subprocess.run(["awk",program],input=sample,text=True,
                                       capture_output=True,check=True)
                 self.assertEqual(result.stdout,"ssh-ed25519 AAAAFixtureOnly\n")
+
+    def test_live_model_selection_requires_exact_single_resident(self):
+        row={"name":"qc-model","digest":"a"*64,"context_length":65536}
+        def transport(path,**kwargs):
+            self.assertEqual(path,"/api/ps")
+            return {"models":[row]}
+        cfg=resident_config("qc-model",transport=transport)
+        self.assertEqual(cfg.context,65536)
+        self.assertEqual(cfg.model_digest,"a"*64)
+        with self.assertRaises(ValueError):
+            resident_config("other",transport=transport)
+        with self.assertRaises(ValueError):
+            resident_config("qc-model",transport=lambda *a,**k:{"models":[row,row]})

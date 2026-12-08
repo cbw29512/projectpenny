@@ -15,6 +15,8 @@ from time import monotonic,sleep
 from zipfile import ZipFile,ZIP_DEFLATED
 
 from qualify_company_qc_tunnel import ROOT,bundle_bytes
+from company_qc_live import live_config, build_live_server, CRITERION
+from penny.qc.adapter_config import AdapterConfig
 from company_qc_tunnel_fixture import build_server
 from company_tunnel_diagnostics import failure_code
 
@@ -35,8 +37,11 @@ with tempfile.TemporaryDirectory(prefix='penny-qc-local-') as directory:
     sys.path.insert(0,str(bundle))
     from company_qc_tunnel_fixture import inspect_client
     from company_local_forward import inspect_over_local_forward
+    from penny.qc.adapter_config import AdapterConfig
+    from functools import partial
     try:
-        result=inspect_over_local_forward(cfg,inspect_client)
+        client=inspect_client if cfg.get('adapter') is None else partial(inspect_client,\n            config=AdapterConfig(**cfg['adapter']),criterion=cfg['criterion'])
+        result=inspect_over_local_forward(cfg,client)
     except Exception as exc:
         print('local-qualification-failed:'+type(exc).__name__,file=sys.stderr)
         raise SystemExit(3)
@@ -62,11 +67,17 @@ def qualify(args):
         token=secrets.token_hex(32)
         artifact="synthetic-"+secrets.token_hex(32)
         # Preserve the real loopback proxy and bind the exact allowed port.
-        server,calls=build_server(token,artifact.encode("ascii"),port=QC_PORT)
+        adapter=live_config(args.live_model) if args.live_model else None
+        if adapter is None:
+            server,calls=build_server(token,artifact.encode("ascii"),port=QC_PORT)
+        else:
+            artifact="Export: downloads the current puzzle as a printable PDF. Reference: "+artifact
+            server,calls=build_live_server(token,AdapterConfig(**adapter),QC_PORT)
         thread=Thread(target=server.serve_forever,kwargs={"poll_interval":0.1},daemon=True)
         thread.start()
         config={"host":args.qc_host,"user":"penny-qc-link","key":args.qc_identity,
-            "known":args.qc_known_hosts,"qc_port":QC_PORT,"token":token,"artifact":artifact}
+            "known":args.qc_known_hosts,"qc_port":QC_PORT,"token":token,"artifact":artifact,
+            "adapter":adapter,"criterion":CRITERION}
         cmd=["ssh","-T","-F","/dev/null","-i",str(Path(args.identity).expanduser()),
             "-o","BatchMode=yes","-o","IdentitiesOnly=yes","-o","StrictHostKeyChecking=yes",
             "-o","ConnectTimeout=5","-o","ClearAllForwardings=yes","-o","ForwardAgent=no",
@@ -75,7 +86,7 @@ def qualify(args):
         sleep(3)
         start=monotonic()
         result=subprocess.run(cmd,input=local_bundle(config),capture_output=True,
-                              timeout=45,check=False)
+                              timeout=180 if adapter is not None else 45,check=False)
         if result.returncode:
             category=("mac-local-forward-or-client-failed" if result.returncode==3
                       else failure_code(result.returncode,result.stderr))
@@ -90,7 +101,8 @@ def qualify(args):
         if row!=expected or calls!=["/api/chat"]:
             raise ValueError("Cross-host synthetic evidence differs")
         return {**row,"status":"passed","direction":"mac-to-nucbox-local",
-                "round_trip_ms":round((monotonic()-start)*1000),"actual_model_inference":False}
+                "round_trip_ms":round((monotonic()-start)*1000),
+                "actual_model_inference":adapter is not None,"model_config":adapter}
     except Exception as exc:
         logger.error("Local QC qualification stopped (%s)",type(exc).__name__)
         raise
@@ -106,6 +118,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ("host","user","identity","mac-python","qc-host","qc-identity","qc-known-hosts"):
         p.add_argument("--"+name,required=True)
+    p.add_argument("--live-model",help="Explicit already-resident model; diagnostic only")
     args=p.parse_args()
     try:
         if sys.platform!="linux":

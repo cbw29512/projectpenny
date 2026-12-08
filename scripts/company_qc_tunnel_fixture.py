@@ -48,11 +48,11 @@ def build_server(token, artifact, *, port=0):
     return ProxyServer(port,protocol), calls
 
 
-def inspect_client(port, token, artifact):
+def inspect_client(port, token, artifact, *, config=CFG, criterion=CRITERION):
     """Use the real client, exact source validation and a negative auth check."""
     try:
         def transport(secret):
-            return ProxyTransport(port=port,token=secret,timeout=10,
+            return ProxyTransport(port=port,token=secret,timeout=config.timeout_seconds+5,
                 max_request_bytes=65536,max_response_bytes=65536)
 
         wrong = "x"*64 if token != "x"*64 else "y"*64
@@ -63,8 +63,8 @@ def inspect_client(port, token, artifact):
                 raise
         else:
             raise RuntimeError("Invalid credential was accepted")
-        client = RemoteClient(transport(token),CFG,limits=LIMITS,max_health_age=90)
-        observation = client.inspect(str(uuid4()),CRITERION,artifact)
+        client = RemoteClient(transport(token),config,limits=LIMITS,max_health_age=90)
+        observation = client.inspect(str(uuid4()),criterion,artifact)
         if (observation["observation"]["status"] != "satisfied"
                 or observation["observation"]["quote"].encode("ascii") != artifact):
             raise ValueError("Synthetic source evidence mismatch")
