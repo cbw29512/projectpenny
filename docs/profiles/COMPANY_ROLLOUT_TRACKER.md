@@ -407,3 +407,17 @@ Unknown modifications still refuse staging. The actual live bytes have not
 yet been matched. This changes only owner staging tooling, tests and docs;
 keep 517fa7d as the payload and probe revision, use the repaired staging tool
 from a separate exact checkout, and do not rerun the successful native probes.
+
+## Integrated held-install staging passed — 2026-12-08
+
+Owner-provided MacBook terminal output reports status=staged, files=91,
+live_mutation=false, commissioned=false using staging tool 650e34f and exact
+qualified payload 517fa7d. CI 48140185368 passed for the staging repair.
+The previously unknown native gateway bytes now reconcile against the allowed
+source variants; preserve the private bundle, original qualification logs and
+exact revision. No further qualification or staging repeat is needed unless
+source or live before-hashes change. Next use the existing held installer,
+which rechecks the bundle, requires all business cards held and no active
+native workers, backs up source and stops/starts the existing gateway without
+force. Actual installation and restart remain unverified. No card release,
+model switch, credential change or P01 acceptance authorized by this record.
