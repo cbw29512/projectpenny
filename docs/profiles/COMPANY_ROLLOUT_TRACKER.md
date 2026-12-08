@@ -381,3 +381,19 @@ work directory with pwd -P before exporting HOME, HERMES_HOME and TMPDIR.
 Preserve the strict private-record checks; no live policy, board or service
 changed. A new target run is necessary; neither native nor company probe
 passed this attempt.
+
+## Integrated MacBook qualification passed — 2026-12-08
+
+Owner-provided terminal output for exact Penny 517fa7ddbe47e79b1233c364ea584ef11efc65a7,
+pinned Hermes a6d60eda2aa6d0bf59189a79647ca8e35600a141 and Python 3.14.9
+reports all three patches applied and reverse-verified. Both disposable native
+probes passed: two production cycles, defect rework, exact completion and
+receipt reconciliation; six proposal turns, defect rework, independent source
+check, CEO decision reconciliation and next-assignment learning. Exact-head
+CI 48139371298 passed. The prior macOS canonical-path failure is cleared.
+Private logs remain on the owner host. No actual model inference, live
+containment, remote QC commissioning, or production release established.
+Do not rerun these probes unchanged. Stage the exact qualified 517fa7d
+source using both pass logs and reconcile existing live source before any
+held installation. This documentation-only evidence update does not change
+the qualified runtime or authorize a different revision. P01 remains held.
