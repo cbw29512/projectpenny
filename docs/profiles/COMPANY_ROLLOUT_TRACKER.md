@@ -3,17 +3,35 @@
 Status: staged, not installed. This tracks engineering qualification, not
 business task state. Hermes remains the only task authority.
 
+## Current critical path — audited 2026-12-08
+
+Latest reviewed source 151c4c1a passed PR CI 48165104379. Nine outstanding
+MVP work packages, not individual defect counts. Historical gate evidence
+below remains retained; do not repeat passed physical probes unchanged.
+All live actions remain subject to existing owner authorization.
+
 | Gate | Current evidence | Remaining acceptance |
 |---|---|---|
-| C01 roles | Specialization contract | Reconcile prior command-center scope before commissioning |
-| C02 proposal handoff | Pure planner, eight synthetic test cases | Exact-head CI and live authenticated fenced application |
-| C03 research | R001 supervised assignment contract | Verified live retrieval and evidence |
-| C04 independent review | Existing QC evidence gate; proposal receipt binding | Actual correction and verified proposal round trip |
-| C05 Penny decision | Planner plus exact-applied-receipt decision-to-learning adapter and regressions | Live persisted decision, archived rationale and Research retrieval |
-| C06 knowledge | Role-scoped receipt-bound learning projection and synthetic regressions | Private archive adapter, access filtering and retrieval from later tasks |
-| C07 recovery | Bounded repair and authenticated escalation planner; synthetic regressions | Trusted runtime execution, actual repair, owner escalation and resume |
-| C08 dashboard | Three-agent candidate and queue projection | Qualified proposal, comms, learning, recovery and results feeds; physical screen |
-| C09 deployment | No changes to installed services | Staged deployment, rollback and live verification |
+| M01 model | GPT-OSS medium 98/100, no critical accepts, 98 grounded | Diagnose 005/016, full gate and independent acceptance |
+| M02 resources | Sole residency guard and runtime inventory tool CI-passed | Actual Research admission, serialized handoff and recovery |
+| M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
+| M04 roles | Project-aware managed instructions CI-passed; installer Penny-only | Protected effective fresh-session role install for all three |
+| M05 knowledge | Existing learning adapters; historical producer learning-contract reads | Inventory current private educational bundle, approved scope and actual retrieval |
+| M06 runtime | MacBook held payload 517fa7d; both disposable native probes passed | Reconcile/install required subsequent source deltas and verify affected gates |
+| M07 QC service | Authenticated link physically passed; staging, activation and commissioning tooling | Held lifecycle, exact private activation evidence, live health, restart/reboot and remote review |
+| M08 production | P01 owner-assisted 31/31; native synthetic correction/promotion | Reconcile existing product cards/edition; real independent fail/rework/pass, exact Good and next dispatch |
+| M09 learning/visibility | Native proposal learning disposable pass; production history ordering offline | Real subsequent product reuse, authoritative activity/owner blockers and dashboard readback |
+
+Release, storefront/channel integration and verified revenue follow the
+private operating MVP and retain separate owner authorization. Domain
+capabilities are scoped to actual products: do not certify images, video,
+puzzle solvability or external facts from text alone. Existing
+MonsterColoringBook ART_LOOP and BESTIARY_ARCHITECT_MEMORY specify one
+creature at a time, habitat/line-art audit, recto layout, blank verso and
+original lore; reconcile exact approved versions and rights before building.
+WEBBibleOutLoud README describes the existing site and catalog, not a
+qualified puzzle pipeline. Do not infer live tasks from these sources.
+
 
 Existing owner-directed work: monster coloring books and WEB Bible Out Loud
 puzzles. Their actual task IDs, approved product specs, progress and release
