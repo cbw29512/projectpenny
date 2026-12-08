@@ -6,6 +6,7 @@ from time import time
 from penny.runtime.bound_proposal_policy import load_proposal_policy
 from penny.runtime.bound_proposal_worker import prepare_turn, apply_turn
 from penny.runtime.bound_proposal_review import run_proposal_review
+from penny.runtime.proposal_capture import resolve_capture
 
 logger = logging.getLogger(__name__)
 
@@ -16,10 +17,12 @@ def run_proposal_turn(agent,frame,history,context,*,turn_author):
         policy=load_proposal_policy(context["task_id"])
         if policy is None:
             return None
+        from hermes_cli.kanban_db_connect import connect_closing
+        with connect_closing(Path(policy.lane.db)) as conn:
+            policy=resolve_capture(conn,context,policy)
         if context["profile"]==policy.lane.qc_profile:
             receipt=run_proposal_review(context,policy)
             return {"completed":True,"final_response":"Native proposal QC: "+receipt["state"]}
-        from hermes_cli.kanban_db_connect import connect_closing
         from hermes_cli.turn_exit import turn_exit_code
         with connect_closing(Path(policy.lane.db)) as conn:
             turn=prepare_turn(conn,context,policy,now=int(time()))

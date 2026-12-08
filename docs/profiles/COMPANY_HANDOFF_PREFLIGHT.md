@@ -352,3 +352,21 @@ Use only for proposals whose approved review scope is this narrow source
 check. No arbitrary URL fetching, no automatic market claim verification,
 no product or spend authority. Prior native blocked events cannot be skipped
 by the proposal planner; explicit reconciliation is required.
+
+## Automatic source capture candidate
+
+Protected proposal policy v3 adds capture_plan (sources: exact source_id and
+approved HTTPS URL; max_source_age, max_receipt_age, private key_hex). The
+initial authenticated Research claim retrieves bounded UTF-8 HTML or plain text
+through the trusted host adapter. It rejects private DNS addresses, connects to
+an inspected public IP with TLS hostname verification, uses no credentials,
+redirects or proxies, and caps each raw body at 128 KiB. Private archive stores
+raw bytes, hash, extracted text and acquisition time once per proposal; later
+Research, QC and CEO claims reuse and revalidate the same capture. No recapture
+on changed policy, stale evidence or missing historical capture. Research
+receives exact bounded public text as untrusted data; excessive context blocks
+rather than truncates. This is a basic text extractor, not a browser, search
+engine, semantic fact checker or assurance of source relevance. DNS resolution
+and HTTP header processing rely on host network timeouts; target egress and
+credential containment must be qualified before commissioning. No arbitrary
+model-selected URLs or new paid API. Existing v2 pinned snapshots remain valid.

@@ -327,3 +327,9 @@ truth. Remaining debt: provision and verify trusted source acquisition and
 QC credentials/containment; general factual checks; deploy integrated native
 runtime; learning retrieval; authoritative dashboard; live unattended cycle.
 No live task state changed or deployment performed. P01 remains separate.
+
+Exact-head CI 48126028600 passed for 6b419de. Source acquisition candidate v3
+now captures approved public sources automatically in the authenticated native
+Research entry path and reuses immutable evidence in QC. Target egress,
+source selection/relevance, general factual checks and live commissioning
+remain open. No new queue, service or model switch.

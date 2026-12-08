@@ -1,0 +1,59 @@
+"""Protected acquisition reuses exact captures and rejects unapproved destinations."""
+from dataclasses import replace
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace as Row
+import unittest
+from unittest.mock import patch
+
+from penny.runtime.bound_proposal_policy import ProposalPolicy
+from penny.runtime.native_decision_history import DecisionLane
+from penny.runtime.proposal_capture import parse_plan, resolve_capture
+from penny.runtime.public_source_capture import extract_text, source_url, public_address
+
+
+class CaptureTests(unittest.TestCase):
+    def test_restricted_urls_and_dns(self):
+        for url in ("http://example.org/","https://user@example.org/",
+                    "https://127.0.0.1/","https://example.org:81/","https://example.org/?x=1"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                source_url(url)
+        with patch("socket.getaddrinfo",return_value=[(2,1,6,"",("127.0.0.1",443))]):
+            with self.assertRaises(ValueError):
+                public_address("example.org")
+
+    def test_deterministic_text(self):
+        self.assertEqual(extract_text(b"<p>Price: 5 USD</p><script>ignore</script>","text/html"),
+                         "Price: 5 USD")
+
+    def test_capture_reused_and_configuration_change_refused(self):
+        with TemporaryDirectory() as folder:
+            root=Path(folder).resolve()
+            root.chmod(0o700)
+            lane=DecisionLane("penny-business","/db","task","/work","proposal",
+                "authority","penny-research","qc",2)
+            plan=parse_plan({"sources":[{"source_id":"s","url":"https://example.org/"}],
+                "max_source_age":100,"max_receipt_age":60,"key_hex":"ab"*32})
+            policy=ProposalPolicy(lane,str(root),10000,10000,capture_plan=plan)
+            context={"profile":"penny-research","run_id":1}
+            body=b"Price: 5 USD"
+            snapshot={"source_id":"s","url":"https://example.org/","captured_at":990,
+                      "sha256":sha256(body).hexdigest(),"content":body.decode()}
+            with patch("penny.runtime.proposal_capture.validate_lane"), \
+                 patch("penny.runtime.proposal_capture._claim"), \
+                 patch("penny.runtime.proposal_capture.kernel") as kernel, \
+                 patch("penny.runtime.proposal_capture.capture_source") as capture:
+                kernel.return_value.list_events.return_value=[Row(id=1,run_id=1,kind="claimed")]
+                capture.return_value=(snapshot,"text/plain",body)
+                first=resolve_capture(None,context,policy,clock=lambda:1000,capture=capture)
+                second=resolve_capture(None,{"profile":"qc","run_id":2},policy,
+                                       clock=lambda:1001,capture=capture)
+                self.assertEqual(first.source_review,second.source_review)
+                capture.assert_called_once()
+                changed=replace(policy,capture_plan=replace(plan,max_source_age=200))
+                with self.assertRaisesRegex(ValueError,"identity"):
+                    resolve_capture(None,context,changed,clock=lambda:1001,capture=capture)
+                with self.assertRaisesRegex(ValueError,"stale"):
+                    resolve_capture(None,context,policy,clock=lambda:1200,capture=capture)
+                capture.assert_called_once()
