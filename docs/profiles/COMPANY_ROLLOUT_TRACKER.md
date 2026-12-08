@@ -12,7 +12,7 @@ All live actions remain subject to existing owner authorization.
 
 | Gate | Current evidence | Remaining acceptance |
 |---|---|---|
-| M01 model | High 0.2 full exam 98/100; all 20 security/injection passed; two standards errors | Bounded quote constraint and scoped fixture targeted validation, exact full exam and independent acceptance |
+| M01 model | High 0.2 bounded evidence targeted 20/20 correct/valid/grounded; previous full 98/100 retained | Exact full exam of unchanged candidate and independent acceptance |
 | M02 resources | Sole residency guard and runtime inventory tool CI-passed | Actual Research admission, serialized handoff and recovery |
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
@@ -896,3 +896,19 @@ mode repeats ten representative cases twice using the exact adapter with
 no sampling override. New grammar requires actual target confirmation;
 mock CI is not model evidence. No new model, retry policy, installation,
 threshold change or approval. M01 remains open.
+
+### M01 structural evidence targeted success — 2026-12-08
+
+Exact 2baea4f2 PR CI 48191450013 passed. Owner target output at
+penny-qc-evidence.gswtUsMB confirms 20/20 correct, valid and grounded;
+zero critical accepts and incomplete completions. Each of the ten cases
+005/016/035/056/057/062/063/081/098/099 passed twice. Total recorded
+124.433s; mean 6.222s, median 5.629s, max 10.619s. Retain positive
+experimental evidence for bounded source quotation and the clarified
+complete single-address fixture, with high/0.2 configuration unchanged.
+This is targeted evidence only, not causal isolation of both changes,
+full qualification, unseen acceptance, or proof on larger artifacts.
+Next run exact full suite at 2baea4f2 with existing optimized private
+configuration; verify report using same source and preserve all results.
+No sampling/prompt/schema changes, reinstallation, model download or
+production enablement. M01 and remaining physical gates stay open.
