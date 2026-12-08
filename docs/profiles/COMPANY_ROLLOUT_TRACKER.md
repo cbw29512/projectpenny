@@ -693,3 +693,18 @@ not a GPU reservation or permission to repeat an uncertain inspection.
 The normal time-of-check/time-of-use race still requires callers to handle
 busy safely; never replay ambiguous transport failures. No live service
 changes. M07 remains open; M01/M02 need outstanding target evidence.
+
+### M05 fail-closed inventory and MVP scope freeze
+
+Exact 956ca448 PR CI 48173836598 passed (truthful QC probe readiness).
+Owner reiterates feature freeze: finish existing MVP gates before expanding
+products, services or capabilities. Fix existing education inventory's use of
+os.walk without onerror, which silently skipped unreadable directories and
+could return an incomplete inventory as if complete. Propagate enumeration
+failure; regression simulates permission denial after a partial traversal.
+No new store, access permission, role or runtime change. M05 still requires
+actual target inventory and approved material application. Eight existing
+packages remain; do not count a repository repair as closure of a physical
+gate. The missing target evidence for QC cases 005/016 and Research runtime
+remains required; do not change scoring, assume failure causes or repeat the
+full exam without a demonstrated change.

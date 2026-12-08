@@ -40,13 +40,21 @@ def file_digest(path, limit):
         return sha256(raw).hexdigest()
 
 
+def refuse_walk_error(error):
+    # os.walk otherwise suppresses directory enumeration failures. A partial
+    # inventory cannot be presented as a complete physical inventory.
+    logger.error("Education directory enumeration failed (%s; errno=%s)",
+                 type(error).__name__, error.errno)
+    raise error
+
+
 def inventory(bundle, profiles=()):
     """Schema v1: physical inventory and role identity digests, no access claim."""
     try:
         root = canonical_dir(bundle)
         groups, manifests, links = {}, [], 0
         visited = 0
-        for directory, dirs, files in os.walk(root, followlinks=False):
+        for directory, dirs, files in os.walk(root, followlinks=False, onerror=refuse_walk_error):
             folder = Path(directory)
             dirs.sort()
             files.sort()

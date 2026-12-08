@@ -52,6 +52,15 @@ class EducationInventoryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MODULE.inventory(self.bundle)
 
+    def test_unreadable_subdirectory_refuses_partial_inventory(self):
+        # Simulate an enumeration denial even when tests run as root.
+        def denied_walk(root, *, followlinks, onerror):
+            yield str(root), ["university"], []
+            onerror(PermissionError(13, "Permission denied"))
+        with patch.object(MODULE.os, "walk", side_effect=denied_walk):
+            with self.assertRaises(PermissionError):
+                MODULE.inventory(self.bundle)
+
     def test_foreign_duplicate_profile_refused(self):
         with self.assertRaises(ValueError):
             MODULE.inventory(self.bundle, [self.profile, self.profile])
