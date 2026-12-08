@@ -12,6 +12,7 @@ from .local_forward import local_forward
 from .remote_client import RemoteClient
 from .remote_transport import ProxyTransport
 from .semantic_adapter import SemanticAdapter
+from .reviewer_credentials import ReviewerReference, read_reviewer
 
 logger = logging.getLogger(__name__)
 QC_PORT = 18883
@@ -65,6 +66,8 @@ def open_review_adapter(policy):
         if remote is None:
             yield SemanticAdapter(model) if model is not None else None
             return
+        if type(remote) is ReviewerReference:
+            remote = parse_remote(read_reviewer(remote), workspace=policy.submission.workspace)
         if (type(remote) is not RemoteReview or model is None
                 or policy.review.worker_id!="nucbox-qc"):
             raise ValueError("Remote review requires explicit semantic inspection")

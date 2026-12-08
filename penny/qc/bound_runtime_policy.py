@@ -20,7 +20,7 @@ from .p01_review_worker import P01ReviewPolicy, validate_p01_review_policy
 from .private_record import read_private_record
 from .text_review_worker import TextReviewPolicy, validate_text_policy
 from .p01_edition import LIVE_P01_TASK
-from .bound_remote_review import RemoteReview, parse_remote
+from .reviewer_credentials import ReviewerReference, parse_reference
 from .project_review_brief import contextualize_criteria
 from .production_learning_scope import ProductionLearningScope, parse_production_scope
 
@@ -39,7 +39,7 @@ class BoundPolicy:
     log_root: str
     receipt_root: str
     good_root: str
-    remote: RemoteReview | None = None
+    remote: ReviewerReference | None = None
     production_learning_scope: ProductionLearningScope | None = None
 
 
@@ -136,7 +136,8 @@ def load_policy(task_id, *, root=None):
         if remote_schema:
             if not policy.semantic_map:
                 raise ValueError("Remote reviewer requires actual semantic criteria")
-            remote = parse_remote(row["remote"],workspace=lane.workspace)
+            remote = parse_reference(row["remote"], task_id=task_id, policy_root=root,
+                                     workspace=lane.workspace, protected_paths=paths)
         return BoundPolicy(row["db"], lane, review, limits, policy, reference,
             row["artifact_kinds"], row["log_root"], row["receipt_root"], row["good_root"],remote,
             parse_production_scope(row["production_learning_scope"],task_id)

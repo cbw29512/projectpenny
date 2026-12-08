@@ -131,3 +131,27 @@ provision can be reconciled by rollback while stopped/disabled. Never use
 these scripts to replace an unknown unit or a unit with drop-ins. Physical
 execution, successful authenticated startup, resource contention and reboot
 persistence still require observed target evidence.
+
+## MacBook reviewer credential boundary
+
+Remote native task policies no longer accept an inline SSH/bearer credential.
+Their existing remote object must contain exactly credential_sha256 (SHA-256
+of the private reviewer record bytes). The trusted worker resolves a fixed
+sibling of the native policy directory, ~/.penny-reviewer, never a path chosen
+by task text. Use the private_record store (directory 0700, files 0600).
+The record filename is the canonical SHA-256 of {"board":"penny-business",
+"task_id":the exact task ID,"purpose":"remote-reviewer"} plus .json.
+The record contains exactly schema penny.remote-reviewer/v1, task_id, remote
+(the existing host/key/known/token/max_health_age object). Provision the record
+and bind its digest before releasing the task. Legacy inline remote policies
+fail closed until migrated; local QC policies are unchanged.
+
+Producer preflight and submission parse only the reference. The existing
+native review claim is validated before opening the adapter and resolving
+the secret. Missing, changed, foreign or unsafe records block the review;
+there is no local fallback. This is application-level least privilege,
+not proof of OS isolation: same-UID processes may still read private files
+unless the actual producer sandbox denies them. Before commissioning, prove
+negative producer reads of this root, SSH identity, task policy, protected
+database/receipts and reviewer process access using the actual live sandbox.
+Do not put real credentials in diagnostic output or Git.
