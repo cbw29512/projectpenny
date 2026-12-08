@@ -16,6 +16,9 @@ class ProposalInputTests(unittest.TestCase):
         p = patch("penny.runtime.bound_proposal_inputs._claim",f.claim)
         p.start()
         self.addCleanup(p.stop)
+        p = patch("penny.runtime.bound_proposal_inputs.kernel",return_value=f.base.kb)
+        p.start()
+        self.addCleanup(p.stop)
         f.start("research","submit","qc")
         f.apply(revision=f.revision,evidence=f.evidence)
         self.research_evidence = f.evidence
