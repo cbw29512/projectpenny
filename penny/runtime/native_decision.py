@@ -4,6 +4,7 @@ Call only from the trusted native gateway/qualified transport adapter.
 This module does not expose a tool, enroll a profile, or create tasks.
 """
 import logging
+from pathlib import Path
 from types import SimpleNamespace
 
 from penny.qc.bound_runtime import _claim
@@ -16,6 +17,16 @@ from penny.runtime.native_decision_history import kernel, metadata, prove_decisi
 
 logger = logging.getLogger(__name__)
 SCHEMA = "penny.native-decision-intent/v1"
+
+
+def validate_archive_root(lane, archive_root):
+    root = Path(archive_root)
+    if not root.is_absolute() or root.resolve(strict=True) != root:
+        raise ValueError("Noncanonical decision archive")
+    for value in (lane.workspace, lane.db):
+        other = Path(value).resolve(strict=True)
+        if root.is_relative_to(other) or other.is_relative_to(root):
+            raise ValueError("Decision archive overlaps native workspace or DB")
 
 
 def intent_key(lane, run_id):
@@ -38,6 +49,7 @@ def apply_native_decision(conn, lane, context, message, detail, qc_message, *,
     try:
         if context["task_id"] != lane.task_id:
             raise ValueError("Foreign CEO task")
+        validate_archive_root(lane, archive_root)
         policy = SimpleNamespace(db=lane.db, submission=lane)
         _claim(conn, context, policy, phase="review", profile="penny")
         plan, run, _, _ = prove_decision_input(conn, lane, message, qc_message,
@@ -68,8 +80,11 @@ def apply_native_decision(conn, lane, context, message, detail, qc_message, *,
         # Native end timestamp is authoritative. Allow elapsed execution time
         # without accepting a caller-provided fabricated completion timestamp.
         from time import time
-        return reconcile_native_decision(conn, lane, run.id, archive_root=archive_root,
-                                         now=max(now, int(time())))
+        recovered = reconcile_native_decision(conn, lane, run.id, archive_root=archive_root,
+                                              now=max(now, int(time())))
+        if recovered["status"] != "reconciled":
+            raise RuntimeError("Native decision acknowledgement lacks durable proof")
+        return {**recovered, "native_mutation": True}
     except Exception as exc:
         logger.warning("Native decision stopped (%s); reconcile before retry", type(exc).__name__)
         raise
@@ -80,6 +95,7 @@ def reconcile_native_decision(conn, lane, run_id, *, archive_root, now):
     try:
         if type(run_id) is not int or run_id <= 0:
             raise ValueError("Invalid native decision run")
+        validate_archive_root(lane, archive_root)
         key = intent_key(lane, run_id)
         raw = read_private_record(archive_root, key, max_bytes=MAX_RECORD_BYTES)
         intent = exact_object(strict_json(raw), ("schema","key","message","detail",

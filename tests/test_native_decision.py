@@ -23,7 +23,9 @@ class NativeDecisionTests(unittest.TestCase):
         self.addCleanup(self.conn.close)
         self.archive = self.root / "archive"
         self.archive.mkdir(mode=0o700)
-        self.lane = DecisionLane("company", str(db), "t_research", str(self.root),
+        workspace = self.root / "workspace"
+        workspace.mkdir()
+        self.lane = DecisionLane("company", str(db), "t_research", str(workspace),
                                  "proposal-1", "approved", "penny-research", "qc", 2)
         self.detail = {"topic":"coloring", "rationale":"Demand not established",
                        "next_research_question":"Find evidence of demand"}
@@ -36,7 +38,7 @@ class NativeDecisionTests(unittest.TestCase):
                             recipient="research", action="reject",
                             evidence_sha256=canonical_sha256(self.detail))
         self.context = {"task_id":"t_research", "run_id":3, "profile":"penny",
-                        "board":"company", "db":str(db), "workspace":str(self.root)}
+                        "board":"company", "db":str(db), "workspace":str(workspace)}
         self.run = Row(id=3, profile="penny", started_at=90, ended_at=None, outcome=None)
         self.qc_run = Row(id=2, profile="qc", started_at=70, ended_at=80,
                           outcome="review_requested", status="review", metadata=metadata(self.qc))
@@ -80,7 +82,8 @@ class NativeDecisionTests(unittest.TestCase):
     def test_native_completion_and_durable_feedback(self):
         result = self.apply()
         self.assertEqual(result["state"], "rejected")
-        self.assertEqual(self.recover(), result)
+        self.assertTrue(result["native_mutation"])
+        self.assertEqual(self.recover(), {**result, "native_mutation":False})
         self.assertIn("Demand not established",
                       load_decision(self.archive, result["receipt"], now=101)["lesson"])
         self.kb.complete_task.assert_called_once()
@@ -128,3 +131,9 @@ class NativeDecisionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "terminal"):
             self.recover()
         self.kb.complete_task.assert_called_once()
+
+    def test_producer_workspace_cannot_hold_private_decision_archive(self):
+        self.archive = Path(self.lane.workspace)
+        with self.assertRaisesRegex(ValueError, "overlaps"):
+            self.apply()
+        self.kb.complete_task.assert_not_called()
