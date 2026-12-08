@@ -53,7 +53,7 @@ class BoundRuntimeTests(unittest.TestCase):
         self.case.event.payload["source_status"] = "review"
         with self.assertRaisesRegex(ValueError, "phase"):
             self.claim()
-        self.case.event.payload["source_status"] = "ready"
+        self.case.event.payload.pop("source_status")
         self.context["db"] = "/other/db"
         with self.assertRaisesRegex(ValueError, "policy"):
             self.claim()

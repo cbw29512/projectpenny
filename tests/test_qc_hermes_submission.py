@@ -39,7 +39,7 @@ class NativeSubmissionTests(unittest.TestCase):
             claim_lock="claim", workspace_kind="dir", workspace_path=str(workspace))
         self.run = Row(id=1, profile="penny", claim_lock="claim", ended_at=None,
                        outcome=None, started_at=890)
-        self.event = Row(id=1, kind="claimed", run_id=1, payload={"source_status":"ready"})
+        self.event = Row(id=1, kind="claimed", run_id=1, payload={"lock":"claim", "expires":1200, "run_id":1})
         self.kb.get_task.return_value = self.task
         self.kb.list_runs.return_value = [self.run]
         self.kb.list_events.return_value = [self.event]

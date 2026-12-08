@@ -34,3 +34,18 @@ reference/correction limit and owner spot check. Do not narrow the policy
 to force a live pass. P01 history remains unchanged. Exact pinned source
 patch application, native gateway behavior, auth, protected storage and full
 unattended acceptance must be qualified before activation.
+
+## Disposable native qualification
+
+Run scripts/qualify_native_bound_runtime.sh with the existing pinned Hermes
+checkout and runtime Python. Reuse the existing Glassbox and compact-read
+patches with the replacement bound-runtime patch in a clean archived checkout.
+A synthetic board drives actual native claims and patched request-review /
+gateway review handlers through defect -> same-card correction -> pass, plus
+receipt reconciliation. It intentionally supplies malicious model reviewer
+metadata, which must not control the handoff. Synthetic narrow policy is not
+P01's approved live contract. No inference or production changes. Native
+ordinary claims omit source_status; treat that omission as ready, just like
+Hermes' own retry-status logic, while review explicitly names its phase.
+The native probe must be executed on the target runtime before installation;
+offline Python tests are not a substitute for it.

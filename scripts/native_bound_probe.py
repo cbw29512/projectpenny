@@ -1,0 +1,127 @@
+"""Disposable real Hermes DB and patched worker handlers; no live inference."""
+from dataclasses import asdict
+from hashlib import sha256
+import base64
+import json
+import logging
+import os
+from pathlib import Path
+from types import SimpleNamespace
+
+from hermes_cli import kanban_db as kb
+from hermes_cli import kanban_db_connect as kbc
+from tools import kanban_tools as kt
+from gateway import session_kanban as gateway
+from penny.qc.common import ValidationLimits, canonical_sha256, canonical_bytes
+from penny.qc.adapter_config import AdapterConfig
+from penny.qc.private_record import persist_private_record
+from penny.qc.p01_native_check import CHECK_ID, CANDIDATE
+from penny.qc.review_recovery import reconcile_review
+from penny.qc.bound_runtime_policy import load_policy
+from test_qc_p01_scripture_check import P01Tests, raw
+
+logger = logging.getLogger(__name__)
+
+
+def bind(conn, task, db):
+    """Create the synthetic gateway PID binding in the disposable board."""
+    context = {"board":"penny-business", "db":str(db), "task_id":task.id,
+        "run_id":task.current_run_id, "claim_lock":task.claim_lock,
+        "workspace":task.workspace_path, "profile":task.assignee}
+    with kb.write_txn(conn):
+        kb._append_event(conn, task.id, "worker_bound",
+            {"pid":os.getpid(), "claim_lock":task.claim_lock}, run_id=task.current_run_id)
+    os.environ.update(HERMES_KANBAN_BOARD=context["board"],
+        HERMES_KANBAN_DB=context["db"], HERMES_KANBAN_TASK=task.id,
+        HERMES_KANBAN_RUN_ID=str(task.current_run_id),
+        HERMES_KANBAN_CLAIM_LOCK=task.claim_lock,
+        HERMES_KANBAN_WORKSPACE=task.workspace_path, HERMES_PROFILE=task.assignee)
+    return context
+
+
+def run():
+    root = Path.home().resolve()
+    source_root = Path(__file__).resolve().parent
+    for module in (kb, kbc, kt, gateway):
+        assert Path(module.__file__).resolve().is_relative_to(source_root)
+    work, archive, logs, receipts, good, policy_root = [
+        root / p for p in ("workspace","archive","logs","receipts","good",".penny-native")]
+    for path in (work, archive, logs, receipts, good, policy_root):
+        path.mkdir(mode=0o700)
+    fixture = P01Tests()
+    fixture.setUp()
+    approved_source = b"synthetic source"
+    source_sha = sha256(approved_source).hexdigest()
+    fixture.chapter["source"]["sha256"] = source_sha
+    candidate = work / CANDIDATE
+    candidate.parent.mkdir()
+    fixture.chapter["verses"][2]["text"] = "Changed verse."
+    candidate.write_bytes(raw(fixture.chapter))
+    db = root / "probe.sqlite"
+    os.environ["HERMES_KANBAN_DB"] = str(db)
+    kb.init_db()
+    with kbc.connect() as conn:
+        tid = kb.create_task(conn, title="Synthetic native review probe", assignee="penny",
+            workspace_kind="dir", workspace_path=str(work), completion_contract="local-only")
+        # Synthetic narrow contract ONLY. Never copy this policy to a live card.
+        limits = ValidationLimits(65536, 8, 32768, 65536, 8, 8, 16, 16, 4, 4000, 256)
+        cfg = AdapterConfig("synthetic", "c"*64, 8192, True, 20000, 2048, 20000, 30)
+        row = {"schema":"penny.native-policy/v1", "board":"penny-business", "task_id":tid,
+            "db":str(db), "submission":{"board":"penny-business", "producer_profile":"penny",
+                "reviewer_profile":"qc", "workspace":str(work), "archive_root":str(archive),
+                "approved_paths":[CANDIDATE], "contract_id":"synthetic-probe",
+                "contract_version":"1", "criteria":[["exact","Exact synthetic text"]]},
+            "review":{"board":"penny-business","reviewer_profile":"qc","worker_id":"qc",
+                      "correction_limit":1,"good_workspace":None},
+            "limits":asdict(limits), "review_policy":{"required_check_ids":[CHECK_ID],
+                "semantic_map":{}, "execution_map":{"exact":[CHECK_ID]},
+                "model":asdict(cfg), "principal":"synthetic-independent-runner"},
+            "reference":{"source":base64.b64encode(approved_source).decode(),
+                "source_sha256":source_sha,"comparison":base64.b64encode(fixture.ref).decode(),
+                "comparison_sha256":fixture.ref_digest},
+            "artifact_kinds":{CANDIDATE:"build-output"}, "log_root":str(logs),
+            "receipt_root":str(receipts), "good_root":str(good)}
+        key = canonical_sha256({"board":"penny-business","task_id":tid})
+        persist_private_record(policy_root, key, canonical_bytes(row))
+        policy = load_policy(tid)
+        # Two actual native producer/reviewer cycles: defect then correction.
+        for fail in (True, False):
+            task = kb.claim_task(conn, tid, ttl_seconds=300)
+            assert task is not None
+            context = bind(conn, task, db)
+            assert json.loads(kt._handle_complete({"summary":"fake pass"})).get("error")
+            assert json.loads(kt._handle_request_changes({"reason":"fake correction"})).get("error")
+            submitted = json.loads(kt._handle_request_review({
+                "summary":"synthetic handoff","reviewer":"penny",
+                "metadata":{"penny_review_request_sha256":"0"*64}}))
+            assert submitted.get("ok"), submitted
+            assert kb.get_task(conn, tid).assignee == "qc"
+            review = kb.claim_review_task(conn, tid, ttl_seconds=300)
+            assert review is not None
+            context = bind(conn, review, db)
+            # No actual agent needed: patched gateway intercepts the QC turn.
+            result = gateway._run_task_turns(SimpleNamespace(), {}, [], context)
+            assert result["completed"] is True
+            expected = "ready" if fail else "done"
+            assert kb.get_task(conn, tid).status == expected
+            recovered = reconcile_review(conn, tid, submission_lane=policy.submission,
+                review_lane=policy.review, reviewer_run_id=review.current_run_id,
+                receipt_root=receipts, good_root=good, limits=limits, now=int(__import__("time").time()))
+            assert recovered["status"] == "reconciled"
+            if fail:
+                assert not list(good.glob("[0-9a-f]*"))
+                assert kb.get_task(conn, tid).assignee == "penny"
+                fixture.chapter["verses"][2]["text"] = "Synthetic text 3."
+                candidate.write_bytes(raw(fixture.chapter))
+        assert len(list(good.glob("[0-9a-f]*"))) == 1
+        print(json.dumps({"status":"passed","native_cycles":2,"defect_rework":True,
+            "exact_completion":True,"receipt_reconciliation":True,"live_containment":False}))
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    try:
+        run()
+    except Exception:
+        logger.exception("Disposable native probe failed")
+        raise SystemExit(1)

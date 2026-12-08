@@ -45,7 +45,7 @@ def _snapshot(kb, conn, request, lane, run_id):
         raise ValueError("Invalid producer run or submission timestamp")
     claims = [row for row in kb.list_events(conn, task_id)
               if row.kind == "claimed" and row.run_id == run_id]
-    if not claims or claims[-1].payload.get("source_status") != "ready":
+    if not claims or claims[-1].payload.get("source_status", "ready") != "ready":
         raise ValueError("Submission must originate in a producer run, not review")
     return (task.claim_lock, claims[-1].id, run.started_at)
 

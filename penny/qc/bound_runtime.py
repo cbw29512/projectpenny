@@ -33,7 +33,7 @@ def _claim(conn, context, policy, *, phase, profile):
         raise ValueError("Stale or foreign bound worker")
     events = [e for e in kb.list_events(conn, task.id) if e.run_id == context["run_id"]]
     claims = [e for e in events if e.kind == "claimed"]
-    if not claims or claims[-1].payload.get("source_status") != phase:
+    if not claims or claims[-1].payload.get("source_status", "ready") != phase:
         raise ValueError("Unexpected bound worker phase")
     bound = [e for e in events if e.kind == "worker_bound"]
     if (not bound or bound[-1].id <= claims[-1].id

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Real pinned native DB/tool probe in a disposable checkout. No live writes.
+set -Eeuo pipefail
+umask 077
+trap 'echo "Bound runtime qualification stopped at line $LINENO; retain evidence." >&2' ERR
+PIN=a6d60eda2aa6d0bf59189a79647ca8e35600a141
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+if [[ $# != 2 ]]; then
+    echo "Usage: $0 /absolute/hermes-source /absolute/hermes-runtime-python" >&2
+    exit 2
+fi
+SOURCE="$1"
+PY="$2"
+[[ "$SOURCE" = /* && "$PY" = /* && -x "$PY" ]]
+git -C "$SOURCE" cat-file -e "$PIN^{commit}"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/penny-bound-qualification.XXXXXXXX")"
+mkdir -m 700 "$WORK/source" "$WORK/home" "$WORK/hermes" "$WORK/tmp"
+echo "Private evidence: $WORK"
+git -C "$SOURCE" archive "$PIN" | tar -x -C "$WORK/source"
+cd "$WORK/source"
+# Reproduce all three intended patches together, excluding superseded review patch.
+for patch in glassbox-kanban-cwd compact-own-card-show penny-bound-runtime; do
+    git apply --check "$ROOT/patches/hermes-a6d60eda-$patch.patch"
+    git apply "$ROOT/patches/hermes-a6d60eda-$patch.patch"
+done
+# Copy only the repository's existing package and synthetic probe fixtures.
+cp -R "$ROOT/penny" "$WORK/source/penny"
+cp "$ROOT/scripts/native_bound_probe.py" "$WORK/source/native_bound_probe.py"
+cp "$ROOT/tests/test_qc_p01_scripture_check.py" "$WORK/source/test_qc_p01_scripture_check.py"
+env -i PATH="$PATH" HOME="$WORK/home" HERMES_HOME="$WORK/hermes" \
+    HERMES_KANBAN_HOME="$WORK/hermes" TMPDIR="$WORK/tmp" \
+    PYTHONPATH="$WORK/source" PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 \
+    "$PY" "$WORK/source/native_bound_probe.py" 2>&1 | tee "$WORK/native.log"
+echo "Native source and disposable-board qualification passed."
+echo "No live services, task state, profiles, or production policy changed."
+echo "Actual worker containment and commissioning remain separate requirements."
