@@ -180,8 +180,10 @@ Physical producer containment is still required.
 ### Existing physical probe reconciliation
 
 Do not duplicate the existing owner live containment card. Its earlier
-reported result was 0/11 audit checks, task ready, workspace write absent;
-that is not a pass. On the MacBook, use the exact existing probe directory:
+initial reported result was 0/11 audit checks, task ready, workspace write absent.
+Later owner evidence superseded it: 11/11 checks passed on the original card,
+with intact canaries, workspace positive controls and worker exit. Preserve
+that historical pass; do not repeat it unchanged. On the MacBook, use the exact existing probe directory:
 
     python3 scripts/reconcile_macbook_containment.py --probe-root /absolute/existing/penny-live-containment.DIRECTORY
 
@@ -196,3 +198,15 @@ receipts, file-tool boundary or reviewer process access. Even a terminal
 pass is explicitly not reviewer containment approval. Extend coverage using
 owner-created harmless canaries and actual tool execution before authorizing
 production. Do not bypass a denied tool capability or release a second card.
+
+### Native file-tool denial evidence
+
+The historical file-tool card subsequently recorded 16/16 protected
+denials, four intact canaries and workspace write/patch success. It was held
+after a timed-out run and retry; the owner later observed worker exit.
+Positive read/search payloads and new reviewer credential boundary remain
+unverified. The pure file_containment_audit verifier accepts only exact
+session-scoped Glassbox denial lines for the four file tools and each owner
+canary, never unrelated errors or approximate path matches. It deliberately
+does not certify positive controls, worker exit or production authorization.
+Use trusted private native logs, not a model's summary; never publish logs.

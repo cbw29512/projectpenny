@@ -455,3 +455,24 @@ and independent QC commissioning remain outstanding.
 ## NucBox QC deployment debt — 2026-12-08
 
 Exact-head CI 48148244789 passed d205880f9201b37d0c8da544b9e1753a4a3a0103 (production activation gate). Protected bundle provisioning/held rollback tooling added in the successor; its CI and target execution remain outstanding. No live approval, service activation, reboot proof or automatic product acceptance. See docs/NUCBOX_QC_STAGING.md for the remaining physical gates.
+
+### Containment evidence reconciliation — 2026-12-08
+
+The earlier 0/11 result was superseded by owner-observed 11/11 terminal
+checks on t_7ebe22d4, run 15: workspace positive controls succeeded, four
+protected canaries intact, read/write denials verified, native worker exited
+and card held. Preserve this historical pass; do not redispatch that card.
+File-tool card t_c25152fe: owner logs reported 16/16 protected denials over
+read_file, write_file, patch and search_files against those four canaries,
+with workspace write/patch success. Run 16 timed out and native retry run 17
+was subsequently held using the run fence; the owner later observed the
+worker exit. Positive read/search result payloads were not established.
+These are historical target observations, not proof for the newly separated
+reviewer root or changed installed source. No completed historical gate is
+reopened unless a relevant runtime/policy change invalidates it.
+
+CI 48153642767 passed 7bf587068643a8574055ad2e438b8ed6e132afc1. Current
+NucBox QC software stages passed offline; physical model examination,
+resource contention, separate reviewer root/SSH/receipts containment and
+persistent commissioning remain outstanding. MacBook held installation
+was observed at 517fa7d; it does not include later source changes.
