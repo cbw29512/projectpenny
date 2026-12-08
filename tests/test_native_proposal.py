@@ -17,6 +17,8 @@ class ProposalTests(unittest.TestCase):
         c.setUp()
         self.addCleanup(c.doCleanups)
         c.events.clear()
+        for record in c.archive.glob("*.json"):
+            record.unlink()  # Start the separate synthetic lifecycle from new.
         c.kb.list_runs.return_value = []
         c.kb.request_review.side_effect = self.review
         c.kb.request_changes.side_effect = self.correct
@@ -90,7 +92,6 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(self.apply()["state"],"review")
         self.start("qc","verify","penny","b"*64)
         self.assertEqual(self.apply()["state"],"decision")
-        qc = self.message
         self.start("penny","reject","research","b"*64)
         c = self.case
         def finish(conn,task_id,**kw):
@@ -100,8 +101,8 @@ class ProposalTests(unittest.TestCase):
             c.events.append(Row(id=len(c.events)+1,run_id=r.id,kind="completed",payload={}))
             return True
         c.kb.complete_task.side_effect=finish
-        result=apply_native_decision(c.conn,c.lane,self.context,self.message,c.detail,qc,
-            verified_qc_sha256=canonical_sha256(qc),archive_root=c.archive,now=self.run.started_at)
+        result=apply_native_decision(c.conn,c.lane,self.context,self.message,c.detail,
+            archive_root=c.archive,now=self.run.started_at)
         self.assertEqual(result["state"],"rejected")
         self.assertEqual(c.kb.request_review.call_count,3)
         c.kb.request_changes.assert_called_once()

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import logging
 from pathlib import Path
 
-from penny.qc.common import canonical_sha256, digest, integer, text, exact_object
+from penny.qc.common import canonical_sha256, integer, text, exact_object
 from penny.runtime.proposal_handoff import FIELDS, ProposalSnapshot, plan_proposal
 
 logger = logging.getLogger(__name__)
@@ -64,68 +64,60 @@ def metadata(message):
             "penny_proposal_revision_sha256": message["revision_sha256"]}
 
 
-def prove_decision_input(conn, lane, message, qc_message, *, verified_qc_sha256, now):
-    """Derive the decision snapshot from actual prior QC handoff history.
+def prove_decision_input(conn, lane, message, *, archive_root, now):
+    """Derive CEO authority from the existing protected native QC handoff.
 
-    Independent QC evidence authentication is still the trusted caller's
-    responsibility; a model cannot supply verified_qc_sha256 as authority.
+    A caller cannot nominate a QC message or its digest. The last terminal
+    proposal transition before this CEO claim must be a reconciled QC verify.
+    Local imports avoid a cycle with the shared native proposal history.
     """
     try:
+        from penny.runtime.native_proposal import reconcile_native_handoff
+        from penny.runtime.native_proposal_history import read_intent
+
         validate_lane(conn, lane)
         integer(now, "current time")
         exact_object(message, FIELDS, "decision message")
-        exact_object(qc_message, FIELDS, "verified QC message")
-        digest(verified_qc_sha256, "independently checked QC message")
-        if canonical_sha256(qc_message) != verified_qc_sha256:
-            raise ValueError("Independent QC evidence differs")
-        for msg in (message, qc_message):
-            if (msg["task_id"], msg["proposal_id"], msg["authority_ref"]) != (
-                    lane.task_id, lane.proposal_id, lane.authority_ref):
-                raise ValueError("Proposal identity or authority differs")
-        if ((qc_message["sender"], qc_message["recipient"], qc_message["action"]) !=
-                ("qc", "penny", "verify") or qc_message["previous_revision_sha256"] is not None
-                or qc_message["revision_sha256"] != message["revision_sha256"]):
-            raise ValueError("QC did not verify this revision")
-        for key in ("message_id", "run_id"):
-            text(qc_message[key], key, 160)
-        digest(qc_message["evidence_sha256"], "QC evidence digest")
-        digest(qc_message["revision_sha256"], "verified revision")
+        if (message["task_id"], message["proposal_id"], message["authority_ref"]) != (
+                lane.task_id, lane.proposal_id, lane.authority_ref):
+            raise ValueError("Proposal identity or authority differs")
         kb = kernel()
         runs = kb.list_runs(conn, lane.task_id)
         events = sorted(kb.list_events(conn, lane.task_id), key=lambda e: e.id)
         decision = unique([r for r in runs if str(r.id) == message["run_id"]], "CEO run")
-        qc = unique([r for r in runs if str(r.id) == qc_message["run_id"]], "QC run")
         claim = unique([e for e in events if e.run_id == decision.id and e.kind == "claimed"], "CEO claim")
-        handoffs = [e for e in events if e.kind == "review_requested" and e.id < claim.id]
-        handoff = unique([e for e in handoffs if e.run_id == qc.id], "QC handoff")
-        qc_claim = unique([e for e in events if e.run_id == qc.id and e.kind == "claimed"], "QC claim")
         if (decision.profile != "penny" or claim.payload.get("source_status") != "review"
-                or qc.profile != lane.qc_profile or qc.outcome != "review_requested"
-                or qc.status != "review" or qc.ended_at is None
-                or not qc.started_at <= qc.ended_at <= decision.started_at <= now
-                or qc_claim.payload.get("source_status") != "review"
-                or not qc_claim.id < handoff.id < claim.id or handoffs[-1].id != handoff.id
-                or handoff.payload.get("implementer") != lane.qc_profile
-                or handoff.payload.get("reviewer") != "penny"
-                or not isinstance(qc.metadata, dict)
-                or any(qc.metadata.get(k) != v for k, v in metadata(qc_message).items())):
-            raise ValueError("Native QC-to-CEO provenance mismatch")
-        prior = [e for e in handoffs if e.id < qc_claim.id]
-        if (not prior or prior[-1].payload.get("implementer") != lane.research_profile
-                or prior[-1].payload.get("reviewer") != lane.qc_profile):
-            raise ValueError("Research-to-QC provenance missing")
-        researcher = unique([r for r in runs if r.id == prior[-1].run_id], "Research run")
-        if (researcher.profile != lane.research_profile or researcher.outcome != "review_requested"
-                or researcher.ended_at is None or researcher.ended_at > qc.started_at
-                or not isinstance(researcher.metadata, dict)
-                or researcher.metadata.get("penny_proposal_revision_sha256") != message["revision_sha256"]):
-            raise ValueError("Research revision not bound to QC handoff")
-        used = sum(e.kind == "changes_requested" and e.id < qc_claim.id for e in events)
+                or decision.started_at > now):
+            raise ValueError("Wrong native CEO phase")
+        previous = [e for e in events if e.id < claim.id and e.kind in
+                    ("review_requested", "changes_requested", "completed", "blocked")]
+        if not previous or previous[-1].kind != "review_requested":
+            raise ValueError("Missing preceding QC handoff")
+        handoff = previous[-1]
+        qc = unique([r for r in runs if r.id == handoff.run_id], "QC run")
+        # The upstream reconciler checks the protected v2 receipt, exact
+        # intent fence, previous Research revision and native terminal event.
+        # It never repeats a mutation or refreshes an already accepted receipt.
+        proof = reconcile_native_handoff(conn, lane, qc.id,
+                                         archive_root=archive_root, now=now)
+        intent = read_intent(archive_root, lane, qc.id)
+        qc_message = intent["message"]
+        if (proof["status"] != "reconciled" or proof["state"] != "decision"
+                or proof["native_mutation"] is not False
+                or qc.profile != lane.qc_profile or qc.ended_at is None
+                or qc.ended_at > decision.started_at
+                or qc_message["action"] != "verify"
+                or proof["message_sha256"] != canonical_sha256(qc_message)
+                or proof["revision_sha256"] != message["revision_sha256"]):
+            raise ValueError("Native authenticated QC provenance mismatch")
+        # Include the authenticated archived intent in the decision fence.
+        # A changed receipt cannot silently replace the reviewed revision.
+        used = sum(e.kind == "changes_requested" for e in previous)
         token = canonical_sha256({"board":lane.board, "task":lane.task_id,
             "run":decision.id, "claim_event":claim.id, "qc_event":handoff.id,
-            "qc_message":verified_qc_sha256})
+            "qc_intent":canonical_sha256(intent)})
         snapshot = ProposalSnapshot(lane.proposal_id, "decision", token,
-            qc_message["revision_sha256"], lane.task_id, str(decision.id),
+            proof["revision_sha256"], lane.task_id, str(decision.id),
             lane.authority_ref, used, lane.correction_limit)
         plan = plan_proposal(snapshot, message, authenticated_role="penny")
         return plan, decision, claim, events

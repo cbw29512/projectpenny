@@ -16,7 +16,7 @@ from penny.runtime.decision_learning import AppliedDecision, decision_learning
 from penny.runtime.native_decision_history import kernel, metadata, prove_decision_input
 
 logger = logging.getLogger(__name__)
-SCHEMA = "penny.native-decision-intent/v1"
+SCHEMA = "penny.native-decision-intent/v2"
 
 
 def validate_archive_root(lane, archive_root):
@@ -38,8 +38,7 @@ def summary(message):
     return "Penny proposal decision sha256:" + canonical_sha256(message)
 
 
-def apply_native_decision(conn, lane, context, message, detail, qc_message, *,
-                          verified_qc_sha256, archive_root, now):
+def apply_native_decision(conn, lane, context, message, detail, *, archive_root, now):
     """Authenticate the exact bound CEO run, then call native completion once.
 
     The protected intent precedes the transition. If the transition or
@@ -52,8 +51,8 @@ def apply_native_decision(conn, lane, context, message, detail, qc_message, *,
         validate_archive_root(lane, archive_root)
         policy = SimpleNamespace(db=lane.db, submission=lane)
         _claim(conn, context, policy, phase="review", profile="penny")
-        plan, run, _, _ = prove_decision_input(conn, lane, message, qc_message,
-            verified_qc_sha256=verified_qc_sha256, now=now)
+        plan, run, _, _ = prove_decision_input(conn, lane, message,
+            archive_root=archive_root, now=now)
         if run.id != context["run_id"] or run.ended_at is not None or run.outcome is not None:
             raise ValueError("CEO decision run is not current")
         # Validate rationale and proposed lesson before taking the irreversible
@@ -62,15 +61,14 @@ def apply_native_decision(conn, lane, context, message, detail, qc_message, *,
             lane.proposal_id, plan.revision_sha256, plan.next_state, now), now=now)
         key = intent_key(lane, run.id)
         intent = {"schema":SCHEMA, "key":key, "message":message, "detail":detail,
-            "qc_message":qc_message, "verified_qc_sha256":verified_qc_sha256,
             "state_token":plan.state_token, "prepared_at":now}
         raw = canonical_bytes(intent)
         if len(raw) > MAX_RECORD_BYTES:
             raise ValueError("Decision intent exceeds archive bound")
         persist_private_record(archive_root, key, raw, require_new=True)
         _claim(conn, context, policy, phase="review", profile="penny")
-        current, _, _, _ = prove_decision_input(conn, lane, message, qc_message,
-            verified_qc_sha256=verified_qc_sha256, now=now)
+        current, _, _, _ = prove_decision_input(conn, lane, message,
+            archive_root=archive_root, now=now)
         if current != plan:
             raise ValueError("CEO decision changed before application")
         ok = kernel().complete_task(conn, lane.task_id, summary=summary(message),
@@ -99,13 +97,13 @@ def reconcile_native_decision(conn, lane, run_id, *, archive_root, now):
         key = intent_key(lane, run_id)
         raw = read_private_record(archive_root, key, max_bytes=MAX_RECORD_BYTES)
         intent = exact_object(strict_json(raw), ("schema","key","message","detail",
-            "qc_message","verified_qc_sha256","state_token","prepared_at"), "decision intent")
+            "state_token","prepared_at"), "decision intent")
         if (intent["schema"] != SCHEMA or intent["key"] != key or canonical_bytes(intent) != raw
                 or intent["message"]["run_id"] != str(run_id)):
             raise ValueError("Invalid native decision intent")
         message = intent["message"]
-        plan, run, claim, events = prove_decision_input(conn, lane, message, intent["qc_message"],
-            verified_qc_sha256=intent["verified_qc_sha256"], now=now)
+        plan, run, claim, events = prove_decision_input(conn, lane, message,
+            archive_root=archive_root, now=now)
         if plan.state_token != intent["state_token"]:
             raise ValueError("Native decision fence changed")
         if run.ended_at is None and run.outcome is None:

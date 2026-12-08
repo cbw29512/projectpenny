@@ -131,3 +131,18 @@ them. The CEO adapter still requires independently supplied QC provenance.
 The authenticated network route, trusted checker/issuer, key provisioning,
 clock agreement and actual gateway wiring remain uncommissioned. No new
 service, scheduler, model-facing tool or permission has been installed.
+
+## CEO provenance integration
+
+The CEO adapter no longer accepts a supplied QC message or verified digest.
+It selects the latest preceding native terminal handoff, reuses the existing
+read-only handoff reconciler and verifies the protected authenticated v2
+intent, exact revision and completed QC transition. Its decision fence binds
+the full archived QC intent digest. Recovery derives the same proof without
+a second mutation or a fresh signature. Missing or inconsistent intent or
+native history blocks a decision. CEO intent schema is v2; no silent
+migration of older candidate intents. Tests exercise missing receipt, legacy
+digest argument refusal, altered native history and the full corrected
+proposal lifecycle. The synthetic fixture contains no real secret or business
+evidence. This removes the duplicate QC authorization parameter but does not
+commission the live receipt issuer, transport or gateway.

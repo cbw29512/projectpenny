@@ -9,7 +9,9 @@ from unittest.mock import Mock, patch
 from penny.qc.common import canonical_sha256
 from penny.runtime.decision_archive import load_decision
 from penny.runtime.native_decision import apply_native_decision, reconcile_native_decision
-from penny.runtime.native_decision_history import DecisionLane, metadata
+from penny.runtime.native_decision_history import DecisionLane
+from penny.runtime.native_proposal_history import intent_key
+from native_decision_fixture import seed_upstream
 
 
 class NativeDecisionTests(unittest.TestCase):
@@ -32,30 +34,18 @@ class NativeDecisionTests(unittest.TestCase):
         common = {"proposal_id":"proposal-1", "task_id":"t_research",
                   "authority_ref":"approved", "revision_sha256":"a"*64,
                   "previous_revision_sha256":None}
-        self.qc = dict(common, message_id="qc-1", run_id="2", sender="qc",
-                       recipient="penny", action="verify", evidence_sha256="b"*64)
         self.message = dict(common, message_id="decision-1", run_id="3", sender="penny",
                             recipient="research", action="reject",
                             evidence_sha256=canonical_sha256(self.detail))
         self.context = {"task_id":"t_research", "run_id":3, "profile":"penny",
                         "board":"company", "db":str(db), "workspace":str(workspace)}
         self.run = Row(id=3, profile="penny", started_at=90, ended_at=None, outcome=None)
-        self.qc_run = Row(id=2, profile="qc", started_at=70, ended_at=80,
-                          outcome="review_requested", status="review", metadata=metadata(self.qc))
-        self.research = Row(id=1, profile="penny-research", started_at=10, ended_at=60,
-                            outcome="review_requested",
-                            metadata={"penny_proposal_revision_sha256":"a"*64})
-        self.events = [Row(id=1, run_id=1, kind="review_requested",
-                          payload={"implementer":"penny-research","reviewer":"qc"}),
-                       Row(id=2, run_id=2, kind="claimed", payload={"source_status":"review"}),
-                       Row(id=3, run_id=2, kind="review_requested",
-                           payload={"implementer":"qc","reviewer":"penny"}),
-                       Row(id=4, run_id=3, kind="claimed", payload={"source_status":"review"})]
+        seed_upstream(self, common)
         self.kb = Mock()
         self.kb.list_runs.return_value = [self.research, self.qc_run, self.run]
         self.kb.list_events.return_value = self.events
         self.kb.complete_task.side_effect = self.complete
-        for name in ("native_decision", "native_decision_history"):
+        for name in ("native_decision", "native_decision_history", "native_proposal_history"):
             patcher = patch("penny.runtime." + name + ".kernel", return_value=self.kb)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -67,13 +57,12 @@ class NativeDecisionTests(unittest.TestCase):
         self.assertEqual(kw["expected_run_id"], 3)
         self.run.outcome, self.run.status, self.run.ended_at = "completed", "done", 100
         self.run.metadata, self.run.summary = kw["metadata"], kw["summary"]
-        self.events.append(Row(id=5, run_id=3, kind="completed", payload={}))
+        self.events.append(Row(id=6, run_id=3, kind="completed", payload={}))
         return True
 
     def apply(self):
         return apply_native_decision(self.conn, self.lane, self.context, self.message,
-            self.detail, self.qc, verified_qc_sha256=canonical_sha256(self.qc),
-            archive_root=self.archive, now=99)
+            self.detail, archive_root=self.archive, now=99)
 
     def recover(self):
         return reconcile_native_decision(self.conn, self.lane, 3,
@@ -110,11 +99,11 @@ class NativeDecisionTests(unittest.TestCase):
 
     def test_stale_revision_and_missing_native_qc_proof_refused(self):
         self.research.metadata["penny_proposal_revision_sha256"] = "0"*64
-        with self.assertRaisesRegex(ValueError, "Research revision"):
+        with self.assertRaisesRegex(ValueError, "proof"):
             self.apply()
         self.research.metadata["penny_proposal_revision_sha256"] = "a"*64
         self.qc_run.metadata["penny_proposal_message_sha256"] = "0"*64
-        with self.assertRaisesRegex(ValueError, "provenance"):
+        with self.assertRaisesRegex(ValueError, "proof"):
             self.apply()
         self.kb.complete_task.assert_not_called()
 
@@ -122,7 +111,7 @@ class NativeDecisionTests(unittest.TestCase):
         self.claim.side_effect = ValueError("stale claim")
         with self.assertRaisesRegex(ValueError, "stale claim"):
             self.apply()
-        self.assertEqual(list(self.archive.iterdir()), [])
+        self.assertEqual(len(list(self.archive.iterdir())), 2)
         self.kb.complete_task.assert_not_called()
 
     def test_tampered_terminal_refuses_recovery(self):
@@ -136,4 +125,16 @@ class NativeDecisionTests(unittest.TestCase):
         self.archive = Path(self.lane.workspace)
         with self.assertRaisesRegex(ValueError, "overlaps"):
             self.apply()
+        self.kb.complete_task.assert_not_called()
+
+    def test_missing_authenticated_qc_intent_refuses_decision(self):
+        (self.archive / (intent_key(self.lane, 2) + ".json")).unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.apply()
+        self.kb.complete_task.assert_not_called()
+
+    def test_qc_receipt_is_not_a_caller_supplied_digest(self):
+        with self.assertRaises(TypeError):
+            apply_native_decision(self.conn,self.lane,self.context,self.message,self.detail,
+                archive_root=self.archive,now=99,verified_qc_sha256=canonical_sha256(self.qc))
         self.kb.complete_task.assert_not_called()
