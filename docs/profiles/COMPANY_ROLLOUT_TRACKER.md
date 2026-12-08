@@ -397,3 +397,13 @@ Do not rerun these probes unchanged. Stage the exact qualified 517fa7d
 source using both pass logs and reconcile existing live source before any
 held installation. This documentation-only evidence update does not change
 the qualified runtime or authorize a different revision. P01 remains held.
+
+Owner staging at qualified 517fa7d stopped on unknown live bytes at
+ gateway/session_kanban.py; no mutation. The stager previously compared only
+prefixes of the current patch stack. Reconstruct the exact prior MacBook
+qualified 24566c5 full patch stack from the pinned upstream archive, require
+its ancestry, and permit its complete exact bytes as an additional variant.
+Unknown modifications still refuse staging. The actual live bytes have not
+yet been matched. This changes only owner staging tooling, tests and docs;
+keep 517fa7d as the payload and probe revision, use the repaired staging tool
+from a separate exact checkout, and do not rerun the successful native probes.

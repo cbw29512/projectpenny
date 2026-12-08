@@ -47,6 +47,23 @@ class BoundInstallStageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "preserve"):
             MODULE.choose_live("tools.py", b"local edit", [b"base"], b"new")
 
+    def test_prior_qualified_exact_variant_and_unknown_edit(self):
+        from bound_native_variants import extend_prior_variants
+        with TemporaryDirectory() as directory:
+            root=Path(directory).resolve()
+            variants={"gateway.py":[b"base",b"new"]}
+            with patch("bound_native_variants.subprocess.run") as ancestor, \
+                 patch("bound_native_variants.build_variants",
+                       return_value={"gateway.py":[b"base",b"prior"]}):
+                extend_prior_variants(root,root,root,"new-revision",variants,
+                    pin="pinned",targets=("gateway.py",),patches=("fixture",))
+                ancestor.assert_called_once()
+                self.assertIn("--is-ancestor",ancestor.call_args.args[0])
+            self.assertEqual(MODULE.choose_live("gateway.py",b"prior",variants["gateway.py"],b"new"),
+                             "replace-in-maintenance")
+            with self.assertRaisesRegex(ValueError,"preserve"):
+                MODULE.choose_live("gateway.py",b"prior with local edits",variants["gateway.py"],b"new")
+
     def test_symlinked_evidence_is_refused(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()

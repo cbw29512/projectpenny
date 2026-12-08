@@ -15,6 +15,7 @@ import tempfile
 
 from bound_install_inventory import package_row, validate_namespace
 from bound_package_inventory import package_paths, verify_probe_revision
+from bound_native_variants import build_variants, extend_prior_variants
 
 logger = logging.getLogger(__name__)
 PIN = "a6d60eda2aa6d0bf59189a79647ca8e35600a141"
@@ -78,26 +79,12 @@ def stage(repo, probe, live, revision, destination):
         source = probe / "source"
         with tempfile.TemporaryDirectory(dir=destination.parent) as folder:
             root = Path(folder).resolve()
-            native = root / "native"
-            native.mkdir()
-            with (root / "native.tar").open("wb") as stream:
-                subprocess.run(["git", "-C", str(live), "archive", PIN, *TARGETS],
-                               check=True, stdout=stream)
-            subprocess.run(["tar", "-xf", str(root / "native.tar"), "-C", str(native)],
-                           check=True)
-            subprocess.run(["git", "init", "-q", str(native)], check=True)
-            variants = {p: [regular(native, p)] for p in TARGETS}
-            for patch in PATCHES:
-                name = f"patches/hermes-a6d60eda-{patch}.patch"
-                path = root / (patch + ".patch")
-                path.write_bytes(git(repo, "show", revision + ":" + name))
-                subprocess.run(["git", "-C", str(native), "apply", "--check",
-                                *[f"--include={p}" for p in TARGETS], str(path)], check=True)
-                subprocess.run(["git", "-C", str(native), "apply",
-                                *[f"--include={p}" for p in TARGETS], str(path)], check=True)
-                for p in TARGETS:
-                    variants[p].append(regular(native, p))
-            desired = {p: regular(native, p) for p in TARGETS}
+            variants = build_variants(repo, live, root, revision, pin=PIN,
+                                      targets=TARGETS, patches=PATCHES)
+            desired = {p: variants[p][-1] for p in TARGETS}
+            if any(regular(live,p) not in variants[p] for p in TARGETS):
+                extend_prior_variants(repo,live,root,revision,variants,
+                                      pin=PIN,targets=TARGETS,patches=PATCHES)
             rows, contents = [], {}
             for p in TARGETS:
                 current = regular(live, p)
