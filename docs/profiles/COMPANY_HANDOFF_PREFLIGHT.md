@@ -306,3 +306,12 @@ revisions fail closed. Recheck the claim before releasing bytes.
 No model-facing archive access, additional scheduler or duplicate ledger.
 Synthetic tests exercise these read routes. Gateway invocation, independent
 source checks and protected credential provisioning remain outstanding.
+
+### QC baseline and general production direction
+
+Owner output at e2e5d36 (CI 48090273371 passed) reports gpt-oss:20b 8192
+context, default thinking: 13/14 correct, 14/14 valid and grounded, zero
+critical false accepts, smoke gate failed. qc-001 was a false rejection.
+Retain the failure; not qualified. See GENERAL_PRODUCTION.md for owner-directed
+general skill mastery. P01 now delegates shared contract coverage and review
+orchestration to reusable modules while retaining its specific safeguards.
