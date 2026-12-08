@@ -5,7 +5,6 @@ history stays unresolved. An exact terminal receipt may be restored safely.
 """
 from dataclasses import asdict
 import logging
-from pathlib import Path
 
 from . import hermes_review
 from .common import canonical_bytes, exact_object
@@ -14,7 +13,7 @@ from .ollama_transport import strict_json
 from .private_record import read_private_record
 from .review_receipt import intent_key, persist_applied, transition_reason
 from .submission_archive import load_submission
-from .workspace_capture import capture_artifacts
+from .good_promotion import verify_prepared_good
 
 logger = logging.getLogger(__name__)
 
@@ -126,8 +125,7 @@ def reconcile_review(conn, task_id, *, submission_lane, review_lane,
             raise ValueError("No unique matching native terminal event")
         _terminal_proof(kb, run, terminal[0], plan, request, result)
         if plan.action == "prepare_promotion":
-            capture_artifacts(request, approved_workspace=str(Path(good_root) / plan.request_sha256),
-                              approved_paths=frozenset(artifacts), limits=limits, now=now)
+            verify_prepared_good(good_root, request, limits=limits, now=now)
         applied = {"task_id": task_id, "reviewer_run_id": reviewer_run_id,
                    "action": plan.action, "result_sha256": plan.result_sha256}
         receipt = persist_applied(receipt_root, key, intent, applied)

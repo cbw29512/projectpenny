@@ -101,6 +101,37 @@ class RecoveryTests(unittest.TestCase):
         self.terminal("pass")
         self.remove_applied()
         (self.case.good / self.case.key / self.case.f.path).unlink()
-        with self.assertRaises(OSError):
+        with self.assertRaises((OSError, ValueError)):
             self.recover()
+        self.kb.complete_task.assert_called_once()
+
+    def test_extra_good_entry_refuses_recovery(self):
+        self.setup_case()
+        self.case.finish()
+        self.terminal("pass")
+        self.remove_applied()
+        root = self.case.good / self.case.key
+        extra = root / "unexpected.txt"
+        extra.write_bytes(b"unreviewed content")
+        extra.chmod(0o600)
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            self.recover()
+        self.assertTrue(extra.is_file())
+        self.assertEqual(len(self.case.records()), 1)
+        extra.unlink()
+        (root / "unexpected-dir").mkdir(mode=0o700)
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            self.recover()
+        self.kb.complete_task.assert_called_once()
+
+    def test_public_good_directory_refuses_recovery(self):
+        self.setup_case()
+        self.case.finish()
+        self.terminal("pass")
+        self.remove_applied()
+        root = self.case.good / self.case.key
+        root.chmod(0o755)
+        with self.assertRaisesRegex(ValueError, "private"):
+            self.recover()
+        self.assertEqual(len(self.case.records()), 1)
         self.kb.complete_task.assert_called_once()

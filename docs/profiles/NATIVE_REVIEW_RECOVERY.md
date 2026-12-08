@@ -24,3 +24,10 @@ receive access. Native lifecycle wiring, lost-claim recovery into a fresh
 authorized run, actual deterministic execution/log collection, isolation
 and commissioning remain open. Tests use synthetic native rows and actual
 archive, gate and receipt files; they do not certify live execution.
+
+Pass reconciliation now reuses the full protected Good inventory validator,
+not only a read of allowlisted files. Extra entries, unsafe permissions,
+missing files or changed bytes refuse receipt recovery. Recovery never
+recreates missing promotion data or deletes unapproved files. Native
+finalization rechecks the same inventory before completion. This closes
+the difference between first promotion and interrupted receipt recovery.

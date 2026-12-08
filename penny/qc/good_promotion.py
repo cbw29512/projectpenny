@@ -14,6 +14,7 @@ from tempfile import mkdtemp
 from .bundle import verify_artifact_bytes
 from .common import canonical_sha256
 from .private_record import open_private_root
+from .request import validate_review_request
 from .workspace_capture import capture_artifacts
 
 logger = logging.getLogger(__name__)
@@ -24,7 +25,12 @@ def _verify_tree(root, request, paths, *, limits, now):
     expected_dirs = {str(parent) for path in paths
                      for parent in Path(path).parents if str(parent) != "."}
     files, dirs = set(), set()
-    for folder, children, names in os.walk(root, followlinks=False):
+    def refuse_walk_error(exc):
+        # os.walk otherwise silently skips unreadable directories.
+        raise exc
+
+    for folder, children, names in os.walk(root, followlinks=False,
+                                           onerror=refuse_walk_error):
         for name in children + names:
             item = Path(folder) / name
             info = item.lstat()
@@ -32,11 +38,48 @@ def _verify_tree(root, request, paths, *, limits, now):
                     or not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode))):
                 raise ValueError("Unsafe Good tree entry")
             rel = str(item.relative_to(root))
-            (dirs if stat.S_ISDIR(info.st_mode) else files).add(rel)
+            # Stop immediately on unexpected entries rather than collecting
+            # or descending through a potentially unbounded foreign tree.
+            if stat.S_ISDIR(info.st_mode):
+                if rel not in expected_dirs:
+                    raise ValueError("Good tree inventory differs from manifest")
+                dirs.add(rel)
+            else:
+                if rel not in paths:
+                    raise ValueError("Good tree inventory differs from manifest")
+                files.add(rel)
     if files != set(paths) or dirs != expected_dirs:
         raise ValueError("Good tree inventory differs from manifest")
     capture_artifacts(request, approved_workspace=str(root),
                       approved_paths=paths, limits=limits, now=now)
+
+
+def verify_prepared_good(root, request, *, limits, now):
+    """Read-only verification of the complete, protected existing Good tree.
+
+    Never create missing Good bytes during receipt recovery. Both finalization
+    and recovery use the same exact inventory and content verification as
+    preparation. The deployment must still enforce protected ancestors and
+    the existing single-writer protocol.
+    """
+    root_fd = target_fd = None
+    try:
+        validate_review_request(request, limits=limits, now=now)
+        root = Path(root)
+        root_fd = open_private_root(root)
+        target = root / canonical_sha256(request)
+        target_fd = open_private_root(target)
+        paths = frozenset(row["relative_path"] for row in request["artifacts"])
+        _verify_tree(target, request, paths, limits=limits, now=now)
+        return str(target)
+    except Exception as exc:
+        logger.warning("Prepared Good verification refused (%s)", type(exc).__name__)
+        raise
+    finally:
+        if target_fd is not None:
+            os.close(target_fd)
+        if root_fd is not None:
+            os.close(root_fd)
 
 
 def _sync_directory(path):

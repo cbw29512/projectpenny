@@ -6,7 +6,7 @@ from pathlib import Path
 
 from . import hermes_review
 from .common import canonical_bytes
-from .good_promotion import prepare_good
+from .good_promotion import prepare_good, verify_prepared_good
 from .handoff import plan_handoff
 from .hermes_review_intake import load_native_review
 from .private_record import persist_private_record
@@ -78,6 +78,8 @@ def finalize_archived_review(conn, task_id, result, *, submission_lane, review_l
         # A failed native call leaves the intent/prepared files for reconciliation.
         if hermes_review._snapshot(kb, conn, request, review_lane, reviewer_run_id)[0] != snapshot:
             raise ValueError("Native review changed before final application")
+        if plan.action == "prepare_promotion":
+            verify_prepared_good(good_root, request, limits=limits, now=gate["now"])
         applied = hermes_review.apply_review(conn, request, result, lane=lane,
             reviewer_run_id=reviewer_run_id, evidence=gate)
         return persist_applied(receipt_root, key, intent, applied)
