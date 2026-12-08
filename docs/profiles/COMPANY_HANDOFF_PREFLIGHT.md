@@ -180,3 +180,26 @@ department credential, restricted SSH tunnel, QC verdict, or production
 authorization. The next step is to reconcile actual target identities and
 qualify the separately restricted department transport; do not reuse the
 operator identity as model authority. Keep the probe output privately.
+
+### Observed operator link acceptance
+
+Owner-provided NucBox output at exact 63542c9 confirms a passing physical
+MacBook SSH challenge, 285 ms round trip, with the two-second configured
+clock tolerance. Exact-head CI 48081973774 passed. Do not repeat this unchanged
+operator link test. No departmental key or live role approval was established.
+
+### Cross-host QC transport qualification
+
+The next disposable probe exercises the existing ProxyServer, ProxyProtocol,
+ProxyState, SemanticAdapter, ProxyTransport and RemoteClient across a
+temporary NucBox-to-MacBook SSH reverse forward. No Ollama call is made:
+a synthetic fixture validates exact source bytes, returns a known observation,
+and rejects a wrong bearer credential. The MacBook receives an exact
+checkout-derived temporary zip containing only required QC modules and
+synthetic values, which is deleted by the remote temporary-directory context.
+No production credential, board DB, existing service or model is changed.
+The operator key is only for this owner-side diagnostic. A successful test
+does not establish a production restricted key/account, actual model accuracy,
+clock policy for live receipts, independent proposal checks, or gateway dispatch.
+No port forwarding configuration is changed by the probe. If forwarding is
+refused, inspect existing SSH settings rather than relaxing them blindly.
