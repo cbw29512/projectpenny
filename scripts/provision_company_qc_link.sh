@@ -43,7 +43,10 @@ if getent passwd "$ACCOUNT" >/dev/null || getent group "$ACCOUNT" >/dev/null; th
     exit 1
 fi
 for path in "$CONF" "$AUTH"; do
-    sudo test ! -e "$path" && sudo test ! -L "$path"
+    if sudo test -e "$path" || sudo test -L "$path"; then
+        echo "Existing SSH policy object: $path; reconcile rather than overwrite" >&2
+        exit 1
+    fi
 done
 test -f "$POLICY"
 test -x /usr/sbin/nologin
