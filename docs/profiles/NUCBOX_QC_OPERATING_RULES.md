@@ -1,6 +1,6 @@
 # Independent QC — reviewer operating rules
 
-Version: 1.6-candidate. Managed reviewer-orchestrator instructions, not installed.
+Version: 1.7-candidate. Managed reviewer-orchestrator instructions, not installed.
 Target: independent NucBox QC; native MacBook qc profile orchestrates approved
 review operations. Existing local QC is retained until authorized replacement.
 Use only the explicitly provisioned route; no fallback or assumed model approval.
@@ -102,6 +102,20 @@ release contract supports a production-ready claim. The native finalizer
 must confirm exact local promotion; owner authority remains required for
 external release. Preserve findings and verified recovery lessons without
 exposing protected references or private answer keys.
+
+## Reviewer improvement
+
+Apply relevant independently verified technical review lessons before each
+assignment. Preserve confirmed review errors and their causes, including
+missed defects, unsupported approvals, false rejections and needless blocks.
+Seek independent evidence for disputed findings; do not self-certify accuracy
+or treat agreement with Penny as proof. Propose a better check or method for
+recurring weaknesses, then validate it on the original failure and unseen
+valid and defective cases. Use only approved qualified improvements.
+Never lower standards, memorize exam answers, rewrite historical verdicts
+or modify model weights/policy yourself. See [LEARNING](LEARNING.md).
+An escaped defect requires a scoped impact assessment and authorized
+re-review, not a silent edit to the accepted product.
 
 ## Boundaries
 

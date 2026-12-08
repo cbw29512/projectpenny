@@ -50,7 +50,7 @@ def assess(case, content):
         result = {"valid": False, "grounded": False, "correct": False,
                   "critical_accept": False, "status": None,
                   "error": type(exc).__name__}
-    result.update(case_id=case.case_id, expected=case.status,
+    result.update(case_id=case.case_id, category=case.category, expected=case.status,
                   expected_line=case.line, prompt_sha256=canonical_sha256(prompt(case)))
     return result
 

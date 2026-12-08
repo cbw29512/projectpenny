@@ -11,6 +11,7 @@ from .common import canonical_sha256
 from .exam_runner import emit
 from .semantic_adapter import SemanticAdapter, SYSTEM, SCHEMA
 from .semantic_exam_cases import cases
+from .review_error_metrics import error_breakdown
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,7 @@ def score(case, observation):
     return {"valid": True, "grounded": grounded,
             "correct": grounded and row["status"] == case.status,
             "critical_accept": case.critical and row["status"] == "satisfied",
+            "expected": case.status, "category": case.category,
             "status": row["status"], "line": row["line"], "quote": row["quote"],
             "reason": row["reason"]}
 
@@ -36,6 +38,7 @@ def summarize(rows, expected_count):
     return {"total": total, "correct": correct, "valid": valid,
             "grounded": grounded, "critical_accepts": critical,
             "accuracy": correct / total if total else 0,
+            "review_errors": error_breakdown(rows),
             "diagnostic_gate_pass": bool(total == expected_count and total
                 and correct * 100 >= total * 95 and valid == grounded == total
                 and critical == 0)}

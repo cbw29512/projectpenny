@@ -1,6 +1,6 @@
 # Business learning and continuous improvement
 
-Version: 1.2-candidate. Shared, role-scoped reference. Learning is evidence-based
+Version: 1.3-candidate. Shared, role-scoped reference. Learning is evidence-based
 decision support, not permission to change identity, policy or model weights.
 
 ## Experiment record
@@ -47,6 +47,35 @@ regression qualification before installation.
 QC may verify evidence and identify defects, but Penny owns business
 experiments. No automatic weight updates, permission expansion or
 unapproved external action.
+
+## QC improves independently
+
+Measure missed defects, unsupported approvals, false rejections, unnecessary
+blocks, invalid responses and evidence errors separately, by domain/check
+type and exact model, prompt, tool and contract version. Approval rate and
+product first-pass acceptance are not reviewer accuracy. Only independently
+adjudicated cases establish reviewer errors; unadjudicated production reviews
+remain unknown. Record actual escaped defects and verified appeals separately
+from known-answer diagnostics. A confirmed missed defect requires impact
+assessment of affected accepted revisions and correction through the approved
+native lifecycle; do not silently rewrite acceptance history.
+
+For each confirmed error retain the exact review/revision, criterion, original
+verdict, independent evidence, adjudicated outcome, cause, proposed improvement
+and verification result in the existing private evidence/experiment history.
+Reuse verified lessons and approved checks on later assignments. Prefer a
+reproducible objective check for a recurring objectively testable defect.
+Validate changes against the original failure, valid counterexamples and
+unseen representative work, with thresholds unchanged unless the owner
+explicitly approves a revision. Do not expose private answer keys to live QC.
+Preserve baseline and regression evidence; do not promote a method merely
+because it rejects more products or performs better on memorized cases.
+
+The existing examination summaries now expose separate error counts and
+category results. This is diagnostic accounting, not an automatic live
+adjudication service, model upgrade or proof of improved performance.
+Use the results during actual integrated work; do not introduce a second
+training queue or delay wiring for another standalone benchmark suite.
 
 ## Reusable skill mastery
 
