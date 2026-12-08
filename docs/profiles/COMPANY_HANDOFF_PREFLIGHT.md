@@ -166,3 +166,17 @@ configuration provisioning and the independent cross-host retrieval/checker
 remain required. No new scheduler, task or service. Lower-level native
 adapters remain trusted internal primitives; the future gateway must use the
 bound-company entry point rather than bypass the evidence storage boundary.
+
+## Target SSH connectivity gate
+
+Run scripts/qualify_company_link.py from the actual NucBox with the existing
+MacBook operator SSH identity and already pinned known_hosts entry. The probe
+uses a random synthetic challenge, verifies the MacBook OS, expected login,
+exact SHA-256 echo and clock agreement within the configured two-second
+tolerance plus elapsed round trip. No host key enrollment, task mutation,
+file transfer, service restart, or model inference. Successful round trip
+qualifies only the existing operator connectivity path, NOT a dedicated
+department credential, restricted SSH tunnel, QC verdict, or production
+authorization. The next step is to reconcile actual target identities and
+qualify the separately restricted department transport; do not reuse the
+operator identity as model authority. Keep the probe output privately.
