@@ -7,6 +7,7 @@ from penny.runtime.bound_proposal_policy import load_proposal_policy
 from penny.runtime.bound_proposal_worker import prepare_turn, apply_turn
 from penny.runtime.bound_proposal_review import run_proposal_review
 from penny.runtime.proposal_capture import resolve_capture
+from penny.runtime.proposal_source_review import require_fresh_sources
 
 logger = logging.getLogger(__name__)
 
@@ -17,9 +18,16 @@ def run_proposal_turn(agent,frame,history,context,*,turn_author):
         policy=load_proposal_policy(context["task_id"])
         if policy is None:
             return None
+        # Legacy proposal candidates cannot complete independent QC. Do not
+        # spend model time producing a revision with no supported review lane.
+        if policy.source_review is None and policy.capture_plan is None:
+            raise ValueError("Independent source review route required before proposal dispatch")
         from hermes_cli.kanban_db_connect import connect_closing
         with connect_closing(Path(policy.lane.db)) as conn:
             policy=resolve_capture(conn,context,policy)
+        # Both pinned snapshots and newly captured sources must be usable
+        # before any Research or CEO model conversation begins.
+        require_fresh_sources(policy.source_review, now=int(time()))
         if context["profile"]==policy.lane.qc_profile:
             receipt=run_proposal_review(context,policy)
             return {"completed":True,"final_response":"Native proposal QC: "+receipt["state"]}
