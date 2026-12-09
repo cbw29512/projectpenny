@@ -20,6 +20,30 @@ All live actions remain subject to existing owner authorization.
 | M08 production | P01 31/31 exact source; original tests 7/7; protected six-file policy installed and validated; gateway restarted; card held | Independent native product receipt, exact Good and next dispatch; historical crossword edition remains unresolved |
 | M09 learning/visibility | Native proposal learning disposable pass; production history ordering offline | Real subsequent product reuse, authoritative activity/owner blockers and dashboard readback |
 
+### Owner-observed P01 native boundary — 2026-12-09
+
+Exact `806c9be54f625e0d0c1fc51ada52f9688e582056`, CI 48235206543 passed.
+Owner observed five workspace controls, 16 kernel access denials, and 32
+native file-hook denials across eight protected roots. Profile SHA-256
+`4c2c9f20afacab088e5f0afd233c6e8f3ffd2e7e4b95004f6cfa92dab89acac4`.
+PR #27 evidence comment 7541267042. Whole-file overwrite, live dispatched
+worker and reviewer process access were not verified by this probe; do not
+repeat its successful file checks. Use targeted patch/create for P01.
+
+Immediate repair: existing commissioning script supports a supervised mode
+which preserves every activation/startup check but leaves boot enablement
+off. A temporary systemd condition holds the three identified legacy AI
+entrypoints during the owner-controlled window without touching the
+PocketGenesis publisher, monitoring or backups. It refuses already-running
+competitors and retains the temporary hold if QC remains active/enabled.
+Direct Ollama clients are not covered; this is not a general GPU lease.
+The separate process-canary utility checks Mach task-port access only; it
+does not demonstrate signal isolation or a live reviewer attack. These
+maintenance changes need target execution. They do not authorize activation
+or release. Actual reviewed evidence, owner approval and first native
+production receipt are still required. Persistent Research/QC arbitration
+remains a separate unresolved requirement for unattended operation.
+
 ### Freeze the immediate commissioning scope — 2026-12-09
 
 Owner logs: QC private report SHA-256 `70111fc3dfcf1f5a970658e921e0fa249760a1a9eae8ee10469e7cf6fae4d487`, runtime SHA-256 `e463db0178e03b60d837ce8dd2e33d8c6f65bd415853de0952d60d7f303aceff`; corrected modules deployed and backed up. P01 policy digest `8b74674773cbd1855dd10aa584f815c91471f43c4a892e5dd90a176cf7c5deb7` installed; authenticated held-service connection and generated-profile permission checks passed. Evidence comments 7540650852, 7540680942, 7540840876, 7540866056, 7540936585 on PR #27. Do not restage or rerun unchanged qualifications. First live scope is P01 only, with all other cards held. No claim of full containment, shared-GPU arbitration, release, or autonomous next dispatch from these records. Pending engineering work must address a concrete blocker of the existing flow; new features are deferred.
