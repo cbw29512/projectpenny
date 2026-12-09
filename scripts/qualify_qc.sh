@@ -17,7 +17,7 @@ bash -n scripts/qualify_nucbox_qc_service.sh
 bash -n scripts/provision_nucbox_qc_activation.sh
 bash -n scripts/commission_nucbox_qc.sh
 bash -n scripts/inspect_nucbox_research_runtime.sh
-python3 -m py_compile scripts/qc_held_delta.py scripts/reconcile_nucbox_qc_held.py scripts/diagnose_qc_cases.py scripts/qualify_held_qc_http.py scripts/migrate_macbook_reviewer_policy.py scripts/qualify_production_qc_http.py
+python3 -m py_compile scripts/qc_private_acceptance_cases.py scripts/run_qc_private_acceptance.py scripts/qc_held_delta.py scripts/reconcile_nucbox_qc_held.py scripts/diagnose_qc_cases.py scripts/qualify_held_qc_http.py scripts/migrate_macbook_reviewer_policy.py scripts/qualify_production_qc_http.py
 bash -n scripts/deploy_nucbox_agent_monitor.sh
 bash -n scripts/qualify_native_glassbox.sh
 bash -n scripts/qualify_native_bound_runtime.sh

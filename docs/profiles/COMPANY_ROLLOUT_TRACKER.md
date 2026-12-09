@@ -13,7 +13,7 @@ All live actions remain subject to existing owner authorization.
 | Gate | Current evidence | Remaining acceptance |
 |---|---|---|
 | M01 model | Known-answer full diagnostic PASSED: exact 2baea4f2, 100/100 correct/valid/grounded, zero errors | Independent representative product acceptance only; freeze settings and do not repeat unchanged public exam |
-| M02 resources | Sole resident GPT-OSS 20B; actual NucBox Hermes 8fc03744; base service inventory observed | Identify scheduled/native inference entrypoints, actual serialized handoff and recovery |
+| M02 resources | System/user timer audit observed; Hermes gateway and Colibri disabled; PocketGenesis Research enabled/inactive; QC sole resident | Reconcile nucbox-control, actual cron jobs and executable admission paths; serialize and qualify handoff |
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
 | M05 knowledge | Producer reference context CI-passed and included in held runtime | Inventory current private education, provision approved scope and verify actual application |
@@ -987,3 +987,29 @@ markers, known schedule store presence and local tracked source filenames.
 Do not export raw command arguments, credentials, task content or config.
 Read-only diagnostic only; no GPU reservation, dispatch, restart or new
 scheduler. Actual resource handoff remains open. c21cc7f1 CI 48195543300 passed.
+
+### M02 admission inventory observed
+
+Exact 6eab9c37 CI 48195832369 passed. Owner target audit
+penny-resource-audit.iNIPblZ1 recorded 21 system and 12 user timers;
+no dedicated Research timer listed. nucbox-control.timer active, existing
+Ollama zz-penny-preload.conf, default Hermes cron/jobs.json present;
+profile cron directory present without listed jobs.json/jsonl.
+Hermes gateway/Colibri disabled, PocketGenesis Research enabled/inactive.
+Do not infer absent cron jobs or that control/telemetry scripts cannot
+invoke inference. Inspect actual control and scheduled entrypoints next,
+not another broad service listing. No shared lease proven.
+
+### M01 private representative acceptance tooling
+
+Separate owner-only runner reuses the frozen production adapter, existing
+report verification, scoring and residency guard. No installed runtime
+or public fixture changes. Require independently adjudicated private packet
+with precommitted SHA-256, source references, at least 12 cases over two
+product domains, at least three each satisfied/violated/blocked and two
+larger artifacts beyond bounded quote schema. Reject exact public fixtures
+and duplicate cases; this does not prove independent provenance or absence
+of paraphrases. Only criterion/artifact reach the model. Record all results,
+latencies and runtime identity without retries. All cases correct is a
+proposed private pilot target, not a replacement for owner acceptance or
+activation. No actual owner-approved packet or target run yet.
