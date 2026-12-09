@@ -9,6 +9,7 @@ from time import time
 
 from .adapter_config import AdapterConfig
 from .product_coverage import validate_product_coverage
+from .capability_inventory import supported_checks
 from .product_review_worker import execute_product_review
 from .p01_native_check import CANDIDATE, CHECK_ID, run_native_p01_check
 from .p01_edition import EDITION_CHECK_ID, LIVE_P01_TASK, LIVE_P01_PATHS, reconcile_answer_key
@@ -33,7 +34,7 @@ def validate_p01_review_policy(policy, submission_lane, *, limits, task_id=None,
         if type(policy) is not P01ReviewPolicy:
             raise ValueError("Required P01 check coverage is not implemented")
         approved = validate_product_coverage(policy, submission_lane, limits=limits,
-            supported_checks=frozenset({CHECK_ID, EDITION_CHECK_ID}),
+            supported_checks=supported_checks("scripture"),
             mandatory_checks=frozenset({CHECK_ID}), mandatory_paths=frozenset({CANDIDATE}))
         paths = submission_lane.approved_paths
         if task_id == LIVE_P01_TASK and (EDITION_CHECK_ID not in policy.required_check_ids
