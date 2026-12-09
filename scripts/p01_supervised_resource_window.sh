@@ -67,7 +67,8 @@ systemctl --user daemon-reload
 for unit in "${UNITS[@]}"; do
     test "$(systemctl --user show "$unit" -p ActiveState --value)" = inactive
     test "$(systemctl --user show "$unit" -p MainPID --value)" = 0
-    systemctl --user show "$unit" -p Conditions --value | grep -Fq -- "$PERMIT"
+    conditions="$(systemctl --user show "$unit" -p Conditions --value)"
+    grep -Fq -- "$PERMIT" <<<"$conditions"
 done
 test ! -e "$PERMIT"
 jobs="$(systemctl --user list-jobs --no-legend --no-pager)"
@@ -77,6 +78,7 @@ for unit in "${UNITS[@]}"; do
         exit 1
     fi
 done
+export PENNY_QC_PILOT_WINDOW="$WORK"
 echo "P01 TEMPORARY SYSTEMD ADMISSION HOLD ACTIVE"
 ollama ps
 echo "Owner must not launch other direct Ollama clients during this supervised window."
