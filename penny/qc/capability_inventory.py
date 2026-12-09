@@ -3,7 +3,7 @@
 Source support is not installed-host, qualified, or commissioned evidence.
 This is not a task store, scheduler, policy writer, or dynamic plugin loader.
 """
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import logging
 
 from .p01_edition import EDITION_CHECK_ID
@@ -82,3 +82,47 @@ def coverage_report(family, required):
     except Exception as exc:
         logger.warning("QC capability coverage refused (%s)", type(exc).__name__)
         raise
+
+
+def inventory_report():
+    """Bounded nonsecret source inventory for an owner or trusted observer."""
+    try:
+        return {
+            "schema": "penny.qc-capability-inventory/v1",
+            "families": {
+                family: [asdict(item) for item in capabilities(family)]
+                for family in ("scripture", "text")
+            },
+            "qualification": "not_established",
+            "production_authorized": False,
+        }
+    except Exception as exc:
+        logger.warning("QC capability inventory refused (%s)", type(exc).__name__)
+        raise
+
+
+def main():
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--family", choices=("scripture", "text"))
+    parser.add_argument("--require", action="append", default=[])
+    args = parser.parse_args()
+    try:
+        if args.require and not args.family:
+            raise ValueError("Required checks must specify an adapter family")
+        if len(args.require) != len(set(args.require)):
+            raise ValueError("Duplicate requested check")
+        row = (inventory_report() if args.family is None else
+               coverage_report(args.family, frozenset(args.require)))
+        print(json.dumps(row, sort_keys=True, indent=2))
+        return 0
+    except Exception as exc:
+        logger.error("QC capability inventory stopped (%s)", type(exc).__name__)
+        return 1
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    raise SystemExit(main())
