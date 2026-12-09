@@ -5,7 +5,7 @@ import logging
 
 from penny.qc.common import exact_object, text, canonical_sha256
 from penny.qc.ollama_transport import strict_json
-from penny.qc.semantic_adapter import schema_for_lines, SCHEMA
+from penny.qc.semantic_adapter import schema_for_lines, INDEXED_SCHEMA
 from penny.qc.semantic_exam_cases import Case
 from penny.qc.semantic_exam_suites import SUITES, select_fixtures
 
@@ -61,8 +61,8 @@ def load_cases(path, expected_sha256, config):
             raise ValueError("Require at least three cases per expected outcome")
         if len({c.category for c in cases}) < 2:
             raise ValueError("Require at least two product domains")
-        if sum(schema_for_lines(c.artifact.splitlines()) == SCHEMA for c in cases) < 2:
-            raise ValueError("Require two larger artifacts outside bounded quote schema")
+        if sum(schema_for_lines(c.artifact.splitlines()) == INDEXED_SCHEMA for c in cases) < 2:
+            raise ValueError("Require two larger artifacts using indexed evidence schema")
         return tuple(cases), canonical_sha256(packet)
     except Exception as exc:
         logger.warning("Private case packet rejected (%s)", type(exc).__name__)
