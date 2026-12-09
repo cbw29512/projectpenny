@@ -4,6 +4,7 @@ Only the two exact owner-reviewed script digests can execute. This is not a
 general security sandbox or authorization for other producer code. Runtime
 qualification must verify the trusted interpreter and containment separately.
 """
+from base64 import b64encode
 from hashlib import sha256
 import json
 import logging
@@ -77,6 +78,9 @@ def inspect_reviewed_tests(artifacts):
                     "executed":True,"input_digests":digests,"counts":counts,
                     "stdout_sha256":sha256(result.stdout).hexdigest(),
                     "stderr_sha256":sha256(result.stderr).hexdigest(),
+                    # Retain actual bounded output inside the protected execution log.
+                    "stdout_base64":b64encode(result.stdout).decode("ascii"),
+                    "stderr_base64":b64encode(result.stderr).decode("ascii"),
                     "production_authorized":False}
     except Exception as exc:
         logger.warning("Reviewed P01 execution unavailable (%s)",type(exc).__name__)
