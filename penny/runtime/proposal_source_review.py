@@ -74,14 +74,23 @@ def parse_source_review(row):
         raise
 
 
-def inspect_sources(review,revision,evidence,*,now):
-    """Confirm literal quotes and complete required source coverage, not truth of hypotheses."""
+def require_fresh_sources(review, *, now):
+    """Shared admission and review prerequisite; no inference or authority."""
     try:
         if type(review) is not SourceReview:
             raise ValueError("Independent source policy required")
         integer(now,"source review time")
         if any(not 0<=now-s.captured_at<=review.max_source_age for s in review.sources):
             raise RuntimeError("Independent source snapshot stale or future")
+    except Exception as exc:
+        logger.warning("Independent source admission refused (%s)", type(exc).__name__)
+        raise
+
+
+def inspect_sources(review,revision,evidence,*,now):
+    """Confirm literal quotes and complete required source coverage, not truth of hypotheses."""
+    try:
+        require_fresh_sources(review, now=now)
         findings,checked=[],[]
         try:
             proposal=exact_object(strict_json(revision.decode("utf-8")),PROPOSAL_FIELDS,"proposal")
