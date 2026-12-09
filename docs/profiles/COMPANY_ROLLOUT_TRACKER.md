@@ -936,3 +936,19 @@ including larger artifacts outside the bounded quote schema. Preserve results
 and independent labels; do not declare the public 100-case set unseen.
 M01 public examination subgate CLOSED; independent acceptance still open.
 Eight outstanding work packages remain; M06 remains closed.
+
+### M07 exact held runtime reconciliation tooling
+
+Pin the entire installed 23-module inventory and both unit templates to
+03a7fd5 and the passing 2baea4f2 source. Only five runtime modules differ.
+Reconcile nonsecret config from medium to the verified high/0.2 settings;
+verify the exact private passing report SHA and recomputed report using a
+root-private copy of the candidate runtime before applying any delta.
+Require inactive/disabled held unit, no drop-ins, free port, no production
+credentials, protected roots, existing exact predecessor or exact candidate.
+Default is plan; explicit --apply retains root-only original bytes and
+rolls back ordinary errors. No service start, enable, daemon reload, token
+replacement, model inference or other service modification. An interrupted
+or mixed deployment stops for manual reconciliation. Offline tests cover
+exact inventory, partial rejection, symlinks and rollback. Physical upgrade
+and renewed held lifecycle proof remain required; no gate closure yet.
