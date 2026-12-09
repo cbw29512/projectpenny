@@ -49,6 +49,22 @@ class SourceReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_source_review(self.cfg)
 
+    def test_policy_requires_at_least_one_eligible_exact_line(self):
+        source = self.cfg["sources"][0]
+        for content in ("x" * 1001, "   ", " padded ", "bad\x00line"):
+            with self.subTest(content=content[:20]):
+                source.update(content=content, sha256=sha256(content.encode()).hexdigest())
+                with self.assertRaisesRegex(ValueError, "no eligible exact quote"):
+                    parse_source_review(self.cfg)
+        for content in ("x" * 1000, "x" * 1001 + "\nValid exact line"):
+            with self.subTest(length=len(content)):
+                source.update(content=content, sha256=sha256(content.encode()).hexdigest())
+                review = parse_source_review(self.cfg)
+                quote = content.splitlines()[-1]
+                claims = canonical_bytes([{"source_id": "source-1", "quote": quote}])
+                self.assertEqual(inspect_sources(review, self.revision, claims, now=1000)["status"],
+                                 "passed")
+
     @contextmanager
     def connect(self,path):
         yield object()
