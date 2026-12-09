@@ -3,7 +3,34 @@
 Status: MacBook runtime installed-held; company not commissioned. This tracks engineering qualification, not
 business task state. Hermes remains the only task authority.
 
-## Current critical path — audited 2026-12-08
+## Current critical path — owner-corrected 2026-12-09
+
+**Authoritative topology:** Penny and independent QC on MacBook; Research and
+Little Brother on NucBox. See SPECIALIZATION.md and SLIM_MVP.md. This section
+supersedes historical NucBox QC deployment targets below. Preserve all earlier
+evidence; passing NucBox model exams do not qualify MacBook inference.
+
+| Gate | Remaining work under corrected topology |
+|---|---|
+| M01 | MacBook QC model/configuration qualification; preserve scoped NucBox passes as historical evidence |
+| M02 | MacBook Penny/QC admission and measured memory behavior; NucBox Research admission against existing unrelated clients, not QC competition |
+| M03 | Independent local reviewer identity, protected checks, evidence and Good access; qualify actual process/worker boundary |
+| M04 | Existing MacBook Penny/QC and actual NucBox Research native execution and authenticated proposal handoffs |
+| M05 | Role-scoped approved education and verified lesson reuse |
+| M06 | Previously qualified native runtime remains closed for unchanged components; new local route changes require exact qualification |
+| M07 | MacBook local QC adapter and recovery/health under protected policy; remote service retained inactive/disabled |
+| M08 | Reconcile existing held P01 scope and independently qualify local review before any owner-authorized continuation; then prove rework, pass and native next dispatch |
+| M09 | Actual role/host attribution, read-only receipts, recovery and physical Command Center acceptance |
+
+No NucBox Research/QC shared-GPU arbitration build. Reuse the existing local
+SemanticAdapter and bound reviewer policy; no second review engine, scheduler
+or silent fallback. First inspect the actual MacBook QC profile and model,
+then establish independent qualification and explicit policy reconciliation
+without changing the held production task. Do not delete the qualified remote
+model or service, widen permissions, or claim a target change is a completed
+live migration.
+
+## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
 All live actions remain subject to existing owner authorization.
