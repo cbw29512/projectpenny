@@ -69,8 +69,8 @@ if result["report_sha256"] != sys.argv[5]:
 
 def reconcile(args, manifest):
     root = args.candidate.resolve(strict=True)
-    if command("git", "-C", str(root), "rev-parse", "HEAD") != manifest["candidate"]:
-        raise ValueError("Wrong candidate checkout")
+    # Do not execute Git in a user-owned checkout as root. The entire
+    # candidate byte inventory is pinned by checked_delta below.
     held()
     paths = {key: APP/"app"/key for key in manifest["after"] if key.endswith(".py")}
     paths["deployment/qc/penny-qc-proxy.service"] = APP/"units/held.service"
@@ -78,6 +78,11 @@ def reconcile(args, manifest):
     module_root = APP/"app/penny/qc"
     if {p.name for p in module_root.iterdir()} != {p.name for p in paths.values() if p.suffix == ".py"}:
         raise ValueError("Unexpected installed module inventory")
+    if {p.name for p in (APP/"app").iterdir()} != {"penny"} or {p.name for p in (APP/"app/penny").iterdir()} != {"qc"}:
+        raise ValueError("Unexpected installed import tree")
+    for path in (*paths.values(), UNIT, ETC/"proxy.json"):
+        if stat.S_IMODE(path.lstat().st_mode) != 0o644:
+            raise ValueError("Unexpected installed file mode: " + str(path))
     old = {key: read_file(path, root=True) for key, path in paths.items()}
     new = {key: read_file(root/key) for key in paths}
     delta = checked_delta(old, new, manifest["before"], manifest["after"])
@@ -116,7 +121,12 @@ def reconcile(args, manifest):
                       "production_authorized": False}), flush=True)
     if not args.apply or not changes:
         return
-    originals = {path: read_file(path, root=True) for path in changes}
+    # Retain the exact previously validated bytes, not a fresh unknown snapshot.
+    originals = {paths[key]: old[key] for key in delta}
+    if existing != config:
+        originals[ETC/"proxy.json"] = existing
+    if any(read_file(path, root=True) != raw for path, raw in originals.items()):
+        raise ValueError("QC targets changed after preflight")
     backup = Path(tempfile.mkdtemp(prefix=".held-backup-", dir=APP))
     for path, raw in originals.items():
         atomic_write(backup/path.name, raw, 0o600)

@@ -72,7 +72,7 @@ def apply_delta(changes, originals, *, verify):
     touched = []
     try:
         for path, raw in changes.items():
-            if path.read_bytes() != originals[path]:
+            if read_file(path) != originals[path]:
                 raise ValueError("QC target changed before replacement")
             touched.append(path)
             atomic_write(path, raw, 0o644)
@@ -81,7 +81,7 @@ def apply_delta(changes, originals, *, verify):
         logger.exception("Held QC update failed; restoring original bytes")
         for path in reversed(touched):
             try:
-                current = path.read_bytes()
+                current = read_file(path)
                 if current not in (originals[path], changes[path]):
                     raise ValueError("Foreign bytes; manual recovery required")
                 if current != originals[path]:
