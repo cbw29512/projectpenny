@@ -1135,3 +1135,20 @@ Observer PID 71007 -> 63412; stable restart passed. Backup/evidence
 /Users/chriswilson/penny-observer-usage.epxPIlQK. NucBox API publication
 readback pending; physical readability and production inspection receipt
 and usage streams remain open. Do not repeat the installed observer patch.
+
+### NucBox end-to-end usage publication — observed PASS
+
+Owner supplied actual /api/status company_metrics readback: schema 1,
+Penny and QC native route measurements sampled_at 1796778732 (16005/9903
+input/output, 14 calls; 571/369 input/output, 1 call respectively), Research
+penny-research:9b-64k sampled_at 1796778737, observed_at 1796649291,
+660 input / 790 output, 1 call. Each role independently reports historical
+native route counters; no claim of current activity, daily aggregate or
+live throughput. Historical QC gpt-oss:20b exact report digest
+622f8af87005a91599c9cb66199c50320f30d62b6df7d576f5d56f11be52ebb4:
+100/100 correct, valid and grounded, zero critical accepts, 107301 input,
+3681 output, 576.198 summed case seconds, production_authorized false.
+Product_reviews null. Mac observer to NucBox publication is proven;
+physical pixel/readability, actual production review receipts and inspector
+usage, resource arbitration and activation remain separate open gates.
+Do not repeat these installed dashboard/observer patches or the exam.
