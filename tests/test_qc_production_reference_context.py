@@ -7,6 +7,7 @@ import unittest
 from penny.qc.production_reference_context import (
     SCHEMA, parse_reference_context, render_reference_context)
 from penny.qc.production_learning import bound_production_context
+from test_qc_request import LIMITS
 
 
 class ProductionReferenceTests(unittest.TestCase):
@@ -43,7 +44,10 @@ class ProductionReferenceTests(unittest.TestCase):
             self.parse()
 
     def test_existing_producer_hook_authenticates_and_loads_reference_first(self):
-        policy = Row(db="/private/db", submission=Row(producer_profile="penny"),
+        policy = Row(db="/private/db", limits=LIMITS,
+                     submission=Row(producer_profile="penny", contract_id="print",
+                         contract_version="2", approved_paths=frozenset({"pages.pdf"}),
+                         criteria=(("layout","Use readable pages"),)),
                      production_learning_scope=None, production_reference_context=self.parse())
         context = {"task_id": "book", "run_id": 4, "profile": "penny"}
         with patch("penny.qc.production_learning.load_policy", return_value=policy), \
@@ -52,6 +56,8 @@ class ProductionReferenceTests(unittest.TestCase):
             kernel.return_value.list_runs.return_value = [Row(id=4, started_at=100)]
             result = bound_production_context(context, connect=MagicMock(), clock=lambda: 101)
             self.assertIn("art-loop", result)
+            self.assertIn("pages.pdf", result)
+            self.assertIn("Use readable pages", result)
             self.assertEqual(claim.call_count, 2)
             claim.side_effect = ValueError("foreign claim")
             with self.assertRaises(ValueError):
