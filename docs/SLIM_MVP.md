@@ -11,10 +11,13 @@ One real deliverable through Hermes, Penny, independent QC, correction if
 needed, and exact-byte promotion to Good. One board, one dispatcher, one
 task at a time. MacBook Ollama penny:latest, loopback only. The initial P01 check does not
 require model inference: the deterministic reviewer runs against an independent
-approved reference. The later owner-directed NucBox Research and QC target in
-[Specialization](profiles/SPECIALIZATION.md) supersedes the earlier NucBox
-read-only role restriction for the company rollout, not the independent P01
-acceptance criteria. Preserve MacBook QC until the replacement is qualified.
+approved reference. The owner-corrected 2026-12-09 topology in
+[Specialization](profiles/SPECIALIZATION.md) assigns Penny and independent QC
+to MacBook, Research to NucBox, and Little Brother to NucBox. Hermes remains
+the sole dispatcher. Use the existing local review route after independent
+MacBook QC qualification and explicit protected-policy reconciliation. The
+currently held P01 remote policy and its historical qualification are retained;
+no silent fallback, scope change, task release or transfer of model scores.
 
 ## Data and state
 
