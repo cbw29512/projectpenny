@@ -37,7 +37,25 @@ def read_metrics(task_ids, *, now, loader=load_policy):
             try:
                 policies[task_id] = loader(task_id)
             except Exception as exc:
-                logger.warning("Policy excluded from verified scope (%s)", type(exc).__name__)
+                # Only fixed, known validator messages may cross the diagnostic
+                # boundary. Never log arbitrary policy data or exception text.
+                reason = str(exc) if type(exc) is ValueError else ""
+                allowed = {
+                    "Required product check coverage is not implemented",
+                    "Missing or duplicate approved criteria",
+                    "Owner criterion maps must be objects",
+                    "Owner criterion maps must form an exact disjoint partition",
+                    "Execution criterion needs explicit check IDs",
+                    "Duplicate required check ID",
+                    "Required product candidate is not in approved artifacts",
+                    "Required execution criterion has no approved executor",
+                    "Semantic criterion requires explicit artifacts",
+                    "Unapproved or duplicate semantic artifact",
+                    "Live P01 requires edition reconciliation and all original deliverables",
+                    "Independent owner answer key required",
+                }
+                logger.warning("Policy excluded from verified scope: %s",
+                               reason if reason in allowed else type(exc).__name__)
         unavailable = len(task_ids)-len(policies)
         if not policies:
             # No readable contract means no review coverage at all.

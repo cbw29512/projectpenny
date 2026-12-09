@@ -58,7 +58,7 @@ def verified(row):
     return result
 
 
-def preflight():
+def preflight_once():
     path=Path("/srv/nas/AnimationStudio/logs/mac-production.json")
     # A bounded read of the existing atomic observer snapshot only.
     with path.open("rb") as stream:
@@ -70,6 +70,20 @@ def preflight():
     if type(observed) not in (int,float) or not -2<=time()-observed<=30:
         raise ValueError("Mac observer snapshot stale")
     print(json.dumps(verified(data.get("product_review_metrics"))))
+
+
+def preflight():
+    # The existing observer may still be in its first bounded native read.
+    # Retry the atomic snapshot rather than assuming publication after 6s.
+    for attempt in range(15):
+        try:
+            preflight_once()
+            return
+        except Exception as exc:
+            logger.warning("Review publication not ready (%s)",type(exc).__name__)
+            if attempt==14:
+                raise
+            sleep(1)
 
 
 def read_api(work):
