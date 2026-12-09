@@ -30,7 +30,8 @@ python3 -m py_compile scripts/mac_observer_identity.py scripts/read_product_revi
 python3 -m py_compile scripts/active_company_metrics.py scripts/stage_active_command_center.py scripts/active_screen_install.py
 node --check scripts/active_company_metrics.js
 node --check scripts/active_company_review.js
-python3 -m py_compile scripts/active_review_observer.py scripts/active_review_screen.py
+python3 -m py_compile scripts/active_review_observer.py scripts/active_review_screen.py scripts/verify_active_review_feed.py
+bash -n scripts/deploy_active_review_metrics.sh
 
 echo "=== Python compilation ==="
 python3 -m compileall -q penny/qc penny/runtime

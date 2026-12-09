@@ -10,6 +10,8 @@ import sys
 from stage_active_command_center import REPO, mac, nucbox, replace
 from active_screen_install import install
 
+sys.path.insert(0, str(REPO))
+
 logger = logging.getLogger(__name__)
 MAC_NATIVE_ENV = ".hermes/installs/8678263d2fed4b64/environments/dfcc2aed460c447cb7bf83f457d158f0/venv/bin/python"
 
