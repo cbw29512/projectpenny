@@ -50,3 +50,30 @@ still requires the old edition gate for the live P01 ID; do not commission this
 new scope until the revised protected contract path, complete independent
 checks and target qualification exist. No live production authorization is
 created by this document.
+
+
+## Native implementation and target evidence
+
+The prospective lane is now explicitly bound to contract ID
+p01-web-source-baseline, version "2", live P01 task ID and six immutable
+artifact paths (original four deliverables plus source snapshot and imported
+extractor). It requires exact criterion coverage: publisher and baseline
+checks, actual reviewed test execution, and independent semantic inspection
+of the verification report. Existing historical policies retain their
+edition-reconciliation gate.
+
+The owner supplied target results: baseline regression suite 15/15 passed;
+the actual source/manifest baseline passed without findings; the seven
+original tests executed on copied hash-pinned inputs with no skips and the
+original files unchanged. This is owner-observed evidence, not native
+acceptance. The narrow native reviewed-test adapter permits only the two
+exact previously reviewed code hashes, uses an isolated interpreter mode and
+temporary input copies, verifies test counts and input identity and archives
+actual bounded output with the native review record. It is not a generic
+sandbox; target runtime qualification and execution authorization are still
+required. If either script changes, it must be independently reviewed
+before execution; no model or policy can supply a substitute executable.
+
+The new contract, runner and native routing are implemented in source.
+Qualification at this revision, protected policy provisioning and actual
+native receipt/Good promotion remain outstanding.
