@@ -23,7 +23,7 @@ def snapshot(conn, policy, kb):
 
 
 def status(policy, kb):
-    from penny.qc.review_history_metrics import project_review_history
+    from penny.qc.review_recovery import reconcile_review
     db = Path(policy.db)
     with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True,timeout=5)) as conn:
         conn.row_factory=sqlite3.Row
@@ -34,10 +34,21 @@ def status(policy, kb):
              "current_run_id":task.current_run_id,"verified_pass":False}
         if task.status=="done":
             # Only the existing receipt/Good verifier may certify acceptance.
-            proof=project_review_history(conn,{TASK:policy},now=int(time()))
-            row["verified_pass"]=bool(proof and proof["verdicts"] and
-                                      proof["verdicts"]["pass"]>0)
-            row["review_metrics"]=proof
+            runs=kb.list_runs(conn,TASK)
+            events=kb.list_events(conn,TASK)
+            terminal=[e for e in events if e.kind=="completed"]
+            if len(terminal)>0:
+                event=max(terminal,key=lambda e:e.id)
+                run=next((r for r in runs if r.id==event.run_id),None)
+                if run is not None and run.profile==policy.review.reviewer_profile:
+                    proof=reconcile_review(conn,TASK,submission_lane=policy.submission,
+                        review_lane=policy.review,reviewer_run_id=run.id,
+                        receipt_root=policy.receipt_root,good_root=policy.good_root,
+                        limits=policy.limits,now=int(time()),read_only=True)
+                    row["verified_pass"]=(proof["status"]=="reconciled"
+                        and proof["native_mutation"] is False and proof["verdict"]=="pass")
+                    row["receipt_sha256"]=proof["receipt_sha256"]
+                    row["review_run_id"]=run.id
         conn.rollback()
         return row
 
