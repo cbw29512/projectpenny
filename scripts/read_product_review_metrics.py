@@ -20,6 +20,9 @@ import os
 import re
 from penny.qc.review_history_metrics import MAX_TASKS, project_review_history
 from penny.qc.review_metrics_transport import validate_review_metrics
+from penny.runtime.bound_proposal_policy import SCHEMA, SOURCE_SCHEMA, CAPTURE_SCHEMA
+
+PROPOSAL_SCHEMAS = frozenset((SCHEMA, SOURCE_SCHEMA, CAPTURE_SCHEMA))
 
 logger = logging.getLogger(__name__)
 HERMES_REVISION = "a6d60eda2aa6d0bf59189a79647ca8e35600a141"
@@ -122,11 +125,18 @@ def discover_approved(root):
         task_ids = []
         for name in sorted(names):
             row = strict_json(read_private_record(root, name[:-5], max_bytes=8*1024*1024))
-            task_id = text(row["task_id"], "task ID", 160)
-            if (row["board"] != "penny-business"
+            # Proposal and product policies share this protected namespace.
+            # Only known proposal schemas carry identity in the nested lane.
+            # Check the digest-keyed identity before excluding the proposal
+            # from this product-only projection. Unknown records fail closed.
+            is_proposal = row.get("schema") in PROPOSAL_SCHEMAS
+            identity = row["lane"] if is_proposal else row
+            task_id = text(identity["task_id"], "task ID", 160)
+            if (identity["board"] != "penny-business"
                     or canonical_sha256({"board": "penny-business", "task_id": task_id}) != name[:-5]):
                 raise ValueError("Unexpected protected policy record")
-            task_ids.append(task_id)
+            if not is_proposal:
+                task_ids.append(task_id)
         if not task_ids or len(set(task_ids)) != len(task_ids):
             raise ValueError("No unique approved policy scope")
         return task_ids
