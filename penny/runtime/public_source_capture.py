@@ -81,6 +81,39 @@ def extract_text(raw,media):
     return text
 
 
+def read_body(response, tls, deadline):
+    """Reject ambiguous framing and incomplete declared bodies before archival."""
+    length = response.getheader("Content-Length")
+    transfer = response.getheader("Transfer-Encoding")
+    expected = None
+    if transfer is not None:
+        if transfer.lower().strip() != "chunked" or length is not None:
+            raise ValueError("Unsupported or ambiguous source body framing")
+    if length is not None:
+        if not re.fullmatch(r"[0-9]+", length):
+            raise ValueError("Invalid source content length")
+        expected = int(length)
+        if expected > MAX_BYTES:
+            raise ValueError("Source body exceeds byte limit")
+    chunks = []
+    size = 0
+    while True:
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise TimeoutError("Source body deadline exceeded")
+        tls.settimeout(remaining)
+        chunk = response.read1(min(16384, MAX_BYTES + 1 - size))
+        if not chunk:
+            break
+        size += len(chunk)
+        if size > MAX_BYTES:
+            raise ValueError("Source body exceeds byte limit")
+        chunks.append(chunk)
+    if expected is not None and size != expected:
+        raise ValueError("Incomplete source body")
+    return b"".join(chunks)
+
+
 def capture_source(source_id,value,*,clock=time):
     """Return exact raw-body evidence and a reproducible normalized snapshot."""
     conn=None
@@ -101,21 +134,7 @@ def capture_source(source_id,value,*,clock=time):
                 media=response.headers.get_content_type()
                 if response.headers.get_content_charset("utf-8").lower()!="utf-8":
                     raise ValueError("Unsupported source charset")
-                chunks=[]
-                size=0
-                while True:
-                    remaining=deadline-monotonic()
-                    if remaining<=0:
-                        raise TimeoutError("Source body deadline exceeded")
-                    tls.settimeout(remaining)
-                    chunk=response.read1(min(16384,MAX_BYTES+1-size))
-                    if not chunk:
-                        break
-                    size+=len(chunk)
-                    if size>MAX_BYTES:
-                        raise ValueError("Source body exceeds byte limit")
-                    chunks.append(chunk)
-                body=b"".join(chunks)
+                body=read_body(response,tls,deadline)
         content=extract_text(body,media)
         return {"source_id":source_id,"url":value,"captured_at":int(clock()),
                 "sha256":sha256(content.encode("utf-8")).hexdigest(),"content":content},media,body
