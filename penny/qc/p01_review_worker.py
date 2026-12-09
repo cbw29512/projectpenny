@@ -14,6 +14,7 @@ from .product_review_worker import execute_product_review
 from .p01_native_check import CANDIDATE, CHECK_ID, run_native_p01_check
 from .p01_edition import EDITION_CHECK_ID, LIVE_P01_TASK, LIVE_P01_PATHS, reconcile_answer_key
 from .p01_execution_log import verify_check_log
+from .p01_web_contract import is_web_baseline, validate_web_contract, CHECKS as WEB_CHECKS
 
 logger = logging.getLogger(__name__)
 
@@ -37,9 +38,13 @@ def validate_p01_review_policy(policy, submission_lane, *, limits, task_id=None,
             supported_checks=supported_checks("scripture"),
             mandatory_checks=frozenset({CHECK_ID}), mandatory_paths=frozenset({CANDIDATE}))
         paths = submission_lane.approved_paths
-        if task_id == LIVE_P01_TASK and (EDITION_CHECK_ID not in policy.required_check_ids
+        if is_web_baseline(submission_lane):
+            validate_web_contract(policy, submission_lane, task_id, reference)
+        elif task_id == LIVE_P01_TASK and (EDITION_CHECK_ID not in policy.required_check_ids
                 or not LIVE_P01_PATHS.issubset(paths)):
             raise ValueError("Live P01 requires edition reconciliation and all original deliverables")
+        elif (WEB_CHECKS - {CHECK_ID}) & policy.required_check_ids:
+            raise ValueError("Prospective WEB checks require the exact prospective contract")
         if EDITION_CHECK_ID in policy.required_check_ids:
             if reference is None:
                 raise ValueError("Independent owner answer key required")
@@ -66,7 +71,7 @@ def execute_p01_review(conn, task_id, *, submission_lane, review_lane,
                 reviewer_run_id=reviewer_run_id, reference=reference,
                 approved_check_ids=policy.required_check_ids, limits=limits,
                 log_root=log_root, check_id=check_id)
-            summary = ("Scripture comparison failed: " + ", ".join(report["findings"])
+            summary = ("P01 check failed: " + ", ".join(report["findings"])
                        if record["status"] == "failed" else None)
             return record, report, summary
 
