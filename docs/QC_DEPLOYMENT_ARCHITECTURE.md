@@ -1,6 +1,6 @@
 # QC deployment architecture
 
-**Current owner-directed target (2026-12-06):** See [department specialization](profiles/SPECIALIZATION.md). NucBox Research and independent NucBox QC are the intended roles; the existing MacBook QC stays intact until the replacement is qualified. The following December 5 scope decision is historical, not a continuing prohibition on NucBox AI. No reviewer is commissioned by this document. The P01 deterministic evidence requirements remain unchanged.
+**Current owner-directed target (2026-12-09):** See [department specialization](profiles/SPECIALIZATION.md). Penny and independent QC run on MacBook; Research runs on NucBox. The remote QC architecture below is historical, retained for evidence and the existing held P01 policy. It is not the company deployment target. Use the existing local adapter with explicit independently qualified MacBook model configuration and protected reviewer authority. Do not silently migrate the active policy, start remote QC, or release a held task. The P01 deterministic evidence requirements remain unchanged.
 
 **Historical scope decision (2026-12-05):** Penny and QC use the shared MacBook `penny:latest` brain. NucBox AI is outside Project Penny. NucBox may host read-only monitoring and storage; neither local inference nor a NucBox AI reviewer is a prerequisite. Preserve its unrelated services. Historical distributed-inference work is retained but not commissioned. Independent deterministic evidence and reviewer isolation remain required; the execution host is not yet selected or qualified.
 
