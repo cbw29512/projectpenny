@@ -1013,3 +1013,18 @@ of paraphrases. Only criterion/artifact reach the model. Record all results,
 latencies and runtime identity without retries. All cases correct is a
 proposed private pilot target, not a replacement for owner acceptance or
 activation. No actual owner-approved packet or target run yet.
+
+### M02 actual local service launch paths observed
+
+Owner systemctl --user show confirmed nucbox-control invokes the local
+nucbox-ops/scripts/check_control.py, inactive between successful timer runs.
+PocketGenesis Research invokes website.research_publisher with --seed 43
+and --follow against existing lab data; this is not established to be an
+Ollama client. penny-inference invokes python -m penny.runtime inference
+using its existing private inference.json, inactive. Do not expose token
+contents or dump the private config. The nucbox-ops GitHub main tree does
+not contain the deployed control script; Project Penny main/PR source does
+not establish the installed legacy inference implementation. Reconcile
+actual local source and scheduled job admission before changing them.
+Do not stop the simulation publisher or monitoring timer solely on name.
+M02 remains open; no GPU lease or production priority proven.
