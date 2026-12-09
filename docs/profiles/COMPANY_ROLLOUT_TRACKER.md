@@ -1071,3 +1071,14 @@ blocked/unknown/stale. Role activity not yet proven remains unknown.
 Physical screen acceptance and expanded authoritative health feeds remain
 outstanding M09. Prior queue/receipt display commit 6d1e799e passed CI
 48198626445.
+
+### M09 measured telemetry implementation stage
+
+Footer/queue display exact 4c496201 passed CI 48198898987. Add bounded native
+role-scoped latest Hermes route token reader, pinned verified historical
+NucBox qualification aggregate, allowlist and optional existing API/browser
+projection with tests. No actual source feed or installation yet; distinguish
+orchestrator tokens from QC inspector tokens and avoid daily totals/speed
+without actual per-call evidence. Existing active penny-command-center
+service differs from old inactive kiosk deployment targets. Inspect actual
+active service and reconcile its asset/collector paths before installing.

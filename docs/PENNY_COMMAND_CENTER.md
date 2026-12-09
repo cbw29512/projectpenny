@@ -172,3 +172,24 @@ service and GPU health lights only from validated live telemetry. Physical
 screen acceptance requires readable footer at target resolution with the
 production floor and token/QC panels visible; verify transitions and loss
 of telemetry. No second monitoring or inference workload.
+
+### Measured usage and historical qualification projection (staged)
+
+Native Hermes exact MacBook source a6d60eda uses session_model_usage and
+sessions.profile_name; its turn_usage records native input/output usage.
+Read one latest main-loop session/model route in the named profile state.db
+using SQLite read-only mode, no messages or prompts. Do not treat these
+counters as today's totals, speed, all requests, auxiliary usage or a live
+execution state. QC MacBook route counts are orchestrator usage only. NucBox
+public QC qualification separately projects the exact frozen report digest,
+recomputes existing semantic verification and sums measured per-case input/
+output tokens and elapsed case time (not generation-only speed). No model
+call, activation or change to the qualified runtime. Optional fields:
+/api/hermes agent_usage.penny/qc, /api/brains agent_usage.research and
+qc_qualification. Browser validates identity, counters and freshness;
+unknown when sources are missing. Python allowlist available for collector/API.
+Actual state.db compatibility, active Command Center server/collector paths,
+production review token history, daily aggregates, and physical deployment
+remain to be established. Legacy deploy_kiosk_layout targets penny-kiosk and
+hermes-kiosk-ui, both observed inactive; do not use it against the current
+penny-command-center service without reconciling actual paths.

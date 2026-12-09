@@ -66,6 +66,30 @@ function qcExamination(snapshot, now, connected) {
       { label: "Authorization", detail: "Diagnostic only · not production approval" }],
   };
 }
+// These optional fields require independently verified exporter/collector wiring.
+export function projectUsage(row, role, now) {
+  if (!isRecord(row) || Object.keys(row).length !== 9 ||
+      row.schema !== "penny-agent-usage/v1" || row.role !== role ||
+      row.source !== "hermes-session-route" ||
+      typeof row.model !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:/@+\-]{0,159}$/.test(row.model) ||
+      ![row.sampled_at,row.observed_at,row.input_tokens,row.output_tokens,row.api_calls].every(isTime) ||
+      row.observed_at > row.sampled_at || row.sampled_at > now+2 || now-row.sampled_at > 45 ||
+      row.api_calls < 1 || !isTime(row.input_tokens+row.output_tokens) ||
+      row.input_tokens+row.output_tokens === 0) return null;
+  return {model:row.model,input:row.input_tokens,output:row.output_tokens,calls:row.api_calls,observed:row.observed_at};
+}
+export function projectQualifiedReport(row) {
+  if (!isRecord(row) || Object.keys(row).length !== 12 ||
+      row.schema !== "penny-qc-qualification/v1" ||
+      row.report_sha256 !== "622f8af87005a91599c9cb66199c50320f30d62b6df7d576f5d56f11be52ebb4" ||
+      row.model !== "gpt-oss:20b" || row.production_authorized !== false ||
+      ![row.case_count,row.correct,row.valid,row.grounded,row.critical_accepts,row.input_tokens,row.output_tokens].every(isTime) ||
+      row.case_count !== 100 || row.correct !== 100 || row.valid !== 100 || row.grounded !== 100 ||
+      row.critical_accepts !== 0 || row.input_tokens+row.output_tokens <= 0 ||
+      row.input_tokens+row.output_tokens > 819200 || row.output_tokens > 409600 ||
+      typeof row.case_seconds !== "number" || !Number.isFinite(row.case_seconds) || row.case_seconds < 0) return null;
+  return {correct:row.correct,total:row.case_count,input:row.input_tokens,output:row.output_tokens,seconds:row.case_seconds};
+}
 export function projectCommandCenter(hermes, brains, now) {
   const connection = ["connected", "stale", "unavailable"].includes(hermes?.connection)
     ? hermes.connection : "unavailable";
@@ -113,6 +137,12 @@ export function projectCommandCenter(hermes, brains, now) {
     sources: { hermes: connection, production: board.connection,
       brains: mac.state === "unknown" ? "unavailable" : "connected" },
     indicators: { penny, qc },
+    usage: {
+      penny: projectUsage(connection === "connected" ? hermes?.agent_usage?.penny : null, "penny", now),
+      qc: projectUsage(connection === "connected" ? hermes?.agent_usage?.qc : null, "qc", now),
+      research: projectUsage(nucbox.state !== "unknown" ? brains?.agent_usage?.research : null, "research", now)
+    },
+    qualifiedReport: projectQualifiedReport(nucbox.state !== "unknown" ? brains?.qc_qualification : null),
     company: { ...projectCompanyQueue(board, researchGateway), researchBrain: nucbox,
       intelligence: projectExternalIntelligence(connection === "connected" ? hermes.external_intelligence : null, now) },
     overview: { assignment: live ? (producerTasks[0]?.title ?? "No running assignment") : "Scheduler unavailable",

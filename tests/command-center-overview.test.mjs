@@ -171,3 +171,26 @@ test("footer shows measured running, idle, down and unknown separately", () => {
   statuses=footerStatuses(projectCommandCenter(null,null,now),now);
   assert.ok(Object.values(statuses).every(x=>x.state==="unknown"));
 });
+
+
+test("native usage is role-scoped and historical QC report is separate from live activity", () => {
+  const source=feed(null), root=doc();
+  const usage={schema:"penny-agent-usage/v1",role:"penny",source:"hermes-session-route",model:"penny:latest",
+    sampled_at:now,observed_at:now-100,input_tokens:123,output_tokens:45,api_calls:2};
+  source.agent_usage={penny:usage,qc:usage};
+  const report={schema:"penny-qc-qualification/v1",report_sha256:"622f8af87005a91599c9cb66199c50320f30d62b6df7d576f5d56f11be52ebb4",
+    model:"gpt-oss:20b",case_count:100,correct:100,valid:100,grounded:100,critical_accepts:0,
+    input_tokens:100000,output_tokens:20000,case_seconds:600.5,production_authorized:false};
+  const brains={schema:"penny-brain-health/v1",sampled_at:now,local:{model:"gpt-oss:20b",status:"ready",checked_at:now},
+    qc_qualification:report};
+  const p=projectCommandCenter(source,brains,now);
+  renderCommandOverview(root,p);
+  assert.match(root.getElementById("penny-tokens").textContent,/In 123 \/ Out 45/);
+  assert.match(root.getElementById("qc-tokens").textContent,/not connected/);
+  assert.match(root.getElementById("qc-qualified-report").textContent,/100\/100 PASS.*historical/);
+  assert.equal(p.overview.exam,null);
+  assert.equal(floorAgentStatus(p,"qc",now).state,"unknown");
+  renderCommandOverview(root,projectCommandCenter(source,brains,now+46));
+  assert.match(root.getElementById("penny-tokens").textContent,/not connected/);
+  assert.match(root.getElementById("qc-qualified-report").textContent,/not connected/);
+});

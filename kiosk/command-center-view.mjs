@@ -144,6 +144,16 @@ export function renderCommandOverview(doc, projection) {
     put("qc-current", exam?.state==="running" && !exam.stale ? "Qualification · "+exam.current : overview?.qcAssignment ?? "No active QC assignment verified");
     for (const key of ["ready","running","rework","blocked"]) put("penny-"+key, queue?.[key]);
     put("qc-waiting", queue?.review);
+    for (const role of ["penny","qc","research"]) {
+      const usage=projection.usage?.[role];
+      put(role+"-tokens", usage ?
+        `${role === "qc" ? "Orchestrator" : "Session route"} · In ${usage.input.toLocaleString()} / Out ${usage.output.toLocaleString()} · ${usage.calls} calls · ${new Date(usage.observed*1000).toLocaleTimeString()}`
+        : "Tokens: telemetry not connected");
+    }
+    const qualified=projection.qualifiedReport;
+    put("qc-qualified-report", qualified ?
+      `NucBox public exam ${qualified.correct}/${qualified.total} PASS · ${(qualified.input+qualified.output).toLocaleString()} measured tokens · historical`
+      : "NucBox full exam: evidence not connected");
     const outcomes = currentQcOutcomes(overview?.board);
     for (const verdict of ["pass","fail","blocked"])
       put("qc-product-"+verdict, outcomes?.reviewed ? outcomes[verdict] : null);
