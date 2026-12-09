@@ -27,10 +27,16 @@ def decide(old, observed, now):
 
 def observe():
     # A stopped service may be intentionally held. Never start it.
-    result = subprocess.run(["systemctl", "--user", "is-active", UNIT],
-                            capture_output=True, text=True, timeout=2)
-    if result.returncode != 0 or result.stdout.strip() != "active":
-        return "inactive"
+    try:
+        result = subprocess.run(["systemctl", "--user", "is-active", UNIT],
+                                capture_output=True, text=True, timeout=2)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        LOG.warning("Dashboard service state unavailable: %s", exc)
+        return "unknown"
+    # An unavailable service-state query is not evidence of inactivity.
+    state = result.stdout.strip()
+    if result.returncode != 0 or state != "active":
+        return "inactive" if state in ("inactive", "failed", "deactivating") else "unknown"
     conn = http.client.HTTPConnection("127.0.0.1", 8788, timeout=4)
     try:
         conn.request("GET", "/api/status")
