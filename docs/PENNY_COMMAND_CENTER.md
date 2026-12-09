@@ -130,3 +130,31 @@ Extend producer, collector, validation and rendering together, with tests.
 Definition of done includes actual physical NucBox screen readback of each
 new feed, with stale/disconnected/blocked conditions verified. Repository
 changes or mock tests alone do not satisfy display acceptance.
+
+### Owner-visible production queues and token usage
+
+Owner requires visible queues for to-do, in-progress and finished work,
+plus distinct QC pass and fail. Reuse the six-lane floor: TO DO (ready and
+planned), IN PROGRESS (non-QC running), QC REVIEW (waiting and assigned),
+REWORK, FINISHED / PASS (verified exact revision), ATTENTION (blocked or
+unverified). Preserve Hermes status and task identity. A task marked done
+without authenticated exact-revision independent QC is not a pass.
+Display pass/fail/blocked for current matched product revisions and coverage
+(number with verdicts / admitted tasks), separately from benchmark correct/
+incorrect. Current snapshot counts are not cumulative review attempts; retain
+historical attempts through the existing trusted receipt history, including
+failed attempts preceding successful rework. Never infer failure from generic
+rework or task failure. Unavailable verdict counts remain unavailable.
+
+Add measured input/output tokens for Penny and QC; include Research on its
+existing card where measured. Show latest completed inference or current task
+aggregate, model, measurement timestamp and coverage; add daily totals only
+from deduplicated role-attributed inference records with explicit time window.
+Context capacity is not usage. Cached/reasoning token subsets must not be
+added twice. Unknown/missing counters remain unknown. QC adapter/remote
+client already validate prompt_eval_count and eval_count per observation;
+only authenticated observations establish reported QC usage, not all attempts.
+Penny/Research native Hermes token accounting must be verified at actual
+installed revisions before export. Do not run a model to refresh counters.
+Current UI changes mark token telemetry not connected; measured usage export,
+collector/API integration and physical screen verification remain outstanding.

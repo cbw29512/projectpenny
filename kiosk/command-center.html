@@ -31,6 +31,7 @@
       <div><small>Rework</small><strong id="penny-rework">—</strong></div>
       <div><small>Blocked</small><strong id="penny-blocked">—</strong></div>
     </div>
+    <p class="agent-detail token-usage" id="penny-tokens">Tokens: telemetry not connected</p>
   </article>
   <article class="agent-card" id="qc-ai-indicator" data-state="unknown">
     <header class="agent-heading">
@@ -50,6 +51,13 @@
       <div><small>Accuracy</small><strong id="qc-accuracy">—</strong></div>
       <div><small>Review queue</small><strong id="qc-waiting">—</strong></div>
     </div>
+    <div class="qc-outcomes" aria-label="Current revision product review outcomes">
+      <span class="metric-good">PASS <strong id="qc-product-pass">—</strong></span>
+      <span class="metric-bad">FAIL <strong id="qc-product-fail">—</strong></span>
+      <span>BLOCKED <strong id="qc-product-blocked">—</strong></span>
+      <small id="qc-product-coverage">Product review evidence unavailable</small>
+    </div>
+    <p class="agent-detail token-usage" id="qc-tokens">Tokens: telemetry not connected</p>
   </article>
   <article class="agent-card" id="research-ai-indicator" data-state="unknown">
     <header class="agent-heading"><span class="production-ai-light" aria-hidden="true"></span>
@@ -58,6 +66,7 @@
     <div class="agent-current"><span>NUCBOX SUGGESTIONS / EXTERNAL INTELLIGENCE</span><strong id="research-suggestions">Intelligence feed not connected</strong></div>
     <div class="agent-metrics"><div><small>Assigned</small><strong id="research-assigned">—</strong></div></div>
     <p class="agent-detail"><strong>Local model:</strong> <span id="research-brain">NucBox inference endpoint unavailable</span></p>
+    <p class="agent-detail token-usage" id="research-tokens">Tokens: telemetry not connected</p>
   </article>
 </section>
 <section class="company-strip" aria-label="Company tracking">

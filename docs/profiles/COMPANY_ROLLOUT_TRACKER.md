@@ -1049,3 +1049,15 @@ Default Hermes cron contains one enabled scheduled job e191cd6c9609, next
 2026-12-07T22:39:27.045758-05:00 (overdue). Research profile has no jobs.json.
 Do not modify the job or start the gateway until admission is reconciled.
 Actual GPU handoff remains open.
+
+### Owner queue, verdict and token visibility
+
+Owner requires to-do, in-progress, finished, explicit QC pass/fail and token
+usage for both AIs. Include Research on existing third card when measured.
+Reuse existing six-lane board and trusted exact-revision QC metadata.
+Current-revision pass/fail/blocked counters show coverage, not lifetime
+attempts; separate qualification counts. Add token availability labels now;
+actual role-attributed usage telemetry must come from native Hermes usage
+and authenticated QC observations without double counting or inferred totals.
+No installed runtime or model setting change. Screen deployment, authoritative
+receipt export, historical counts and actual token telemetry remain open M09.

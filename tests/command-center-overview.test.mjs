@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { projectCommandCenter } from "../kiosk/command-center-state.mjs";
-import { renderCommandOverview, productionFloorRows, floorAgentStatus } from "../kiosk/command-center-view.mjs";
+import { renderCommandOverview, productionFloorRows, floorAgentStatus, currentQcOutcomes } from "../kiosk/command-center-view.mjs";
 
 const now = 1000;
 const q = {schema:"penny-qc-exam/v1",run_id:"12345678-1234-4123-8123-123456789abc",
@@ -126,4 +126,26 @@ test("NucBox endpoint health is visible without claiming Research is working", (
   assert.equal(root.getElementById("research-ai-indicator").dataset.state,"unknown");
   renderCommandOverview(root,projectCommandCenter(source,brains,now+31));
   assert.match(root.getElementById("research-brain").textContent,/unavailable/);
+});
+
+
+test("product verdicts are current revision evidence, not inferred from queue status", () => {
+  const source=feed(null), root=doc(), rev="a".repeat(64);
+  const reviewed=(id,status,verdict,revision=rev,reviewer="qc")=>({...task(id,status,"penny"),revision:rev,
+    qc:{reviewer,revision,verdict,reviewed_at:now-1,evidence_ref:"receipt-"+id}});
+  source.production.tasks=[reviewed("Good","done","pass"),reviewed("Bad","review","fail"),
+    reviewed("Missing","review","blocked"),reviewed("Old","done","pass","b".repeat(64)),
+    reviewed("Self","done","pass",rev,"penny"),task("Unknown failure","changes_requested","penny")];
+  let p=projectCommandCenter(source,null,now);
+  assert.deepEqual(currentQcOutcomes(p.overview.board),{pass:1,fail:1,blocked:1,reviewed:3,admitted:6});
+  renderCommandOverview(root,p);
+  assert.equal(root.getElementById("qc-product-pass").textContent,"1");
+  assert.equal(root.getElementById("qc-product-fail").textContent,"1");
+  assert.equal(root.getElementById("qc-product-coverage").textContent,"Current revisions · 3/6 tasks with verdicts");
+  assert.equal(productionFloorRows(p.overview.board,now,5).find(x=>x.key==="approved").count,1);
+  source.production.tasks=[task("No receipt","done","penny")];
+  renderCommandOverview(root,projectCommandCenter(source,null,now));
+  assert.equal(root.getElementById("qc-product-pass").textContent,"—");
+  renderCommandOverview(root,projectCommandCenter(null,null,now));
+  assert.equal(root.getElementById("qc-product-coverage").textContent,"Product review evidence unavailable");
 });

@@ -15,11 +15,11 @@ export function commandCenterRows(projection, now, pageSize = PAGE_SIZE) {
 export function productionFloorRows(board, now, capacity=3) {
   const lanes=board?.lanes ?? {};
   const definitions=[
-    ["queued","QUEUED",["ready","backlog"]],
-    ["building","BUILDING",["running"]],
+    ["queued","TO DO",["ready","backlog"]],
+    ["building","IN PROGRESS",["running"]],
     ["review","QC REVIEW",["review"]],
     ["rework","REWORK",["rework"]],
-    ["approved","APPROVED",["done"]],
+    ["approved","FINISHED / PASS",["done"]],
     ["attention","ATTENTION",["blocked","unverified","unknown"]]
   ];
   return definitions.map(([key,label,keys])=>{
@@ -68,13 +68,29 @@ export function renderCommandCenter(root, projection, now) {
       else if(!lane.rows.length)list.append(element("p","command-empty",lane.key==="approved"?"No verified approvals":"No entries"));
       else for(const row of lane.rows){
         const item=element("article","floor-item");item.append(element("strong","floor-item-title",row.title));
-        const detail=row.lane==="unverified"?"Done · QC evidence unavailable":row.lane==="rework"?"Defect reason not exported":row.lane==="blocked"?"Block reason not exported":row.lane==="inspecting"?"QC assigned · activity unknown":(row.assignee??"Unassigned")+" · "+(row.status??"planned");
+        const detail=row.lane==="unverified"?"Done · QC evidence unavailable":row.lane==="rework"?(row.qc_verdict==="fail"?"QC FAIL · rework required":"Rework · verdict unavailable"):row.lane==="blocked"?(row.qc_verdict==="blocked"?"QC BLOCKED":"Block reason not exported"):row.lane==="inspecting"?"QC assigned · activity unknown":row.lane==="done"?"QC PASS · verified completion":(row.assignee??"Unassigned")+" · "+(row.status??"planned");
         item.append(element("small","floor-detail",detail));list.append(item);
       }
       section.append(list,element("small","command-tile-footer",live&&lane.pages>1?"Page "+lane.page+"/"+lane.pages:""));grid.append(section);
     }
     root.replaceChildren(grid);root.dataset.connection=projection.sources.production;
   }catch(error){root.replaceChildren(element("p","command-empty","Production floor unavailable"));root.dataset.connection="unavailable";console.warn("Production floor render failed",error.name);}
+}
+
+// Count only authenticated, revision-matched verdicts from the validated board.
+ // This is a current snapshot, not lifetime review-attempt history.
+export function currentQcOutcomes(board) {
+  if (board?.connection !== "connected") return null;
+  const result = {pass:0, fail:0, blocked:0, reviewed:0, admitted:0};
+  for (const rows of Object.values(board.lanes ?? {})) for (const row of rows) {
+    if (!row.admitted) continue;
+    result.admitted++;
+    if (["pass","fail","blocked"].includes(row.qc_verdict)) {
+      result[row.qc_verdict]++;
+      result.reviewed++;
+    }
+  }
+  return result;
 }
 
 export function renderCommandOverview(doc, projection) {
@@ -102,6 +118,10 @@ export function renderCommandOverview(doc, projection) {
     put("qc-current", exam?.state==="running" && !exam.stale ? "Qualification · "+exam.current : overview?.qcAssignment ?? "No active QC assignment verified");
     for (const key of ["ready","running","rework","blocked"]) put("penny-"+key, queue?.[key]);
     put("qc-waiting", queue?.review);
+    const outcomes = currentQcOutcomes(overview?.board);
+    for (const verdict of ["pass","fail","blocked"])
+      put("qc-product-"+verdict, outcomes?.reviewed ? outcomes[verdict] : null);
+    put("qc-product-coverage", outcomes ? `Current revisions · ${outcomes.reviewed}/${outcomes.admitted} tasks with verdicts` : "Product review evidence unavailable");
     const meter = doc.getElementById("qc-exam-progress");
     if (meter) {
       meter.hidden = !exam;

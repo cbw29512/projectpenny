@@ -127,3 +127,8 @@
 .company-strip .owner-attention[data-state="verified"] {border-color:#f87171}
 .owner-attention[data-state="verified"] strong {color:#f87171}
 .owner-attention[data-state="unknown"] strong {color:var(--muted)}
+
+/* Separate current product verdicts from examination correctness and token availability. */
+.qc-outcomes {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:clamp(9px,.85vw,14px);font-variant-numeric:tabular-nums}
+.qc-outcomes small {flex-basis:100%;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.token-usage {font-size:clamp(9px,.82vw,13px);font-variant-numeric:tabular-nums}
