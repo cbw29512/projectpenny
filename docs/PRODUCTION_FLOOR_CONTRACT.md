@@ -2,10 +2,12 @@
 
 Status: owner-directed design, not commissioned. The 300-page monster coloring
 book is an example, not authorization to start that product. Hermes is the sole
-scheduler and task-state authority. MacBook Penny produces. The owner-directed target is independent NucBox QC
-through the native MacBook reviewer orchestrator; preserve existing local QC
-until the authorized replacement is commissioned. NucBox also displays
-read-only telemetry and stores artifacts; the kiosk must not depend on inference.
+scheduler and task-state authority. Owner-corrected 2026-12-09 target:
+MacBook Penny produces and independent MacBook QC reviews. NucBox Research
+collects evidence; Little Brother provides read-only telemetry and recovery.
+Preserve historical remote QC evidence and held policy until the local route
+is independently qualified and explicitly reconciled. The kiosk must not
+depend on inference.
 
 ## Definition of done
 
@@ -87,7 +89,7 @@ Project progress is accepted unique units / approved manifest total.
    authenticated reviewer identity, idempotent correction/promotion.
 4. Run one real small project with a seeded defect, rework, pass and restart;
    verify Good folder contents, dashboard transitions and exact findings.
-5. Exercise large manifests and actual configured Research/QC resource contention; serialize competing workloads until concurrent execution is qualified.
+5. Exercise large manifests and actual configured Penny/QC MacBook resource contention; serialize competing workloads until concurrent execution is qualified.
    Do not commission on mock evidence alone.
 
 ## Unattended headless kiosk acceptance (owner requirement)
