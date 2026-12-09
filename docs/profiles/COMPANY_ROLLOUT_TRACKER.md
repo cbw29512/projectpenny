@@ -1206,3 +1206,21 @@ and zero valid policies yields null review counts rather than fake zeros.
 No unavailable policy is admitted to production. Resolve actual P01 contract
 coverage independently before any activation. Re-run deployment only after
 successor CI. Live publication and actual product receipts remain unproven.
+
+### Active receipt telemetry installed and observed
+
+Owner ran bc500915 after exact CI 48205734721 success. Mac observer PID
+63412 -> 68887, backup /Users/chriswilson/penny-review-feed.AMdjVe0R;
+NucBox API PID 3508157 -> 3550923, backup /home/spare/penny-review-feed.F15mqxDu.
+Installer verified source publication, API readback, assets and new kiosk
+PID. Actual v2 snapshot sampled_at 1796780118: two protected policy records,
+zero validated, two unavailable; all review/inspection counters null. Both
+rejected with Required product check coverage is not implemented. This is
+NOT proof of two product defects. Earlier owner containment tests used
+intentionally non-product contract containment-owner-only with unsupported
+check to prevent acceptance, including task t_7ebe22d4; historical board
+also contained t_c25152fe file-tool containment test. Verify exact current
+record identities, contract/check IDs and read-only board state before
+classifying. Do not relax production validation or change probe records.
+If both are probes, real product policies are not yet provisioned. Keep
+qualification and product history distinct. Do not repeat installed patches.
