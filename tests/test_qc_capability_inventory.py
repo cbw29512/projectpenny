@@ -1,7 +1,7 @@
 """Capability projections must never confuse code support with qualification."""
 import unittest
 
-from penny.qc.capability_inventory import capabilities, coverage_report, supported_checks
+from penny.qc.capability_inventory import capabilities, coverage_report, inventory_report, supported_checks
 from penny.qc.p01_edition import EDITION_CHECK_ID
 from penny.qc.p01_native_check import CHECK_ID as SCRIPTURE_CHECK_ID
 from penny.qc.text_structure_check import CHECK_ID as TEXT_CHECK_ID
@@ -32,6 +32,14 @@ class CapabilityInventoryTests(unittest.TestCase):
         self.assertEqual(report["qualification"], "not_established")
         self.assertFalse(report["production_authorized"])
         self.assertFalse(coverage_report("text", frozenset())["coverage_complete"])
+
+    def test_observer_inventory_is_not_a_readiness_claim(self):
+        report = inventory_report()
+        self.assertEqual(set(report["families"]), {"scripture", "text"})
+        self.assertEqual(report["qualification"], "not_established")
+        self.assertFalse(report["production_authorized"])
+        for family, rows in report["families"].items():
+            self.assertEqual({row["check_id"] for row in rows}, supported_checks(family))
 
     def test_invalid_queries_fail_closed(self):
         for family, requested in (("unknown", frozenset()),
