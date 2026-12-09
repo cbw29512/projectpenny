@@ -1122,3 +1122,16 @@ backs up and restores on ordinary failure, restarts only the observer and
 verifies a changed stable PID. A wrapper or different predecessor is refused
 rather than guessed. Readback on NucBox still required. Null native counters
 mean no available measurement, not zero usage. No production QC activation.
+
+### Mac observer usage installation observed
+
+Exact d1791caa passed CI 48201109185. Owner installed on MacBook via existing
+SSH, exact predecessor check and staged reader passed. Native Penny route
+penny:latest reported input 16005, output 9903, 14 calls, observed_at
+1796708585; QC orchestrator route penny:latest reported input 571, output
+369, 1 call, observed_at 1796505819. Both sampled_at 1796778651. These are
+historical session-route counters, not current activity or daily totals.
+Observer PID 71007 -> 63412; stable restart passed. Backup/evidence
+/Users/chriswilson/penny-observer-usage.epxPIlQK. NucBox API publication
+readback pending; physical readability and production inspection receipt
+and usage streams remain open. Do not repeat the installed observer patch.
