@@ -42,3 +42,44 @@ def parse_observation(content, lines):
     except Exception as exc:
         logger.warning("Invalid semantic response (%s; code=%s)", type(exc).__name__, stage)
         raise
+
+
+# For large artifacts the model selects a line, rather than duplicating it.
+# The host reconstructs the existing evidence contract from immutable bytes.
+INDEXED_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "status": {"type": "string", "enum": ["satisfied", "violated", "blocked"]},
+        "line": {"type": ["integer", "null"]},
+        "reason": {"type": "string"},
+    },
+    "required": ["status", "line", "reason"],
+    "additionalProperties": False,
+}
+
+
+def parse_indexed_observation(content, lines):
+    """Validate the new wire shape; materialize the exact source quotation."""
+    try:
+        if type(content) is not str or len(content.encode("utf-8")) > MAX_OBSERVATION_BYTES:
+            raise ValueError("Invalid indexed response size or type")
+        row = strict_json(content)
+        if type(row) is not dict or set(row) != {"status", "line", "reason"}:
+            raise ValueError("Invalid indexed observation shape")
+        status, number = row["status"], row["line"]
+        if status == "blocked":
+            if number is not None:
+                raise ValueError("Blocked observation cannot select evidence")
+            quote = ""
+        elif status in ("satisfied", "violated"):
+            if type(number) is not int or not 1 <= number <= len(lines) or not lines[number - 1].strip():
+                raise ValueError("Indexed observation cites nonexistent evidence")
+            quote = lines[number - 1]
+        else:
+            raise ValueError("Invalid indexed observation status")
+        # Preserve the downstream exact-evidence contract and reason validation.
+        import json
+        return parse_observation(json.dumps({**row, "quote": quote}, ensure_ascii=False), lines)
+    except Exception as exc:
+        logger.warning("Indexed semantic observation rejected (%s)", type(exc).__name__)
+        raise
