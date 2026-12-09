@@ -74,6 +74,21 @@ class CaptureTests(unittest.TestCase):
                  patch("penny.runtime.proposal_capture.kernel") as kernel, \
                  patch("penny.runtime.proposal_capture.capture_source") as capture:
                 kernel.return_value.list_events.return_value=[Row(id=1,run_id=1,kind="claimed")]
+                # Rejected initial capture must not poison the protected archive.
+                bad_body=b"x"*1001
+                bad=dict(snapshot,content=bad_body.decode(),
+                         sha256=sha256(bad_body).hexdigest())
+                for rejected,media,raw in (
+                    (bad,"text/plain",bad_body),
+                    (dict(snapshot,captured_at=800),"text/plain",body),
+                    (dict(snapshot,content="Different text"),"text/plain",body),
+                ):
+                    capture.return_value=(rejected,media,raw)
+                    with patch("penny.runtime.proposal_capture.persist_private_record") as persist:
+                        with self.assertRaises(ValueError):
+                            resolve_capture(None,context,policy,clock=lambda:1000,capture=capture)
+                        persist.assert_not_called()
+                capture.reset_mock()
                 capture.return_value=(snapshot,"text/plain",body)
                 first=resolve_capture(None,context,policy,clock=lambda:1000,capture=capture)
                 second=resolve_capture(None,{"profile":"qc","run_id":2},policy,
