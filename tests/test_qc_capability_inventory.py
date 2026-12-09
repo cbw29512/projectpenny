@@ -3,14 +3,14 @@ import unittest
 
 from penny.qc.capability_inventory import capabilities, coverage_report, inventory_report, supported_checks
 from penny.qc.p01_edition import EDITION_CHECK_ID
-from penny.qc.p01_native_check import CHECK_ID as SCRIPTURE_CHECK_ID
+from penny.qc.p01_native_check import CHECK_ID as SCRIPTURE_CHECK_ID, BASELINE_CHECK_ID, REVIEWED_TEST_ID
 from penny.qc.text_structure_check import CHECK_ID as TEXT_CHECK_ID
 
 
 class CapabilityInventoryTests(unittest.TestCase):
     def test_inventory_matches_real_adapter_ids(self):
         self.assertEqual(supported_checks("scripture"),
-                         frozenset({SCRIPTURE_CHECK_ID, EDITION_CHECK_ID}))
+                         frozenset({SCRIPTURE_CHECK_ID, EDITION_CHECK_ID, BASELINE_CHECK_ID, REVIEWED_TEST_ID}))
         self.assertEqual(supported_checks("text"), frozenset({TEXT_CHECK_ID}))
         for family in ("scripture", "text"):
             for item in capabilities(family):
