@@ -26,16 +26,16 @@ def check_task(db, task_id, workspace):
                                  timeout=5)) as conn:
         conn.execute("PRAGMA query_only=ON")
         row = conn.execute(
-            "SELECT status, workspace_path FROM tasks WHERE id=?",
+            "SELECT status, workspace_path, assignee, workspace_kind FROM tasks WHERE id=?",
             (task_id,)).fetchone()
-    if row is None or row[0] != "blocked":
+    if row is None or (row[0], row[2], row[3]) != ("blocked", "penny", "dir"):
         raise ValueError("Production card must exist and remain blocked")
-    if row[1] is not None and Path(row[1]).resolve(strict=True) != Path(workspace):
+    if row[1] != workspace or Path(row[1]).resolve(strict=True) != Path(workspace):
         raise ValueError("Existing card workspace differs from approved policy")
 
 
-def check_disjoint(stage, policy_root, workspace):
-    for other in (policy_root, Path(workspace)):
+def check_disjoint(stage, *protected):
+    for other in map(Path, protected):
         if stage.is_relative_to(other) or other.is_relative_to(stage):
             raise ValueError("Staged approval overlaps policy or producer storage")
 
@@ -77,8 +77,18 @@ def main():
         key = canonical_sha256({"board": "penny-business",
                                 "task_id": args.task_id})
         raw = approved_bytes(stage, key, expected, read_record=read_private_record)
-        policy = runtime.validate_policy(strict_json(raw), args.task_id, root=root)
-        check_disjoint(stage, root, policy.submission.workspace)
+        row = strict_json(raw)
+        policy = runtime.validate_policy(row, args.task_id, root=root)
+        if policy.submission.contract_id == "containment-owner-only":
+            raise ValueError("Containment probes cannot be provisioned as production")
+        check_disjoint(stage, root, policy.submission.workspace, policy.db,
+                       policy.submission.archive_root, policy.log_root,
+                       policy.receipt_root, policy.good_root)
+        if policy.remote is not None:
+            from penny.qc.reviewer_credentials import read_reviewer
+            from penny.qc.bound_remote_review import parse_remote
+            check_disjoint(stage, policy.remote.root)
+            parse_remote(read_reviewer(policy.remote), workspace=policy.submission.workspace)
         db = home / ".hermes/kanban/boards/penny-business/kanban.db"
         if Path(policy.db) != db.resolve(strict=True):
             raise ValueError("Policy does not bind the existing business board")
