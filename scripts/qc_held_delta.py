@@ -4,6 +4,7 @@ import logging
 import os
 from pathlib import Path
 import stat
+import subprocess
 import tempfile
 
 logger = logging.getLogger(__name__)
@@ -90,3 +91,32 @@ def apply_delta(changes, originals, *, verify):
                 logger.exception("Manual recovery required: %s", path)
                 # Continue restoring other known files, never overwrite foreign bytes.
         raise
+
+
+def protected_dir(path):
+    info = path.lstat()
+    if (not stat.S_ISDIR(info.st_mode) or info.st_uid != 0
+            or info.st_mode & 0o022 or not info.st_mode & 0o001):
+        raise ValueError("Unsafe QC directory: " + str(path))
+
+
+def verify_candidate(folder, expected_hash, token_path):
+    """Use the frozen, copied runtime to recompute the exact passing report."""
+    code = """import sys
+sys.path.insert(0, sys.argv[1])
+from penny.qc.proxy_main import load_settings
+from penny.qc.semantic_report import verify_report
+from penny.qc.semantic_exam_suites import SUITES
+port, protocol, _ = load_settings(sys.argv[2], sys.argv[3], inspection_enabled=False)
+cfg = protocol.state.adapter.config
+if (port != 18883 or cfg.model != "gpt-oss:20b" or cfg.think != "high"
+        or cfg.temperature != 0.2 or cfg.context != 8192 or cfg.max_output_tokens != 4096):
+    raise ValueError("Unexpected frozen candidate")
+result = verify_report(sys.argv[4], cfg, suite=SUITES[1])
+if result["report_sha256"] != sys.argv[5]:
+    raise ValueError("Unexpected qualification report")
+"""
+    subprocess.run(["/usr/bin/python3", "-I", "-B", "-c", code, str(folder),
+                    str(folder/"proxy.json"), str(token_path),
+                    str(folder/"semantic-report.jsonl"), expected_hash],
+                   check=True, timeout=60)

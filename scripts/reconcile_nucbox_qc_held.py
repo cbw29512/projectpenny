@@ -12,7 +12,8 @@ import subprocess
 import sys
 import tempfile
 
-from qc_held_delta import read_file, checked_delta, atomic_write, apply_delta
+from qc_held_delta import (read_file, checked_delta, atomic_write, apply_delta,
+                           protected_dir, verify_candidate)
 
 APP = Path("/opt/penny/qc")
 ETC = Path("/etc/penny-qc")
@@ -36,35 +37,6 @@ def held():
     for name in ("activation.json", "semantic-report.jsonl"):
         if os.path.lexists(ETC / name):
             raise ValueError("Production credentials already provisioned")
-
-
-def protected_dir(path):
-    info = path.lstat()
-    if (not stat.S_ISDIR(info.st_mode) or info.st_uid != 0
-            or info.st_mode & 0o022 or not info.st_mode & 0o001):
-        raise ValueError("Unsafe QC directory: " + str(path))
-
-
-def verify_candidate(folder, expected_hash):
-    """Use the frozen, copied runtime to recompute the exact passing report."""
-    code = """import sys
-sys.path.insert(0, sys.argv[1])
-from penny.qc.proxy_main import load_settings
-from penny.qc.semantic_report import verify_report
-from penny.qc.semantic_exam_suites import SUITES
-port, protocol, _ = load_settings(sys.argv[2], sys.argv[3], inspection_enabled=False)
-cfg = protocol.state.adapter.config
-if (port != 18883 or cfg.model != "gpt-oss:20b" or cfg.think != "high"
-        or cfg.temperature != 0.2 or cfg.context != 8192 or cfg.max_output_tokens != 4096):
-    raise ValueError("Unexpected frozen candidate")
-result = verify_report(sys.argv[4], cfg, suite=SUITES[1])
-if result["report_sha256"] != sys.argv[5]:
-    raise ValueError("Unexpected qualification report")
-"""
-    subprocess.run(["/usr/bin/python3", "-I", "-B", "-c", code, str(folder),
-                    str(folder/"proxy.json"), str(ETC/"token"),
-                    str(folder/"semantic-report.jsonl"), expected_hash],
-                   check=True, timeout=60)
 
 
 def reconcile(args, manifest):
@@ -113,7 +85,7 @@ def reconcile(args, manifest):
             path.write_bytes(raw)
         (folder/"proxy.json").write_bytes(config)
         (folder/"semantic-report.jsonl").write_bytes(report)
-        verify_candidate(folder, manifest["report_sha256"])
+        verify_candidate(folder, manifest["report_sha256"], ETC/"token")
     changes = {paths[key]: raw for key, raw in delta.items()}
     if existing != config:
         changes[ETC/"proxy.json"] = config
@@ -133,6 +105,8 @@ def reconcile(args, manifest):
     print("Original bytes retained in " + str(backup), flush=True)
     def verify():
         held()
+        if read_file(UNIT, root=True) != new["deployment/qc/penny-qc-proxy.service"]:
+            raise ValueError("Held unit changed during reconciliation")
         for key, path in paths.items():
             if read_file(path, root=True) != new[key]:
                 raise ValueError("Installed candidate mismatch")
