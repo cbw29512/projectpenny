@@ -29,7 +29,14 @@ def render_producer_contract(policy):
                   "deliverable paths as the acceptance scope if older card instructions differ. "
                   "Preserve unrelated safety, budget and authorization restrictions. "
                   "Reuse existing valid artifacts; do not fabricate tests or approval. "
-                  "When complete, request native independent review. "
+                  "Check existing deliverables and required producer tests once; repair only actual defects. "
+                  "When deliverables are ready, immediately call the native kanban_request_review "
+                  "tool with a concise summary. The trusted handler selects the reviewer from the "
+                  "protected policy and captures the approved files. Do not discover reviewer profiles, "
+                  "invoke the Hermes CLI, inspect protected state, create reviewer tasks, or supply reviewer metadata. "
+                  "Do not add redundant report updates or Git commits solely to trigger review. "
+                  "If the tool returns an error, preserve the artifacts and report the exact error; "
+                  "do not attempt alternative shell or direct database transitions. "
                   "Do not self-approve.\n"+canonical_bytes(payload).decode("utf-8"))
         if len(result.encode("utf-8")) > MAX_CONTEXT_BYTES:
             raise ValueError("Producer contract exceeds context budget")
