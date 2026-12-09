@@ -69,6 +69,7 @@ def resolve_capture(conn,context,policy,*,clock=time,capture=capture_source):
                               "proposal":lane.proposal_id,"authority":lane.authority_ref})
         config_hash=canonical_sha256({"sources":plan.sources,"max_source_age":plan.max_source_age,
                                      "max_receipt_age":plan.max_receipt_age})
+        new_capture=False
         try:
             raw=read_private_record(policy.archive_root,key,max_bytes=MAX_RECORD)
         except FileNotFoundError:
@@ -88,8 +89,7 @@ def resolve_capture(conn,context,policy,*,clock=time,capture=capture_source):
             raw=canonical_bytes(row)
             if len(raw)>MAX_RECORD:
                 raise ValueError("Capture archive exceeds bound")
-            claim()
-            persist_private_record(policy.archive_root,key,raw)
+            new_capture=True
         row=exact_object(strict_json(raw),("schema","key","config_sha256","entries"),"source archive")
         if (row["schema"],row["key"],row["config_sha256"])!=(SCHEMA,key,config_hash) or canonical_bytes(row)!=raw:
             raise ValueError("Protected source archive identity differs")
@@ -109,6 +109,10 @@ def resolve_capture(conn,context,policy,*,clock=time,capture=capture_source):
         if any(not 0<=int(clock())-s.captured_at<=review.max_source_age for s in review.sources):
             raise ValueError("Original source capture stale or future")
         claim()
+        # Never freeze an unusable or stale snapshot as the immutable archive.
+        if new_capture:
+            persist_private_record(policy.archive_root,key,raw)
+            claim()
         return replace(policy,source_review=review)
     except Exception as exc:
         logger.warning("Bound source capture refused (%s)",type(exc).__name__)
