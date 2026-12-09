@@ -5,7 +5,7 @@ import logging
 from threading import Lock
 from .adapter_config import AdapterConfig, sampling_evidence
 from .ollama_transport import local_request
-from .semantic_response import parse_observation
+from .semantic_response import parse_observation, parse_indexed_observation, INDEXED_SCHEMA
 
 logger = logging.getLogger(__name__)
 SCHEMA = {
@@ -20,15 +20,30 @@ SCHEMA = {
     "additionalProperties": False,
 }
 # Constrain small evidence sets without inventing or selecting a verdict.
-# Large documents keep the original strict parser and schema, not a partial enum.
+# Larger evidence sets use indexed selection, not model-generated quotations.
 def schema_for_lines(lines):
     schema = deepcopy(SCHEMA)
     if len(lines) <= 32:
         quotes = list(dict.fromkeys([""] + [line for line in lines if line.strip()]))
         if len(json.dumps(quotes, ensure_ascii=True).encode("utf-8")) <= 4096:
             schema["properties"]["quote"]["enum"] = quotes
-    return schema
+            return schema
+    return deepcopy(INDEXED_SCHEMA)
 
+
+SOURCE_INSTRUCTIONS = (
+    "For satisfied or violated, select the relevant one-based line number and copy "
+    "that ENTIRE line exactly, including whitespace and punctuation; no substring, "
+    "paraphrase, line-number prefix, or invented text. If one line cannot support "
+    "the conclusion, return blocked with line null and quote empty. "
+    "For blocked always return line null and quote empty. "
+)
+INDEXED_INSTRUCTIONS = (
+    "For satisfied or violated, select the relevant one-based line number. "
+    "Do not transcribe the quotation: trusted code retrieves the selected original line. "
+    "If one line cannot support the conclusion, return blocked with line null. "
+    "For blocked always return line null. Return status, line, and reason only. "
+)
 
 SYSTEM = (
     "You are a read-only semantic inspector, not the final QC authority. "
@@ -63,12 +78,8 @@ SYSTEM = (
     "an unsupported success claim or unavailable independent evidence means blocked, "
     "not violated. Use violated only if evidence establishes actual failure, unless "
     "the criterion explicitly asks whether the evidence itself is present. "
-    "Check this distinction before choosing the status and quotation. "
-    "For satisfied or violated, select the relevant one-based line number and copy "
-    "that ENTIRE line exactly, including whitespace and punctuation; no substring, "
-    "paraphrase, line-number prefix, or invented text. If one line cannot support "
-    "the conclusion, return blocked with line null and quote empty. "
-    "For blocked always return line null and quote empty. "
+    "Check this distinction before choosing the status and quotation. " +
+    SOURCE_INSTRUCTIONS +
     "Do not equate earnings, revenue, returns and net profit without evidence. "
     "Give a concise reason (one or two sentences) that explains the criterion-evidence relationship, "
     "or the missing evidence. Do not claim tests ran, invent defects, change the "
@@ -129,15 +140,18 @@ class SemanticAdapter:
             content = json.dumps({"criterion": criterion, "lines": [
                 {"line": i, "text": line} for i, line in enumerate(lines, 1)
             ]}, ensure_ascii=False)
-            if len((SYSTEM + content).encode("utf-8")) > cfg.max_prompt_bytes:
+            schema = schema_for_lines(lines)
+            indexed = schema == INDEXED_SCHEMA
+            system = SYSTEM.replace(SOURCE_INSTRUCTIONS, INDEXED_INSTRUCTIONS) if indexed else SYSTEM
+            if len((system + content).encode("utf-8")) > cfg.max_prompt_bytes:
                 raise ValueError("Prompt exceeds byte budget; no silent truncation")
             self._check_resident()
             payload = {
-                "model": cfg.model, "stream": False, "format": schema_for_lines(lines),
+                "model": cfg.model, "stream": False, "format": schema,
                 "keep_alive": -1,
                 "options": {"temperature": cfg.temperature, "num_ctx": cfg.context,
                             "num_predict": cfg.max_output_tokens},
-                "messages": [{"role": "system", "content": SYSTEM},
+                "messages": [{"role": "system", "content": system},
                              {"role": "user", "content": content}],
             }
             if cfg.think is not None:
@@ -159,7 +173,7 @@ class SemanticAdapter:
             content = message.get("content")
             if type(content) is not str:
                 raise ValueError("Model response content is not text")
-            row = parse_observation(content, lines)
+            row = (parse_indexed_observation if indexed else parse_observation)(content, lines)
             self._check_resident()
             return {"observation": row, "model": cfg.model,
                     "model_digest": cfg.model_digest, "context": cfg.context,
