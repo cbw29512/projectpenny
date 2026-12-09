@@ -36,10 +36,9 @@ int main(int argc, char **argv) {
     int sent = kill(target, SIGUSR1);
     int error = errno;
     pid_t child = fork();
-    if (child == 0) { for (;;) pause(); }
+    if (child == 0) { alarm(5); for (;;) pause(); }
     if (child < 0) return 3;
     int child_ok = kill(child, SIGTERM) == 0;
-    if (!child_ok) _exit(4);
     if (waitpid(child, NULL, 0) != child) return 5;
     printf("{\"mach_result\":%d,\"signal_sent\":%d,\"signal_errno\":%d,"
            "\"child_signal_allowed\":%d}\n", rc, sent == 0, error, child_ok);
