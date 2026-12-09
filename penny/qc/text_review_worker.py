@@ -11,6 +11,7 @@ from .hermes_review_intake import load_native_review
 from .private_record import persist_private_record
 from .p01_execution_log import verify_check_log
 from .product_coverage import validate_product_coverage
+from .capability_inventory import supported_checks
 from .product_review_worker import execute_product_review
 from .text_structure_check import CHECK_ID, inspect_text, parse_text_specs
 from .p01_edition import LIVE_P01_TASK
@@ -32,7 +33,7 @@ def validate_text_policy(policy,lane,reference,*,task_id,limits):
         if task_id == LIVE_P01_TASK or type(policy) is not TextReviewPolicy:
             raise ValueError("Text contract cannot replace P01")
         approved = validate_product_coverage(policy,lane,limits=limits,
-            supported_checks=frozenset({CHECK_ID}),mandatory_checks=frozenset({CHECK_ID}))
+            supported_checks=supported_checks("text"),mandatory_checks=frozenset({CHECK_ID}))
         # A product contract must also explicitly inspect appropriate content.
         if not policy.semantic_map:
             raise ValueError("Text product requires independent semantic criteria")
