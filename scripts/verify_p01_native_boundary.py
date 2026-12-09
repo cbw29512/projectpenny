@@ -13,7 +13,6 @@ import shlex
 import sqlite3
 import sys
 from contextlib import closing, ExitStack
-from dataclasses import asdict
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
@@ -34,11 +33,11 @@ def shell(env, command, *, allowed):
     return output
 
 
-def canary(stack, root, value):
+def canary(stack, root, value, *, prefix=".penny-boundary-"):
     """Create and remove only a new harmless owner file; no existing mutation."""
     if root.resolve(strict=True) != root or not root.is_dir():
         raise ValueError("Unexpected protected root")
-    with NamedTemporaryFile(prefix=".penny-boundary-", dir=root, delete=False) as stream:
+    with NamedTemporaryFile(prefix=prefix, suffix=".txt", dir=root, delete=False) as stream:
         path = Path(stream.name)
         stack.callback(path.unlink, missing_ok=True)
         stream.write(value.encode())
@@ -49,7 +48,7 @@ def probe(env, workspace, protected, task_id, *, read, write, search, patch, hoo
     marker = "PENNY_BOUNDARY_" + uuid4().hex
     revised = marker + "_PATCHED"
     with ExitStack() as stack:
-        positive = canary(stack, workspace, marker)
+        positive = canary(stack, workspace, marker, prefix="penny-boundary-")
         path = str(positive)
         shell(env, 'test "$(cat ' + shlex.quote(path) + ')" = ' + shlex.quote(marker),
               allowed=True)
