@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 from penny.qc.adapter_config import AdapterConfig
 from penny.qc.ollama_transport import local_request, strict_json, NoRedirect
-from penny.qc.semantic_adapter import SemanticAdapter, SCHEMA, schema_for_lines
+from penny.qc.semantic_adapter import SemanticAdapter, SCHEMA, INDEXED_SCHEMA, schema_for_lines
 
 DIGEST = "a" * 64
 
@@ -48,8 +48,8 @@ class AdapterTests(unittest.TestCase):
         self.assertNotIn("enum", SCHEMA["properties"]["quote"])
         self.assertEqual(schema_for_lines([])["properties"]["quote"]["enum"], [""])
         self.assertEqual(schema_for_lines([" x ", " x ", " "])["properties"]["quote"]["enum"], ["", " x "])
-        self.assertEqual(schema_for_lines(["x"] * 33), SCHEMA)
-        self.assertEqual(schema_for_lines(["x" * 4096]), SCHEMA)
+        self.assertEqual(schema_for_lines(["x"] * 33), INDEXED_SCHEMA)
+        self.assertEqual(schema_for_lines(["x" * 4096]), INDEXED_SCHEMA)
 
     def test_wrong_line_still_rejected_even_if_quote_is_allowed(self):
         self.row["quote"] = "def add(a, b):"
