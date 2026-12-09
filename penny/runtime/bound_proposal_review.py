@@ -9,7 +9,7 @@ from penny.runtime.bound_company import run_bound_company
 from penny.runtime.bound_proposal_inputs import read_bound_inputs
 from penny.runtime.native_proposal_history import profile
 from penny.runtime.proposal_qc_receipt import issue_qc_receipt
-from penny.runtime.proposal_source_review import inspect_sources
+from penny.runtime.proposal_source_review import inspect_sources, require_fresh_sources
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +43,10 @@ def run_proposal_review(context,policy,*,connect=None,clock=time):
                                  now=int(clock()))!=inputs:
                 raise ValueError("Research inputs changed during independent review")
         cfg=policy.source_review
-        receipt=issue_qc_receipt(lane,message,raw,key=cfg.key,now=int(clock()))
+        issued_at=int(clock())
+        # A new receipt must not make expired source evidence look current.
+        require_fresh_sources(cfg, now=issued_at)
+        receipt=issue_qc_receipt(lane,message,raw,key=cfg.key,now=issued_at)
         return run_bound_company(context,lane,message,archive_root=policy.archive_root,
             evidence=raw,qc_receipt=receipt,qc_key=cfg.key,max_qc_age=cfg.max_receipt_age,
             connect=connect,clock=clock)
