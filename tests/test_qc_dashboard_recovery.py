@@ -49,6 +49,35 @@ class DashboardRecoveryTests(unittest.TestCase):
         self.assertEqual(recovery.observe(), "inactive")
         self.assertEqual(conn.close.call_count, 5)
 
+    @patch.object(recovery.http.client, "HTTPConnection")
+    @patch.object(recovery.subprocess, "run")
+    def test_unavailable_service_query_is_inconclusive(self, run, connect):
+        for exc in (subprocess.TimeoutExpired("systemctl", 2),
+                    FileNotFoundError("systemctl")):
+            run.side_effect = exc
+            self.assertEqual(recovery.observe(), "unknown")
+        run.side_effect = None
+        run.return_value = subprocess.CompletedProcess([], 1, "")
+        self.assertEqual(recovery.observe(), "unknown")
+        connect.assert_not_called()
+
+    @patch.object(recovery.http.client, "HTTPConnection")
+    @patch.object(recovery.subprocess, "run")
+    def test_service_query_timeout_breaks_failure_sequence(self, run, connect):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            recovery.persist(path, {"failures": 1, "last_attempt": 0})
+            run.side_effect = subprocess.TimeoutExpired("systemctl", 2)
+            state = recovery.cycle(path)
+            self.assertEqual(state["observed"], "unknown")
+            self.assertEqual(state["failures"], 0)
+            self.assertEqual(recovery.read_state(path), state)
+            run.side_effect = None
+            run.return_value = subprocess.CompletedProcess([], 0, "active\n")
+            connect.return_value.getresponse.return_value.status = 500
+            self.assertEqual(recovery.cycle(path)["failures"], 1)
+            self.assertEqual(run.call_count, 2)
+
     @patch.object(recovery.subprocess, "run")
     @patch.object(recovery, "observe", return_value="failed")
     def test_persist_before_bounded_restart(self, observe, run):
