@@ -158,3 +158,22 @@ a representative end-to-end production/correction/acceptance path for each
 new materially different artifact family. This is a binding design direction,
 not a claim that current tools can already inspect all products. Do not
 commission unsupported project policies merely to unblock the board.
+
+
+### Independent numerical verification foundation
+
+exact_numeric.py provides reusable bounded decimal parsing and exact rational
+comparison with explicit approved tolerances and a distinct not-applicable
+state. profit_oracle.py implements the existing calculator's business
+equations, including per-order fixed fees, negative net profit and undefined
+margin at zero revenue. It interprets prices, fees and expenses as
+nonnegative and bounds numeric input sizes; those proposed limits and
+presentation rounding must be reconciled against the approved contract.
+No arbitrary expression evaluation or producer-provided expected values.
+
+This is an independent known-answer oracle, not application execution.
+Actual results must come from a qualified independent browser or application
+runner and bind to the immutable artifact, approved input case, and actual
+execution log before the native evidence gate can accept them. Do not register
+this as a supported native executable check until that connection and evidence
+verification exist. The profit task remains held; no text-only substitute.
