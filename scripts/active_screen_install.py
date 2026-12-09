@@ -67,14 +67,15 @@ def restore(root, work):
         raise RuntimeError("Incomplete restoration")
 
 
-def install(root, work):
+def install(root, work, *, originals=None):
+    originals = ORIGINALS if originals is None else originals
     records = {}
     names = manifest(work)
     for name in names:
         target = checked(root, name)
-        if name in ORIGINALS:
+        if name in originals:
             raw = target.read_bytes()
-            if sha256(raw).hexdigest() != ORIGINALS[name]:
+            if sha256(raw).hexdigest() != originals[name]:
                 raise ValueError("Live predecessor changed: " + name)
             records[name] = stat.S_IMODE(target.stat().st_mode)
             write(work/"backup"/name, raw, 0o600)

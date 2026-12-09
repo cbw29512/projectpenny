@@ -13,6 +13,11 @@ from time import monotonic, time
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 from penny.qc.bound_runtime_policy import load_policy
+from penny.qc.common import canonical_sha256, text
+from penny.qc.private_record import open_private_root, read_private_record
+from penny.qc.ollama_transport import strict_json
+import os
+import re
 from penny.qc.review_history_metrics import MAX_TASKS, project_review_history
 from penny.qc.review_metrics_transport import validate_review_metrics
 
@@ -55,10 +60,46 @@ def read_metrics(task_ids, *, now, loader=load_policy):
         return None
 
 
+def discover_approved(root):
+    """Read only canonical, protected penny-business policy records.
+
+    Refuse incomplete or oversized scope rather than cherry-pick approvals.
+    Never publish policy contents or task identities.
+    """
+    try:
+        fd = open_private_root(root)
+        try:
+            names = []
+            with os.scandir(fd) as entries:
+                for entry in entries:
+                    if re.fullmatch(r"[a-f0-9]{64}\.json", entry.name):
+                        names.append(entry.name)
+                        if len(names) > MAX_TASKS:
+                            raise ValueError("Approved policy scope exceeds bound")
+        finally:
+            os.close(fd)
+        task_ids = []
+        for name in sorted(names):
+            row = strict_json(read_private_record(root, name[:-5], max_bytes=8*1024*1024))
+            task_id = text(row["task_id"], "task ID", 160)
+            if (row["board"] != "penny-business"
+                    or canonical_sha256({"board": "penny-business", "task_id": task_id}) != name[:-5]):
+                raise ValueError("Unexpected protected policy record")
+            task_ids.append(task_id)
+        if not task_ids or len(set(task_ids)) != len(task_ids):
+            raise ValueError("No unique approved policy scope")
+        return task_ids
+    except Exception as exc:
+        logger.warning("Approved scope unavailable (%s)", type(exc).__name__)
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hermes-root", type=Path, required=True)
-    parser.add_argument("--task-id", action="append", required=True)
+    scope = parser.add_mutually_exclusive_group(required=True)
+    scope.add_argument("--task-id", action="append")
+    scope.add_argument("--discover-approved", action="store_true")
     args = parser.parse_args()
     try:
         root = args.hermes_root.resolve(strict=True)
@@ -72,7 +113,8 @@ def main():
         from hermes_cli import kanban_db
         if Path(kanban_db.__file__).resolve() != root/"hermes_cli/kanban_db.py":
             raise ValueError("Unexpected native kernel import")
-        row = read_metrics(args.task_id, now=int(time()))
+        task_ids = discover_approved(Path.home()/".penny-native") if args.discover_approved else args.task_id
+        row = read_metrics(task_ids, now=int(time()))
         print(json.dumps(row, allow_nan=False))
         return 0 if row is not None else 1
     except Exception as exc:

@@ -29,6 +29,8 @@ bash -n scripts/deploy_mac_observer_usage.sh
 python3 -m py_compile scripts/mac_observer_identity.py scripts/read_product_review_metrics.py
 python3 -m py_compile scripts/active_company_metrics.py scripts/stage_active_command_center.py scripts/active_screen_install.py
 node --check scripts/active_company_metrics.js
+node --check scripts/active_company_review.js
+python3 -m py_compile scripts/active_review_observer.py scripts/active_review_screen.py
 
 echo "=== Python compilation ==="
 python3 -m compileall -q penny/qc penny/runtime

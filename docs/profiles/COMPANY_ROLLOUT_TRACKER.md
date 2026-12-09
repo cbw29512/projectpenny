@@ -1177,3 +1177,17 @@ history. No new persistent service or task mutation; no authority to
 reconstruct receipts. Verify actual host interpreter and scope before live
 use. Transport publisher and active screen rendering still outstanding;
 reviewer isolation prerequisite remains. Synthetic records are test-only.
+
+### Incremental product review dashboard wiring
+
+Native exporter d29e3cca CI 48203830517 passed. Add bounded discovery of
+canonical protected penny-business policies, refusing ambiguous/oversized
+scope. Existing Mac observer samples native read-only verification through
+an exact previously observed native Python/source checkout every 30 seconds,
+with deadline and original timestamps, no additional scheduler. Existing
+Mac NAS snapshot transports only aggregate. Active NucBox API validates
+coverage and freshness; screen displays pass/fail/blocked history and
+NucBox inspector tokens separately from historical exams. Incremental
+staging reconstructs predecessor from hash-pinned deployment backups;
+no replacement of other assets or installed QC runtime. Live install and
+readback, independent containment, and production receipts remain unproven.
