@@ -69,7 +69,18 @@ def reconcile(args, manifest):
     previous = json.loads(existing)
     desired = json.loads(config)
     # Only the measured reasoning/sampling settings may change.
-    if existing != config:
+    if args.indexed_report:
+        if existing != config:
+            raise ValueError("Indexed repair must preserve exact installed settings")
+        private = read_file(args.indexed_report, private=True, limit=2*1024*1024)
+        if hashlib.sha256(private).hexdigest() != manifest["private_report_sha256"]:
+            raise ValueError("Wrong verified private report")
+        modules = {Path(key).name: hashlib.sha256(raw).hexdigest()
+                   for key,raw in new.items() if key.endswith(".py")}
+        fingerprint = hashlib.sha256(json.dumps(modules,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+        if fingerprint != manifest["runtime_sha256"]:
+            raise ValueError("Candidate differs from target-tested runtime")
+    elif existing != config:
         if previous["adapter"].get("think") != "medium" or previous["adapter"].get("temperature", 0) != 0:
             raise ValueError("Unknown prior configuration")
         previous["adapter"].update(think="high", temperature=0.2)
@@ -121,6 +132,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("candidate", "config", "report"):
         parser.add_argument("--"+name, required=True, type=Path)
+    parser.add_argument("--indexed-report", type=Path,
+                        help="Exact verified private report for indexed repair")
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
     try:
@@ -137,7 +150,8 @@ def main():
             if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o600:
                 raise ValueError("Unsafe QC maintenance lock")
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            reconcile(args, json.loads(MANIFEST.read_text()))
+            manifest = MANIFEST.with_name("qc_indexed_delta_manifest.json") if args.indexed_report else MANIFEST
+            reconcile(args, json.loads(manifest.read_text()))
         return 0
     except Exception:
         logging.exception("Held QC reconciliation stopped")
