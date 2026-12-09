@@ -11,8 +11,9 @@ from scripts.read_product_review_metrics import read_metrics
 
 
 def sample():
-    return {"schema":"penny-product-review-metrics/v1","sampled_at":1000,
-            "scope":"approved-product-policies","tasks":2,
+    return {"schema":"penny-product-review-metrics/v2","sampled_at":1000,
+            "scope":"protected-product-policy-records","tasks":2,
+            "validated_policies":2,"unavailable_policies":0,
             "candidate_attempts":3,"verified_attempts":2,"unverified_attempts":1,
             "verdicts":{"pass":1,"fail":1,"blocked":0},
             "inspection_usage":{"qc":{"observations":0,"input_tokens":0,"output_tokens":0},
@@ -49,3 +50,32 @@ class ReviewMetricsTests(unittest.TestCase):
                     loader=lambda _:SimpleNamespace(db=str(path))),sample())
             self.assertEqual(path.read_bytes(),before)
             self.assertIsNone(read_metrics(["a","a"],now=1000))
+
+    def test_invalid_policy_does_not_invent_review_counts(self):
+        def rejected(_):
+            raise ValueError("Unsupported contract")
+        row=read_metrics(["a","b"],now=1000,loader=rejected)
+        self.assertEqual(row["tasks"],2)
+        self.assertEqual(row["validated_policies"],0)
+        self.assertEqual(row["unavailable_policies"],2)
+        for name in ("candidate_attempts","verified_attempts","unverified_attempts",
+                     "verdicts","inspection_usage"):
+            self.assertIsNone(row[name])
+        self.assertIsNone(validate_review_metrics({**row,"verified_attempts":0},1000))
+
+    def test_partial_policy_scope_does_not_hide_valid_history(self):
+        with TemporaryDirectory() as folder:
+            path=Path(folder).resolve()/"native.db"
+            with sqlite3.connect(path) as conn:
+                conn.executescript("CREATE TABLE task_events(task_id TEXT); CREATE TABLE task_runs(task_id TEXT);")
+            def loader(task_id):
+                if task_id=="bad":
+                    raise ValueError("Unsupported contract")
+                return SimpleNamespace(db=str(path))
+            with patch("scripts.read_product_review_metrics.project_review_history",return_value=sample()) as project:
+                row=read_metrics(["good","bad"],now=1000,loader=loader)
+            self.assertEqual(list(project.call_args.args[1]),["good"])
+            self.assertEqual(row["validated_policies"],1)
+            self.assertEqual(row["unavailable_policies"],1)
+            self.assertEqual(row["verified_attempts"],2)
+            self.assertEqual(row["verdicts"],sample()["verdicts"])

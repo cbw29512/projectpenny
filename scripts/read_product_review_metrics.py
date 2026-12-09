@@ -30,7 +30,24 @@ def read_metrics(task_ids, *, now, loader=load_policy):
     try:
         if not 1 <= len(task_ids) <= MAX_TASKS or len(set(task_ids)) != len(task_ids):
             raise ValueError("Invalid explicit task scope")
-        policies = {task_id: loader(task_id) for task_id in task_ids}
+        # A policy may be rejected by the current production gate. Keep its
+        # absence visible instead of silently counting it as a clean review.
+        policies = {}
+        for task_id in task_ids:
+            try:
+                policies[task_id] = loader(task_id)
+            except Exception as exc:
+                logger.warning("Policy excluded from verified scope (%s)", type(exc).__name__)
+        unavailable = len(task_ids)-len(policies)
+        if not policies:
+            # No readable contract means no review coverage at all.
+            return validate_review_metrics({
+                "schema": "penny-product-review-metrics/v2", "sampled_at": now,
+                "scope": "protected-product-policy-records", "tasks": len(task_ids),
+                "validated_policies": 0, "unavailable_policies": unavailable,
+                "candidate_attempts": None, "verified_attempts": None,
+                "unverified_attempts": None, "verdicts": None, "inspection_usage": None,
+            }, now)
         paths = {Path(policy.db) for policy in policies.values()}
         if len(paths) != 1:
             raise ValueError("Mixed native database scope")
@@ -54,6 +71,12 @@ def read_metrics(task_ids, *, now, loader=load_policy):
             row = project_review_history(conn, policies, now=now)
             conn.rollback()
         # Preserve the read's timestamp. The receiving boundary checks actual age.
+        if row is None:
+            return None
+        # The reconciler counts only eligible policies; expose total scope and
+        # excluded coverage separately, without claiming all-company totals.
+        row = {**row, "tasks": len(task_ids), "validated_policies": len(policies),
+               "unavailable_policies": unavailable}
         return validate_review_metrics(row, now)
     except Exception as exc:
         logger.warning("Native review projection unavailable (%s)", type(exc).__name__)

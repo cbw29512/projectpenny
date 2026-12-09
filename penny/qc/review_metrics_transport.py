@@ -12,20 +12,33 @@ def validate_review_metrics(row, now):
     try:
         if row is None:
             return None
-        fields = {"schema", "sampled_at", "scope", "tasks", "candidate_attempts",
+        fields = {"schema", "sampled_at", "scope", "tasks", "validated_policies",
+                  "unavailable_policies", "candidate_attempts",
                   "verified_attempts", "unverified_attempts", "verdicts", "inspection_usage"}
         if type(row) is not dict or set(row) != fields:
             raise ValueError("Unexpected review metric fields")
-        if (row["schema"] != "penny-product-review-metrics/v1"
-                or row["scope"] != "approved-product-policies"):
+        if (row["schema"] != "penny-product-review-metrics/v2"
+                or row["scope"] != "protected-product-policy-records"):
             raise ValueError("Unexpected review metric identity")
-        if not all(number(row[k]) for k in ("sampled_at", "tasks", "candidate_attempts",
-                                           "verified_attempts", "unverified_attempts")):
+
+        if not all(number(row[k]) for k in ("sampled_at", "tasks", "validated_policies",
+                                           "unavailable_policies")):
+            raise ValueError("Invalid policy coverage")
+        if (not 1 <= row["tasks"] <= 20
+                or row["validated_policies"]+row["unavailable_policies"] != row["tasks"]
+                or row["sampled_at"] > now+2 or now-row["sampled_at"] > 45):
+            raise ValueError("Stale or inconsistent policy coverage")
+        if row["validated_policies"] == 0:
+            if any(row[k] is not None for k in ("candidate_attempts", "verified_attempts",
+                        "unverified_attempts", "verdicts", "inspection_usage")):
+                raise ValueError("No validated policies; review coverage unknown")
+            return dict(row)
+        if not all(number(row[k]) for k in ("candidate_attempts", "verified_attempts",
+                                            "unverified_attempts")):
             raise ValueError("Invalid review metric counts")
-        if (not 1 <= row["tasks"] <= 20 or row["candidate_attempts"] > 100
-                or row["sampled_at"] > now+2 or now-row["sampled_at"] > 45
+        if (row["candidate_attempts"] > 100
                 or row["verified_attempts"]+row["unverified_attempts"] != row["candidate_attempts"]):
-            raise ValueError("Stale or inconsistent review coverage")
+            raise ValueError("Inconsistent review coverage")
         if not row["verified_attempts"]:
             if row["verdicts"] is not None or row["inspection_usage"] is not None:
                 raise ValueError("No verified reviews")

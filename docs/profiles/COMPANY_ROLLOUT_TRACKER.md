@@ -1191,3 +1191,18 @@ NucBox inspector tokens separately from historical exams. Incremental
 staging reconstructs predecessor from hash-pinned deployment backups;
 no replacement of other assets or installed QC runtime. Live install and
 readback, independent containment, and production receipts remain unproven.
+
+### Actual observer review deployment preflight — stopped safely
+
+76ca8b24 passed CI 48204415965. First owner attempt lacked remote TTY;
+ssh -tt with /dev/tty corrected it. Second attempt reached live policy
+validation, which refused P01 product contract coverage (ValueError).
+No files installed, no service restart. Evidence directory
+/Users/chriswilson/penny-review-feed.pLdNYIPn. Exact failing coverage
+condition is not established from type-only logs. Keep production gate
+unchanged. Dashboard schema v2 separates validated/unavailable policy
+coverage; a rejected policy does not prevent telemetry for valid policies,
+and zero valid policies yields null review counts rather than fake zeros.
+No unavailable policy is admitted to production. Resolve actual P01 contract
+coverage independently before any activation. Re-run deployment only after
+successor CI. Live publication and actual product receipts remain unproven.

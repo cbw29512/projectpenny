@@ -70,8 +70,9 @@ def project_review_history(conn, policies, *, now):
                     usage[proof["worker"]][name] += proof[name]
             except Exception as exc:
                 logger.warning("Review metrics evidence unavailable (%s)", type(exc).__name__)
-        return {"schema": "penny-product-review-metrics/v1", "sampled_at": now,
-                "scope": "approved-product-policies", "tasks": len(policies),
+        return {"schema": "penny-product-review-metrics/v2", "sampled_at": now,
+                "scope": "protected-product-policy-records", "tasks": len(policies),
+                "validated_policies": len(policies), "unavailable_policies": 0,
                 "candidate_attempts": len(candidates), "verified_attempts": len(verified),
                 "unverified_attempts": len(candidates)-len(verified),
                 "verdicts": counts if verified else None,

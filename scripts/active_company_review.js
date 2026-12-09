@@ -29,11 +29,13 @@ function renderCompanyMetrics(m){
   target.append(exam);
   const review=node('div',null,'company-measure');
   const r=valid?.product_reviews;
-  const coverage=r?.schema==='penny-product-review-metrics/v1'&&r.scope==='approved-product-policies'&&
-    [r.sampled_at,r.tasks,r.candidate_attempts,r.verified_attempts,r.unverified_attempts].every(count)&&
-    r.tasks>=1&&r.tasks<=20&&r.candidate_attempts<=100&&
-    r.verified_attempts+r.unverified_attempts===r.candidate_attempts&&
+  const policyCoverage=r?.schema==='penny-product-review-metrics/v2'&&r.scope==='protected-product-policy-records'&&
+    [r.sampled_at,r.tasks,r.validated_policies,r.unavailable_policies].every(count)&&
+    r.tasks>=1&&r.tasks<=20&&r.validated_policies+r.unavailable_policies===r.tasks&&
     r.sampled_at<=Date.now()/1000+2&&Date.now()/1000-r.sampled_at<=45;
+  const coverage=policyCoverage&&r.validated_policies>0&&
+    [r.candidate_attempts,r.verified_attempts,r.unverified_attempts].every(count)&&
+    r.candidate_attempts<=100&&r.verified_attempts+r.unverified_attempts===r.candidate_attempts;
   const v=r?.verdicts;
   const verified=coverage&&r.verified_attempts>0&&v&&
     [v.pass,v.fail,v.blocked].every(count)&&v.pass+v.fail+v.blocked===r.verified_attempts;
@@ -46,7 +48,8 @@ function renderCompanyMetrics(m){
   const u=r?.inspection_usage?.['nucbox-qc'];
   const measured=verified&&u&&[u.observations,u.input_tokens,u.output_tokens].every(count)&&u.observations>0;
   review.append(node('b','PRODUCT QC · VERIFIED HISTORY'),row,
-    node('small',coverage?`${r.verified_attempts}/${r.candidate_attempts} reviews · ${r.tasks} policies${verified?` · blocked ${v.blocked}`:''}`:'Verified product receipt feed unavailable'),
+    node('small',coverage?`${r.verified_attempts}/${r.candidate_attempts} scoped reviews${verified?` · blocked ${v.blocked}`:''}`:'Review coverage unavailable'),
+    node('small',policyCoverage?`${r.validated_policies}/${r.tasks} policies valid · ${r.unavailable_policies} unavailable`:'Policy coverage unavailable',policyCoverage&&r.unavailable_policies>0?'status-attention':''),
     node('small',measured?`Inspector IN ${u.input_tokens.toLocaleString()} · OUT ${u.output_tokens.toLocaleString()}`:'Inspector usage unavailable'));
   target.append(review);
 }
