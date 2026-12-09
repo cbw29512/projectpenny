@@ -50,6 +50,28 @@ class BoundRemoteTests(unittest.TestCase):
                 self.assertEqual(events,["open"])
         self.assertEqual(events,["open","closed"])
 
+    def test_local_macbook_review_uses_explicit_model_without_tunnel(self):
+        # The MacBook target reuses the local adapter, never the remote proxy.
+        self.policy.remote = None
+        self.policy.review.worker_id = "qc"
+        with patch("penny.qc.bound_remote_review.SemanticAdapter") as local, \
+             patch("penny.qc.bound_remote_review.local_forward") as tunnel:
+            with open_review_adapter(self.policy) as client:
+                self.assertIs(client, local.return_value)
+            local.assert_called_once_with(self.policy.review_policy.model)
+            tunnel.assert_not_called()
+
+    def test_local_deterministic_review_needs_no_inference_route(self):
+        self.policy.remote = None
+        self.policy.review.worker_id = "qc"
+        self.policy.review_policy.semantic_map = {}
+        with patch("penny.qc.bound_remote_review.SemanticAdapter") as local, \
+             patch("penny.qc.bound_remote_review.local_forward") as tunnel:
+            with open_review_adapter(self.policy) as client:
+                self.assertIsNone(client)
+            local.assert_not_called()
+            tunnel.assert_not_called()
+
     def test_remote_failure_never_falls_back(self):
         with patch("penny.qc.bound_remote_review.local_forward",side_effect=OSError), \
              patch("penny.qc.bound_remote_review.SemanticAdapter") as local:
