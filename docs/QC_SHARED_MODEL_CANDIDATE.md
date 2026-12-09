@@ -2,7 +2,7 @@
 
 Status: selected qualification architecture; sequential feasibility demonstrated on 2026-12-05. Production is not commissioned.
 
-**Current owner-directed target (2026-12-06):** See [department specialization](profiles/SPECIALIZATION.md). NucBox Research and independent NucBox QC are the intended roles; the existing MacBook QC stays intact until the replacement is qualified. The following December 5 scope decision is historical, not a continuing prohibition on NucBox AI. No reviewer is commissioned by this document. The P01 deterministic evidence requirements remain unchanged.
+**Current owner-directed target (2026-12-09):** See [department specialization](profiles/SPECIALIZATION.md). Penny and independent QC run on MacBook; Research runs on NucBox. The historical shared-model measurements below inform, but do not qualify, this target. Shared versus separate MacBook model selection requires current evidence. Independent reviewer permissions, checks and exact receipts remain mandatory. No reviewer or migration is commissioned by this document.
 
 **Historical scope decision (2026-12-05):** Penny and QC use the shared MacBook `penny:latest` brain. NucBox AI is outside Project Penny. NucBox may host read-only monitoring and storage; neither local inference nor a NucBox AI reviewer is a prerequisite. Preserve its unrelated services. Historical distributed-inference work is retained but not commissioned. Independent deterministic evidence and reviewer isolation remain required; the execution host is not yet selected or qualified.
 
