@@ -48,7 +48,8 @@ def read_metrics(task_ids, *, now, loader=load_policy):
                         raise ValueError("Review history exceeds bounded scope")
             row = project_review_history(conn, policies, now=now)
             conn.rollback()
-        return validate_review_metrics(row, int(time()) if now > 10**9 else now)
+        # Preserve the read's timestamp. The receiving boundary checks actual age.
+        return validate_review_metrics(row, now)
     except Exception as exc:
         logger.warning("Native review projection unavailable (%s)", type(exc).__name__)
         return None
