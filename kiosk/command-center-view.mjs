@@ -51,6 +51,32 @@ export function floorAgentStatus(projection, agent, now) {
   }else if(o.qcAssignment) return status("unknown","ASSIGNED","QC task assigned · activity not verified");
   return status("unknown","ONLINE","Gateway online · activity not verified");
 }
+// Reuse the same validated agent states; connection health is not agent activity.
+export function footerStatuses(projection, now) {
+  const agent = role => {
+    const current = floorAgentStatus(projection, role, now);
+    const state = ["thinking","working","inspecting"].includes(current.state) ? "running" : current.state;
+    return {state, label:state === "running" ? "RUNNING" : current.label};
+  };
+  const research = projection.company?.status;
+  const feed = value => value === "connected" ? {state:"running",label:"CONNECTED"} :
+    value === "stale" ? {state:"unknown",label:"STALE"} : {state:"unknown",label:"UNAVAILABLE"};
+  return {penny:agent("penny"),qc:agent("qc"),
+    research:research === "DOWN" ? {state:"down",label:"DOWN"} :
+      {state:"unknown",label:["ASSIGNED","ONLINE"].includes(research) ? research : "UNKNOWN"},
+    hermes:feed(projection.sources?.hermes),production:feed(projection.sources?.production)};
+}
+
+export function renderStatusFooter(doc, projection, now) {
+  for (const [key, status] of Object.entries(footerStatuses(projection, now))) {
+    const node = doc.getElementById("footer-"+key);
+    if (!node) continue;
+    node.dataset.state = status.state;
+    const label = node.querySelector("strong");
+    if (label) label.textContent = status.label;
+  }
+}
+
 export function renderCommandCenter(root, projection, now) {
   const doc=root.ownerDocument;
   const element=(tag,css,value)=>{const node=doc.createElement(tag);node.className=css;if(value!==undefined)node.textContent=String(value);return node;};

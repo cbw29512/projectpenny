@@ -1,6 +1,6 @@
 // Read-only polling of the existing local Hermes and brain-health endpoints.
 import { projectCommandCenter } from "./command-center-state.mjs";
-import { renderCommandCenter, renderCommandOverview, floorAgentStatus } from "./command-center-view.mjs";
+import { renderCommandCenter, renderCommandOverview, floorAgentStatus, renderStatusFooter } from "./command-center-view.mjs";
 
 export function startCommandCenter(root) {
   let stopped = false;
@@ -35,6 +35,7 @@ export function startCommandCenter(root) {
     const projection = projectCommandCenter(effective, brains, now);
     renderCommandCenter(root, projection, now);
     renderCommandOverview(root.ownerDocument, projection);
+    renderStatusFooter(root.ownerDocument, projection, now);
     paintIndicator("penny-ai-indicator", floorAgentStatus(projection,"penny",now));
     paintIndicator("qc-ai-indicator", floorAgentStatus(projection,"qc",now));
     const updated = document.getElementById("command-updated");
@@ -52,7 +53,12 @@ export function startCommandCenter(root) {
       console.warn("Kiosk render unavailable", error.name);
       root.dataset.connection = "unavailable";
       root.textContent = "Display unavailable · retrying automatically";
-      try { renderCommandOverview(root.ownerDocument, projectCommandCenter(null, null, Math.floor(Date.now() / 1000))); }
+      try {
+        const now = Math.floor(Date.now() / 1000);
+        const unknown = projectCommandCenter(null, null, now);
+        renderStatusFooter(root.ownerDocument, unknown, now);
+        renderCommandOverview(root.ownerDocument, unknown);
+      }
       catch (resetError) { console.warn("Overview reset failed", resetError.name); }
       for (const id of ["penny-ai-indicator", "qc-ai-indicator", "research-ai-indicator"]) {
         paintIndicator(id, {state:"unknown",label:"UNKNOWN",detail:"Display refresh failed"});

@@ -1061,3 +1061,13 @@ actual role-attributed usage telemetry must come from native Hermes usage
 and authenticated QC observations without double counting or inferred totals.
 No installed runtime or model setting change. Screen deployment, authoritative
 receipt export, historical counts and actual token telemetry remain open M09.
+
+### Persistent operator footer requirement
+
+Owner explicitly requires color-coded running/idle/down status footer.
+Implemented footer projection of existing validated role and feed states:
+green running/connected, gray observed idle, red confirmed down, amber
+blocked/unknown/stale. Role activity not yet proven remains unknown.
+Physical screen acceptance and expanded authoritative health feeds remain
+outstanding M09. Prior queue/receipt display commit 6d1e799e passed CI
+48198626445.

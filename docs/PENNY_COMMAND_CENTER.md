@@ -158,3 +158,17 @@ Penny/Research native Hermes token accounting must be verified at actual
 installed revisions before export. Do not run a model to refresh counters.
 Current UI changes mark token telemetry not connected; measured usage export,
 collector/API integration and physical screen verification remain outstanding.
+
+### Persistent color-coded footer
+
+Owner requires an always-visible footer with green RUNNING, gray IDLE,
+red DOWN and amber BLOCKED/UNKNOWN. Show Penny, QC, Research, Hermes feed
+and task feed with text labels as well as lights. Connected feeds show
+CONNECTED, not a claim that agents are working. Reuse validated agent
+activity, do not infer idle from absent observations or infer running
+from a scheduled assignment or model residency. Clear stale/unavailable
+states; never retain a green light after a failed render. Extend actual
+service and GPU health lights only from validated live telemetry. Physical
+screen acceptance requires readable footer at target resolution with the
+production floor and token/QC panels visible; verify transitions and loss
+of telemetry. No second monitoring or inference workload.

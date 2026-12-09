@@ -78,6 +78,15 @@
 <main id="command-center" aria-label="Live production floor by task stage">
   <p class="command-empty">Waiting for verified runtime and scheduler data.</p>
 </main>
-<footer class="production-footer" id="command-updated">Waiting for telemetry · Read-only monitoring · No inferred success</footer>
+<footer class="production-footer command-status-footer" aria-label="Company status">
+  <div class="footer-status-lights">
+    <span id="footer-penny" data-state="unknown"><i aria-hidden="true"></i>Penny: <strong>UNKNOWN</strong></span>
+    <span id="footer-qc" data-state="unknown"><i aria-hidden="true"></i>QC: <strong>UNKNOWN</strong></span>
+    <span id="footer-research" data-state="unknown"><i aria-hidden="true"></i>Research: <strong>UNKNOWN</strong></span>
+    <span id="footer-hermes" data-state="unknown"><i aria-hidden="true"></i>Hermes feed: <strong>UNKNOWN</strong></span>
+    <span id="footer-production" data-state="unknown"><i aria-hidden="true"></i>Task feed: <strong>UNKNOWN</strong></span>
+  </div>
+  <span id="command-updated">Waiting for telemetry · Read-only monitoring</span>
+</footer>
 </body>
 </html>

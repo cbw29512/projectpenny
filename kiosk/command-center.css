@@ -132,3 +132,13 @@
 .qc-outcomes {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:clamp(9px,.85vw,14px);font-variant-numeric:tabular-nums}
 .qc-outcomes small {flex-basis:100%;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .token-usage {font-size:clamp(9px,.82vw,13px);font-variant-numeric:tabular-nums}
+
+/* Persistent footer: green running, gray idle, red down, amber blocked/unknown. */
+.command-status-footer {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;white-space:normal;overflow:visible}
+.footer-status-lights {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.footer-status-lights>span {display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--muted);--light:#fbbf24}
+.footer-status-lights i {width:8px;height:8px;border-radius:50%;background:var(--light);flex-shrink:0}
+.footer-status-lights strong {color:var(--light)}
+.footer-status-lights [data-state="running"] {--light:#4ade80}
+.footer-status-lights [data-state="idle"] {--light:#9ca3af}
+.footer-status-lights [data-state="down"] {--light:#f87171}

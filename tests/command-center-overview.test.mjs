@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { projectCommandCenter } from "../kiosk/command-center-state.mjs";
-import { renderCommandOverview, productionFloorRows, floorAgentStatus, currentQcOutcomes } from "../kiosk/command-center-view.mjs";
+import { renderCommandOverview, productionFloorRows, floorAgentStatus, currentQcOutcomes, footerStatuses } from "../kiosk/command-center-view.mjs";
 
 const now = 1000;
 const q = {schema:"penny-qc-exam/v1",run_id:"12345678-1234-4123-8123-123456789abc",
@@ -148,4 +148,26 @@ test("product verdicts are current revision evidence, not inferred from queue st
   assert.equal(root.getElementById("qc-product-pass").textContent,"—");
   renderCommandOverview(root,projectCommandCenter(null,null,now));
   assert.equal(root.getElementById("qc-product-coverage").textContent,"Product review evidence unavailable");
+});
+
+
+test("footer shows measured running, idle, down and unknown separately", () => {
+  const source=feed();
+  source.agent_gateways={penny:{state:"online",checked_at:now},qc:{state:"online",checked_at:now},research:{state:"down",checked_at:now}};
+  source.events=[{timestamp:now,status:"model_processing"}];
+  let statuses=footerStatuses(projectCommandCenter(source,null,now),now);
+  assert.equal(statuses.penny.state,"running");
+  assert.equal(statuses.qc.state,"running");
+  assert.equal(statuses.research.state,"down");
+  assert.equal(statuses.hermes.label,"CONNECTED");
+  source.production.tasks=[];
+  source.events=[{timestamp:now,status:"session_ended"}];
+  source.qc_exam=null;
+  statuses=footerStatuses(projectCommandCenter(source,null,now),now);
+  assert.equal(statuses.penny.state,"idle");
+  assert.equal(statuses.qc.state,"unknown");
+  source.agent_gateways.penny.checked_at=now-50;
+  assert.equal(footerStatuses(projectCommandCenter(source,null,now),now).penny.state,"unknown");
+  statuses=footerStatuses(projectCommandCenter(null,null,now),now);
+  assert.ok(Object.values(statuses).every(x=>x.state==="unknown"));
 });
