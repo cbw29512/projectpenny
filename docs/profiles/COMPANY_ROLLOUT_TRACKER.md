@@ -1082,3 +1082,18 @@ orchestrator tokens from QC inspector tokens and avoid daily totals/speed
 without actual per-call evidence. Existing active penny-command-center
 service differs from old inactive kiosk deployment targets. Inspect actual
 active service and reconcile its asset/collector paths before installing.
+
+### Active Operations screen deployment path
+
+Owner supplied exact local studio/server.py, server_state.py, state.py,
+collector.py and web assets on 8788. Actual screen is Penny Industries
+Operations, not the inactive 18787 kiosk. Preserve existing two-machine
+queues, animation library, owner alerts, GPU/host strips and colored service
+footer. Stage exact byte-bound changes to the active API and assets; add
+read-only measured native route counters and verified historical 100/100
+qualification with input/output totals. Product receipt pass/fail remains
+unknown until actual independent receipt feed is connected. Reuse existing
+Mac observer transport; its patch is staged only until real Mac path and
+process are verified. Installer guards active user service identity,
+original bytes, backup and rollback, served asset and API readback. No
+AI service changes or additional scheduler. Physical deployment pending.
