@@ -73,16 +73,47 @@ def release(policy,kb):
     return status(policy,kb)
 
 
+def reopen_legacy_review(policy,kb):
+    """Repair the observed old Penny-owned review, never a live QC claim."""
+    from hermes_cli.kanban_db_connect import connect_closing
+    from penny.qc.bound_remote_review import open_review_adapter
+    if (policy.submission.contract_id,policy.submission.contract_version)!=("p01-web-source-baseline","2"):
+        raise ValueError("Unexpected P01 scope")
+    with open_review_adapter(policy):
+        pass
+    with connect_closing(Path(policy.db)) as conn:
+        task=snapshot(conn,policy,kb)
+        if (task.status!="review" or task.assignee!="penny"
+                or task.current_run_id is not None or task.claim_lock):
+            raise ValueError("Observed legacy review no longer idle; read state before repairing")
+        if policy.review.reviewer_profile=="penny":
+            raise ValueError("Independent reviewer policy missing")
+        events=kb.list_events(conn,TASK)
+        handoffs=[e for e in events if e.kind=="review_requested"]
+        if handoffs:
+            last=handoffs[-1]
+            producer=next((r for r in kb.list_runs(conn,TASK) if r.id==last.run_id),None)
+            if (last.payload.get("implementer") not in (None,"penny")
+                    or last.payload.get("reviewer")==policy.review.reviewer_profile
+                    or (producer and isinstance(producer.metadata,dict)
+                        and producer.metadata.get("penny_review_request_sha256"))):
+                raise ValueError("Review may have a valid independent submission; refuse reopen")
+        if not kb.reopen_review_task(conn,TASK):
+            raise RuntimeError("Native legacy review reopen refused")
+    return status(policy,kb)
+
+
 def main():
     try:
-        if sys.platform!="darwin" or sys.argv[1:] not in (["release"],["status"]):
+        if sys.platform!="darwin" or sys.argv[1:] not in (["release"],["status"],["reopen-legacy-review"]):
             raise ValueError("MacBook owner release or status only")
         home=Path.home().resolve(strict=True)
         sys.path.insert(0,str(home/".hermes/hermes-agent"))
         from hermes_cli import kanban_db as kb
         from penny.qc.bound_runtime_policy import load_policy
         policy=load_policy(TASK)
-        row=release(policy,kb) if sys.argv[1]=="release" else status(policy,kb)
+        operation={"release":release,"status":status,"reopen-legacy-review":reopen_legacy_review}[sys.argv[1]]
+        row=operation(policy,kb)
         print(json.dumps(row,sort_keys=True))
         return 0
     except Exception as exc:
