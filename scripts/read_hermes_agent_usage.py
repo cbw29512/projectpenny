@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read committed native Hermes route counters from an existing named profile."""
 import argparse
+from contextlib import closing
 import json
 import logging
 from pathlib import Path
@@ -23,7 +24,8 @@ def read_usage(home, role, *, now):
         path = root / "state.db"
         if not path.is_file() or path.resolve(strict=True) != path:
             return None
-        with sqlite3.connect(path.as_uri()+"?mode=ro", uri=True, timeout=1) as db:
+        # A SQLite transaction context does not close its connection.
+        with closing(sqlite3.connect(path.as_uri()+"?mode=ro", uri=True, timeout=1)) as db:
             db.execute("PRAGMA query_only=ON")
             db.execute("PRAGMA trusted_schema=OFF")
             # Verified native schema: do not guess from a different storage version.
