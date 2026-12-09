@@ -325,3 +325,12 @@ leave the token/venv/SSH/other services unchanged. The fresh-install script
 refuses existing objects by design; do not remove them to bypass that guard.
 Independent representative acceptance, resource coordination, reviewer
 containment, live commissioning and reboot remain outstanding.
+
+### Physical reconciliation passed
+
+Owner run penny-qc-reconcile.fmz5ctBi at exact tooling 9bef0eabe (PR CI
+48195246728 passed) reconciled the five modules and exact nonsecret config,
+then passed renewed held lifecycle against 2baea4f2. Original files remain
+in /opt/penny/qc/.held-backup-psocy6n0. Final inactive/disabled; no inspection
+authorized. Do not reinstall or repeat unchanged tests. Preserve the private
+report and lifecycle evidence for subsequent independent activation review.

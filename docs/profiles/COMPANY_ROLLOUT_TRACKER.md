@@ -18,7 +18,7 @@ All live actions remain subject to existing owner authorization.
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
 | M05 knowledge | Producer reference context CI-passed and included in held runtime | Inventory current private education, provision approved scope and verify actual application |
 | M06 runtime — CLOSED | 3be5b4a0 target probes, 101-file staging and held installation passed; gateway PID 18731 | No repeat unless relevant source changes; live behavior and containment tracked separately |
-| M07 QC service | Held lifecycle physically passed at 03a7fd5 after exact directory correction; inactive/disabled | Reconcile semantic runtime delta, exact private activation evidence, production health/recovery/reboot and remote review |
+| M07 QC service | Exact passing runtime 2baea4f2 physically reconciled; renewed held lifecycle PASSED, inactive/disabled | Private activation evidence, live production health/recovery/reboot and remote review |
 | M08 production | P01 owner-assisted 31/31; native synthetic correction/promotion | Reconcile existing product cards/edition; real independent fail/rework/pass, exact Good and next dispatch |
 | M09 learning/visibility | Native proposal learning disposable pass; production history ordering offline | Real subsequent product reuse, authoritative activity/owner blockers and dashboard readback |
 
@@ -952,3 +952,19 @@ replacement, model inference or other service modification. An interrupted
 or mixed deployment stops for manual reconciliation. Offline tests cover
 exact inventory, partial rejection, symlinks and rollback. Physical upgrade
 and renewed held lifecycle proof remain required; no gate closure yet.
+
+### M07 held runtime reconciliation and renewed lifecycle PASSED
+
+Exact tool revision 9bef0eabe2bb815dfed0607aabb15c01a9203eed passed PR CI
+48195246728. Owner physical run penny-qc-reconcile.fmz5ctBi verified and
+applied precisely five modules (adapter_config, semantic_adapter,
+semantic_report, semantic_exam, exam_fixtures) and /etc/penny-qc/proxy.json.
+Original bytes retained at /opt/penny/qc/.held-backup-psocy6n0.
+Held lifecycle passed twice-authenticated dependency/inspection refusal and
+automatic process recovery; final ActiveState=inactive, UnitFileState=disabled.
+No production credentials or authorization. Close held reconciliation and
+renewed lifecycle subgates; no repeat of unchanged upgrade or public exam.
+M07 remains open for private activation evidence, live commissioning and
+reboot/remote review. M02 requires identifying actual Research admission;
+previous partial inventory does not establish an idle or exclusive GPU lease.
+M01 independent representative acceptance and M03 containment remain open.
