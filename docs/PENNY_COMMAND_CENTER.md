@@ -204,3 +204,27 @@ matching PID and verify HTTP. No AI services or host reboot. Rollback must
 restore previous assets and refresh the display when attempted. Owner
 observed successful restart PID 3510683; physical readability not yet
 verified. Future release scripts must include this remote reload step.
+
+
+## Owner-directed Flex card lifecycle (2026-12-08)
+
+One native board/task ID represents an assignment throughout its lifecycle.
+The six display lanes are QUEUE, IN PROGRESS, QC REVIEW, FAIL / REWORK,
+PASS, and BLOCKED / ATTENTION. A native ready task with a verified current
+revision failure remains visibly in rework; a subsequent running claim moves
+it to production. A fresh revision invalidates old verdicts. Only native done
+with authenticated, matching independent pass evidence enters PASS. Unknown
+or unverified completion is attention, not approval. Native corrections and
+receipts remain authoritative; no UI state writes or duplicate task store.
+Use actual measured start times and artifact counts when available. Do not
+invent percentages, per-task token usage, attempts or defect reasons.
+Planned backlog is distinct from admitted Hermes cards.
+
+The repository kiosk projection is updated and has lifecycle regression cases.
+The active AnimationStudio Operations server at port 8788 is a separate
+existing deployment surface; inspect its current exact source and feed before
+staging compatible changes. Do not assume editing the repository kiosk
+updates the physical screen. Missing authoritative revision and receipt
+telemetry blocks verified PASS/FAIL display; qualify and wire that source
+without exporting private evidence or credentials. Verify both runtime and
+physical screen after deployment.
