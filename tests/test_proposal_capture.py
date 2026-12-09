@@ -1,16 +1,19 @@
 """Protected acquisition reuses exact captures and rejects unapproved destinations."""
 from dataclasses import replace
 from hashlib import sha256
+from http.client import HTTPResponse
+from io import BytesIO
+from time import monotonic
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace as Row
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from penny.runtime.bound_proposal_policy import ProposalPolicy
 from penny.runtime.native_decision_history import DecisionLane
 from penny.runtime.proposal_capture import parse_plan, resolve_capture
-from penny.runtime.public_source_capture import extract_text, source_url, public_address
+from penny.runtime.public_source_capture import extract_text, source_url, public_address, read_body
 
 
 class CaptureTests(unittest.TestCase):
@@ -22,6 +25,32 @@ class CaptureTests(unittest.TestCase):
         with patch("socket.getaddrinfo",return_value=[(2,1,6,"",("127.0.0.1",443))]):
             with self.assertRaises(ValueError):
                 public_address("example.org")
+
+    def test_http_body_framing(self):
+        # Use the real HTTPResponse parser on in-memory wire bytes.
+        for headers, body, expected in (
+            (b"Content-Length: 4", b"data", b"data"),
+            (b"Content-Length: 9", b"data", None),
+            (b"Content-Length: 131073", b"data", None),
+            (b"Content-Length: 4, 4", b"data", None),
+            (b"Transfer-Encoding: chunked\r\nContent-Length: 4",
+             b"4\r\ndata\r\n0\r\n\r\n", None),
+            (b"Transfer-Encoding: gzip", b"data", None),
+            (b"Transfer-Encoding: chunked", b"4\r\ndata\r\n0\r\n\r\n", b"data"),
+            (b"Connection: close", b"data", b"data"),
+        ):
+            with self.subTest(headers=headers):
+                wire = b"HTTP/1.1 200 OK\r\n" + headers + b"\r\n\r\n" + body
+                sock = Mock()
+                sock.makefile.return_value = BytesIO(wire)
+                response = HTTPResponse(sock)
+                response.begin()
+                with response:
+                    if expected is None:
+                        with self.assertRaises(ValueError):
+                            read_body(response, sock, monotonic() + 5)
+                    else:
+                        self.assertEqual(read_body(response, sock, monotonic() + 5), expected)
 
     def test_deterministic_text(self):
         self.assertEqual(extract_text(b"<p>Price: 5 USD</p><script>ignore</script>","text/html"),
