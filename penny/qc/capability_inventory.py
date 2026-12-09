@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 import logging
 
 from .p01_edition import EDITION_CHECK_ID
-from .p01_native_check import CHECK_ID as SCRIPTURE_CHECK_ID
+from .p01_native_check import CHECK_ID as SCRIPTURE_CHECK_ID, BASELINE_CHECK_ID, REVIEWED_TEST_ID
 from .text_structure_check import CHECK_ID as TEXT_CHECK_ID
 
 logger = logging.getLogger(__name__)
@@ -34,6 +34,14 @@ _SCRIPTURE = (
                "Independent answer-key reconciliation",
                ("approved owner key and digest", "publisher comparison and digest"),
                "Does not validate the finished puzzle or replace source provenance."),
+    Capability(BASELINE_CHECK_ID, "scripture JSON and manifest",
+               "Independent exact publisher HTML and manifest comparison",
+               ("approved publisher source and comparison", "archived chapter and manifest"),
+               "Prospective P01 contract only; historical compatibility remains unresolved."),
+    Capability(REVIEWED_TEST_ID, "reviewed P01 test and extractor",
+               "Execute exactly the reviewed script hashes on archived copies",
+               ("approved script digests", "archived bounded inputs", "trusted interpreter"),
+               "Not a general code sandbox; target runtime qualification still required."),
 )
 _TEXT = (
     Capability(TEXT_CHECK_ID, "UTF-8 text",
