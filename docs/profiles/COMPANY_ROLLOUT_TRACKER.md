@@ -10,15 +10,19 @@ All live actions remain subject to existing owner authorization.
 
 | Gate | Current evidence | Remaining acceptance |
 |---|---|---|
-| M01 model | Known-answer full diagnostic PASSED: exact 2baea4f2, 100/100 correct/valid/grounded, zero errors | Independent representative product acceptance only; freeze settings and do not repeat unchanged public exam |
+| M01 model — CLOSED for qualified text-inspection scope | Public 100/100 at 2baea4f2; indexed repair private 12/12 at 23061a3; independent verifier passed, zero errors | No repeat unchanged exams; inspect actual product under approved contract |
 | M02 resources | System/user timer audit observed; Hermes gateway and Colibri disabled; PocketGenesis Research enabled/inactive; QC sole resident | Reconcile nucbox-control, actual cron jobs and executable admission paths; serialize and qualify handoff |
-| M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
+| M03 isolation | Historical 11 terminal and 16 file denials; protected reviewer policy installed; current generated P01 sandbox workspace read allowed and actual reviewer record/key read/write opens denied | Native installed boundary probe against actual P01 storage, process boundary and any remaining live-worker limitations; do not repeat cached profile checks |
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
 | M05 knowledge | Producer reference context CI-passed and included in held runtime | Inventory current private education, provision approved scope and verify actual application |
 | M06 runtime — CLOSED | 30f3eca target probes passed; 112 files reconciled, four new modules exact; gateway PID 90781 | No repeat unless relevant runtime source changes; actual containment tracked separately |
-| M07 QC service | Exact passing runtime 2baea4f2 physically reconciled; renewed held lifecycle PASSED, inactive/disabled | Private activation evidence, live production health/recovery/reboot and remote review |
-| M08 production | P01 owner-observed 31/31, baseline regressions 15/15 and original tests 7/7; seven held pilot cards loaded; prospective policy and installer implemented | Actual protected policy publication, independent native product receipt, exact Good and next dispatch; historical crossword edition remains unresolved |
+| M07 QC service | Held lifecycle passed; indexed runtime repair physically installed at c1feb93, unchanged config; P01 authenticated cross-host connection passed; inactive/disabled | Existing activation bundle, commission production health and recovery; reboot evidence separately |
+| M08 production | P01 31/31 exact source; original tests 7/7; protected six-file policy installed and validated; gateway restarted; card held | Independent native product receipt, exact Good and next dispatch; historical crossword edition remains unresolved |
 | M09 learning/visibility | Native proposal learning disposable pass; production history ordering offline | Real subsequent product reuse, authoritative activity/owner blockers and dashboard readback |
+
+### Freeze the immediate commissioning scope — 2026-12-09
+
+Owner logs: QC private report SHA-256 `70111fc3dfcf1f5a970658e921e0fa249760a1a9eae8ee10469e7cf6fae4d487`, runtime SHA-256 `e463db0178e03b60d837ce8dd2e33d8c6f65bd415853de0952d60d7f303aceff`; corrected modules deployed and backed up. P01 policy digest `8b74674773cbd1855dd10aa584f815c91471f43c4a892e5dd90a176cf7c5deb7` installed; authenticated held-service connection and generated-profile permission checks passed. Evidence comments 7540650852, 7540680942, 7540840876, 7540866056, 7540936585 on PR #27. Do not restage or rerun unchanged qualifications. First live scope is P01 only, with all other cards held. No claim of full containment, shared-GPU arbitration, release, or autonomous next dispatch from these records. Pending engineering work must address a concrete blocker of the existing flow; new features are deferred.
 
 Release, storefront/channel integration and verified revenue follow the
 private operating MVP and retain separate owner authorization. Domain
