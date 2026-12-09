@@ -29,6 +29,23 @@ class ProducerContractTests(unittest.TestCase):
             self.assertNotIn(private,prompt)
         self.assertIn("older card instructions differ",prompt)
 
+    def test_producer_handoff_uses_policy_selected_native_tool(self):
+        prompt = render_producer_contract(self.policy)
+        for instruction in (
+            "Check existing deliverables and required producer tests once",
+            "immediately call the native kanban_request_review",
+            "tool with a concise summary",
+            "trusted handler selects the reviewer",
+            "Do not discover reviewer profiles",
+            "invoke the Hermes CLI",
+            "Do not add redundant report updates or Git commits",
+            "preserve the artifacts and report the exact error",
+            "do not attempt alternative shell or direct database transitions",
+        ):
+            self.assertIn(instruction, prompt)
+        self.assertNotIn(self.policy.reference, prompt)
+        self.assertNotIn(self.policy.remote, prompt)
+
     def test_native_producer_without_optional_learning_still_gets_contract(self):
         context = {"task_id":"t_15b3dc44","run_id":4,"profile":"penny"}
         with patch("penny.qc.production_learning.load_policy",return_value=self.policy), \
