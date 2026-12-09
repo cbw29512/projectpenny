@@ -14,6 +14,9 @@ test "$(stat -c %u "$RUNTIME")" = "$(id -u)"
 test ! -L "$RUNTIME/penny-qc-pilot.lock"
 exec 9>"$RUNTIME/penny-qc-pilot.lock"
 flock -n 9
+QC=penny-qc-proxy.service
+test "$(systemctl show "$QC" -p ActiveState --value)" = inactive
+test "$(systemctl show "$QC" -p UnitFileState --value)" = disabled
 WORK="$(mktemp -d "$RUNTIME/penny-qc-pilot.XXXXXXXX")"
 PERMIT="$WORK/research-admitted"
 # A non-trigger, false condition prevents new systemd starts in this window.
@@ -21,15 +24,16 @@ PERMIT="$WORK/research-admitted"
 UNITS=(hermes-gateway.service colibri-qwen30b.service penny-inference.service)
 FILES=()
 DIRS=()
-QC=penny-qc-proxy.service
-test "$(systemctl show "$QC" -p ActiveState --value)" = inactive
-test "$(systemctl show "$QC" -p UnitFileState --value)" = disabled
 cleanup() {
     rc=$?
     trap - EXIT
     # Never reopen competing admission while this pilot's QC is still live.
-    if ! systemctl is-active --quiet "$QC" &&
-       [ "$(systemctl show "$QC" -p UnitFileState --value)" = disabled ]; then
+    # Require positive inactive/disabled readback. A failed systemctl query
+    # must never be interpreted as evidence that QC stopped.
+    local active enabled
+    if active="$(systemctl show "$QC" -p ActiveState --value)" &&
+       enabled="$(systemctl show "$QC" -p UnitFileState --value)" &&
+       [ "$active" = inactive ] && [ "$enabled" = disabled ]; then
         for file in "${FILES[@]}"; do
             rm -f -- "$file" || rc=1
         done
