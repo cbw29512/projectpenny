@@ -8,7 +8,11 @@ trap 'echo "ERROR: P01 stopped at $STEP (line $LINENO)" >&2' ERR
 test "$(id -u)" = 0
 test "$#" = 1 || test "$#" = 2
 MODE="${2:-initial}"
-case "$MODE" in initial|recover-run18) ;; *) exit 2 ;; esac
+case "$MODE" in
+    initial) RELEASE=release ;;
+    recover-run18|recover-run19) RELEASE="$MODE" ;;
+    *) exit 2 ;;
+esac
 OWNER="$1"
 test "$OWNER" = spare
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -35,16 +39,25 @@ install -d -m 0700 "$STATE"
 test "$(stat -c %u "$STATE")" = 0
 exec 9>"$STATE/lock"
 flock -n 9
-if [ "$MODE" = recover-run18 ]; then
-    test -f "$STATE/release-attempted"
-    test ! -e "$STATE/verified-pass.json"
-    python3 - "$STATE/status.json" <<'PY'
+if [ "$MODE" != initial ]; then
+    PRIOR_STATE="$STATE"
+    RECOVERY_STATE="$STATE/recovery-18"
+    if [ "$MODE" = recover-run19 ]; then
+        test ! -e "$STATE/verified-pass.json"
+        PRIOR_STATE="$STATE/recovery-18"
+        RECOVERY_STATE="$STATE/recovery-19"
+        test ! -L "$PRIOR_STATE"
+        test "$(stat -c %u "$PRIOR_STATE")" = 0
+    fi
+    test -f "$PRIOR_STATE/release-attempted"
+    test ! -e "$PRIOR_STATE/verified-pass.json"
+    python3 - "$PRIOR_STATE/status.json" <<'PYTHON'
 import json,sys
 r=json.load(open(sys.argv[1]))
 if (r["task_id"],r["status"],r["assignee"],r["current_run_id"])!=("t_15b3dc44","blocked","penny",None):
-    raise SystemExit("Original pilot is not in observed failed state")
-PY
-    STATE="$STATE/recovery-18"
+    raise SystemExit("Prior pilot is not in observed failed state")
+PYTHON
+    STATE="$RECOVERY_STATE"
     test ! -L "$STATE"
     install -d -m 0700 "$STATE"
     test "$(stat -c %u "$STATE")" = 0
@@ -125,11 +138,7 @@ sleep 3
 kill -0 "$guard_pid"
 STEP="release exactly one native card"
 date -u +%FT%TZ >"$STATE/release-attempted"
-if [ "$MODE" = recover-run18 ]; then
-    mac recover-run18 | tee "$STATE/release.json"
-else
-    mac release | tee "$STATE/release.json"
-fi
+mac "$RELEASE" | tee "$STATE/release.json"
 STEP="observe existing native lifecycle"
 # Bounded observation only. Native Hermes handles corrections and retries.
 deadline=$((SECONDS+5400))
