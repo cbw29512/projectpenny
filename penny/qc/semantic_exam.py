@@ -49,9 +49,13 @@ def summarize(rows, expected_count):
                 and critical == 0)}
 
 
-def run(config, output, *, transport=None, suite=SUITES[0]):
+def run(config, output, *, transport=None, suite=SUITES[0], exclusive_residency=False):
     fixtures = select_fixtures(suite)
-    adapter = SemanticAdapter(config) if transport is None else SemanticAdapter(config, transport)
+    # The local shared-model diagnostic can require sole residency throughout
+    # the existing exam. This is an observation, not a cross-process GPU lease.
+    kwargs = {"exclusive_residency": exclusive_residency}
+    adapter = (SemanticAdapter(config, **kwargs) if transport is None
+               else SemanticAdapter(config, transport, **kwargs))
     rows = []
     with Path(output).open("x", encoding="utf-8") as stream:
         # Bind results to the actual prompt, schema, fixture set and settings.
@@ -93,14 +97,26 @@ def main():
     parser.add_argument("--digest", required=True)
     parser.add_argument("--context", required=True, type=int)
     parser.add_argument("--think", required=True, choices=("on", "off", "default", *REASONING_LEVELS))
-    parser.add_argument("--output", required=True)
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--output", help="New diagnostic report")
+    target.add_argument("--verify", help="Verify an existing report without inference")
+    parser.add_argument("--exclusive-residency", action="store_true",
+                        help="Require exactly one resident model during the exam")
     parser.add_argument("--suite", choices=SUITES, default=SUITES[0])
     args = parser.parse_args()
     try:
         cfg = AdapterConfig(args.model, args.digest, args.context,
             {"on": True, "off": False, "default": None}.get(args.think, args.think),
             4000, 2048, 2 * 1024 * 1024, 300)
-        return run(cfg, args.output, suite=args.suite)
+        if args.verify:
+            if args.exclusive_residency:
+                raise ValueError("Residency must be measured during an exam, not inferred from a report")
+            from .semantic_report import verify_report
+            evidence = verify_report(args.verify, cfg, suite=args.suite)
+            print(json.dumps(evidence, indent=2))
+            return 0
+        return run(cfg, args.output, suite=args.suite,
+                   exclusive_residency=args.exclusive_residency)
     except Exception as exc:
         logger.error("Semantic diagnostic aborted (%s)", type(exc).__name__)
         return 2
