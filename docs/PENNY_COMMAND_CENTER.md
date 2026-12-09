@@ -193,3 +193,14 @@ production review token history, daily aggregates, and physical deployment
 remain to be established. Legacy deploy_kiosk_layout targets penny-kiosk and
 hermes-kiosk-ui, both observed inactive; do not use it against the current
 penny-command-center service without reconciling actual paths.
+
+### Headless screen release acceptance
+
+NucBox is SSH-only, with a physical display under system
+penny-animation-kiosk.service. The observed service launches Cage and snap
+Chromium at http://127.0.0.1:8788/. After API and asset checks, verify the
+existing display process, restart that exact display service, require a new
+matching PID and verify HTTP. No AI services or host reboot. Rollback must
+restore previous assets and refresh the display when attempted. Owner
+observed successful restart PID 3510683; physical readability not yet
+verified. Future release scripts must include this remote reload step.

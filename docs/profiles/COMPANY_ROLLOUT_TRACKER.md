@@ -1097,3 +1097,16 @@ Mac observer transport; its patch is staged only until real Mac path and
 process are verified. Installer guards active user service identity,
 original bytes, backup and rollback, served asset and API readback. No
 AI service changes or additional scheduler. Physical deployment pending.
+
+### Active display deployment observed
+
+Owner installed 171b7b34 on NucBox after CI 48199939439 passed. Exact
+public report verified 100/100, input 107301, output 3681, total 110982.
+API and served assets passed, backup/evidence penny-screen-release.LhzGNH5E.
+Transient connection refusal during API restart recovered. Physical kiosk
+uses system penny-animation-kiosk.service (Cage launching snap Chromium
+on 127.0.0.1:8788); owner restarted successfully, PID 1700725 -> 3510683,
+active/running and HTTP available. Add guarded display restart to future
+installer; no keyboard, mouse, host reboot or AI restart. This does not
+prove physical pixel readability or live usage/receipt feeds. Do not rerun
+already installed first release just to exercise the new reload code.
