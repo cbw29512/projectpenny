@@ -41,18 +41,21 @@ class ProvisionPolicyTests(unittest.TestCase):
             workspace.mkdir()
             conn = sqlite3.connect(db)
             try:
-                conn.execute("CREATE TABLE tasks (id TEXT PRIMARY KEY, status TEXT, workspace_path TEXT)")
-                conn.executemany("INSERT INTO tasks VALUES (?,?,?)", [
-                    ("held", "blocked", str(workspace)),
-                    ("running", "running", str(workspace)),
-                    ("wrong", "blocked", str(root)),
+                conn.execute("CREATE TABLE tasks (id TEXT PRIMARY KEY, status TEXT, workspace_path TEXT, assignee TEXT, workspace_kind TEXT)")
+                conn.executemany("INSERT INTO tasks VALUES (?,?,?,?,?)", [
+                    ("held", "blocked", str(workspace), "penny", "dir"),
+                    ("running", "running", str(workspace), "penny", "dir"),
+                    ("wrong", "blocked", str(root), "penny", "dir"),
+                    ("wrong-owner", "blocked", str(workspace), "qc", "dir"),
+                    ("missing-workspace", "blocked", None, "penny", "dir"),
+                    ("wrong-kind", "blocked", str(workspace), "penny", "none"),
                 ])
                 conn.commit()
             finally:
                 conn.close()
             before = db.read_bytes()
             provision.check_task(db, "held", str(workspace))
-            for task in ("running", "missing", "wrong"):
+            for task in ("running", "missing", "wrong", "wrong-owner", "missing-workspace", "wrong-kind"):
                 with self.subTest(task=task):
                     with self.assertRaises(ValueError):
                         provision.check_task(db, task, str(workspace))
