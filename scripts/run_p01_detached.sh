@@ -6,7 +6,9 @@ umask 077
 STEP=preflight
 trap 'echo "ERROR: P01 stopped at $STEP (line $LINENO)" >&2' ERR
 test "$(id -u)" = 0
-test "$#" = 1
+test "$#" = 1 || test "$#" = 2
+MODE="${2:-initial}"
+case "$MODE" in initial|recover-run18) ;; *) exit 2 ;; esac
 OWNER="$1"
 test "$OWNER" = spare
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -33,6 +35,20 @@ install -d -m 0700 "$STATE"
 test "$(stat -c %u "$STATE")" = 0
 exec 9>"$STATE/lock"
 flock -n 9
+if [ "$MODE" = recover-run18 ]; then
+    test -f "$STATE/release-attempted"
+    test ! -e "$STATE/verified-pass.json"
+    python3 - "$STATE/status.json" <<'PY'
+import json,sys
+r=json.load(open(sys.argv[1]))
+if (r["task_id"],r["status"],r["assignee"],r["current_run_id"])!=("t_15b3dc44","blocked","penny",None):
+    raise SystemExit("Original pilot is not in observed failed state")
+PY
+    STATE="$STATE/recovery-18"
+    test ! -L "$STATE"
+    install -d -m 0700 "$STATE"
+    test "$(stat -c %u "$STATE")" = 0
+fi
 # A lost response from native release is an uncertain mutation: never replay it.
 test ! -e "$STATE/release-attempted"
 test ! -e "$STATE/verified-pass.json"
@@ -109,7 +125,11 @@ sleep 3
 kill -0 "$guard_pid"
 STEP="release exactly one native card"
 date -u +%FT%TZ >"$STATE/release-attempted"
-mac release | tee "$STATE/release.json"
+if [ "$MODE" = recover-run18 ]; then
+    mac recover-run18 | tee "$STATE/release.json"
+else
+    mac release | tee "$STATE/release.json"
+fi
 STEP="observe existing native lifecycle"
 # Bounded observation only. Native Hermes handles corrections and retries.
 deadline=$((SECONDS+5400))
