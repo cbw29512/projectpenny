@@ -1110,3 +1110,15 @@ active/running and HTTP available. Add guarded display restart to future
 installer; no keyboard, mouse, host reboot or AI restart. This does not
 prove physical pixel readability or live usage/receipt feeds. Do not rerun
 already installed first release just to exercise the new reload code.
+
+### Existing Mac observer usage deployment
+
+Kiosk remote reload commit e6fdedb3 passed CI 48200690228. Reuse the
+existing com.penny.animation-observer LaunchDaemon and NAS snapshot; no
+new browser, service, scheduler or inference. Owner-invoked Mac installer
+resolves the actual manager-owned plist and direct Python collector path,
+requires exact predecessor bytes, stages native usage reader and collector,
+backs up and restores on ordinary failure, restarts only the observer and
+verifies a changed stable PID. A wrapper or different predecessor is refused
+rather than guessed. Readback on NucBox still required. Null native counters
+mean no available measurement, not zero usage. No production QC activation.
