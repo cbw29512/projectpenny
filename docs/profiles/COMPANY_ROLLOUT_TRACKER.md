@@ -1166,3 +1166,14 @@ Unknown/unverified coverage remains separate; no receipt contents, findings
 or credentials exported. Tests use real private records and evidence gate
 with simulated native scheduler. No live native DB exporter, authenticated
 transport or active screen wiring yet; no changes to installed runtime.
+
+### Review metrics transport and native read
+
+Read-only receipt foundation cb7f392b passed CI 48203513425. Add exact
+bounded LAN-safe aggregate schema with coverage and stale rejection, and
+owner-invoked native SQLite read-only projection CLI. Require explicit
+approved task IDs, fixed native source base/import, single DB and bounded
+history. No new persistent service or task mutation; no authority to
+reconstruct receipts. Verify actual host interpreter and scope before live
+use. Transport publisher and active screen rendering still outstanding;
+reviewer isolation prerequisite remains. Synthetic records are test-only.

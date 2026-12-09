@@ -26,7 +26,7 @@ bash -n scripts/stage_native_compact_show.sh
 bash -n scripts/deploy_kiosk_layout.sh
 bash -n scripts/deploy_active_command_center.sh
 bash -n scripts/deploy_mac_observer_usage.sh
-python3 -m py_compile scripts/mac_observer_identity.py
+python3 -m py_compile scripts/mac_observer_identity.py scripts/read_product_review_metrics.py
 python3 -m py_compile scripts/active_company_metrics.py scripts/stage_active_command_center.py scripts/active_screen_install.py
 node --check scripts/active_company_metrics.js
 
