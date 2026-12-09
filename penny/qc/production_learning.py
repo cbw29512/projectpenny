@@ -17,6 +17,7 @@ from .review_recovery import reconcile_review
 from . import hermes_review
 from .bound_runtime_policy import load_policy
 from .production_reference_context import render_reference_context
+from .producer_contract_context import render_producer_contract
 
 logger = logging.getLogger(__name__)
 
@@ -125,8 +126,6 @@ def bound_production_context(context, *, connect=None, clock=time):
         from .bound_runtime import _claim
         policy=load_policy(context["task_id"])
         references = policy.production_reference_context
-        if policy.production_learning_scope is None and references is None:
-            return ""
         if connect is None:
             from hermes_cli.kanban_db_connect import connect_closing
             connect=connect_closing
@@ -136,7 +135,7 @@ def bound_production_context(context, *, connect=None, clock=time):
             current=[r for r in kb.list_runs(conn,context["task_id"]) if r.id==context["run_id"]]
             if len(current)!=1 or not 0<=current[0].started_at<=int(clock()):
                 raise ValueError("Current producer start is unproven")
-            sections = []
+            sections = [render_producer_contract(policy)]
             if references is not None:
                 sections.append(render_reference_context(references))
             if policy.production_learning_scope is not None:
