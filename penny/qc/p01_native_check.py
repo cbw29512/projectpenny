@@ -52,6 +52,12 @@ def run_native_p01_check(conn, task_id, *, submission_lane, review_lane,
                 or check_id not in (CHECK_ID, EDITION_CHECK_ID, BASELINE_CHECK_ID, REVIEWED_TEST_ID)
                 or check_id not in approved_check_ids):
             raise ValueError("Missing approved P01 check/reference")
+        if check_id in (BASELINE_CHECK_ID, REVIEWED_TEST_ID):
+            from .p01_web_contract import is_web_baseline, PATHS
+            from .p01_edition import LIVE_P01_TASK
+            if (task_id != LIVE_P01_TASK or not is_web_baseline(submission_lane)
+                    or submission_lane.approved_paths != PATHS):
+                raise ValueError("Prospective WEB check outside approved native lane")
         for raw, expected in ((reference.source, reference.source_sha256),
                               (reference.comparison, reference.comparison_sha256)):
             digest(expected, "approved P01 input digest")
