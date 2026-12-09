@@ -18,7 +18,7 @@ from penny.runtime.bound_proposal_inputs import read_bound_inputs
 from penny.runtime.decision_learning import DETAIL_FIELDS
 from penny.runtime.native_decision_history import validate_lane, kernel, unique
 from penny.runtime.native_proposal_history import profile
-from penny.runtime.proposal_source_review import PROPOSAL_FIELDS
+from penny.runtime.proposal_source_review import PROPOSAL_FIELDS, require_fresh_sources
 from penny.runtime.bound_learning import prior_lessons
 
 logger = logging.getLogger(__name__)
@@ -140,6 +140,11 @@ def apply_turn(context,policy,turn,content,*,connect=None,clock=time):
                  "sender":turn.role,"recipient":recipient,"action":action,
                  "revision_sha256":rev,"previous_revision_sha256":previous,
                  "evidence_sha256":evidence_hash,"authority_ref":lane.authority_ref}
+        # A long inference can outlive the source snapshot admitted earlier.
+        # Reuse the same freshness rule before handing off or deciding.
+        source_review=getattr(policy,"source_review",None)
+        if source_review is not None:
+            require_fresh_sources(source_review, now=int(clock()))
         return run_bound_company(context,lane,message,archive_root=policy.archive_root,
                                  connect=connect,clock=clock,**args)
     except Exception as exc:
