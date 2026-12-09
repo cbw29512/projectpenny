@@ -12,7 +12,7 @@ import sys
 from time import monotonic
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from penny.qc.semantic_adapter import SemanticAdapter, schema_for_lines, SCHEMA
+from penny.qc.semantic_adapter import SemanticAdapter, schema_for_lines, INDEXED_SCHEMA
 from penny.qc.semantic_exam import score
 from penny.qc.staged_semantic_exam import staged_config, exclusive_transport
 from penny.qc.exam_runner import emit
@@ -26,7 +26,7 @@ def diagnose(cfg,case,stream,*,transport=None):
     guarded=exclusive_transport(cfg) if transport is None else exclusive_transport(cfg,transport)
     emit(stream,{"event":"start","schema":"penny.qc-private-diagnostic/v1",
         "case_id":case.case_id,"trials":3,"qualification_report":False,
-        "unrestricted_quote_schema":schema_for_lines(case.artifact.splitlines())==SCHEMA})
+        "indexed_evidence_schema":schema_for_lines(case.artifact.splitlines())==INDEXED_SCHEMA})
     for trial in range(1,4):
         captured={}
         def capture(path,payload=None,**kwargs):
