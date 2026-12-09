@@ -1,7 +1,10 @@
 # Department specialization contract
 
-Status: owner-directed operating design; staged, not installed. The current
-P01 qualification in SLIM_MVP.md remains independent of this department rollout.
+Status: owner-directed operating design, corrected 2026-12-09; target not yet commissioned.
+The current owner direction supersedes the December 6 NucBox QC target:
+Penny and independent QC run on the MacBook; Research runs on NucBox.
+Existing P01 qualification and historical records remain independent of this
+host transition. Do not infer approval to migrate or release a held task.
 
 ## One company, one mission
 
@@ -43,7 +46,7 @@ may use the shared goal to override another's authority or owner approvals.
   once commissioned; do not duplicate its work. Reading assigned evidence,
   implementation documentation and diagnosing one's own work are production,
   not a second market research department. Preserve Penny's SOUL and mission.
-- QC (NucBox, independent profile — owner-directed target): inspection only. Verify submitted claims
+- QC (MacBook, independent profile — current owner-directed target): inspection only. Verify submitted claims
   and artifacts against approved criteria; independently execute approved checks
   through the trusted runner. Return evidenced findings, not repairs or business
   recommendations. No market discovery, strategy, production or self-approval.
@@ -53,16 +56,23 @@ may use the shared goal to override another's authority or owner approvals.
 
 ## Host transition and production hold
 
-The owner charter supplied on 2026-12-06 specifies NucBox Research and
-NucBox QC, with MacBook Penny focused on production. Existing MacBook QC
-diagnostic results remain historical evidence for that profile only.
-Do not stop or migrate the installed MacBook QC profile until an isolated
-NucBox QC candidate passes its own held-out accuracy, evidence, containment,
-resource contention and authenticated review tests. Research and QC must
-have independent instructions, permissions and receipts even if they share
-a physical GPU. Serialize competing inference until concurrent workloads
-are qualified; review work has priority over optional research. Never infer
-either role's active task from a resident model or a shared gateway PID.
+The December 9 owner direction places Penny and independent QC on MacBook,
+with Research inference on NucBox. The previous December 6 NucBox QC target
+is historical. Preserve the installed and qualified NucBox QC service and
+evidence, inactive/disabled during transition; do not delete its model or
+reinterpret its qualification as MacBook QC acceptance. Do not release the
+existing P01 card under a changed reviewer configuration without exact
+policy reconciliation and qualified independent review.
+
+Reconcile the actual MacBook QC profile, model and resident context first.
+Shared weights or separate models are candidates, not yet a selected QC
+configuration. Separate roles, protected evidence, authenticated review,
+deterministic checks and independent receipts remain mandatory. Serialize
+Penny/QC inference on MacBook until resource behavior is qualified. Research
+owns its approved NucBox inference workload; preserve unrelated services.
+Shared NucBox Research/QC GPU arbitration is no longer a target requirement.
+Resource admission against other NucBox clients and MacBook concurrency
+remain unqualified. Never infer task activity from residency or gateway PID.
 
 The owner retains authorization over spending, public actions and production
 release. Configuration and qualification mode remains in force until explicit
