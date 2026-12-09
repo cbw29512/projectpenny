@@ -103,16 +103,103 @@ def reopen_legacy_review(policy,kb):
     return status(policy,kb)
 
 
+def recover_run18(policy,kb):
+    """One explicit recovery of the observed failed legacy review, not a retry loop."""
+    import os
+    import subprocess
+    from time import sleep
+    from hermes_cli.kanban_db_connect import connect_closing
+    from hermes_cli.gateway import find_gateway_pids
+    from hermes_cli.kanban_db_dispatch import _worker_alive
+    from penny.qc.bound_remote_review import open_review_adapter
+    if (policy.submission.contract_id,policy.submission.contract_version)!=("p01-web-source-baseline","2"):
+        raise ValueError("Unexpected P01 scope")
+    home=Path.home()
+    cli=home/".local/bin/hermes"
+    def check():
+        with connect_closing(Path(policy.db)) as conn:
+            task=snapshot(conn,policy,kb)
+            runs=kb.list_runs(conn,TASK)
+            run=next((r for r in runs if r.id==18),None)
+            events=kb.list_events(conn,TASK)
+            claims=[e for e in events if e.run_id==18 and e.kind=="claimed"]
+            if (task.status!="blocked" or task.assignee!="penny"
+                    or task.current_run_id is not None or task.claim_lock
+                    or run is None or run.profile!="penny" or run.ended_at is None
+                    or run.outcome in (None,"completed","review_requested")
+                    or any(r.id>18 for r in runs)
+                    or len(claims)!=1 or claims[0].payload.get("source_status")!="review"):
+                raise ValueError("Run 18 is not the observed terminal legacy review")
+            for event in events:
+                if event.kind=="review_requested":
+                    producer=next((r for r in runs if r.id==event.run_id),None)
+                    if (event.payload.get("implementer") not in (None,"penny")
+                            or event.payload.get("reviewer")==policy.review.reviewer_profile
+                            or (producer and isinstance(producer.metadata,dict)
+                                and producer.metadata.get("penny_review_request_sha256"))):
+                        raise ValueError("Independent review history requires reconciliation")
+            if conn.execute("SELECT 1 FROM tasks WHERE id<>? AND status NOT IN ('blocked','done','archived') LIMIT 1",(TASK,)).fetchone():
+                raise ValueError("Another business card is not held")
+            logger.info("Verified failed legacy review run 18: outcome=%s",run.outcome)
+        root=home/".hermes"
+        boards=list((root/"kanban/boards").glob("*/kanban.db"))
+        if (root/"kanban.db").exists():
+            boards.append(root/"kanban.db")
+        for db in boards:
+            with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+                if conn.execute("SELECT 1 FROM tasks WHERE status='running' OR current_run_id IS NOT NULL LIMIT 1").fetchone():
+                    raise ValueError("Other native claims active")
+                for pid,started in conn.execute("SELECT worker_pid,worker_started_at FROM task_runs WHERE worker_pid IS NOT NULL"):
+                    if _worker_alive(pid,started):
+                        raise ValueError("Native worker still alive")
+    def pids():
+        return set(find_gateway_pids(all_profiles=True))
+    def gateway(action):
+        subprocess.run([str(cli),"-p","default","gateway",action],
+                       stdin=subprocess.DEVNULL,stdout=sys.stderr,check=True,timeout=150)
+        for _ in range(40):
+            if len(pids())==(1 if action=="start" else 0):
+                return
+            sleep(0.5)
+        raise RuntimeError("Gateway did not reach requested state")
+    with open_review_adapter(policy):
+        pass
+    check()
+    if len(pids())!=1:
+        raise ValueError("Expected single existing gateway")
+    gateway("stop")
+    try:
+        check()
+        with connect_closing(Path(policy.db)) as conn:
+            if pids():
+                raise ValueError("Gateway restarted during recovery")
+            if not kb.unblock_task(conn,TASK):
+                raise RuntimeError("Native unblock refused")
+            task=snapshot(conn,policy,kb)
+            if task.status=="review":
+                if not kb.reopen_review_task(conn,TASK):
+                    raise RuntimeError("Native review reopen refused")
+            task=snapshot(conn,policy,kb)
+            if task.status!="ready" or task.assignee!="penny" or task.current_run_id is not None:
+                raise ValueError("Native recovery did not land in producer-ready state")
+        logger.info("Run 18 history preserved; P01 producer-ready")
+    except Exception:
+        logger.error("Recovery uncertain; gateway remains stopped for reconciliation")
+        raise
+    gateway("start")
+    return status(policy,kb)
+
+
 def main():
     try:
-        if sys.platform!="darwin" or sys.argv[1:] not in (["release"],["status"],["reopen-legacy-review"]):
+        if sys.platform!="darwin" or sys.argv[1:] not in (["release"],["status"],["reopen-legacy-review"],["recover-run18"]):
             raise ValueError("MacBook owner release or status only")
         home=Path.home().resolve(strict=True)
         sys.path.insert(0,str(home/".hermes/hermes-agent"))
         from hermes_cli import kanban_db as kb
         from penny.qc.bound_runtime_policy import load_policy
         policy=load_policy(TASK)
-        operation={"release":release,"status":status,"reopen-legacy-review":reopen_legacy_review}[sys.argv[1]]
+        operation={"release":release,"status":status,"reopen-legacy-review":reopen_legacy_review,"recover-run18":recover_run18}[sys.argv[1]]
         row=operation(policy,kb)
         print(json.dumps(row,sort_keys=True))
         return 0
