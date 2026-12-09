@@ -104,7 +104,46 @@ def reopen_legacy_review(policy,kb):
 
 
 def recover_run18(policy,kb):
-    """One explicit recovery of the observed failed legacy review, not a retry loop."""
+    return recover_terminal(policy,kb,18)
+
+
+def recover_run19(policy,kb):
+    return recover_terminal(policy,kb,19)
+
+
+def verify_recovery_history(task, runs, events, reviewer, run_id):
+    """Require the observed terminal failure and absence of independent handoff."""
+    if run_id not in (18,19):
+        raise ValueError("Unapproved recovery run")
+    run=next((r for r in runs if r.id==run_id),None)
+    claims=[e for e in events if e.run_id==run_id and e.kind=="claimed"]
+    phase="review" if run_id==18 else "ready"
+    outcome="crashed" if run_id==18 else "timed_out"
+    if (task.status!="blocked" or task.assignee!="penny"
+            or task.current_run_id is not None or task.claim_lock
+            or run is None or run.profile!="penny" or run.ended_at is None
+            or run.outcome!=outcome or any(r.id>run_id for r in runs)
+            or len(claims)!=1 or claims[0].payload.get("source_status","ready")!=phase):
+        raise ValueError("Native failure no longer matches approved recovery")
+    if run_id==19:
+        terminal=[e for e in events if e.run_id==19 and e.kind=="timed_out"]
+        if (len(terminal)!=1 or terminal[0].payload.get("limit_seconds")!=1800
+                or terminal[0].payload.get("elapsed_seconds")!=1805
+                or terminal[0].payload.get("retry_status")!="ready"
+                or terminal[0].id<=claims[0].id):
+            raise ValueError("Run 19 timeout evidence differs")
+    for event in events:
+        if event.kind=="review_requested":
+            if (event.payload.get("implementer") not in (None,"penny")
+                    or event.payload.get("reviewer")==reviewer):
+                raise ValueError("Independent review history requires reconciliation")
+    if any(isinstance(r.metadata,dict) and r.metadata.get("penny_review_request_sha256")
+           for r in runs):
+        raise ValueError("Existing submission requires reconciliation")
+
+
+def recover_terminal(policy,kb,run_id):
+    """One explicit recovery of an observed terminal run, not a retry loop."""
     import os
     import subprocess
     from time import sleep
@@ -120,27 +159,16 @@ def recover_run18(policy,kb):
         with connect_closing(Path(policy.db)) as conn:
             task=snapshot(conn,policy,kb)
             runs=kb.list_runs(conn,TASK)
-            run=next((r for r in runs if r.id==18),None)
             events=kb.list_events(conn,TASK)
-            claims=[e for e in events if e.run_id==18 and e.kind=="claimed"]
-            if (task.status!="blocked" or task.assignee!="penny"
-                    or task.current_run_id is not None or task.claim_lock
-                    or run is None or run.profile!="penny" or run.ended_at is None
-                    or run.outcome in (None,"completed","review_requested")
-                    or any(r.id>18 for r in runs)
-                    or len(claims)!=1 or claims[0].payload.get("source_status")!="review"):
-                raise ValueError("Run 18 is not the observed terminal legacy review")
-            for event in events:
-                if event.kind=="review_requested":
-                    producer=next((r for r in runs if r.id==event.run_id),None)
-                    if (event.payload.get("implementer") not in (None,"penny")
-                            or event.payload.get("reviewer")==policy.review.reviewer_profile
-                            or (producer and isinstance(producer.metadata,dict)
-                                and producer.metadata.get("penny_review_request_sha256"))):
-                        raise ValueError("Independent review history requires reconciliation")
+            verify_recovery_history(task,runs,events,policy.review.reviewer_profile,run_id)
+            if run_id==19:
+                from hashlib import sha1
+                raw=(home/".hermes/hermes-agent/penny/qc/producer_contract_context.py").read_bytes()
+                if sha1(b"blob %d\0" % len(raw)+raw).hexdigest()!="2bcc3cea75c662e8c717f7721d050ca280c4f568":
+                    raise ValueError("Qualified direct-handoff guidance missing")
             if conn.execute("SELECT 1 FROM tasks WHERE id<>? AND status NOT IN ('blocked','done','archived') LIMIT 1",(TASK,)).fetchone():
                 raise ValueError("Another business card is not held")
-            logger.info("Verified failed legacy review run 18: outcome=%s",run.outcome)
+            logger.info("Verified terminal recovery evidence for run %d",run_id)
         root=home/".hermes"
         boards=list((root/"kanban/boards").glob("*/kanban.db"))
         if (root/"kanban.db").exists():
@@ -182,7 +210,7 @@ def recover_run18(policy,kb):
             task=snapshot(conn,policy,kb)
             if task.status!="ready" or task.assignee!="penny" or task.current_run_id is not None:
                 raise ValueError("Native recovery did not land in producer-ready state")
-        logger.info("Run 18 history preserved; P01 producer-ready")
+        logger.info("Run %d history preserved; P01 producer-ready",run_id)
     except Exception:
         logger.error("Recovery uncertain; gateway remains stopped for reconciliation")
         raise
@@ -192,14 +220,14 @@ def recover_run18(policy,kb):
 
 def main():
     try:
-        if sys.platform!="darwin" or sys.argv[1:] not in (["release"],["status"],["reopen-legacy-review"],["recover-run18"]):
+        if sys.platform!="darwin" or sys.argv[1:] not in (["release"],["status"],["reopen-legacy-review"],["recover-run18"],["recover-run19"]):
             raise ValueError("MacBook owner release or status only")
         home=Path.home().resolve(strict=True)
         sys.path.insert(0,str(home/".hermes/hermes-agent"))
         from hermes_cli import kanban_db as kb
         from penny.qc.bound_runtime_policy import load_policy
         policy=load_policy(TASK)
-        operation={"release":release,"status":status,"reopen-legacy-review":reopen_legacy_review,"recover-run18":recover_run18}[sys.argv[1]]
+        operation={"release":release,"status":status,"reopen-legacy-review":reopen_legacy_review,"recover-run18":recover_run18,"recover-run19":recover_run19}[sys.argv[1]]
         row=operation(policy,kb)
         print(json.dumps(row,sort_keys=True))
         return 0
