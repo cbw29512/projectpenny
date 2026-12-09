@@ -1028,3 +1028,24 @@ not establish the installed legacy inference implementation. Reconcile
 actual local source and scheduled job admission before changing them.
 Do not stop the simulation publisher or monitoring timer solely on name.
 M02 remains open; no GPU lease or production priority proven.
+
+### Binding owner dashboard acceptance requirement (2026-12-08)
+
+Owner reiterated all of this must be visible on the NucBox screen.
+Treat existing Command Center telemetry and physical display acceptance
+as part of every remaining integration, especially M02, M07–M09.
+See docs/PENNY_COMMAND_CENTER.md binding owner requirement. Do not mark
+company MVP complete without observed screen readback. Existing QC exam v1
+supports 1/24 only; full 100-case and private acceptance telemetry, GPU
+handoff, actual owner blockers and verified learning readback still need
+wiring. No new UI deployment or telemetry producer established by this
+contract change.
+
+M02 observed follow-up: control implementation accepts only refresh_status;
+provided grep of collection/publishing scripts returned no inference markers.
+Legacy penny-inference virtual environment isolated lookup found no penny
+package; leave inactive, not proof of missing package under service environment.
+Default Hermes cron contains one enabled scheduled job e191cd6c9609, next
+2026-12-07T22:39:27.045758-05:00 (overdue). Research profile has no jobs.json.
+Do not modify the job or start the gateway until admission is reconciled.
+Actual GPU handoff remains open.

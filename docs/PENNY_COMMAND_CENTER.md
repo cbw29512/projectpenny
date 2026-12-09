@@ -89,3 +89,44 @@ and GPU allocation from the dynamic read-only brain monitor.
 
 **Owner scope decision (2026-12-05):** Penny and QC use the shared MacBook `penny:latest` brain. NucBox AI is outside Project Penny. NucBox may host read-only monitoring and storage; neither local inference nor a NucBox AI reviewer is a prerequisite. Preserve its unrelated services. Historical distributed-inference work is retained but not commissioned. Independent deterministic evidence and reviewer isolation remain required; the execution host is not yet selected or qualified.
 The ninth panel is a telemetry connection summary, not a third AI status. Penny's activity and QC qualification must not depend on a NucBox model or proxy heartbeat. Keep both agent lights on the production board and the Command Center.
+
+## Binding owner requirement — 2026-12-08
+
+The owner explicitly requires all company operations and qualification
+progress to be visible on the existing physical NucBox Command Center.
+This supersedes the December 5 host-scope decision above: Penny produces
+on MacBook; MacBook QC orchestrates independent NucBox QC inference;
+NucBox Research supplies evidence and recommendations. Keep the existing
+screen, read-only task authority and production routes. No second dashboard,
+queue, scheduler or inferred live state.
+
+Extend the existing normalized telemetry and screen projections as each
+remaining integration is qualified. Required operator-visible information:
+
+- Penny, Research and QC: current assignment, actual activity, model/host,
+  readiness, last observation and stale/unavailable distinction.
+- Shared NucBox GPU: actual residency, admission owner, review priority,
+  waiting/handoff/recovery status, and resource blockers. Do not infer an
+  exclusive lease from model residency or an idle service snapshot.
+- Qualification: actual full 100-case and independent acceptance results,
+  correct/incorrect/grounded counts, critical false accepts, progress,
+  elapsed time and separate production authorization state. Historical
+  passed results must remain distinct from current service health.
+- Production: authoritative queue, product titles, review/rework status,
+  verified deliverables, verified revenue only when connected, Research
+  recommendations and current project priorities.
+- Owner attention: unresolved actionable blockers, attempted repairs and
+  the specific required owner intervention; clearly red for confirmed
+  blockers, unknown when evidence is absent. Routine issues stay with agents.
+- Learning: verified positive/negative outcome ranks, evidence references,
+  reuse and correction outcomes; no fabricated score or model-training claim.
+
+Use bounded allowlisted telemetry only; do not render credentials, prompts,
+private source text or reasoning. Keep original timestamps. Derive read-only
+projections from authoritative records, not handwritten status or an extra
+state database. No inference needed to refresh screen. Existing qc_exam v1
+only accepts 1/24 cases; it cannot yet represent the qualified 100-case report.
+Extend producer, collector, validation and rendering together, with tests.
+Definition of done includes actual physical NucBox screen readback of each
+new feed, with stale/disconnected/blocked conditions verified. Repository
+changes or mock tests alone do not satisfy display acceptance.
