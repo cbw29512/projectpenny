@@ -12,7 +12,7 @@ All live actions remain subject to existing owner authorization.
 
 | Gate | Current evidence | Remaining acceptance |
 |---|---|---|
-| M01 model | High 0.2 bounded evidence targeted 20/20 correct/valid/grounded; previous full 98/100 retained | Exact full exam of unchanged candidate and independent acceptance |
+| M01 model | Known-answer full diagnostic PASSED: exact 2baea4f2, 100/100 correct/valid/grounded, zero errors | Independent representative product acceptance only; freeze settings and do not repeat unchanged public exam |
 | M02 resources | Sole residency guard and runtime inventory tool CI-passed | Actual Research admission, serialized handoff and recovery |
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
@@ -912,3 +912,27 @@ Next run exact full suite at 2baea4f2 with existing optimized private
 configuration; verify report using same source and preserve all results.
 No sampling/prompt/schema changes, reinstallation, model download or
 production enablement. M01 and remaining physical gates stay open.
+
+### M01 full known-answer qualification PASSED — 2026-12-08
+
+Owner physical NucBox result: exact clean checkout 2baea4f252ba38fac588029d9dc6cdab2a1fff98,
+private report penny-qc-structural-final.xjax17ki/semantic-report.jsonl,
+verified by staged_semantic_exam on target, SHA-256
+622f8af87005a91599c9cb66199c50320f30d62b6df7d576f5d56f11be52ebb4.
+100/100 correct, valid and grounded; zero critical false accepts, missed
+defects, unsupported approvals, false rejections, unnecessary blocks,
+wrong evidence or invalid responses. All seven categories passed.
+Preserve previous failed reports; positive outcome for the combined candidate.
+Freeze gpt-oss:20b, exact existing model digest, context 8192, high reasoning,
+temperature 0.2, output budget 4096, bounded source quote schema and current
+fixture/prompt identity. No further tuning or repeat of unchanged public exam.
+This is a passing diagnostic, not independent model acceptance or permission
+to start production. No new latency evidence for this full run was printed.
+Next: reconcile exact installed-held runtime and protected config against the
+qualified source without reinstalling or changing unrelated services; verify
+actual resource coordination and reviewer isolation. Independent acceptance
+must use representative product material not previously used for tuning,
+including larger artifacts outside the bounded quote schema. Preserve results
+and independent labels; do not declare the public 100-case set unseen.
+M01 public examination subgate CLOSED; independent acceptance still open.
+Eight outstanding work packages remain; M06 remains closed.

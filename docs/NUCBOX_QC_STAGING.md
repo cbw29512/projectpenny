@@ -235,7 +235,8 @@ necessary because a resident inventory check cannot reserve the GPU.
 
 ## Explicit GPT-OSS reasoning setting
 
-The owner selected installed gpt-oss:20b with medium reasoning. AdapterConfig
+Historical selection was installed gpt-oss:20b with medium reasoning.
+Superseded by the high/0.2 qualified candidate recorded below. AdapterConfig
 and semantic evidence accept the exact named levels low, medium, high in
 addition to existing boolean/null controls. The existing adapter transmits
 the named value unchanged; the report and remote evidence bind its type and
@@ -306,3 +307,21 @@ app/penny/qc explicitly at mode 0755, checking each mode under umask 077.
 Repair only these exact known root-owned application directories in an
 existing held deployment after checking their source inventory and modes;
 leave private credentials, systemd sandbox and unrelated paths unchanged.
+
+## Frozen passing candidate — 2026-12-08
+
+Owner target examination passed at exact 2baea4f252ba38fac588029d9dc6cdab2a1fff98:
+100/100 correct/valid/grounded, zero critical false approvals, report
+SHA-256 622f8af87005a91599c9cb66199c50320f30d62b6df7d576f5d56f11be52ebb4.
+Use the exact optimized private configuration and report, not a regenerated
+configuration with guessed defaults. High reasoning, temperature 0.2,
+8192 context and 4096 output tokens. Freeze this candidate.
+The earlier held installation was at 03a7fd5, not the passing runtime.
+Before applying any delta, compare every installed activation inventory
+module and held/production template against the exact predecessor; reject
+unknown bytes, unexpected unit state or drop-ins. Reconcile only changed
+files and protected nonsecret configuration, retain a root-owned backup,
+leave the token/venv/SSH/other services unchanged. The fresh-install script
+refuses existing objects by design; do not remove them to bypass that guard.
+Independent representative acceptance, resource coordination, reviewer
+containment, live commissioning and reboot remain outstanding.
