@@ -2,7 +2,7 @@ name: QC offline qualification
 
 on:
   pull_request:
-    branches: [production-qc-mvp, qualification/producer-known-answer]
+    branches: [production-qc-mvp, qualification/producer-known-answer, qualification/company-handoff-preflight]
   push:
     branches: [qc/integration-qualification, qualification/company-handoff-preflight]
 
