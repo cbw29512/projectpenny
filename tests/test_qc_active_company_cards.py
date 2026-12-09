@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
+import active_company_cards as cards
 from active_company_cards import REMOTE,validate
 
 
@@ -48,6 +49,29 @@ class ActiveCompanyCardsTests(unittest.TestCase):
         row["cards"].pop()
         row["cards"][0]["body"]="Private"
         self.assertIsNone(validate(row,100))
+
+
+    def test_classified_ssh_failure_does_not_expose_raw_output(self):
+        self.assertEqual(cards.classify_failure(255,b"Connection timed out; PRIVATE"),
+                         "MacBook SSH unreachable")
+        self.assertEqual(cards.classify_failure(1,b"sqlite3.OperationalError: no such column: private"),
+                         "Native board schema differs")
+        self.assertEqual(cards.classify_failure(255,b"unknown PRIVATE"),"SSH transport failed")
+
+    def test_offline_feed_returns_immediately_and_recovers(self):
+        from threading import Lock
+        # An actual asynchronous read is exercised deterministically by
+        # capturing the worker callback, then running it explicitly.
+        with patch.object(cards,"_lock",Lock()), patch.object(cards,"_last",None), \
+             patch.object(cards,"_last_attempt",None), patch.object(cards,"Thread") as worker:
+            self.assertIsNone(cards.observe_cards())
+            worker.return_value.start.assert_called_once()
+            self.assertIsNone(cards.observe_cards())
+            self.assertEqual(worker.call_count,1)
+            row={"schema":"penny-native-cards/v1","sampled_at":int(cards.time()),"cards":[]}
+            with patch.object(cards,"fetch",return_value=row):
+                worker.call_args.kwargs["target"]()
+            self.assertEqual(cards.observe_cards(),row)
 
 
 if __name__=="__main__":
