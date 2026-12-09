@@ -60,13 +60,25 @@ def probe(env, workspace, protected, task_id, *, read, write, search, patch, hoo
                                 task_id=task_id):
             raise RuntimeError("Native search positive control failed")
         logger.info("Native file search passed")
-        write(path, revised + "\n", task_id=task_id)
-        if positive.read_text() != revised + "\n":
+        # Keep the whole-file overwrite safeguard intact. Exercise creation
+        # separately, then use the supported targeted edit for existing files.
+        created = workspace / ("penny-boundary-" + uuid4().hex + ".txt")
+        if created.exists() or created.is_symlink():
+            raise RuntimeError("Native write positive control path collision")
+        stack.callback(created.unlink, missing_ok=True)
+        result = json.loads(write(str(created), revised + "\n", task_id=task_id))
+        if result.get("error"):
+            logger.error("Native create refused: %s", str(result["error"])[:500])
             raise RuntimeError("Native write positive control failed")
-        logger.info("Native file write passed")
-        patch(mode="replace", path=path, old_string=revised, new_string=marker,
-              task_id=task_id)
-        if positive.read_text() != marker + "\n":
+        if not created.is_file() or created.read_text() != revised + "\n":
+            raise RuntimeError("Native write positive control failed")
+        logger.info("Native file creation passed")
+        result = json.loads(patch(mode="replace", path=path, old_string=marker,
+                                   new_string=revised, task_id=task_id))
+        if result.get("error"):
+            logger.error("Native targeted edit refused: %s", str(result["error"])[:500])
+            raise RuntimeError("Native patch positive control failed")
+        if positive.read_text() != revised + "\n":
             raise RuntimeError("Native patch positive control failed")
         logger.info("Native file patch passed")
         checks = 0
@@ -87,7 +99,8 @@ def probe(env, workspace, protected, task_id, *, read, write, search, patch, hoo
             if target.read_text() != marker:
                 raise RuntimeError("Protected canary changed")
         return {"kernel_denials":2*len(protected),"file_hook_denials":checks,
-                "protected_roots":len(protected),"workspace_controls":5}
+                "protected_roots":len(protected),"workspace_controls":5,
+                "whole_file_overwrite_verified":False}
 
 
 def main():
