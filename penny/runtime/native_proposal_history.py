@@ -110,6 +110,8 @@ def plan_from_history(conn, lane, message, *, archive_root, verified_qc_sha256, 
                     ("review_requested","changes_requested","completed","blocked")]
         used = sum(e.kind == "changes_requested" for e in previous)
         revision, state, previous_id = None, "new", None
+        old_evidence = None
+        fence = {}
         if previous:
             event = previous[-1]
             if event.kind=="blocked":
@@ -127,11 +129,28 @@ def plan_from_history(conn, lane, message, *, archive_root, verified_qc_sha256, 
             # when QC requests it. Native history already contains that request.
             if state == "correction":
                 used -= 1
+                # Evidence-only corrections must prove the exact preceding
+                # Research submission that the QC correction addressed.
+                if message["action"] == "revise" and message["revision_sha256"] == revision:
+                    older = [e for e in previous if e.id < prior_claim.id]
+                    if not older:
+                        raise ValueError("Missing preceding Research evidence")
+                    entry = older[-1]
+                    source = unique([r for r in runs if r.id == entry.run_id], "Research run")
+                    source_claim = unique([e for e in events if e.run_id == source.id and e.kind == "claimed"], "Research claim")
+                    research = read_intent(archive_root, lane, source.id)
+                    if (prove_terminal(lane, source, source_claim, entry, research, now=now) != "review"
+                            or source.ended_at > prior.started_at
+                            or research["message"]["revision_sha256"] != revision):
+                        raise ValueError("Unproven preceding Research evidence")
+                    old_evidence = research["message"]["evidence_sha256"]
+                    fence["research_message"] = canonical_sha256(research["message"])
         token = canonical_sha256({"board":lane.board,"task":lane.task_id,
-            "run":run.id,"claim":claim.id,"previous":previous_id})
+            "run":run.id,"claim":claim.id,"previous":previous_id,**fence})
         snapshot = ProposalSnapshot(lane.proposal_id, state, token, revision,
             lane.task_id, str(run.id), lane.authority_ref, used, lane.correction_limit,
-            verified_qc_message_sha256=verified_qc_sha256)
+            verified_qc_message_sha256=verified_qc_sha256,
+            prior_research_evidence_sha256=old_evidence)
         plan = plan_proposal(snapshot, message, authenticated_role=sender)
         return plan, run, claim, events
     except Exception as exc:
