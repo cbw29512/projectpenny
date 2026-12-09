@@ -7,7 +7,7 @@ from dataclasses import asdict
 import logging
 
 from . import hermes_review
-from .common import canonical_bytes, exact_object
+from .common import canonical_bytes, canonical_sha256, exact_object
 from .handoff import ReviewSnapshot, plan_handoff
 from .ollama_transport import strict_json
 from .private_record import read_private_record
@@ -49,7 +49,8 @@ def _terminal_proof(kb, run, event, plan, request, result):
 
 
 def reconcile_review(conn, task_id, *, submission_lane, review_lane,
-                     reviewer_run_id, receipt_root, good_root, limits, now):
+                     reviewer_run_id, receipt_root, good_root, limits, now,
+                     read_only=False):
     """Recover only a proven historical transition, never authorize new work.
 
     The trusted runtime pins the board, owns protected roots, and authenticates
@@ -57,6 +58,8 @@ def reconcile_review(conn, task_id, *, submission_lane, review_lane,
     revalidate its contents using the original approved settings.
     """
     try:
+        if type(read_only) is not bool:
+            raise ValueError("Invalid recovery mode")
         lane = submission_lane
         if (lane.board != "penny-business" or review_lane.board != lane.board
                 or lane.producer_profile != "penny"
@@ -128,6 +131,22 @@ def reconcile_review(conn, task_id, *, submission_lane, review_lane,
             verify_prepared_good(good_root, request, limits=limits, now=now)
         applied = {"task_id": task_id, "reviewer_run_id": reviewer_run_id,
                    "action": plan.action, "result_sha256": plan.result_sha256}
+        if read_only:
+            # A dashboard is not a recovery authority. Require the existing
+            # applied record and compare it byte-for-byte; never create it.
+            expected = {"schema": "penny.review-applied/v1", "intent_id": key,
+                        "intent_sha256": canonical_sha256(intent), "native": applied}
+            applied_key = canonical_sha256({"intent_id": key, "kind": "applied"})
+            if read_private_record(receipt_root, applied_key, max_bytes=16384) != canonical_bytes(expected):
+                raise ValueError("Existing applied receipt differs")
+            observations = gate["observations"]  # Already revalidated by plan_handoff.
+            return {**applied, "intent_id": key, "receipt_sha256": canonical_sha256(expected),
+                    "status": "reconciled", "native_mutation": False,
+                    "verdict": result["verdict"], "reviewed_at": result["reviewed_at"],
+                    "worker": review_lane.worker_id, "revision": result["revision"],
+                    "observations": len(observations),
+                    "input_tokens": sum(row["prompt_eval_count"] for row in observations),
+                    "output_tokens": sum(row["eval_count"] for row in observations)}
         receipt = persist_applied(receipt_root, key, intent, applied)
         return {**receipt, "status": "reconciled", "native_mutation": False}
     except Exception as exc:

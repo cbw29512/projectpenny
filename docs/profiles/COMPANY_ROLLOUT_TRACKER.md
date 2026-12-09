@@ -1152,3 +1152,17 @@ Product_reviews null. Mac observer to NucBox publication is proven;
 physical pixel/readability, actual production review receipts and inspector
 usage, resource arbitration and activation remain separate open gates.
 Do not repeat these installed dashboard/observer patches or the exam.
+
+### Product review history read-only foundation
+
+Extend the existing review reconciler with explicit read-only mode requiring
+an already-present exact applied receipt, never reconstructing one. Preserve
+existing recovery behavior by default. Project bounded, explicit approved
+product policy scope over native review claims and terminal runs; count
+verified pass/fail/blocked verdicts separately from native action (a defect
+can block when correction limit is exhausted). Preserve failed attempts after
+later passes, and aggregate only revalidated observation tokens by worker.
+Unknown/unverified coverage remains separate; no receipt contents, findings
+or credentials exported. Tests use real private records and evidence gate
+with simulated native scheduler. No live native DB exporter, authenticated
+transport or active screen wiring yet; no changes to installed runtime.

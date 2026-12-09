@@ -13,11 +13,11 @@ class RecoveryTests(unittest.TestCase):
         self.addCleanup(self.case.doCleanups)
         self.kb = self.case.kb
 
-    def recover(self):
+    def recover(self, *, read_only=False):
         c = self.case
         return reconcile_review(c.case.conn, "task-1", submission_lane=c.lane,
             review_lane=c.case.lane, reviewer_run_id=2, receipt_root=c.receipts,
-            good_root=c.good, limits=c.evidence["limits"], now=1000)
+            good_root=c.good, limits=c.evidence["limits"], now=1000, read_only=read_only)
 
     def terminal(self, action):
         c = self.case
@@ -135,3 +135,34 @@ class RecoveryTests(unittest.TestCase):
             self.recover()
         self.assertEqual(len(self.case.records()), 1)
         self.kb.complete_task.assert_called_once()
+
+    def test_read_only_requires_existing_applied_receipt(self):
+        self.setup_case()
+        self.case.finish()
+        self.terminal("pass")
+        before = {p.name: (p.read_bytes(), p.stat().st_mtime_ns)
+                  for p in self.case.receipts.glob("*.json")}
+        proof = self.recover(read_only=True)
+        self.assertEqual(proof["verdict"], "pass")
+        self.assertEqual(proof["action"], "prepare_promotion")
+        self.assertEqual(proof["observations"], len(self.case.evidence["observations"]))
+        self.assertEqual(proof["input_tokens"], sum(
+            row["prompt_eval_count"] for row in self.case.evidence["observations"]))
+        self.assertEqual(before, {p.name: (p.read_bytes(), p.stat().st_mtime_ns)
+                                  for p in self.case.receipts.glob("*.json")})
+        self.remove_applied()
+        with self.assertRaises(FileNotFoundError):
+            self.recover(read_only=True)
+        self.assertEqual(len(self.case.records()), 1)
+        self.kb.complete_task.assert_called_once()
+
+    def test_read_only_fail_verdict_survives_block_action(self):
+        from dataclasses import replace
+        self.setup_case(fail=True)
+        self.case.case.lane = replace(self.case.case.lane, correction_limit=0)
+        self.case.finish()
+        self.terminal("block")
+        proof = self.recover(read_only=True)
+        self.assertEqual(proof["verdict"], "fail")
+        self.assertEqual(proof["action"], "block")
+        self.kb.block_task.assert_called_once()
