@@ -1,8 +1,10 @@
 """Native usage projection and frozen report telemetry controls."""
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from penny.qc.command_metrics_transport import PASS_REPORT, validate_agent_usage, validate_qualification
 from scripts.read_hermes_agent_usage import read_usage
@@ -37,6 +39,51 @@ class CommandMetricsTests(unittest.TestCase):
             self.assertIsNone(validate_agent_usage(result,1046,"penny"))
             self.assertIsNone(validate_agent_usage(result,1000,"qc"))
             self.assertIsNone(validate_agent_usage({**result,"prompt":"private"},1000,"penny"))
+
+    def test_usage_closes_connections_on_success_and_query_failure(self):
+        """Keep connections alive to prove explicit closure, not garbage collection."""
+        with TemporaryDirectory() as folder:
+            home = Path(folder)
+            db_path = home / "profiles/penny-research/state.db"
+            db_path.parent.mkdir(parents=True)
+            with closing(sqlite3.connect(db_path)) as db:
+                db.execute("PRAGMA journal_mode=WAL")
+                db.executescript("""
+                    CREATE TABLE sessions(id TEXT PRIMARY KEY, profile_name TEXT);
+                    CREATE TABLE session_model_usage(session_id TEXT, model TEXT,
+                        input_tokens INTEGER, output_tokens INTEGER, api_call_count INTEGER,
+                        last_seen REAL, task TEXT, billing_provider TEXT,
+                        billing_base_url TEXT, billing_mode TEXT);
+                    INSERT INTO sessions VALUES('a','penny-research');
+                    INSERT INTO session_model_usage VALUES
+                        ('a','research-model',123,45,2,990,'','','','');
+                """)
+            connect = sqlite3.connect
+            opened = []
+
+            def track(*args, **kwargs):
+                db = connect(*args, **kwargs)
+                opened.append(db)
+                return db
+
+            # Retain strong references so cyclic GC cannot hide a missing close.
+            try:
+                with patch("scripts.read_hermes_agent_usage.sqlite3.connect", side_effect=track):
+                    for _ in range(200):
+                        self.assertIsNotNone(read_usage(home, "research", now=1000))
+                with closing(connect(db_path)) as db:
+                    db.execute("DROP TABLE session_model_usage")
+                    db.commit()
+                with patch("scripts.read_hermes_agent_usage.sqlite3.connect", side_effect=track):
+                    with self.assertLogs("scripts.read_hermes_agent_usage", level="WARNING"):
+                        self.assertIsNone(read_usage(home, "research", now=1000))
+                self.assertEqual(len(opened), 201)
+                for db in opened:
+                    with self.assertRaises(sqlite3.ProgrammingError):
+                        db.execute("SELECT 1")
+            finally:
+                for db in opened:
+                    db.close()
 
     def test_frozen_qualification_not_authorization(self):
         row = {"schema":"penny-qc-qualification/v1","report_sha256":PASS_REPORT,
