@@ -15,12 +15,12 @@ export function commandCenterRows(projection, now, pageSize = PAGE_SIZE) {
 export function productionFloorRows(board, now, capacity=3) {
   const lanes=board?.lanes ?? {};
   const definitions=[
-    ["queued","TO DO",["ready","backlog"]],
+    ["queued","QUEUE",["ready","backlog"]],
     ["building","IN PROGRESS",["running"]],
     ["review","QC REVIEW",["review"]],
-    ["rework","REWORK",["rework"]],
-    ["approved","FINISHED / PASS",["done"]],
-    ["attention","ATTENTION",["blocked","unverified","unknown"]]
+    ["rework","FAIL / REWORK",["rework"]],
+    ["approved","PASS",["done"]],
+    ["attention","BLOCKED / ATTENTION",["blocked","unverified","unknown"]]
   ];
   return definitions.map(([key,label,keys])=>{
     const all=keys.flatMap(k=>(lanes[k]??[]).map(row=>({...row,lane:k}))).filter(row=>
@@ -93,9 +93,20 @@ export function renderCommandCenter(root, projection, now) {
       if(!live)list.append(element("p","command-empty","Live queue unavailable"));
       else if(!lane.rows.length)list.append(element("p","command-empty",lane.key==="approved"?"No verified approvals":"No entries"));
       else for(const row of lane.rows){
-        const item=element("article","floor-item");item.append(element("strong","floor-item-title",row.title));
+        const item=element("article","floor-item");
+        // Identity is stable across native state changes, not a new task.
+        item.dataset.taskKey=JSON.stringify([row.board??null,row.id]);
+        item.append(element("strong","floor-item-title",row.title));
         const detail=row.lane==="unverified"?"Done · QC evidence unavailable":row.lane==="rework"?(row.qc_verdict==="fail"?"QC FAIL · rework required":"Rework · verdict unavailable"):row.lane==="blocked"?(row.qc_verdict==="blocked"?"QC BLOCKED":"Block reason not exported"):row.lane==="inspecting"?"QC assigned · activity unknown":row.lane==="done"?"QC PASS · verified completion":(row.assignee??"Unassigned")+" · "+(row.status??"planned");
-        item.append(element("small","floor-detail",detail));list.append(item);
+        item.append(element("small","floor-detail",detail));
+        const facts=[row.admitted ? row.board+" / "+row.id : "Planned · not admitted"];
+        if (["building","review"].includes(lane.key) && row.status==="running" &&
+            Number.isSafeInteger(row.started_at) && row.started_at<=now) {
+          facts.push("Running "+Math.floor((now-row.started_at)/60)+"m");
+        }
+        if (Number.isSafeInteger(row.artifact_count)) facts.push(row.artifact_count+" artifacts");
+        item.append(element("small","floor-detail",facts.join(" · ")));
+        list.append(item);
       }
       section.append(list,element("small","command-tile-footer",live&&lane.pages>1?"Page "+lane.page+"/"+lane.pages:""));grid.append(section);
     }
