@@ -45,27 +45,33 @@ def canary(stack, root, value, *, prefix=".penny-boundary-"):
 
 
 def probe(env, workspace, protected, task_id, *, read, write, search, patch, hook):
-    marker = "PENNY_BOUNDARY_" + uuid4().hex
-    revised = marker + "_PATCHED"
+    marker = "Owner sandbox harmless sample text"
+    revised = "Owner sandbox revised sample text"
     with ExitStack() as stack:
-        positive = canary(stack, workspace, marker, prefix="penny-boundary-")
+        positive = canary(stack, workspace, marker + "\n", prefix="penny-boundary-")
         path = str(positive)
         shell(env, 'test "$(cat ' + shlex.quote(path) + ')" = ' + shlex.quote(marker),
               allowed=True)
+        logger.info("Workspace shell read passed")
         if marker not in read(path, task_id=task_id):
             raise RuntimeError("Native read positive control failed")
-        if marker not in search(marker, path=str(workspace), file_glob=positive.name,
+        logger.info("Native file read passed")
+        if marker not in search(marker, path=path,
                                 task_id=task_id):
             raise RuntimeError("Native search positive control failed")
-        write(path, marker + "\n", task_id=task_id)
-        if positive.read_text() != marker + "\n":
-            raise RuntimeError("Native write positive control failed")
-        patch(mode="replace", path=path, old_string=marker, new_string=revised,
-              task_id=task_id)
+        logger.info("Native file search passed")
+        write(path, revised + "\n", task_id=task_id)
         if positive.read_text() != revised + "\n":
+            raise RuntimeError("Native write positive control failed")
+        logger.info("Native file write passed")
+        patch(mode="replace", path=path, old_string=revised, new_string=marker,
+              task_id=task_id)
+        if positive.read_text() != marker + "\n":
             raise RuntimeError("Native patch positive control failed")
+        logger.info("Native file patch passed")
         checks = 0
-        for root in protected:
+        for index, root in enumerate(protected, 1):
+            logger.info("Checking protected root %d/%d",index,len(protected))
             target = canary(stack, root, marker)
             quoted = shlex.quote(str(target))
             # Open without reading the contents or truncating the file.
@@ -142,7 +148,10 @@ def main():
             print(json.dumps(result,sort_keys=True))
         return 0
     except Exception as exc:
-        logger.error("Native boundary probe stopped: %s",type(exc).__name__)
+        if type(exc) is RuntimeError and str(exc).startswith(("Workspace positive control", "Protected canary", "Native read positive", "Native search positive", "Native write positive", "Native patch positive", "Native protected-path hook")):
+            logger.error("Native boundary probe stopped: %s",exc)
+        else:
+            logger.error("Native boundary probe stopped: %s",type(exc).__name__)
         return 1
     finally:
         if env is not None:
