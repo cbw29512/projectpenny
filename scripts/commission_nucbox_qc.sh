@@ -6,6 +6,13 @@ umask 077
 trap 'echo "ERROR: QC commissioning stopped at line $LINENO" >&2' ERR
 test "$(uname -s)" = Linux
 test "$(id -u)" = 0
+# A supervised P01 window uses the same activation and live checks, but
+# must not leave QC configured to start on reboot before shared admission.
+mode=persistent
+if [ "$#" = 1 ] && [ "$1" = --supervised ]; then
+    mode=supervised
+    shift
+fi
 test "$#" = 0
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 APP=/opt/penny/qc
@@ -92,8 +99,16 @@ done
 test "$recovered" = 1
 "$APP/venv/bin/python" -B "$ROOT/scripts/qualify_production_qc_http.py"
 # Boot enablement is last, after two real checks and automatic recovery.
-systemctl enable "$NAME"
-test "$(systemctl show "$NAME" -p UnitFileState --value)" = enabled
-systemctl is-active --quiet "$NAME"
-passed=1
-echo "QC ACTIVE AND ENABLED — reboot and cross-host native cycle still unverified."
+# The supervised caller owns cleanup of this active, disabled service.
+if [ "$mode" = persistent ]; then
+    systemctl enable "$NAME"
+    test "$(systemctl show "$NAME" -p UnitFileState --value)" = enabled
+    systemctl is-active --quiet "$NAME"
+    passed=1
+    echo "QC ACTIVE AND ENABLED — reboot and cross-host native cycle still unverified."
+else
+    test "$(systemctl show "$NAME" -p UnitFileState --value)" = disabled
+    systemctl is-active --quiet "$NAME"
+    passed=1
+    echo "QC ACTIVE, BOOT DISABLED — supervised caller must stop QC on exit."
+fi
