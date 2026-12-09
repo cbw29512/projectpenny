@@ -8,7 +8,7 @@ import logging
 from pathlib import Path
 import shlex
 import subprocess
-from threading import Lock
+from threading import Lock, Thread
 from time import monotonic, time
 
 logger = logging.getLogger(__name__)
@@ -75,28 +75,65 @@ def fetch():
         "-o","StrictHostKeyChecking=yes","-o","ConnectTimeout=4",
         "-o","ClearAllForwardings=yes","-o","ForwardAgent=no","-o","ForwardX11=no",
         "-o","UpdateHostKeys=no","chriswilson@192.168.50.59",
-        "/usr/bin/python3 -I -B -c "+shlex.quote(REMOTE)]
+        '"$HOME/.hermes/installs/8678263d2fed4b64/environments/dfcc2aed460c447cb7bf83f457d158f0/venv/bin/python" -I -B -c '+shlex.quote(REMOTE)]
     reply = subprocess.run(command,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
-                           stderr=subprocess.DEVNULL,timeout=8,check=True)
+                           stderr=subprocess.PIPE,timeout=8,check=False)
+    if reply.returncode:
+        raise RuntimeError(classify_failure(reply.returncode,reply.stderr))
     if len(reply.stdout)>128*1024:
         raise ValueError("Oversized native card response")
     return json.loads(reply.stdout)
 
 
-def observe_cards():
-    """One bounded read every 15 seconds inside the current API service."""
-    global _last_attempt,_last
-    if not _lock.acquire(blocking=False):
-        return validate(_last,int(time()))
+def classify_failure(code, stderr):
+    """Expose only fixed diagnostics; never log arbitrary SSH/SQL output."""
     try:
-        tick = monotonic()
-        if _last_attempt is None or tick-_last_attempt>=15:
-            _last_attempt=tick
-            _last=None
-            _last=validate(fetch(),int(time()))
-        return validate(_last,int(time()))
+        raw=stderr[:8192].decode("utf-8",errors="replace").lower()
+        for markers,label in (
+            (("host key verification failed","remote host identification has changed"),"MacBook host key verification failed"),
+            (("permission denied (publickey","permission denied (keyboard-interactive"),"MacBook SSH authentication failed"),
+            (("connection timed out","operation timed out","no route to host"),"MacBook SSH unreachable"),
+            (("connection refused",),"MacBook SSH refused"),
+            (("no such column","no such table"),"Native board schema differs"),
+            (("unable to open database file","database is locked"),"Native board unavailable"),
+            (("no such file or directory","command not found"),"Qualified MacBook interpreter or path unavailable"),
+        ):
+            if any(marker in raw for marker in markers):
+                return label
+        return {1:"Remote board path or Python execution failed",
+                2:"Remote card scope exceeds bound",
+                3:"Remote card metadata differs",
+                255:"SSH transport failed"}.get(code,"Remote card command failed")
+    except Exception:
+        return "Card diagnostic unavailable"
+
+
+def _refresh():
+    global _last
+    try:
+        _last=validate(fetch(),int(time()))
+    except RuntimeError as exc:
+        logger.warning("Native cards: %s",str(exc))
+        _last=None
     except Exception as exc:
-        logger.warning("MacBook native card read unavailable (%s)",type(exc).__name__)
-        return None
+        logger.warning("Native cards unavailable (%s)",type(exc).__name__)
+        _last=None
     finally:
         _lock.release()
+
+
+def observe_cards():
+    """Refresh asynchronously, so an offline MacBook cannot freeze the kiosk."""
+    global _last_attempt
+    if _lock.acquire(blocking=False):
+        try:
+            tick=monotonic()
+            if _last_attempt is None or tick-_last_attempt>=15:
+                _last_attempt=tick
+                Thread(target=_refresh,daemon=True,name="penny-card-read").start()
+            else:
+                _lock.release()
+        except Exception as exc:
+            _lock.release()
+            logger.warning("Card refresh scheduling failed (%s)",type(exc).__name__)
+    return validate(_last,int(time())) if _last is not None else None
