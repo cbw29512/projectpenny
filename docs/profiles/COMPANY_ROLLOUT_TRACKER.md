@@ -13,7 +13,7 @@ All live actions remain subject to existing owner authorization.
 | Gate | Current evidence | Remaining acceptance |
 |---|---|---|
 | M01 model | Known-answer full diagnostic PASSED: exact 2baea4f2, 100/100 correct/valid/grounded, zero errors | Independent representative product acceptance only; freeze settings and do not repeat unchanged public exam |
-| M02 resources | Sole residency guard and runtime inventory tool CI-passed | Actual Research admission, serialized handoff and recovery |
+| M02 resources | Sole resident GPT-OSS 20B; actual NucBox Hermes 8fc03744; base service inventory observed | Identify scheduled/native inference entrypoints, actual serialized handoff and recovery |
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
 | M05 knowledge | Producer reference context CI-passed and included in held runtime | Inventory current private education, provision approved scope and verify actual application |
@@ -968,3 +968,22 @@ M07 remains open for private activation evidence, live commissioning and
 reboot/remote review. M02 requires identifying actual Research admission;
 previous partial inventory does not establish an idle or exclusive GPU lease.
 M01 independent representative acceptance and M03 containment remain open.
+
+### M02 observed NucBox runtime inventory
+
+Owner ran existing inventory from penny-qc-reconcile.fmz5ctBi/repo.
+Hermes executable ~/.local/bin/hermes, checkout 8fc0374447313e276f6b9a2764bfc750190c966a.
+Ollama active; animation kiosk and user command center active. User Hermes
+gateway registered but not listed active; pocketgenesis-research loaded
+inactive; Research profile config present. GPT-OSS 20B sole resident,
+100% GPU, context 8192, forever. Do not infer Research is disabled,
+that timers are idle, or that the MacBook a6d60eda patch applies to this
+local checkout. Existing native proposal Research boundary calls
+agent.run_conversation after authenticating the task claim; actual NucBox
+launch route and other Ollama clients must be reconciled before adopting
+it as an admission boundary. Extend existing inventory with --admission:
+full unit paths/status/trigger relationships, timer inventory, fixed launch
+markers, known schedule store presence and local tracked source filenames.
+Do not export raw command arguments, credentials, task content or config.
+Read-only diagnostic only; no GPU reservation, dispatch, restart or new
+scheduler. Actual resource handoff remains open. c21cc7f1 CI 48195543300 passed.
