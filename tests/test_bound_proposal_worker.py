@@ -45,6 +45,21 @@ class ProposalWorkerTests(unittest.TestCase):
                 self.apply('{"proposal":"sample","research_claims":"claims"}')
             run.assert_not_called()
 
+    def test_expired_source_after_inference_cannot_handoff(self):
+        from penny.runtime.proposal_source_review import parse_source_review
+        content = "Synthetic source"
+        self.policy.source_review = parse_source_review({
+            "sources": [{"source_id": "s", "url": "https://example.org/",
+                         "captured_at": 899, "content": content,
+                         "sha256": sha256(content.encode()).hexdigest()}],
+            "max_source_age": 100, "max_receipt_age": 60, "key_hex": "ab"*32})
+        with patch("penny.runtime.bound_proposal_worker.prepare_turn",
+                   return_value=self.turn), \
+             patch("penny.runtime.bound_proposal_worker.run_bound_company") as run:
+            with self.assertRaisesRegex(RuntimeError, "stale or future"):
+                self.apply('{"proposal":{},"research_claims":[]}')
+            run.assert_not_called()
+
     def test_qc_model_output_cannot_issue_receipt(self):
         self.turn=ProposalTurn("qc","a"*64,"approved input")
         self.context["profile"]="qc"
