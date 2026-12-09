@@ -5,9 +5,7 @@ business task state. Hermes remains the only task authority.
 
 ## Current critical path — audited 2026-12-08
 
-Latest qualified installed MacBook runtime 3be5b4a0 passed PR CI 48167769223.
-Eight outstanding MVP work packages, not individual defect counts. Historical gate evidence
-below remains retained; do not repeat passed physical probes unchanged.
+Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
 All live actions remain subject to existing owner authorization.
 
 | Gate | Current evidence | Remaining acceptance |
@@ -17,9 +15,9 @@ All live actions remain subject to existing owner authorization.
 | M03 isolation | Historical 11 terminal and 16 file denials; reviewer credential migration tooling | New reviewer root, key, receipts and positive read/search; rotate old token where needed |
 | M04 roles | Penny and MacBook QC installed, exact native loader verified; QC identity conflict resolved | Fresh session behavior and NucBox Research identity/host reconciliation |
 | M05 knowledge | Producer reference context CI-passed and included in held runtime | Inventory current private education, provision approved scope and verify actual application |
-| M06 runtime — CLOSED | 3be5b4a0 target probes, 101-file staging and held installation passed; gateway PID 18731 | No repeat unless relevant source changes; live behavior and containment tracked separately |
+| M06 runtime — CLOSED | 30f3eca target probes passed; 112 files reconciled, four new modules exact; gateway PID 90781 | No repeat unless relevant runtime source changes; actual containment tracked separately |
 | M07 QC service | Exact passing runtime 2baea4f2 physically reconciled; renewed held lifecycle PASSED, inactive/disabled | Private activation evidence, live production health/recovery/reboot and remote review |
-| M08 production | P01 owner-assisted 31/31; native synthetic correction/promotion | Reconcile existing product cards/edition; real independent fail/rework/pass, exact Good and next dispatch |
+| M08 production | P01 owner-observed 31/31, baseline regressions 15/15 and original tests 7/7; seven held pilot cards loaded; prospective policy and installer implemented | Actual protected policy publication, independent native product receipt, exact Good and next dispatch; historical crossword edition remains unresolved |
 | M09 learning/visibility | Native proposal learning disposable pass; production history ordering offline | Real subsequent product reuse, authoritative activity/owner blockers and dashboard readback |
 
 Release, storefront/channel integration and verified revenue follow the
@@ -1224,3 +1222,26 @@ record identities, contract/check IDs and read-only board state before
 classifying. Do not relax production validation or change probe records.
 If both are probes, real product policies are not yet provisioned. Keep
 qualification and product history distinct. Do not repeat installed patches.
+
+
+### Current target handoff — owner evidence, no inferred commissioning
+
+MacBook exact installed-held 30f3eca (CI 48218711646), evidence
+penny-production-runtime.pHFYxwxB: disposable native cycles 2, company proposal turns 6,
+112 files reconciled (86 identical, 15 replaced, 11 added); gateway PID 90781;
+all four prospective P01 modules byte-verified. No repeat of installed runtime.
+NucBox owner observed sole resident gpt-oss:20b, 8192 context, 100% GPU;
+public examination report 622f8af8...ebb4 SHA-256 verified again.
+Production proxy configuration and token present; activation and installed report
+absent; service inactive/disabled. Dedicated SSH key and host pin present on
+MacBook; reviewer root absent in last observation. Do not infer reviewer access
+isolation from prior canaries or readiness from model residency.
+
+Maintenance tooling: private report verifier exact 499ad4a CI 48221158631;
+activation staging tests 56bbe75 CI 48222090197; held policy lifecycle
+exact e50242d86870595a33222074b5088d1a37907aa2 CI 48222198634.
+No runtime reinstall for these scripts. The prepared 12-case product-specific
+packet is synthetic, answer keys owner-reviewable and frozen; no observed run
+result yet. Separate independent approval, resource and isolation evidence must
+precede protected activation. No permission to fabricate evidence, relax the
+gate, start service, or release cards from a report hash alone.
