@@ -10,7 +10,6 @@ import sys
 from active_review_screen import REPO, screen_files
 from active_screen_install import install
 from stage_active_command_center import replace
-from active_company_cards import observe_cards
 
 logger=logging.getLogger(__name__)
 
@@ -39,8 +38,8 @@ def prepare(root, previous, work):
 
 
 def apply(root,previous,work):
-    if observe_cards() is None:
-        raise ValueError("Existing headless MacBook board route unavailable")
+    # Screen installation is independent of the MacBook data connection.
+    # The feed may be explicitly unavailable and will recover automatically.
     expected,desired=prepare(root,previous,work)
     originals={name:sha256(expected[name].encode()).hexdigest()
                for name in desired if name in expected}
