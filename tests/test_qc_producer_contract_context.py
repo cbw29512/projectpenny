@@ -1,0 +1,56 @@
+"""Every admitted producer receives its actual owner-approved acceptance scope."""
+from types import SimpleNamespace as Row
+from unittest.mock import MagicMock, patch
+import unittest
+
+from penny.qc.producer_contract_context import render_producer_contract
+from penny.qc.production_learning import bound_production_context
+from penny.qc.p01_web_contract import CONTRACT_ID, CONTRACT_VERSION, CRITERIA, PATHS
+from test_qc_request import LIMITS
+
+
+class ProducerContractTests(unittest.TestCase):
+    def setUp(self):
+        self.policy = Row(db="/private/db",limits=LIMITS,
+            submission=Row(producer_profile="penny",contract_id=CONTRACT_ID,
+                contract_version=CONTRACT_VERSION,criteria=CRITERIA,approved_paths=PATHS,
+                archive_root="/secret/archive"),
+            production_learning_scope=None,production_reference_context=None,
+            reference="private-answer-key",remote="private-token",receipt_root="/private/receipts")
+
+    def test_prospective_scope_has_all_paths_and_no_private_fields(self):
+        prompt = render_producer_contract(self.policy)
+        for path in PATHS:
+            self.assertIn(path,prompt)
+        for _, criterion in CRITERIA:
+            self.assertIn(criterion,prompt)
+        for private in ("private-answer-key","private-token","/private/db",
+                        "/secret/archive","/private/receipts"):
+            self.assertNotIn(private,prompt)
+        self.assertIn("older card instructions differ",prompt)
+
+    def test_native_producer_without_optional_learning_still_gets_contract(self):
+        context = {"task_id":"t_15b3dc44","run_id":4,"profile":"penny"}
+        with patch("penny.qc.production_learning.load_policy",return_value=self.policy), \
+             patch("penny.qc.bound_runtime._claim") as claim, \
+             patch("penny.qc.production_learning.hermes_review._kernel") as kernel:
+            kernel.return_value.list_runs.return_value = [Row(id=4,started_at=100)]
+            prompt = bound_production_context(context,connect=MagicMock(),clock=lambda:101)
+            self.assertIn(CONTRACT_ID,prompt)
+            self.assertEqual(claim.call_count,2)
+            claim.side_effect = ValueError("stale producer")
+            with self.assertRaises(ValueError):
+                bound_production_context(context,connect=MagicMock(),clock=lambda:101)
+
+    def test_invalid_contract_fails_closed(self):
+        for criteria, paths in ((CRITERIA,frozenset({"../outside"})),
+                                ((("duplicate","One"),("duplicate","Two")),PATHS),
+                                ((("bad","x"*1001),),PATHS)):
+            self.policy.submission.criteria = criteria
+            self.policy.submission.approved_paths = paths
+            with self.assertRaises(ValueError):
+                render_producer_contract(self.policy)
+
+
+if __name__ == "__main__":
+    unittest.main()
