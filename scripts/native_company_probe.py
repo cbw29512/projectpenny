@@ -73,8 +73,7 @@ def turn(conn,lane,*,role,output=None,expected_status,expected_assignee,expected
 
 def proposal(*,correct):
     row={key:"Synthetic hypothesis and bounded experiment" for key in PROPOSAL_FIELDS}
-    if correct:
-        row["limitations"]="Synthetic revised limitations; no verified demand."
+    # The proposal remains identical: only the defective source quote changes.
     return {"proposal":row,"research_claims":[{"source_id":"synthetic-source",
         "quote":QUOTE if correct else "Fabricated synthetic quote"}]}
 
