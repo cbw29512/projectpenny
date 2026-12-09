@@ -42,6 +42,8 @@ class ProposalSnapshot:
     verified_qc_message_sha256: str | None = None
     # Only a reconciled applied receipt, looked up by message ID.
     applied_message_sha256: str | None = None
+    # Only derived from the exact preceding Research handoff, never model input.
+    prior_research_evidence_sha256: str | None = None
 
 
 @dataclass(frozen=True)
@@ -109,8 +111,15 @@ def plan_proposal(snapshot, message, *, authenticated_role):
         else:
             digest(snapshot.revision_sha256, "current revision")
             if message["action"] == "revise":
-                if previous != snapshot.revision_sha256 or revision == previous:
-                    raise ValueError("Stale or unchanged correction")
+                if previous != snapshot.revision_sha256:
+                    raise ValueError("Stale correction")
+                if revision == previous:
+                    # A quote-only repair need not alter valid proposal text.
+                    # Without proven previous evidence, unchanged text fails closed.
+                    old_evidence = snapshot.prior_research_evidence_sha256
+                    if (old_evidence is None or digest(old_evidence, "prior research evidence")
+                            == message["evidence_sha256"]):
+                        raise ValueError("Unchanged correction")
                 if used >= cap:
                     raise ValueError("Correction budget exhausted")
                 used += 1
