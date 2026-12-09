@@ -15,6 +15,10 @@ from .hermes_review_intake import load_native_review
 from .p01_scripture_check import MAX_BYTES, inspect_chapter
 from .p01_edition import EDITION_CHECK_ID, reconcile_answer_key
 from .private_record import persist_private_record
+from .p01_web_baseline import inspect_baseline, MANIFEST
+from .p01_reviewed_tests import CHECK_ID as REVIEWED_TEST_ID, inspect_reviewed_tests
+
+BASELINE_CHECK_ID = "p01-web-baseline-v1"
 
 logger = logging.getLogger(__name__)
 CHECK_ID = "p01-scripture-exact"
@@ -38,14 +42,14 @@ def run_native_p01_check(conn, task_id, *, submission_lane, review_lane,
                          limits, log_root, check_id=CHECK_ID):
     """Run one actual independent check and persist its exact log.
 
-    No model inference, producer code execution, mutable source reads or
-    scheduler transitions. Caller must authenticate the runner, authorize
+    No model inference, arbitrary producer code execution, mutable source reads
+    or scheduler transitions. Only exact reviewed scripts may execute. Caller must authenticate the runner, authorize
     reference digests, select the P01 contract and pin the board connection.
     """
     try:
         if (type(reference) is not P01Reference
                 or type(approved_check_ids) is not frozenset
-                or check_id not in (CHECK_ID, EDITION_CHECK_ID)
+                or check_id not in (CHECK_ID, EDITION_CHECK_ID, BASELINE_CHECK_ID, REVIEWED_TEST_ID)
                 or check_id not in approved_check_ids):
             raise ValueError("Missing approved P01 check/reference")
         for raw, expected in ((reference.source, reference.source_sha256),
@@ -78,6 +82,12 @@ def run_native_p01_check(conn, task_id, *, submission_lane, review_lane,
             report = reconcile_answer_key(reference.owner_key,
                 key_sha256=reference.owner_key_sha256, comparison=reference.comparison,
                 comparison_sha256=reference.comparison_sha256)
+        elif check_id == BASELINE_CHECK_ID:
+            report = inspect_baseline(artifacts[CANDIDATE], artifacts[MANIFEST],
+                reference.source, reference.comparison, source_sha256=reference.source_sha256,
+                comparison_sha256=reference.comparison_sha256)
+        elif check_id == REVIEWED_TEST_ID:
+            report = inspect_reviewed_tests(artifacts)
         else:
             report = inspect_chapter(artifacts[CANDIDATE], reference.comparison,
                 reference_sha256=reference.comparison_sha256, source_sha256=reference.source_sha256)
