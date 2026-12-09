@@ -108,6 +108,24 @@ class ProposalTests(unittest.TestCase):
         c.kb.request_changes.assert_called_once()
         c.kb.complete_task.assert_called_once()
 
+    def test_evidence_only_correction_preserves_proposal_and_requires_new_review(self):
+        self.start("research","submit","qc")
+        original_evidence=self.message["evidence_sha256"]
+        self.apply()
+        self.start("qc","request_changes","research")
+        self.apply()
+        self.start("research","revise","qc","a"*64,"a"*64)
+        self.message["evidence_sha256"]=original_evidence
+        with self.assertRaisesRegex(ValueError,"Unchanged correction"):
+            self.apply()
+        self.message["evidence_sha256"]=sha256(b"corrected quotation").hexdigest()
+        self.assertEqual(self.apply()["state"],"review")
+        self.assertEqual(self.recover()["state"],"review")
+        self.start("qc","verify","penny")
+        self.assertEqual(self.apply()["state"],"decision")
+        self.case.kb.request_changes.assert_called_once()
+        self.assertEqual(self.case.kb.request_review.call_count,3)
+
     def test_interrupted_acknowledgement_recovered_without_replay(self):
         self.start("research","submit","qc")
         def interrupted(*a,**kw):
