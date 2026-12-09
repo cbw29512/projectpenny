@@ -82,6 +82,21 @@ class SourceReviewTests(unittest.TestCase):
                 verify_qc_receipt(self.lane,message,kw["evidence"],kw["qc_receipt"],
                                   key=self.review.key,now=1000,max_age=60)
 
+    def test_source_expires_between_inspection_and_receipt(self):
+        policy=SimpleNamespace(lane=self.lane,archive_root="/archive",source_review=self.review)
+        inputs=ProposalInputs(sha256(self.revision).hexdigest(),"a"*64,self.revision,self.evidence)
+        # Source remains fresh during inspection and provenance recheck,
+        # then expires immediately before the trusted signer is invoked.
+        ticks=iter((1000,1000,1090,1091))
+        with patch("penny.runtime.bound_proposal_review.read_bound_inputs",return_value=inputs), \
+             patch("penny.runtime.bound_proposal_review.issue_qc_receipt") as issue, \
+             patch("penny.runtime.bound_proposal_review.run_bound_company") as run:
+            with self.assertRaisesRegex(RuntimeError,"stale or future"):
+                run_proposal_review(self.context,policy,connect=self.connect,
+                                    clock=lambda:next(ticks))
+            issue.assert_not_called()
+            run.assert_not_called()
+
     def test_stale_source_never_issues_receipt(self):
         policy=SimpleNamespace(lane=self.lane,archive_root="/archive",source_review=self.review)
         inputs=ProposalInputs(sha256(self.revision).hexdigest(),"a"*64,self.revision,self.evidence)
