@@ -194,3 +194,47 @@ test("native usage is role-scoped and historical QC report is separate from live
   assert.match(root.getElementById("penny-tokens").textContent,/not connected/);
   assert.match(root.getElementById("qc-qualified-report").textContent,/not connected/);
 });
+
+
+test("one native task traverses queue, production, QC, fail, correction and pass", () => {
+  const revisionA = "a".repeat(64), revisionB = "b".repeat(64);
+  const base = task("t_pilot", "ready", "penny");
+  const receipt = (verdict, revision) => ({
+    reviewer:"qc",revision,verdict,reviewed_at:now-1,evidence_ref:"receipt-"+revision
+  });
+  const stages = [
+    [{...base}, "queued"],
+    [{...base,status:"running",started_at:now-10}, "building"],
+    [{...base,status:"review",revision:revisionA}, "review"],
+    [{...base,revision:revisionA,qc:receipt("fail",revisionA)}, "rework"],
+    [{...base,status:"running",revision:revisionA,qc:receipt("fail",revisionA)}, "building"],
+    [{...base,status:"review",revision:revisionB,qc:receipt("fail",revisionA)}, "review"],
+    [{...base,status:"done",revision:revisionB,qc:receipt("pass",revisionB)}, "approved"]
+  ];
+  for (const [row, expectedLane] of stages) {
+    const source = feed(null);
+    source.production.tasks = [row];
+    const board = projectCommandCenter(source,null,now).overview.board;
+    const lanes = productionFloorRows(board,now,5);
+    assert.equal(lanes.reduce((n,lane)=>n+lane.count,0),1);
+    const actual = lanes.find(lane=>lane.count===1);
+    assert.equal(actual.key,expectedLane);
+    assert.equal(actual.rows[0].id,base.id);
+    assert.equal(actual.rows[0].board,base.board);
+  }
+});
+
+test("missing or stale receipt never becomes a verified fail or pass", () => {
+  const source = feed(null), revision = "c".repeat(64);
+  source.production.tasks = [
+    {...task("ready without verdict","ready","penny"),revision,
+      qc:{reviewer:"qc",revision:"d".repeat(64),verdict:"fail",reviewed_at:now-1,evidence_ref:"old"}},
+    task("done without receipt","done","penny"),
+    task("held","blocked","penny")
+  ];
+  const lanes = productionFloorRows(projectCommandCenter(source,null,now).overview.board,now,5);
+  assert.equal(lanes.find(l=>l.key==="queued").count,1);
+  assert.equal(lanes.find(l=>l.key==="rework").count,0);
+  assert.equal(lanes.find(l=>l.key==="approved").count,0);
+  assert.equal(lanes.find(l=>l.key==="attention").count,2);
+});
