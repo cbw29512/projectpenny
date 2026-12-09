@@ -11,6 +11,7 @@ logger = logging.getLogger(__name__)
 PROPOSAL_FIELDS = ("hypothesis","experiment","success_criterion","stop_criterion","limitations")
 MAX_SOURCES = 12
 MAX_SOURCE_BYTES = 128 * 1024
+MAX_QUOTE_CHARS = 1000
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,16 @@ def parse_source_review(row):
             if (type(body) is not str or not 0<len(body.encode("utf-8"))<=MAX_SOURCE_BYTES
                     or sha256(body.encode("utf-8")).hexdigest()!=digest(raw["sha256"],"source digest")):
                 raise ValueError("Independent source bytes differ")
+            # Require at least one line that the existing exact-quote validator
+            # can accept. Never ask Research to satisfy an impossible contract.
+            for line in body.splitlines():
+                try:
+                    text(line, "source quote", MAX_QUOTE_CHARS)
+                except ValueError:
+                    continue
+                break
+            else:
+                raise ValueError("Independent source has no eligible exact quote")
             sources.append(SourceSnapshot(**raw))
         return SourceReview(tuple(sources),age,receipt_age,key)
     except Exception as exc:
@@ -84,7 +95,7 @@ def inspect_sources(review,revision,evidence,*,now):
             for claim in claims:
                 exact_object(claim,("source_id","quote"),"source claim")
                 sid=text(claim["source_id"],"source ID",80)
-                quote=text(claim["quote"],"source quote",1000)
+                quote=text(claim["quote"],"source quote",MAX_QUOTE_CHARS)
                 if sid in seen or sid not in sources:
                     findings.append({"source_id":sid,"code":"unknown-or-duplicate-source"})
                     continue
