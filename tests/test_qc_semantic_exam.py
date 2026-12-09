@@ -106,6 +106,31 @@ class SemanticExamTests(unittest.TestCase):
             self.assertFalse(rows[1]["valid"])
             self.assertFalse(rows[-1]["diagnostic_gate_pass"])
 
+    def test_exclusive_exam_rejects_competing_resident_model(self):
+        def transport(path, payload, **kwargs):
+            response = self.fake_transport(path, payload, **kwargs)
+            if path == "/api/ps":
+                response["models"].append({"name": "other-model"})
+            return response
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "exclusive.jsonl"
+            with self.assertRaisesRegex(ValueError, "Exclusive QC residency"):
+                run(self.cfg, output, transport=transport, exclusive_residency=True)
+            self.assertEqual(self.chat_count, 0)
+            self.assertEqual(len(output.read_text().splitlines()), 1)
+
+    def test_completed_local_exam_report_verifies_without_inference(self):
+        from penny.qc.semantic_report import verify_report
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "local.jsonl"
+            with patch("builtins.print"):
+                self.assertEqual(run(self.cfg, output, transport=self.fake_transport,
+                                     exclusive_residency=True), 0)
+            evidence = verify_report(output, self.cfg)
+            self.assertEqual(self.chat_count, 24)
+            self.assertEqual(evidence["summary"]["correct"], 24)
+            self.assertFalse(evidence["production_authorized"])
+
     def test_existing_report_never_overwritten(self):
         with TemporaryDirectory() as directory:
             output = Path(directory) / "existing.jsonl"
