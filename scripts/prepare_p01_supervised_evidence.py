@@ -55,7 +55,7 @@ def measured_resources():
             "unit_states":states,"model":"gpt-oss:20b","digest":MODEL_SHA,
             "context":8192,"vram_bytes":models[0]["size_vram"],
             "scope":"supervised QC-only window","global_gpu_lease":False,
-            "direct_ollama_clients_excluded_by_owner":True}
+            "direct_ollama_clients_not_controlled":True}
 
 
 def observed_records():
