@@ -98,3 +98,63 @@ existing archives silently. Preserve legacy v1 policies for reconciliation;
 use v2 for new text-product admission. P01 remains on its separate edition
 and source-bound path. Media and specialist factual checkers still require
 actual implementation and commissioning.
+
+
+## Company-wide QC readiness — owner direction 2026-12-08
+
+QC is a universal company department for every existing and future project,
+not a Bible, text, or single-product inspector. The native review lifecycle,
+independent evidence gate, findings, correction, recovery, and exact-byte
+promotion remain shared. Domain adapters provide reusable qualified checks;
+do not fork the review engine by project or product name.
+
+Before production admission, Research and Penny identify the proposed
+deliverables, authoritative sources, standards, actual tool dependencies,
+and customer-facing acceptance criteria. Trusted preflight must resolve each
+required capability against the installed, qualified checks and evidence
+methods. A model's description of an ability is not capability evidence.
+Record missing coverage and route the dependency to the responsible role:
+Research obtains permitted evidence and methods; Penny develops and tests
+authorized missing tooling; QC independently qualifies the method on
+known-good, deliberately defective, and representative unseen cases. Keep the
+affected assignment held until required coverage is independently established.
+Routine learning and preparation use existing approved authority; no invented
+authorization, automatic installation, policy relaxation, or self-approval.
+
+Maintain a capability coverage inventory (planned implementation, not a
+second task store): capability ID/version, supported artifact types, applicable
+standards, required inputs, execution/inspection method, qualification
+evidence, limitations, and installed/qualified status. Each project contract
+maps its criteria to these capabilities. Distinguish proposed, implemented,
+qualified, and commissioned; a supported text format does not imply factual,
+visual, functional, or specialist correctness. Reuse equivalent checks across
+projects and qualify only real gaps. Surface missing capabilities and
+production readiness through the existing Command Center evidence feeds;
+do not claim coverage from task names or passing unrelated exams.
+
+Initial cross-project coverage priorities (not proof of implementation):
+- WEB Bible education: unchanged approved World English Bible source,
+  exact quoted scripture and verse references, source-grounded answers,
+  independent puzzle solvability/answer keys, educational clarity and rendered
+  usability. Research educational puzzles and teaching methods continually;
+  Penny creates original learning experiences, never edits scripture or
+  fabricates biblical facts. Historical crossword edition matching remains
+  unverified unless independently established; changing an existing contract
+  requires explicit authorized versioning.
+- Software and calculators: independent known-answer arithmetic, input
+  validation, edge cases, actual application/browser behavior, accessibility,
+  reproducible tests and usable deliverables.
+- D&D adventures, Dungeon Court, and monster products: approved rules edition,
+  mechanical correctness, source rights, actual playable or printable output.
+- Modern Aesop, original animation, and comics: narrative and age suitability,
+  character continuity, rights, actual rendered page/media inspection,
+  playback and applicable audio/video technical checks.
+- Future projects: derive coverage from the actual intended use, not a
+  hardcoded catalog. Missing expertise blocks only the affected scope, not
+  unrelated independently qualified work.
+
+Readiness requires real independent evidence for each enabled capability and
+a representative end-to-end production/correction/acceptance path for each
+new materially different artifact family. This is a binding design direction,
+not a claim that current tools can already inspect all products. Do not
+commission unsupported project policies merely to unblock the board.
