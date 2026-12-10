@@ -123,6 +123,12 @@ def resolve_capture(conn,context,policy,*,clock=time,capture=capture_source):
         claim()
         # Never freeze an unusable or stale snapshot as the immutable archive.
         if new_capture:
+            # The full native prompt adds assignment/history overhead later.
+            # Refuse even the source-only lower bound if it cannot fit, before
+            # freezing an impossible immutable capture. Never truncate evidence.
+            from penny.runtime.research_prompt import structured_research_instruction
+            if len(structured_research_instruction(review).encode("utf-8")) > policy.max_context_bytes:
+                raise ValueError("Source instruction exceeds approved proposal prompt budget")
             persist_private_record(policy.archive_root,key,raw)
             claim()
         return replace(policy,source_review=review)
