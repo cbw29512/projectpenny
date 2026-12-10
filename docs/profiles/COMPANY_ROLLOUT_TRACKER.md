@@ -128,8 +128,17 @@ of scope.
   alone exceeds the approved prompt budget before immutable archival; complete
   native assignment/history overhead remains checked at dispatch. No evidence
   truncation or altered review authority.
-- Next gate: actual protected native role handoffs, MacBook admission,
-  worker containment, commercial evaluation and unattended operation.
+- Native disposable integration PASSED on the MacBook at c009cd3, CI
+  48468793450. Two product review cycles, six local proposal turns, and six
+  remote-route proposal turns passed; the remote fixture used two captures
+  and three synthetic model calls, preserved correction evidence and reused
+  the CEO lesson. Owner evidence comment 7574593335. The exact client inventory
+  and pinned Hermes patches were exercised. Separate physical Research exchange
+  evidence remains valid; this fixture does not prove actual native inference,
+  live worker containment or unattended dispatch. Do not rerun unchanged probes.
+- Next gate: reconcile the held runtime with the qualified client package,
+  then qualify actual worker containment, MacBook admission and native dispatch.
+  Commercial evaluation and unattended operation remain open.
   Existing P01 production hold and old QC credentials are unchanged.
 
 ## Historical critical path — audited 2026-12-08
