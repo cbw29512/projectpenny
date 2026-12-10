@@ -557,6 +557,18 @@ email route/subscription readiness. Reuse native recovery and notification
 interfaces; do not manufacture alerts or unconditionally reset blockers.
 Automatic repair dispatch and actual notification delivery remain open.
 
+### Owner alert transport wiring candidate — 2026-12-10
+
+Blocker triage 101542a passed exact CI 48573477023. Add narrow native
+notifier filter and owner installation/subscription utility. Native cursor,
+retry and delivery code is reused; owner route is passive-only and refuses
+ordinary QC/production events or artifact uploads. Only newest current
+input request or terminal recovery-breaker event is eligible. Existing
+ordinary subscriptions are preserved. Exact owner email route, actual
+calculator blocker evidence, native target installation, real delivery and
+automatic repair dispatch remain unverified. Do not release any of the
+24 missing-policy cards based on notification wiring.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.

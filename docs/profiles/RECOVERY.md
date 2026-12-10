@@ -80,3 +80,18 @@ payloads in Git, no new scheduler, no guessed recipient or automatic
 external communication. Existing subscriptions start caught up and cannot
 be assumed to deliver already recorded blockers. Current owner triage
 reports are local only; automatic repair and notification remain open.
+
+The owner-alert route candidate uses native per-card email subscriptions with
+an explicit passive-only metadata marker and a narrow pinned notifier filter.
+Only current typed input requests or terminal recovery-breaker events can
+produce a text alert. Routine review, completion, retries and planned holds
+remain silent; no artifacts or wake turns are permitted on this route.
+The configured default email home must exactly match the owner-supplied
+recipient. Existing untagged subscriptions are not changed. Provisioning
+requires the stopped, held native gateway; the owner starts the same gateway
+after installation. Native notification cursors prevent replay of old events.
+Do not claim delivery until an actual new event is received. New independent
+root tasks must receive subscriptions through owner-approved admission; native
+child inheritance may carry tagged subscriptions. Never revert the notifier
+while tagged subscriptions exist. This is notification wiring, not automatic
+repair authorization or a replacement for the calculator's missing policy.
