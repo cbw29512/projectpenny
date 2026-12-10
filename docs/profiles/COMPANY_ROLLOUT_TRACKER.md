@@ -147,6 +147,25 @@ of scope.
   is not authorization to release production tasks.
   Existing P01 production hold and old QC credentials are unchanged.
 
+
+### MacBook shared resource admission — 2026-12-10
+
+Owner terminal evidence at dec38d93c8d34627f877c9ca843714fb0b4ab613,
+CI 48474200842 passed, confirms all three disposable target probes passed.
+The native probe records shared_macbook_admission=true and
+worker_slot_contention=true, two product correction cycles, exact completion
+and receipt reconciliation. Local and remote-route company fixtures also
+passed; actual inference and live containment were not exercised.
+Staging stopped before live mutation because the installed baseline SHA was
+mistyped in PRIOR_QUALIFIED. The exact installed revision is
+c009cd3c3959dc3ab1d93d461f1bf601c025ae50, verified to be an ancestor of dec38d93.
+Correct only the deployment helper and its regression; retain the qualified
+runtime bytes, original probe marker and pass logs. Resume staging against
+that exact qualified revision using the corrected helper from the repair
+commit after its CI passes. Unknown live bytes still refuse. Do not repeat
+unchanged probes or release held cards. M02 disposable shared admission
+passed; held install, real memory measurements and live execution remain open.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.

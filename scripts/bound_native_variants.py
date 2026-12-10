@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 # Previously target-qualified complete three-patch stack; not arbitrary history.
 PRIOR_QUALIFIED = ("24566c57b1ac3382fd6bda56b0e6f9a41a8aad10",
                    "517fa7ddbe47e79b1233c364ea584ef11efc65a7",
-                   "c009cd3c3959dc3ac1d93d461f1bf601c025ae50")
+                   "c009cd3c3959dc3ab1d93d461f1bf601c025ae50")
 
 
 def build_variants(repo, live, root, revision, *, pin, targets, patches):

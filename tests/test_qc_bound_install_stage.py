@@ -81,6 +81,8 @@ class BoundInstallStageTests(unittest.TestCase):
                     self.assertIn("--is-ancestor",call.args[0])
                     self.assertIn(revision,call.args[0])
                 self.assertIn("517fa7ddbe47e79b1233c364ea584ef11efc65a7",PRIOR_QUALIFIED)
+                # Exact owner-qualified installed baseline, not an abbreviated or mistyped SHA.
+                self.assertIn("c009cd3c3959dc3ab1d93d461f1bf601c025ae50",PRIOR_QUALIFIED)
             self.assertEqual(MODULE.choose_live("gateway.py",b"prior",variants["gateway.py"],b"new"),
                              "replace-in-maintenance")
             with self.assertRaisesRegex(ValueError,"preserve"):
