@@ -405,6 +405,19 @@ model/context/concurrency changes, no additional scheduler or memory load.
 Owner-observed predecessor stage is penny-screen-repair.GEw4dIqo.
 CI and exact target deployment/visual readback remain separate gates.
 
+MacBook memory telemetry target deployment PASS, owner console 2026-12-10:
+exact d175eca60da35c6e3109b93c81008724cb25e762, CI 48561253866 success.
+Three assets installed, v4 native card feed carried a fresh validated
+penny-mac-memory/v1 sample: total 64.0 GiB, wired 37.19 GiB, physical
+compressor 12.5 GiB, macOS free indicator 21%. Startup connection refusal
+recovered inside bounded retries. Served app.js matched staged bytes;
+physical kiosk service restarted and was active. Backup retained at
+/home/spare/penny-memory-repair.Yb6CrWIf. No AI service or model/context
+change. Close memory telemetry installation/API readback subgate. Actual
+rendered cell visibility remains a visual check; do not reinstall or repeat
+unchanged memory measurements. This sample is not proof of sustained memory
+health or additional model capacity.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
