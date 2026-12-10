@@ -48,18 +48,18 @@ class SourceReviewTests(unittest.TestCase):
              "proposal.hypothesis"),
             (dict.fromkeys(PROPOSAL_FIELDS, "valid"), b"{}", "research-claims-array"),
             (dict.fromkeys(PROPOSAL_FIELDS, "valid"),
-             canonical_bytes([{"source_id":"source-1","quote":"private-value\\nsecond line"}]),
+             canonical_bytes([{"source_id":"source-1","quote":"private-value\nsecond line"}]),
              "research_claims[0].quote"),
         )
         for proposal, evidence, stage in invalid:
             with self.subTest(stage=stage), self.assertLogs(
                     "penny.runtime.proposal_source_review", level="WARNING") as logs:
                 result=inspect_sources(self.review,canonical_bytes(proposal),evidence,now=1000)
-            self.assertEqual(result["status"],"failed")
-            self.assertEqual(result["findings"],
-                             [{"source_id":None,"code":"invalid-structured-proposal-or-claims"}])
-            self.assertIn(stage,logs.output[0])
-            self.assertNotIn("private-value",logs.output[0])
+                self.assertEqual(result["status"],"failed")
+                self.assertEqual(result["findings"],
+                                 [{"source_id":None,"code":"invalid-structured-proposal-or-claims"}])
+                self.assertIn(stage,logs.output[0])
+                self.assertNotIn("private-value",logs.output[0])
 
     def test_tampered_source_and_stale_snapshot_never_approve(self):
         with self.assertRaises(RuntimeError):
