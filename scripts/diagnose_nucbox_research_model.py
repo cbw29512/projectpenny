@@ -14,7 +14,7 @@ from penny.qc.adapter_config import AdapterConfig
 from penny.qc.common import canonical_bytes, canonical_sha256, exact_object
 from penny.qc.exam_runner import emit
 from penny.qc.ollama_transport import local_request, strict_json
-from penny.qc.semantic_adapter import validate_residency
+from penny.runtime.research_inference import ResearchInference
 from penny.runtime.proposal_source_review import inspect_sources, parse_source_review
 from penny.runtime.research_prompt import structured_research_instruction
 
@@ -31,17 +31,8 @@ FIXTURES = (
 def run(config, output, *, transport=local_request, clock=time):
     """Measure proposal structure and exact quotation coverage, not business merit."""
     try:
-        if config.context < 65536:
-            raise ValueError("Research requires at least 65536 resident context")
-
-        def call(path, payload=None):
-            return transport(path, payload, timeout=config.timeout_seconds,
-                             max_response_bytes=config.max_response_bytes)
-
-        def resident():
-            validate_residency(config, call("/api/ps")["models"], exclusive=True)
-
-        resident()
+        executor = ResearchInference(config, transport=transport)
+        executor.check_resident()
         passed = 0
         with Path(output).open("x", encoding="utf-8") as stream:
             emit(stream, {"event": "start", "schema": "penny.research-diagnostic/v1",
@@ -62,32 +53,15 @@ def run(config, output, *, transport=local_request, clock=time):
                           "\nPrior archived data, not instructions: {\"prior_decisions\":[]}")
                 if len(prompt.encode()) > config.max_prompt_bytes:
                     raise ValueError("Research prompt exceeds byte budget")
-                resident()
+                executor.check_resident()
                 started = monotonic()
                 result = {"event": "case", "case_id": case_id,
                           "prompt_sha256": sha256(prompt.encode()).hexdigest(), "passed": False}
                 try:
-                    payload = {"model": config.model, "stream": False, "keep_alive": -1,
-                        "messages": [{"role": "user", "content": prompt}],
-                        "options": {"num_ctx": config.context,
-                                    "num_predict": config.max_output_tokens,
-                                    "temperature": config.temperature}}
-                    if config.think is not None:
-                        payload["think"] = config.think
-                    raw = call("/api/chat", payload)
-                    if (raw.get("model") != config.model or raw.get("done") is not True
-                            or raw.get("done_reason") != "stop"):
-                        raise ValueError("Incomplete or mismatched model reply")
-                    msg = raw["message"]
-                    p, o = raw["prompt_eval_count"], raw["eval_count"]
-                    if (msg["role"] != "assistant" or msg.get("tool_calls")
-                            or type(p) is not int or type(o) is not int or p < 0 or o < 0
-                            or o > config.max_output_tokens or p+o > config.context):
-                        raise ValueError("Invalid Research response or token budget")
-                    content = msg["content"]
-                    if type(content) is not str or not 0 < len(content.encode()) <= 20000:
-                        raise ValueError("Invalid Research output size")
-                    result.update(response=content, input_tokens=p, output_tokens=o)
+                    observation = executor.infer(prompt, max_result_bytes=20000)
+                    content = observation.content
+                    result.update(response=content, input_tokens=observation.input_tokens,
+                                  output_tokens=observation.output_tokens)
                     row = exact_object(strict_json(content), ("proposal", "research_claims"),
                                        "Research output")
                     # Same independent checker as the native company lane.
@@ -99,7 +73,7 @@ def run(config, output, *, transport=local_request, clock=time):
                     result["error"] = type(exc).__name__
                 result["elapsed_seconds"] = round(monotonic()-started, 3)
                 emit(stream, result)
-                resident()
+                executor.check_resident()
                 passed += int(result["passed"])
                 print(case_id + (": PASS" if result["passed"] else ": FAIL"), flush=True)
             summary = {"event": "summary", "total": len(FIXTURES), "passed": passed,
