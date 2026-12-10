@@ -30,6 +30,39 @@ without changing the held production task. Do not delete the qualified remote
 model or service, widen permissions, or claim a target change is a completed
 live migration.
 
+## Observed corrected-topology diagnostics — 2026-12-09
+
+- MacBook QC: owner console verified the existing full 100-case report, SHA-256
+  `933e3a56945fc8e577fc1bb6842462a7dd6fd105b9054775cf2ee374c8dc19c7`.
+  Exact model `penny:latest`, digest
+  `f59c825126ddacf12ae0401b494080c9905982f22715cc887a40dbfb2c87ac70`,
+  context 131072, default thinking. 100/100 correct, valid and grounded,
+  zero critical false accepts. Previous 24/24 diagnostic remains valid.
+  PR #27 evidence comment 7571711514. This is verified report consistency
+  from owner readback, not independently established execution provenance.
+- NucBox Research: owner switched the resident model to the existing
+  `penny-research:9b-64k`, digest
+  `0030bfd1336538115cf8b137f77de7c11dab36974ec47ebe4638e12ab322b3db`.
+  Observed 65536 context, full GPU placement, 7633/16311 MiB total GPU
+  usage, and three passing synthetic proposal/quotation cases. Exact
+  candidate 9b99f7c, CI 48417415008. Evidence comment 7571664458.
+  No demonstrated live retrieval or native cross-host dispatch yet.
+
+Do not repeat unchanged public/model smoke examinations, replace the resident
+models, or infer acceptance from these scores. M01 public diagnostic is
+complete; independent representative product acceptance remains open.
+M02 initial residency is observed on both hosts; unattended admission and
+contention are not qualified. The historical 12-case NucBox synthetic packet
+was previously exercised and is not a fresh independently adjudicated MacBook
+holdout. The local representative diagnostic requires a separate reviewed
+packet and exact report/packet identities. Neither diagnostic grants
+production authority.
+
+Immediate acceptance path: independently adjudicated representative product
+packet, actual Research retrieval and native execution on NucBox, protected
+MacBook QC/CEO handoffs, actual native next eligible dispatch, and unattended
+resource/role containment. No additional scheduler or expansion of scope.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
