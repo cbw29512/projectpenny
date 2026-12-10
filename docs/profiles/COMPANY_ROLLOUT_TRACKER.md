@@ -478,6 +478,15 @@ Research target source list is still qualification-only (example.org);
 do not imply real niche research from that fixture. Next actual operating
 gate is a qualified, dispatched second product, not another dashboard.
 
+Owner P01 NAS transfer PASS, 2026-12-10: exact 08e86f9931ee336b58e128b153aff20a1ccc6210,
+CI 48564677901 success. Owner console confirms authenticated export and
+successful importer into /srv/nas/Penny/Good under the task/request digest
+t_15b3dc44-b42350ebf14b450261938d434d7e323b3e0fc817a0b1c54167282355efbd275f.
+Six approved deliverables and acceptance manifest copied; no worker restart,
+native state mutation or external release. Close one-time owner export
+subgate; Windows access and automated recurring delivery still unverified.
+Proceed with remaining approved native backlog, not repeated P01 export.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
