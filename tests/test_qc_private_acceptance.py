@@ -1,5 +1,6 @@
 """Validate private case controls without calling Ollama."""
 from hashlib import sha256
+from dataclasses import replace
 import json
 from pathlib import Path
 import sys
@@ -52,6 +53,13 @@ class PrivateAcceptanceTests(unittest.TestCase):
         for row in self.packet["cases"]:
             row["artifact"] = row["artifact"].splitlines()[0]
         with self.assertRaises(ValueError):
+            self.load()
+
+    def test_complete_numbered_prompt_budget_checked_before_inference(self):
+        # Raw text fits but the full numbered prompt with instructions does not.
+        self.cfg = replace(self.cfg, max_prompt_bytes=4000)
+        self.assertLess(len(self.packet["cases"][0]["artifact"].encode()), 4000)
+        with self.assertRaisesRegex(ValueError, "Prompt exceeds byte budget"):
             self.load()
 
     def test_boolean_evidence_line_rejected(self):
