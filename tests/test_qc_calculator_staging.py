@@ -1,10 +1,12 @@
 """Exercise actual held-board staging without live Hermes or host credentials."""
+from dataclasses import asdict, replace
 from hashlib import sha256
 from pathlib import Path
 import sqlite3
 import unittest
 
 from scripts.stage_calculator_policy import stage_candidate
+from scripts.restage_calculator_activation import calculator_limits
 from penny.qc.calculator_policy_candidate import TASK
 from penny.qc.browser_credentials import browser_key
 from penny.qc.common import canonical_sha256
@@ -65,6 +67,16 @@ class CalculatorStagingTests(unittest.TestCase):
         self.assertEqual(self.artifact.read_bytes(), before)
         self.assertEqual(list(self.root.iterdir()), [])
         self.assertEqual(self.stage_policy(), report)
+
+    def test_p01_criterion_budget_refuses_and_calculator_budget_stages(self):
+        limits=calculator_limits()
+        original=self.db.read_bytes()
+        with self.assertRaisesRegex(ValueError,"exact disjoint partition"):
+            self.stage_policy(deployment={**self.deployment,"limits":asdict(replace(limits,max_criteria=3))})
+        self.assertEqual(list(self.stage.iterdir()),[])
+        result=self.stage_policy(deployment={**self.deployment,"limits":asdict(limits)})
+        self.assertFalse(result["production_authorized"])
+        self.assertEqual(self.db.read_bytes(),original)
 
     def test_broad_legacy_workspace_cannot_be_provisioned(self):
         broad = self.home / "Penny"
