@@ -41,7 +41,11 @@ def compare_archived_trial(request, artifacts, *, path, check_id, trial, limits)
             raise ValueError("Browser candidate differs from native manifest")
         exact_object(trial,("schema","browser","artifact_sha256","network_namespace_verified",
             "mode","observations","comparison","physical_browser_trial","native_review_receipt",
-            "untrusted_product_isolation_verified","product_accepted"),"browser diagnostic report")
+            "untrusted_product_isolation_verified","product_accepted")
+            + (("runtime_revision",) if isinstance(trial,dict) and "runtime_revision" in trial else ()),
+            "browser diagnostic report")
+        if "runtime_revision" in trial:
+            digest(trial["runtime_revision"],"browser runtime revision",lengths=(40,))
         if (trial["schema"]!="penny.profit-browser-trial/v1"
                 or digest(trial["artifact_sha256"],"browser artifact digest")!=expected
                 or trial["mode"]!=mode or trial["network_namespace_verified"] is not True
