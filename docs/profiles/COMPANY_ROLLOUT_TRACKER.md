@@ -116,6 +116,18 @@ independent Node execution, protected policy, ledger/instruction
 reconciliation and native receipt remain outstanding. Do not release
 or mark the calculator done on this comparison alone.
 
+Comparator repair 1ad945a passed CI 48585441685 including replay of
+all eight physical observations. Close the observed functional-case
+comparison subgate; original failed report remains unchanged. No new
+physical run inferred. Extend the same private Chromium transport with
+layout-only checks at 360 and 1280 CSS pixel widths, measured horizontal
+overflow/control geometry, accessible names and actual Tab reachability.
+Classic desktop scrollbar width is accounted for. These are scoped
+checks, not full WCAG, contrast, screen-reader or visual acceptance.
+Execute only the exact existing candidate using the already exercised
+network namespace; do not rerun unchanged functional cases. Native
+product policy and trusted execution integration remain uncommissioned.
+
 ## Historical critical path — owner-corrected 2026-12-09 (superseded status)
 
 **Authoritative topology:** Penny and independent QC on MacBook; Research and

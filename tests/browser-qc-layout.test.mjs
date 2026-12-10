@@ -4,7 +4,7 @@ import {assess,controls,VIEWPORTS,runLayout} from '../scripts/browser_qc_layout.
 const spec={inputs:[{id:'price'}],button:'go',outputs:['total']};
 const mapping=controls(spec);
 function fixture(width){
-  return {width,scrollWidth:width,visualWidth:width,
+  return {width,innerWidth:width,scrollWidth:width,visualWidth:width,
     rows:mapping.ids.map(id=>({id,left:10,right:100,width:90,height:20,visible:true}))};
 }
 const names={price:{name:'Price',role:'spinbutton'},go:{name:'Calculate',role:'button'}};
@@ -14,6 +14,10 @@ test('responsive widths, accessible names and keyboard reachability',()=>{
   const bad=assess(VIEWPORTS[0],mapping,g,{price:{name:''}},['price']);
   assert.deepEqual(bad.findings.map(f=>f.code),['horizontal-overflow','control-outside-width',
     'missing-accessible-name','missing-accessible-name','not-keyboard-reached']);
+  const desktop=fixture(1265);desktop.innerWidth=1280;
+  assert.equal(assess(VIEWPORTS[1],mapping,desktop,names,['price','go']).status,'passed');
+  const zoomed=fixture(980);assert.ok(assess(VIEWPORTS[0],mapping,zoomed,names,['price','go'])
+    .findings.some(f=>f.code==='viewport-width-mismatch'));
   assert.throws(()=>controls({...spec,button:'price'}));
 });
 test('real protocol route requests emulation, AX nodes and tab events',async()=>{

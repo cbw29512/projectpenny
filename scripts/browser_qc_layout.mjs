@@ -17,7 +17,7 @@ export function controls(spec){
 
 export function geometryExpression(ids){
   return '(() => {const ids='+JSON.stringify(ids)+';'+
-    'const root=document.documentElement;return {width:root.clientWidth,'+
+    'const root=document.documentElement;return {width:root.clientWidth,innerWidth:window.innerWidth,'+
     'scrollWidth:root.scrollWidth,visualWidth:window.visualViewport.width,'+
     'rows:ids.map(id=>{const all=document.querySelectorAll("#"+CSS.escape(id));'+
     'if(all.length!==1)throw Error("Control identity differs");const el=all[0];'+
@@ -28,11 +28,15 @@ export function geometryExpression(ids){
 
 export function assess(viewport,mapping,geometry,names,focus){
   const findings=[];
-  if(!geometry||!Number.isFinite(geometry.width)||!Number.isFinite(geometry.scrollWidth)
+  if(!geometry||!Number.isFinite(geometry.width)||!Number.isFinite(geometry.innerWidth)||!Number.isFinite(geometry.scrollWidth)
     ||!Number.isFinite(geometry.visualWidth)||!Array.isArray(geometry.rows)
     ||geometry.rows.length!==mapping.ids.length)
     throw Error('Malformed geometry observation');
-  if(Math.abs(geometry.width-viewport.width)>2||Math.abs(geometry.visualWidth-viewport.width)>2)
+  // Desktop classic scrollbars consume client width, not layout viewport width.
+  const scrollbar=viewport.mobile?2:24;
+  if(Math.abs(geometry.innerWidth-viewport.width)>2||geometry.width>viewport.width+2
+     ||geometry.width<viewport.width-scrollbar
+     ||Math.abs(geometry.visualWidth-geometry.width)>2)
     findings.push({code:'viewport-width-mismatch'});
   if(geometry.scrollWidth>geometry.width+1)findings.push({code:'horizontal-overflow'});
   for(const [i,row] of geometry.rows.entries()){
