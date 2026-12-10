@@ -43,12 +43,12 @@ Never infer production authorization from transport availability.
 | Same-task QC feedback | Receipt-backed correction context wired into producer prompt; offline CI passed; live correction not demonstrated |
 | Research | Physical authenticated NucBox exchange observed; full commercial native handoff outstanding |
 | Browser QC | NucBox Chrome 159.0.8154.58 at installed runtime 2ff1b69: owner physical replay passed all 20 layout/functional positive and negative cases and refused a foreign SSH command; stronger containment preflight passed on each accepted exchange. |
-| Web admission | Commissioned v2 native policy and reviewer route qualified at 53d2990 (CI 48643870495); owner approval and actual role isolation remain mandatory. Calculator policy builder is integrated in source, pending exact-head CI and deployment. |
-| NAS delivery | Existing exact Good export and importer connected by a bounded authenticated one-shot delivery adapter; automatic invocation and live calculator delivery remain outstanding. |
+| Web admission | Commissioned v2 native policy and reviewer route qualified at 53d2990 (CI 48643870495); owner approval and actual role isolation remain mandatory. Calculator policy builder and staging passed CI 48651820220; live provisioning and role isolation remain outstanding. |
+| NAS delivery | Owner observed acceptance-only penny-artifact-sync.timer active/enabled on NucBox at 3bdd7ee, CI 48654085779; real MacBook exporter returned calculator pending, service Result=success and ExecMainStatus=0. Accepted calculator transfer and subsequent timer recurrence remain to be observed. |
 | Knowledge | Existing protected producer references, scoped historical learning; live successor reuse outstanding |
 | Domain instructions | Seven candidate playbooks and registry; automatic role-specific loading and task contracts outstanding |
 | Dashboard | Native queue and physical display previously observed; current live status requires readback |
-| Deployment | Prior exact held revision installed; latest source changes not established installed |
+| Deployment | Owner observed NucBox browser protocol 604fb91 installed and delivery timer 3bdd7ee activated on 2026-12-10. Latest MacBook native runtime and role instruction installation outstanding. |
 
 Exact f500163fb1d30b196d524a591c440af9247da74c passed offline CI
 48608578716; playbook revision f8894fed passed 48610651664;
