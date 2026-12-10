@@ -42,8 +42,8 @@ Never infer production authorization from transport availability.
 | Native review lifecycle | Existing submission, evidence gate, finalization and receipt recovery |
 | Same-task QC feedback | Receipt-backed correction context wired into producer prompt; offline CI passed; live correction not demonstrated |
 | Research | Physical authenticated NucBox exchange observed; full commercial native handoff outstanding |
-| Browser QC | Original functional observations replayed; responsive comparator, archived comparison, web worker, SSH transport, endpoint, entrypoint and protected reference implemented |
-| Web admission | Explicit native web schema and dispatch; policy deliberately refuses admission pending browser host commissioning |
+| Browser QC | NucBox Chrome 159.0.8154.58 at installed runtime 2ff1b69: owner physical replay passed all 20 layout/functional positive and negative cases and refused a foreign SSH command; stronger containment preflight passed on each accepted exchange. |
+| Web admission | Held browser reviewer credential staging/publication wired; explicit native web schema still refuses admission pending independent commissioning and producer/reviewer access proof. |
 | Knowledge | Existing protected producer references, scoped historical learning; live successor reuse outstanding |
 | Domain instructions | Seven candidate playbooks and registry; automatic role-specific loading and task contracts outstanding |
 | Dashboard | Native queue and physical display previously observed; current live status requires readback |
@@ -58,10 +58,12 @@ repeating older completed diagnostics.
 
 ## Remaining MVP critical path
 
-1. Establish protected NucBox browser service and physical containment,
-   including filesystem, process, network and negative-access checks.
-   Connect independently established commissioning evidence; do not remove
-   the web policy hold just to admit a card.
+1. Preserve the passing physical browser replay at installed 2ff1b69 (CI 48639856294).
+   Owner evidence: MacBook private replay directory penny-containment-replay-yato2gc4;
+   20/20 cases, unauthorized SSH command refused, service idle after replay.
+   Remaining: independent commissioning evidence binding, actual producer denial
+   of new credential/evidence roots and process/host isolation checks not covered
+   by the preflight. Do not remove the web policy hold merely to admit a card.
 2. Reconcile policy, capability inventory, installer inventory and exact
    approved calculator contract with actual existing artifacts. Run scoped
    physical layout and native review; preserve existing functional evidence.
