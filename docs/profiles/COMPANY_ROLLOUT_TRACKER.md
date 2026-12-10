@@ -108,18 +108,28 @@ of scope.
   Source coverage is not proof of hypotheses or commercial merits.
   Owner report `penny-20b-result.uTP4uS59.log`, PR comment 7574065839.
   Original 9B restored after the test. The selected 20B endpoint config
-  passed exact CI 48465380471 at 9099e35, but is not yet installed.
+  passed exact CI 48465380471 at 9099e35. The owner subsequently installed
+  the selection transaction at bec1070 (CI 48466096301 passed).
 - Selection repair 6e7a450 reads endpoint configuration inside admission.
   The operator selection transaction reuses the existing model residency
   guard, checks exact predecessor bytes, backs up files, and restores
   predecessor configuration and residency on failure. Its tests are in
   bec1070; require exact successful CI before owner deployment. It changes
   only the two qualification endpoint files and the selected resident model.
-- Next physical gate: select 20B under the existing lock, and run the
-  MacBook-to-NucBox canonical public-source/inference/independent quote
-  exchange on that configuration. Do not repeat unchanged local model exams.
-  Actual worker containment, native role handoffs, MacBook admission,
-  commercial evaluation and unattended operation remain open.
+- Physical cross-host qualification PASSED: owner output at bec1070
+  confirmed the selected 20B model remained sole resident at 65536 context,
+  full GPU placement, authenticated remote source acquisition and inference,
+  and MacBook literal-source review (443 input/110 output tokens, zero findings).
+  Report: `/Users/chriswilson/penny-research-20b.ZtTLiXWp/research-result.jsonl`.
+  Configuration and schema identities match the prior local trial; capture
+  timestamp 1796874146. Evidence comment 7574239294. Production authorization
+  remains false. Do not repeat unchanged model or transport examinations.
+- Native capture repair dd4e44f/4e84f7e refuses a source instruction that
+  alone exceeds the approved prompt budget before immutable archival; complete
+  native assignment/history overhead remains checked at dispatch. No evidence
+  truncation or altered review authority.
+- Next gate: actual protected native role handoffs, MacBook admission,
+  worker containment, commercial evaluation and unattended operation.
   Existing P01 production hold and old QC credentials are unchanged.
 
 ## Historical critical path — audited 2026-12-08
