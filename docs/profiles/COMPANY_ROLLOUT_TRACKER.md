@@ -240,6 +240,17 @@ admission and owner release gates outrank business preference; continue
 eligible secondary work when the primary lane is blocked. No live board
 change or claim of dispatch. The installed runtime is unchanged.
 
+M07 recovery repair: existing local-policy migration could stop a healthy
+gateway before discovering an existing or incomplete backup, and could not
+resume a stopped gateway after an interrupted publication. Move exact private
+backup pair preparation before gateway stop, validate the original and
+regenerated candidate against current live bytes, refuse unsafe/mismatched
+backups, and add explicit --recover for the exact stopped maintenance window.
+Verify held board, exact policy and sole model residency again after restart.
+Unknown/partial backup is never overwritten; no task released. Preserve
+dec38d93 installed runtime and existing diagnostic results. M07 still needs
+physical owner migration/readback, not another runtime installation.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.

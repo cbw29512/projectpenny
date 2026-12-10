@@ -1,6 +1,5 @@
 """Owner maintenance: change only the held P01 reviewer route and model."""
 import argparse
-from dataclasses import asdict
 from hashlib import sha256
 import json
 import logging
@@ -15,6 +14,7 @@ from bound_package_inventory import package_paths
 from install_bound_held import check_boards
 from install_p01_policy_held import held_publication
 from provision_native_production_policy import check_task, check_disjoint
+from p01_local_policy_recovery import prepare_backup, verify_pair, recover_stopped
 
 logger = logging.getLogger(__name__)
 TASK = "t_15b3dc44"
@@ -57,7 +57,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo",type=Path,required=True)
     parser.add_argument("--backup",type=Path,required=True)
-    parser.add_argument("--apply",action="store_true")
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--apply",action="store_true")
+    mode.add_argument("--recover",action="store_true",
+                      help="Resume exact backed-up migration after an interrupted maintenance window")
     args = parser.parse_args()
     try:
         if sys.platform != "darwin":
@@ -119,26 +122,52 @@ def main():
                     return
                 sleep(0.5)
             raise RuntimeError("Gateway did not reach requested state")
+        def prepare(before):
+            return candidate(before,root=root,runtime=runtime,parse=strict_json,encode=canonical_bytes)[0]
+        def pair():
+            return verify_pair(backup,read(),desired,prepare=prepare,open_root=open_private_root)
+        def verify():
+            check()
+            if read()!=desired or runtime.load_policy(TASK)!=policy:
+                raise RuntimeError("Local policy readback failed")
+            validate_residency(policy.review_policy.model,local_request("/api/ps",
+                timeout=10,max_response_bytes=2097152)["models"],exclusive=True)
         def publish():
             with worker_slot("qc"):
                 if pids():
                     raise ValueError("Gateway restarted during migration")
                 plan()
-                backup.mkdir(mode=0o700)
-                write_atomic(backup/"original-policy.json",raw,0o600)
-                write_atomic(backup/"candidate-policy.json",desired,0o600)
+                pair()
                 if pids() or read()!=raw:
                     raise ValueError("Maintenance boundary changed")
-                write_atomic(root/(key+".json"),desired,0o600)
-                if read()!=desired or runtime.load_policy(TASK).remote is not None:
-                    raise RuntimeError("Local policy readback failed")
+                if raw!=desired:
+                    write_atomic(root/(key+".json"),desired,0o600)
+                verify()
         plan()
-        if len(pids())!=1:
-            raise ValueError("Expected one existing gateway")
-        if raw!=desired and args.apply:
+        count=len(pids())
+        if count!=1 and not (args.recover and count==0):
+            raise ValueError("Expected one existing gateway; explicit recovery requires exact backup")
+        status="already-local" if raw==desired else "plan-valid"
+        if args.recover:
+            # Never manufacture predecessor bytes after an interrupted change.
+            pair()
+            if count==0:
+                recover_stopped(check=check,publish=publish,verify=verify,pids=pids,
+                                service=service,wait=wait)
+                status="recovered-held"
+            elif raw!=desired:
+                held_publication(plan=plan,publish=publish,check=check,pids=pids,service=service,wait=wait)
+                status="recovered-held"
+            verify()
+        elif args.apply and raw!=desired:
+            # A stale/incomplete backup must fail before the healthy service stops.
+            prepare_backup(backup,raw,desired,prepare=prepare,open_root=open_private_root,write=write_atomic)
             held_publication(plan=plan,publish=publish,check=check,pids=pids,service=service,wait=wait)
-        print(json.dumps({"status":"already-local" if raw==desired else
-            ("installed-held" if args.apply else "plan-valid"),"task_id":TASK,
+            verify()
+            status="installed-held"
+        elif raw==desired:
+            verify()
+        print(json.dumps({"status":status,"task_id":TASK,
             "candidate_sha256":sha256(desired).hexdigest(),"model":LOCAL["model"],
             "worker_id":"qc","remote_route":False,"production_authorized":False},sort_keys=True))
         return 0
