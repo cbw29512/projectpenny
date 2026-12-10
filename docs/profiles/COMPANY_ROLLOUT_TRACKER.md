@@ -388,6 +388,23 @@ M09 target API/asset/kiosk-process deployment verified; visual readback,
 owner-specific escalation, current Research measurement and aggregate
 business/revenue scope remain distinct acceptance items.
 
+### M09 MacBook memory reporting — owner requirement, 2026-12-10
+
+Owner measured NucBox 3.1 GiB RAM used, 27 GiB available, GPT-OSS 20B
+100% GPU, 65536 context; preserve its existing metrics and model.
+MacBook native memory_pressure measured 64 GiB physical, 16384-byte
+pages, wired 2438163 pages, physical compressor 819442 pages, macOS
+free indicator 21%; swap 1214.81 MiB, cumulative swapouts 140324.
+The old near-full RAM display does not describe memory pressure.
+Extend the already verified v3 SSH observation to v4, using the no-argument
+native memory_pressure command and original sample time. Display physical
+wired/total and physical compressed allocation plus explicitly labeled
+macOS free indicator; retain pressure and swap displays. Invalid/unavailable
+memory becomes unknown without discarding verified card receipts. No
+model/context/concurrency changes, no additional scheduler or memory load.
+Owner-observed predecessor stage is penny-screen-repair.GEw4dIqo.
+CI and exact target deployment/visual readback remain separate gates.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
