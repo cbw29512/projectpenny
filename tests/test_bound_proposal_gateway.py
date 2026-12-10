@@ -22,8 +22,11 @@ class ProposalGatewayAdmissionTests(unittest.TestCase):
         module.connect_closing = self.connect
         parent = ModuleType("hermes_cli")
         parent.__path__ = []
+        exit_module = ModuleType("hermes_cli.turn_exit")
+        exit_module.turn_exit_code = Mock(return_value=0)
         patcher = patch.dict(sys.modules, {"hermes_cli": parent,
-                            "hermes_cli.kanban_db_connect": module})
+                            "hermes_cli.kanban_db_connect": module,
+                            "hermes_cli.turn_exit": exit_module})
         patcher.start()
         self.addCleanup(patcher.stop)
         for name in ("load_proposal_policy", "resolve_capture", "prepare_turn",
@@ -84,3 +87,45 @@ class ProposalGatewayAdmissionTests(unittest.TestCase):
         self.assertIsNone(self.invoke())
         self.connect.assert_not_called()
         self.agent.run_conversation.assert_not_called()
+
+    def test_configured_research_route_reuses_native_output_reconciliation(self):
+        self.policy.source_review = self.source(990)
+        self.policy.research_route = object()
+        self.policy.max_context_bytes = 20000
+        self.prepare_turn.return_value = SimpleNamespace(role="research", prompt="Bound prompt")
+        with patch.object(gateway, "execute_research_turn", return_value="remote result") as remote, \
+             patch.object(gateway, "apply_turn", return_value={"state":"review"}) as apply:
+            self.assertTrue(self.invoke()["completed"])
+            remote.assert_called_once_with(self.context, self.policy, self.prepare_turn.return_value,
+                                           "Synthetic context\n\nSynthetic\n\nBound prompt")
+            apply.assert_called_once_with(self.context, self.policy,
+                                          self.prepare_turn.return_value, "remote result")
+            self.agent.run_conversation.assert_not_called()
+
+    def test_remote_failure_never_falls_back_or_advances_native_task(self):
+        self.policy.source_review = self.source(990)
+        self.policy.research_route = object()
+        self.policy.max_context_bytes = 20000
+        self.prepare_turn.return_value = SimpleNamespace(role="research", prompt="Bound prompt")
+        with patch.object(gateway, "execute_research_turn", side_effect=TimeoutError), \
+             patch.object(gateway, "apply_turn") as apply:
+            with self.assertRaises(TimeoutError):
+                self.invoke()
+            apply.assert_not_called()
+            self.agent.run_conversation.assert_not_called()
+
+    def test_qc_and_ceo_never_open_research_route(self):
+        self.policy.source_review = self.source(990)
+        self.policy.research_route = object()
+        self.policy.max_context_bytes = 20000
+        with patch.object(gateway, "execute_research_turn") as remote, \
+             patch.object(gateway, "apply_turn", return_value={"state":"done"}):
+            self.context["profile"] = "qc"
+            self.run_proposal_review.return_value = {"state":"decision"}
+            self.assertTrue(self.invoke()["completed"])
+            self.context["profile"] = "penny"
+            self.prepare_turn.return_value = SimpleNamespace(role="penny", prompt="CEO prompt")
+            self.agent.run_conversation.return_value = {"completed":True,"final_response":"decision"}
+            self.assertTrue(self.invoke()["completed"])
+            remote.assert_not_called()
+            self.agent.run_conversation.assert_called_once()
