@@ -25,7 +25,9 @@ class CalculatorStagingTests(unittest.TestCase):
         self.db = self.home / ".hermes/kanban/boards/penny-business/kanban.db"
         self.db.parent.mkdir(parents=True)
         self.deployment = {**case.deployment, "db": str(self.db)}
-        self.workspace = Path(self.deployment["workspace"])
+        self.workspace = self.home / "Penny/products/profit-calculator"
+        self.workspace.mkdir(parents=True, mode=0o700)
+        self.deployment["workspace"] = str(self.workspace)
         self.artifact = self.workspace / "index.html"
         self.artifact.write_bytes(case.raw)
         with sqlite3.connect(self.db) as conn:
@@ -62,6 +64,15 @@ class CalculatorStagingTests(unittest.TestCase):
         self.assertEqual(self.artifact.read_bytes(), before)
         self.assertEqual(list(self.root.iterdir()), [])
         self.assertEqual(self.stage_policy(), report)
+
+    def test_broad_legacy_workspace_cannot_be_provisioned(self):
+        broad = self.home / "Penny"
+        (broad / "index.html").write_bytes(b"wrong artifact")
+        with sqlite3.connect(self.db) as conn:
+            conn.execute("UPDATE tasks SET workspace_path=?", (str(broad),))
+        with self.assertRaisesRegex(ValueError, "Narrow the held calculator workspace"):
+            self.stage_policy(deployment={**self.deployment,"workspace":str(broad)})
+        self.assertEqual(list(self.stage.iterdir()), [])
 
     def test_tampered_proof_or_active_task_stops_before_staging(self):
         with self.assertRaises(ValueError):
