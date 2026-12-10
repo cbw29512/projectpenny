@@ -33,7 +33,8 @@ sudo -v
 for command in /usr/bin/systemd-run /usr/bin/python3 /usr/sbin/visudo /usr/sbin/sshd /snap/bin/chromium; do
     test -x "$command"
 done
-NODE="$(realpath -e "$(command -v node)")"
+# Use the protected system executable, not a user-managed Hermes/NVM PATH entry.
+NODE="$(realpath -e /usr/bin/node)"
 test -x "$NODE"
 # Refuse to modify pre-existing identities or paths.
 ! getent passwd "$ACCOUNT" >/dev/null
