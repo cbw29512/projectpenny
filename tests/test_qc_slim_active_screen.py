@@ -1,0 +1,32 @@
+"""Slim screen source and projection regressions; never touches a real dashboard."""
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+from slim_active_company_screen import transform
+
+
+class SlimScreenTests(unittest.TestCase):
+    def test_exact_legacy_renderer_replacement(self):
+        legacy=(ROOT/"scripts/active_company_review.js").read_text()
+        slim=(ROOT/"scripts/slim_active_company_screen.js").read_text()
+        old=legacy.replace("function renderCompanyMetrics(m){",
+            "function renderCompanyMetrics(m){\n  renderPennyCards(m?.production_cards);")
+        html="MACBOOK AI <span>PRODUCTION</span> NUCBOX <span>RESEARCH &amp; QC</span> OWNER ATTENTION"
+        js=old+"\nfunction render(){metric('NAS CLIPS',7);metric('VRAM','13/16');}"
+        files,hidden=transform(html,js,"",legacy=legacy,slim=slim)
+        self.assertEqual(hidden,["NAS CLIPS"])
+        self.assertIn("pennyOpsHiddenMetric('NAS CLIPS',7)",files["web/app.js"])
+        self.assertIn("metric('VRAM','13/16')",files["web/app.js"])
+        self.assertIn("PENNY &amp; QC",files["web/index.html"])
+        self.assertNotIn("HISTORICAL EXAM",files["web/app.js"])
+        subprocess.run(["node","--check"],input=files["web/app.js"],text=True,check=True)
+        with self.assertRaises(ValueError):
+            transform(html,"unknown renderer","",legacy=legacy,slim=slim)
+
+    def test_projection_uses_fresh_native_state_and_correct_model(self):
+        subprocess.run(["node","--test",str(ROOT/"tests/slim-active-screen.test.mjs")],
+                       check=True,timeout=20)

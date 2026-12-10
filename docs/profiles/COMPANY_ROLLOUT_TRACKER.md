@@ -324,6 +324,21 @@ the existing retry budget, inspect its actual outcome, and do not repeat
 owner recovery or reinstall. This observation is not proof of unattended
 reboot, full live containment or stable resource consumption over time.
 
+### M09 physical display cleanup — owner photo, 2026-12-10
+
+Owner screenshot confirms live P01 running, but the physical screen still
+shows NucBox Research & QC, the historical NucBox QC examination, a
+previous 9B Research token route, unavailable product review coverage,
+mailbox/clip/vision diagnostics and maintenance holds mixed with production.
+Preserve the existing read-only API, native floor, exact records and service
+health. Stage a source-compatible three-role display patch, filter only the
+two exact deliberately held maintenance canaries, and suppress stale model
+attribution and historical exam panels. Relabel mixed blockers/alerts rather
+than assert an owner-action count. Genuine owner-only alerts and per-card
+receipt reconciliation remain M09 work. No agent or task mutation, and no
+claim of physical layout acceptance until installed/observed. Source mismatch
+refuses rather than guessing the installed frontend revision.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
