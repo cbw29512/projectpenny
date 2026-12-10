@@ -96,25 +96,9 @@ def main():
                          policy.receipt_root, policy.good_root)
         browser_credential = (prepare_browser_credential(policy.browser_link, stage,
             protected_paths=browser_roots) if policy.browser_link is not None else None)
-        credential = None
-        if policy.remote is not None:
-            from penny.qc.reviewer_credentials import read_reviewer, reviewer_key, ReviewerReference
-            from penny.qc.bound_remote_review import parse_remote
-            check_disjoint(stage, policy.remote.root)
-            os.close(open_private_root(policy.remote.root))
-            try:
-                remote = read_reviewer(policy.remote)
-            except FileNotFoundError:
-                # The approved policy digest binds the exact private credential
-                # record. Stage it separately; no secret enters the policy.
-                staged_ref = ReviewerReference(args.task_id,
-                    policy.remote.credential_sha256, stage)
-                remote = read_reviewer(staged_ref)
-                credential = read_private_record(stage, reviewer_key(args.task_id),
-                    max_bytes=16384)
-                if sha256(credential).hexdigest() != policy.remote.credential_sha256:
-                    raise ValueError("Staged reviewer credential changed")
-            parse_remote(remote, workspace=policy.submission.workspace)
+        from provision_remote_credential import prepare_remote_credential, publish_remote_credential
+        credential = (prepare_remote_credential(policy, stage, check_disjoint=check_disjoint)
+                      if policy.remote is not None else None)
         db = home / ".hermes/kanban/boards/penny-business/kanban.db"
         if Path(policy.db) != db.resolve(strict=True):
             raise ValueError("Policy does not bind the existing business board")
@@ -141,10 +125,8 @@ def main():
             raise ValueError("Gateway restarted during maintenance")
         # Publish the exact credential before its policy reference. A stopped
         # window and no-overwrite publication permit exact retry if interrupted.
-        if credential is not None:
-            persist_private_record(policy.remote.root, reviewer_key(args.task_id), credential)
         if policy.remote is not None:
-            parse_remote(read_reviewer(policy.remote), workspace=policy.submission.workspace)
+            publish_remote_credential(policy, credential)
         if policy.browser_link is not None:
             publish_browser_credential(policy.browser_link, browser_credential,
                                        protected_paths=browser_roots)
