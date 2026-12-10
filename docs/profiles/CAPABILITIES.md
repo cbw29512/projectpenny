@@ -16,7 +16,7 @@ tool names, credentials or effective permissions.
 | Local producer inference | MacBook Ollama Qwen3.8 27B | Prior local endpoint and basic inference check | Representative agent tasks, long-context accuracy, measured memory |
 | Semantic review | Shared MacBook Q8 qc profile | 100/100 public and 12/12 representative text diagnostics; protected local route and P01 receipt observed | Qualify new artifact families, rework and broader containment |
 | Web research | Restricted NucBox GPT-OSS 20B source-capture route | Authenticated physical capture/inference passed; actual commercial native handoff outstanding | Approve relevant sources and verify a real Research/QC/Penny handoff |
-| Browser operation | Existing NucBox Chromium | Installed browser and Node/bwrap observed; trusted fixture probe CI passed; physical qualification and untrusted product isolation pending | Execute controlled positive/negative interactions and prove restricted artifact execution |
+| Browser operation | Existing NucBox Chromium | Chromium 158.0.8127.36 snap; physical trusted positive/seeded-negative interaction passed; Node/bwrap present | Prove restricted actual artifact execution and native review evidence; do not repeat unchanged host fixture |
 | Coding/workspace | Existing restricted tools and Git | Scope and live end-to-end qualification outstanding | Implement, test, checkpoint and recover assigned sandbox task |
 | Dependency management | Isolated Python env, uv candidate | Runtime dependency policy not qualified | Reproduce locked environment without altering other services |
 | Independent execution | Restricted deterministic sandbox; host not yet selected, no NucBox AI dependency | Outstanding | Reject host/secret/network access; bound processes/resources |

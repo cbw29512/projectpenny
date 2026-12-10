@@ -56,6 +56,26 @@ case mapping from existing private calculator bytes; no execution or
 acceptance inferred. Physical Chromium and artifact interface readback
 remain required before choosing the isolated runner.
 
+### Physical NucBox browser capability — PASS, 2026-12-10
+
+Owner console exercised exact 24b9baed75d6d22bfd808c9d85493a4aa19d1710
+after CI 48578424715 passed. Installed Chromium 158.0.8127.36 snap
+executed the trusted known-good and seeded-bad fixtures. Both were
+correctly classified. DOM SHA-256:
+- known_good: a7fa004d07abaf8d99012a1202639e523216c4f152f930ccfaf816dad92dc963
+- seeded_bad: fce28f8f372f4dcccaf3f229fedf9124b52855cb04880ada009252f6fc175dc4
+
+Node and bwrap available; trusted_fixture_pass=true,
+untrusted_product_isolation_verified=false, product_accepted=false,
+native_tasks_changed=false. Do not repeat this unchanged host test.
+Close the trusted browser-host interaction subgate only. Static exact
+candidate inventory and corrected blocker routing passed CI 48581678497
+at 5ccbb4d. Next read the real private calculator control IDs and artifact
+hashes, establish isolated application execution and bind independently
+captured results to the existing profit oracle and native receipt gate.
+Do not install another browser, disable sandboxing, or release the
+calculator from this diagnostic alone. Email route still unconfigured.
+
 ## Historical critical path — owner-corrected 2026-12-09 (superseded status)
 
 **Authoritative topology:** Penny and independent QC on MacBook; Research and
