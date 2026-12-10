@@ -4,6 +4,7 @@ import logging
 from .p01_review_worker import P01ReviewPolicy
 from .text_review_worker import TextReviewPolicy
 from .web_review_worker import WebReviewPolicy
+from .browser_commissioning import BrowserCommissioning, commissioned_runner
 
 logger = logging.getLogger(__name__)
 
@@ -24,14 +25,19 @@ def select_review_route(conn, context, policy, *, claim, text_executor,
             # Only the protected deployment policy may supply this link.
             # The policy loader must independently gate commissioning.
             link = getattr(policy, "browser_link", None)
-            if link is None:
+            commissioning = getattr(policy, "browser_commissioning", None)
+            if (link is None or type(commissioning) is not BrowserCommissioning
+                    or commissioning.task_id != context["task_id"]
+                    or commissioning.credential_sha256 != link.credential_sha256):
                 raise ValueError("Protected browser route not commissioned")
             roots = (policy.db, policy.submission.workspace,
                      policy.submission.archive_root, policy.log_root,
                      policy.receipt_root, policy.good_root)
             # Resolve the protected credential only after authenticating QC.
+            claim(conn, context, policy, phase="review", profile=policy.review.reviewer_profile)
             cfg = read_reference(link, protected_paths=roots)
-            options["trusted_runner"] = open_runner(cfg, protected_paths=roots)
+            options["trusted_runner"] = commissioned_runner(commissioning, cfg,
+                open_runner(cfg, protected_paths=roots))
             claim(conn, context, policy, phase="review", profile=policy.review.reviewer_profile)
         else:
             raise ValueError("Unsupported bound review policy type")
