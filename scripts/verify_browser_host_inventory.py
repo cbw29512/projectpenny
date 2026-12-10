@@ -92,6 +92,13 @@ def main():
                 or cfg["node"]!=str(Path("/usr/bin/node").resolve(strict=True))):
             raise ValueError("Browser config differs from current host identity")
         # Exact active SSH and sudo configuration, not only the held copies.
+        for path in ("/etc/ssh/sshd_config.d/92-penny-browser-link.conf",
+                     "/etc/sudoers.d/penny-browser-link","/etc/ssh/penny-browser-link.authorized_keys"):
+            if elevated("/usr/bin/realpath","-e",path).decode().strip()!=path:
+                raise ValueError("Noncanonical activated access configuration")
+            owner,mode,links,kind=elevated("/usr/bin/stat","-c","%u %a %h %F",path).decode().strip().split(" ",3)
+            if owner!="0" or int(mode,8)&0o022 or links!="1" or kind!="regular file":
+                raise ValueError("Unprotected activated access configuration")
         for path,name in (("/etc/ssh/sshd_config.d/92-penny-browser-link.conf","penny-browser-link.conf"),
                           ("/etc/sudoers.d/penny-browser-link","penny-browser-link.sudoers")):
             if elevated("/usr/bin/cat",path)!=git("show",BASE+":deployment/browser/"+name):
