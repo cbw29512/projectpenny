@@ -7,7 +7,9 @@ from time import time
 from . import hermes_review
 from .bound_runtime_policy import load_policy
 from .bound_submission import submit_with_recovery
-from .p01_review_worker import execute_p01_review
+from .p01_review_worker import P01ReviewPolicy, execute_p01_review
+from .web_review_worker import WebReviewPolicy, execute_web_review
+from .browser_ssh import open_browser_runner
 from .text_review_worker import TextReviewPolicy, execute_text_review
 from .review_recovery import reconcile_review
 from .bound_remote_review import open_review_adapter
@@ -68,9 +70,26 @@ def _review_with_recovery(context, policy, connect):
             _claim(conn, context, policy, phase="review", profile=policy.review.reviewer_profile)
             # Recovery is only available to the already authenticated bound run.
             authenticated = True
-            execute = (execute_text_review if type(policy.review_policy) is TextReviewPolicy
-                       else execute_p01_review)
+            # Explicit dispatch prevents unknown policy types falling into scripture QC.
             options = {}
+            kind = type(policy.review_policy)
+            if kind is TextReviewPolicy:
+                execute = execute_text_review
+            elif kind is P01ReviewPolicy:
+                execute = execute_p01_review
+            elif kind is WebReviewPolicy:
+                execute = execute_web_review
+                # Only the protected deployment policy may supply this link.
+                # The policy loader must independently gate commissioning.
+                link = getattr(policy, "browser_link", None)
+                if link is None:
+                    raise ValueError("Protected browser route not commissioned")
+                roots = (policy.db, policy.submission.workspace,
+                         policy.submission.archive_root, policy.log_root,
+                         policy.receipt_root, policy.good_root)
+                options["trusted_runner"] = open_browser_runner(link, protected_paths=roots)
+            else:
+                raise ValueError("Unsupported bound review policy type")
             if execute is execute_text_review and getattr(policy,"production_learning_scope",None) is not None:
                 options["inspection_priority"] = load_inspection_priority(conn,context,policy)
                 _claim(conn,context,policy,phase="review",profile=policy.review.reviewer_profile)
