@@ -19,6 +19,8 @@ from .p01_native_check import P01Reference
 from .p01_review_worker import P01ReviewPolicy, validate_p01_review_policy
 from .private_record import read_private_record
 from .text_review_worker import TextReviewPolicy, validate_text_policy
+from .web_review_worker import WebReviewPolicy, validate_web_policy
+from .browser_credentials import BrowserReference, parse_browser_reference
 from .p01_edition import LIVE_P01_TASK
 from .reviewer_credentials import ReviewerReference, parse_reference
 from .project_review_brief import contextualize_criteria
@@ -35,8 +37,8 @@ class BoundPolicy:
     submission: NativeSubmissionLane
     review: NativeReviewLane
     limits: ValidationLimits
-    review_policy: P01ReviewPolicy | TextReviewPolicy
-    reference: P01Reference | list
+    review_policy: P01ReviewPolicy | TextReviewPolicy | WebReviewPolicy
+    reference: P01Reference | list | dict
     artifact_kinds: dict
     log_root: str
     receipt_root: str
@@ -44,6 +46,7 @@ class BoundPolicy:
     remote: ReviewerReference | None = None
     production_learning_scope: ProductionLearningScope | None = None
     production_reference_context: ProductionReferenceContext | None = None
+    browser_link: BrowserReference | None = None
 
 
 def load_policy(task_id, *, root=None):
@@ -67,6 +70,7 @@ def validate_policy(row, task_id, *, root):
     try:
         root = Path(root)
         schema = row.get("schema") if isinstance(row,dict) else None
+        web_schema = schema == "penny.native-web-policy/v1"
         brief_schema = schema in ("penny.native-text-policy/v2","penny.native-remote-text-policy/v2")
         remote_schema = schema in ("penny.native-remote-policy/v1",
             "penny.native-remote-text-policy/v1","penny.native-remote-text-policy/v2")
@@ -74,13 +78,15 @@ def validate_policy(row, task_id, *, root):
             ("schema", "board", "task_id", "db", "submission", "review", "limits",
              "review_policy", "reference", "artifact_kinds", "log_root",
              "receipt_root", "good_root") + (("remote",) if remote_schema else ())
+             + (("browser",) if web_schema else ())
              + (("project_brief",) if brief_schema else ())
              + (("production_learning_scope",) if brief_schema and "production_learning_scope" in row else ())
              + (("production_reference_context",) if brief_schema and "production_reference_context" in row else ()),
              "native deployment policy")
         if (row["schema"] not in ("penny.native-policy/v1", "penny.native-text-policy/v1",
                                   "penny.native-remote-policy/v1","penny.native-remote-text-policy/v1",
-                                  "penny.native-text-policy/v2","penny.native-remote-text-policy/v2")
+                                  "penny.native-text-policy/v2","penny.native-remote-text-policy/v2",
+                                  "penny.native-web-policy/v1")
                 or row["board"] != "penny-business"
                 or row["task_id"] != task_id):
             raise ValueError("Native policy identity mismatch")
@@ -99,7 +105,10 @@ def validate_policy(row, task_id, *, root):
         policy["required_check_ids"] = frozenset(policy["required_check_ids"])
         policy["model"] = AdapterConfig(**policy["model"])
         is_text = brief_schema or schema in ("penny.native-text-policy/v1","penny.native-remote-text-policy/v1")
-        if is_text:
+        if web_schema:
+            policy = WebReviewPolicy(**policy)
+            reference = row["reference"]
+        elif is_text:
             if task_id == LIVE_P01_TASK:
                 raise ValueError("P01 cannot use text-only contract")
             policy = TextReviewPolicy(**policy)
@@ -136,7 +145,15 @@ def validate_policy(row, task_id, *, root):
             raise ValueError("Missing native DB or workspace")
         # The same executable coverage gate runs before producer inference
         # and at review. Unsupported policies must not strand finished work.
-        if is_text:
+        browser = None
+        if web_schema:
+            validate_web_policy(policy,lane,reference,task_id=task_id,limits=limits)
+            browser = parse_browser_reference(row["browser"],task_id=task_id,
+                                              policy_root=root,protected_paths=paths)
+            # Keep the candidate policy held until the independent commissioning
+            # gate is implemented. Parsing is not permission to run HTML.
+            raise ValueError("Browser host commissioning not established")
+        elif is_text:
             validate_text_policy(policy,lane,reference,task_id=task_id,limits=limits)
         else:
             validate_p01_review_policy(policy, lane, limits=limits, task_id=task_id, reference=reference)
@@ -158,7 +175,7 @@ def validate_policy(row, task_id, *, root):
             if "production_learning_scope" in row else None,
             parse_reference_context(row["production_reference_context"], task_id=task_id,
                 contract_id=lane.contract_id, contract_version=lane.contract_version)
-            if "production_reference_context" in row else None)
+            if "production_reference_context" in row else None,browser)
     except Exception as exc:
         logger.warning("Native policy unavailable (%s)", type(exc).__name__)
         raise
