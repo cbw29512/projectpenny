@@ -12,12 +12,13 @@ from pathlib import Path
 import pwd
 import re
 import socket
+import stat
 import sys
 import tempfile
 
 from .browser_target import serve_browser_once
 from .browser_containment import verify_containment
-from .common import exact_object
+from .common import exact_object, digest
 from penny.runtime.research_entrypoint import load_protected_json, deadline, admission
 
 logger=logging.getLogger(__name__)
@@ -67,6 +68,31 @@ def build_runner(config, *, trial):
     return run
 
 
+def installed_revision():
+    """Read a fixed root-owned revision marker; never use request paths."""
+    try:
+        path=Path("/opt/penny-browser-link/revision")
+        if path.resolve(strict=True)!=path:
+            raise ValueError("Noncanonical browser runtime revision")
+        for parent in path.parents:
+            info=parent.stat()
+            if info.st_uid!=0 or info.st_mode&0o022 or not stat.S_ISDIR(info.st_mode):
+                raise ValueError("Unprotected browser runtime revision ancestry")
+        fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+        with os.fdopen(fd,"rb") as stream:
+            info=os.fstat(stream.fileno())
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid!=0
+                    or info.st_mode&0o022 or info.st_nlink!=1):
+                raise ValueError("Unprotected browser runtime revision")
+            raw=stream.read(42)
+        if len(raw)!=41 or raw[-1:]!=b"\n":
+            raise ValueError("Invalid browser revision marker")
+        return digest(raw[:-1].decode("ascii"),"installed browser revision",lengths=(40,))
+    except Exception:
+        logger.warning("Installed browser revision unavailable")
+        raise
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config",required=True)
@@ -83,7 +109,8 @@ def main():
             from scripts.run_profit_browser_trial import trial
             runner=build_runner(config,trial=trial)
             with deadline(195):
-                serve_browser_once(sys.stdin.buffer,sys.stdout.buffer,runner=runner)
+                serve_browser_once(sys.stdin.buffer,sys.stdout.buffer,runner=runner,
+                                   runtime_revision=installed_revision())
         return 0
     except Exception as exc:
         logger.error("Browser endpoint stopped (%s)",type(exc).__name__)
