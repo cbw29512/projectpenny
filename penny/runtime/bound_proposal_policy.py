@@ -11,6 +11,7 @@ from penny.runtime.native_decision_history import DecisionLane
 from penny.runtime.proposal_source_review import SourceReview, parse_source_review
 from penny.runtime.proposal_capture import CapturePlan, parse_plan
 from penny.runtime.bound_learning import LearningScope, parse_learning_scope
+from penny.runtime.research_route import ResearchReference, parse_reference
 
 logger = logging.getLogger(__name__)
 SCHEMA = "penny.native-proposal-policy/v1"
@@ -27,6 +28,7 @@ class ProposalPolicy:
     source_review: SourceReview | None = None
     capture_plan: CapturePlan | None = None
     learning_scope: LearningScope | None = None
+    research_route: ResearchReference | None = None
 
 
 def load_proposal_policy(task_id, *, root=None):
@@ -45,7 +47,8 @@ def load_proposal_policy(task_id, *, root=None):
         exact_object(row,("schema","lane","archive_root","max_context_bytes",
                           "max_result_bytes")+(("source_review",) if with_sources else ())
                           +(("capture_plan",) if with_capture else ())
-                          +(("learning_scope",) if "learning_scope" in row else ()),
+                          +(("learning_scope",) if "learning_scope" in row else ())
+                          +(("research_route",) if "research_route" in row else ()),
                      "proposal policy")
         lane=DecisionLane(**row["lane"])
         if lane.board!="penny-business" or lane.task_id!=task_id or task_id=="t_15b3dc44":
@@ -57,12 +60,19 @@ def load_proposal_policy(task_id, *, root=None):
         for name in ("max_context_bytes","max_result_bytes"):
             if not 1<=integer(row[name],name,2*1024*1024):
                 raise ValueError("Missing proposal byte budget")
+        remote = None
+        if "research_route" in row:
+            if not (with_sources or with_capture) or lane.qc_profile != "qc":
+                raise ValueError("Remote Research requires local independent QC and reviewed sources")
+            remote = parse_reference(row["research_route"], task_id=task_id,
+                                     policy_root=root, workspace=lane.workspace,
+                                     archive_root=archive)
         return ProposalPolicy(lane,row["archive_root"],row["max_context_bytes"],
                               row["max_result_bytes"],
                               parse_source_review(row["source_review"]) if with_sources else None,
                               parse_plan(row["capture_plan"]) if with_capture else None,
                               parse_learning_scope(row["learning_scope"],lane)
-                              if "learning_scope" in row else None)
+                              if "learning_scope" in row else None, remote)
     except Exception as exc:
         logger.warning("Protected proposal policy refused (%s)",type(exc).__name__)
         raise
