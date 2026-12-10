@@ -28,9 +28,11 @@ logger = logging.getLogger(__name__)
 HERMES_REVISION = "a6d60eda2aa6d0bf59189a79647ca8e35600a141"
 
 
-def read_metrics(task_ids, *, now, loader=load_policy):
+def read_metrics(task_ids, *, now, loader=load_policy, include_attempts=False):
     """Explicit owner-approved task IDs only; hold a consistent SQLite read."""
     try:
+        if type(include_attempts) is not bool:
+            raise ValueError("Invalid owner detail option")
         if not 1 <= len(task_ids) <= MAX_TASKS or len(set(task_ids)) != len(task_ids):
             raise ValueError("Invalid explicit task scope")
         # A policy may be rejected by the current production gate. Keep its
@@ -62,13 +64,14 @@ def read_metrics(task_ids, *, now, loader=load_policy):
         unavailable = len(task_ids)-len(policies)
         if not policies:
             # No readable contract means no review coverage at all.
-            return validate_review_metrics({
+            summary = validate_review_metrics({
                 "schema": "penny-product-review-metrics/v2", "sampled_at": now,
                 "scope": "protected-product-policy-records", "tasks": len(task_ids),
                 "validated_policies": 0, "unavailable_policies": unavailable,
                 "candidate_attempts": None, "verified_attempts": None,
                 "unverified_attempts": None, "verdicts": None, "inspection_usage": None,
             }, now)
+            return {**summary, "attempts": None} if include_attempts else summary
         paths = {Path(policy.db) for policy in policies.values()}
         if len(paths) != 1:
             raise ValueError("Mixed native database scope")
@@ -89,7 +92,7 @@ def read_metrics(task_ids, *, now, loader=load_policy):
                         f"SELECT COUNT(*) FROM {table} WHERE task_id=?", (task_id,)).fetchone()[0]
                     if count > cap:
                         raise ValueError("Review history exceeds bounded scope")
-            row = project_review_history(conn, policies, now=now)
+            row = project_review_history(conn, policies, now=now, include_attempts=True) if include_attempts else project_review_history(conn, policies, now=now)
             conn.rollback()
         # Preserve the read's timestamp. The receiving boundary checks actual age.
         if row is None:
@@ -98,7 +101,9 @@ def read_metrics(task_ids, *, now, loader=load_policy):
         # excluded coverage separately, without claiming all-company totals.
         row = {**row, "tasks": len(task_ids), "validated_policies": len(policies),
                "unavailable_policies": unavailable}
-        return validate_review_metrics(row, now)
+        attempts = row.pop("attempts") if include_attempts else None
+        summary = validate_review_metrics(row, now)
+        return {**summary, "attempts": attempts} if include_attempts else summary
     except Exception as exc:
         logger.warning("Native review projection unavailable (%s)", type(exc).__name__)
         return None
@@ -151,6 +156,8 @@ def main():
     scope = parser.add_mutually_exclusive_group(required=True)
     scope.add_argument("--task-id", action="append")
     scope.add_argument("--discover-approved", action="store_true")
+    parser.add_argument("--include-attempts", action="store_true",
+                        help="Owner-only task/run and receipt identities; not a dashboard feed")
     args = parser.parse_args()
     try:
         root = args.hermes_root.resolve(strict=True)
@@ -165,7 +172,7 @@ def main():
         if Path(kanban_db.__file__).resolve() != root/"hermes_cli/kanban_db.py":
             raise ValueError("Unexpected native kernel import")
         task_ids = discover_approved(Path.home()/".penny-native") if args.discover_approved else args.task_id
-        row = read_metrics(task_ids, now=int(time()))
+        row = read_metrics(task_ids, now=int(time()), include_attempts=args.include_attempts)
         print(json.dumps(row, allow_nan=False))
         return 0 if row is not None else 1
     except Exception as exc:
