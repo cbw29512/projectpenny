@@ -1,6 +1,9 @@
 """Deployment inventory must contain all required client-side Research modules."""
 from pathlib import Path
 import sys
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -40,3 +43,30 @@ class PackageInventoryTests(unittest.TestCase):
                         self.inventory()
                 finally:
                     self.paths.add(name)
+
+    def test_exact_client_package_imports_without_full_repository(self):
+        # Construct only the deployment package, with no other Penny modules
+        # available to the interpreter. This catches hidden import dependencies.
+        repo = Path(__file__).resolve().parents[1]
+        selected = list((repo/"penny/qc").glob("*.py"))
+        selected += [repo/"penny/runtime"/(name+".py") for name in COMPANY]
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for source in selected:
+                target = root/source.relative_to(repo)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, target)
+            code = """
+import sys
+from pathlib import Path
+root = Path(sys.argv[1])
+sys.path.insert(0, str(root))
+from penny.runtime import bound_proposal_gateway, research_route, bound_company
+for name, module in list(sys.modules.items()):
+    if name.startswith("penny.") and getattr(module, "__file__", None):
+        assert Path(module.__file__).resolve().is_relative_to(root), name
+"""
+            result = subprocess.run(
+                [sys.executable,"-I","-B","-c",code,str(root)],
+                cwd=root,capture_output=True,text=True,timeout=30)
+            self.assertEqual(result.returncode,0,result.stderr)
