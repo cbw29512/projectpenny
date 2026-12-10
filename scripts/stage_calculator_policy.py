@@ -16,7 +16,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from stage_p01_policy_candidate import private_input
 from provision_native_production_policy import check_task, check_disjoint
-from penny.qc.calculator_policy_candidate import prepare_candidate, TASK, PATH
+from penny.qc.calculator_policy_candidate import prepare_candidate, TASK
+from penny.qc.calculator_suite import PATHS
 from penny.qc.browser_credentials import browser_key
 from penny.qc.browser_ssh import parse_browser_link
 from penny.qc.browser_commissioning import parse_commissioning, verify_credentials
@@ -57,10 +58,10 @@ def stage_candidate(*, stage, root, deployment, contract, credential, commission
         for name, raw in proofs:
             if not raw or sha256(raw).hexdigest() != commissioning[name]:
                 raise ValueError("Approved commissioning evidence digest differs: " + name)
-        artifacts = snapshot_workspace(workspace, frozenset({PATH}),
+        artifacts = snapshot_workspace(workspace, PATHS,
                                       limits=ValidationLimits(**deployment["limits"]))
         raw, credential_raw, report = prepare_candidate(
-            deployment=deployment, contract=contract, raw_html=artifacts[PATH],
+            deployment=deployment, contract=contract, artifacts=artifacts,
             credential=credential, commissioning=commissioning, policy_root=root)
         ref = BrowserReference(TASK, report["credential_sha256"], reviewer)
         approved = parse_commissioning(commissioning, ref)
