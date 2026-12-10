@@ -136,9 +136,15 @@ of scope.
   and pinned Hermes patches were exercised. Separate physical Research exchange
   evidence remains valid; this fixture does not prove actual native inference,
   live worker containment or unattended dispatch. Do not rerun unchanged probes.
-- Next gate: reconcile the held runtime with the qualified client package,
-  then qualify actual worker containment, MacBook admission and native dispatch.
-  Commercial evaluation and unattended operation remain open.
+- Held runtime reconciliation and installation PASSED at c009cd3 (CI
+  48468793450). Owner staging reported 120 files: 100 unchanged, 12 replacements,
+  8 additions. Owner installation verified all 120 files and restarted the
+  existing gateway (PID 46355); commissioned=false. Backup retained in the
+  qualification directory. Evidence comment 7574816878. Do not repeat the
+  installation or unchanged disposable qualification.
+- Next gate: actual worker containment, MacBook admission and native dispatch.
+  Commercial evaluation and unattended operation remain open. Installed-held
+  is not authorization to release production tasks.
   Existing P01 production hold and old QC credentials are unchanged.
 
 ## Historical critical path — audited 2026-12-08
