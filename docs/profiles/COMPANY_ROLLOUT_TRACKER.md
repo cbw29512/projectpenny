@@ -459,6 +459,25 @@ foreign/legacy versions, actual scope, receipt identity, and missing receipt.
 No automatic model training or permission change. Runtime installation and
 actual second-task learning reuse remain unverified; no live release claimed.
 
+### Owner inspection of finished products — 2026-12-10
+
+Owner direction: evaluate delivered products rather than expanding dashboards
+or repeating infrastructure tests. First accepted P01 product already has
+a verified receipt and six exact Good artifacts. Add a bounded owner-only
+export of the latest independently completed review, reusing read-only
+receipt reconciliation, the archived request and exact Good artifact capture.
+Copy only those bytes and a minimal acceptance manifest through the existing
+pinned SSH owner route. Destination uses a separate non-overwriting,
+revision-specific NAS copy; not authoritative Good storage, publishing
+authority or proof of SMB read-only ACLs. The exporter does not expose
+private QC records or mutate task state. Target transfer remains unverified.
+Learning repair 7ba9dad passed CI 48563461737; actual successor reuse
+remains outstanding. Existing backlog and primary faceless video contract
+must remain held until genuine executable coverage exists. The repository
+Research target source list is still qualification-only (example.org);
+do not imply real niche research from that fixture. Next actual operating
+gate is a qualified, dispatched second product, not another dashboard.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
