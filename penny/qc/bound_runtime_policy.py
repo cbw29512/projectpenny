@@ -4,12 +4,11 @@ No policy is generated from task/model text. Deployment must provision the
 root, interpreter/import path and OS/sandbox isolation outside agent control.
 """
 from dataclasses import dataclass
-import base64
 from hashlib import sha256
 import logging
 from pathlib import Path
 
-from .adapter_config import AdapterConfig
+from .bound_policy_family import decode_review_family
 from .bound_policy_paths import validate_lane_paths
 from .common import ValidationLimits, canonical_sha256, exact_object, digest
 from .p01_scripture_check import MAX_BYTES, verify_reference
@@ -22,7 +21,6 @@ from .private_record import read_private_record
 from .text_review_worker import TextReviewPolicy, validate_text_policy
 from .web_review_worker import WebReviewPolicy, validate_web_policy
 from .browser_credentials import BrowserReference, parse_browser_reference
-from .p01_edition import LIVE_P01_TASK
 from .reviewer_credentials import ReviewerReference, parse_reference
 from .project_review_brief import contextualize_criteria
 from .production_learning_scope import ProductionLearningScope, parse_production_scope
@@ -102,26 +100,8 @@ def validate_policy(row, task_id, *, root):
                 limits=limits)
         lane = NativeSubmissionLane(**sub)
         review = NativeReviewLane(**row["review"])
-        policy = dict(row["review_policy"])
-        policy["required_check_ids"] = frozenset(policy["required_check_ids"])
-        policy["model"] = AdapterConfig(**policy["model"])
-        is_text = brief_schema or schema in ("penny.native-text-policy/v1","penny.native-remote-text-policy/v1")
-        if web_schema:
-            policy = WebReviewPolicy(**policy)
-            reference = row["reference"]
-        elif is_text:
-            if task_id == LIVE_P01_TASK:
-                raise ValueError("P01 cannot use text-only contract")
-            policy = TextReviewPolicy(**policy)
-            reference = row["reference"]
-        else:
-            policy = P01ReviewPolicy(**policy)
-            reference = dict(row["reference"])
-            for field in ("source", "comparison"):
-                reference[field] = base64.b64decode(reference[field], validate=True)
-            if reference.get("owner_key") is not None:
-                reference["owner_key"] = base64.b64decode(reference["owner_key"], validate=True)
-            reference = P01Reference(**reference)
+        policy, reference, is_text = decode_review_family(row, task_id,
+            schema=schema, web_schema=web_schema, brief_schema=brief_schema)
         paths = validate_lane_paths(row, lane, review, root, remote_schema=remote_schema)
         # The same executable coverage gate runs before producer inference
         # and at review. Unsupported policies must not strand finished work.
