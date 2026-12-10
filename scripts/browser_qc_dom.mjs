@@ -27,35 +27,47 @@ export function expression(spec){
     '})()';
 }
 
+// Both numeric and layout checks use the same exact document and isolated world.
+export async function withPage(pipe,html,check,{viewport}={}){
+  const {targetId}=await pipe.call('Target.createTarget',{url:'about:blank'});
+  try{
+    const {sessionId}=await pipe.call('Target.attachToTarget',{targetId,flatten:true});
+    const call=(method,params={})=>pipe.call(method,params,sessionId);
+    if(viewport)await call('Emulation.setDeviceMetricsOverride',viewport);
+    const url='data:text/html;base64,'+html.toString('base64');
+    const nav=await call('Page.navigate',{url});
+    if(nav.errorText)throw new Error('Navigation failed');
+    let contextId;
+    for(let attempt=0;attempt<60;attempt++){
+      const frame=(await call('Page.getFrameTree')).frameTree.frame;
+      if(frame.url===url){
+        const world=await call('Page.createIsolatedWorld',{frameId:frame.id,worldName:'penny-qc'});
+        const ready=await call('Runtime.evaluate',{contextId:world.executionContextId,
+          expression:'document.readyState',returnByValue:true});
+        if(ready.result?.value==='complete'){contextId=world.executionContextId;break;}
+      }
+      await new Promise(r=>setTimeout(r,100));
+    }
+    if(contextId===undefined)throw new Error('Candidate document did not finish loading');
+    const evaluate=async expression=>{
+      const answer=await call('Runtime.evaluate',{contextId,expression,returnByValue:true});
+      if(answer.exceptionDetails||!Object.hasOwn(answer.result??{},'value'))
+        throw new Error('DOM interaction failed');
+      return answer.result.value;
+    };
+    const result=await check(call,evaluate);
+    if((await call('Page.getFrameTree')).frameTree.frame.url!==url)
+      throw new Error('Unexpected navigation');
+    return result;
+  }finally{await pipe.call('Target.closeTarget',{targetId});}
+}
+
 export async function runCases(pipe,html,cases){
   try {
     const results=[];
     for(const spec of cases){
-      const {targetId}=await pipe.call('Target.createTarget',{url:'about:blank'});
-      try{
-        const {sessionId}=await pipe.call('Target.attachToTarget',{targetId,flatten:true});
-        const call=(method,params={})=>pipe.call(method,params,sessionId);
-        const url='data:text/html;base64,'+html.toString('base64');
-        const nav=await call('Page.navigate',{url});
-        if(nav.errorText)throw new Error('Navigation failed');
-        let contextId;
-        for(let attempt=0;attempt<60;attempt++){
-          const frame=(await call('Page.getFrameTree')).frameTree.frame;
-          if(frame.url===url){
-            const world=await call('Page.createIsolatedWorld',{frameId:frame.id,worldName:'penny-qc'});
-            const ready=await call('Runtime.evaluate',{contextId:world.executionContextId,
-              expression:'document.readyState',returnByValue:true});
-            if(ready.result?.value==='complete'){contextId=world.executionContextId;break;}
-          }
-          await new Promise(r=>setTimeout(r,100));
-        }
-        if(contextId===undefined)throw new Error('Candidate document did not finish loading');
-        const answer=await call('Runtime.evaluate',{contextId,expression:expression(spec),returnByValue:true});
-        if(answer.exceptionDetails||!answer.result?.value)throw new Error('DOM interaction failed');
-        const frame=(await call('Page.getFrameTree')).frameTree.frame;
-        if(frame.url!==url)throw new Error('Unexpected navigation');
-        results.push({case:spec.case,...answer.result.value});
-      }finally{await pipe.call('Target.closeTarget',{targetId});}
+      const observed=await withPage(pipe,html,(_,evaluate)=>evaluate(expression(spec)));
+      results.push({case:spec.case,...observed});
     }
     return results;
   }catch(e){console.error('Browser interaction:',e.message);throw e;}

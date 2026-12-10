@@ -6,6 +6,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {BrowserPipe} from './browser_qc_pipe.mjs';
 import {runCases} from './browser_qc_dom.mjs';
+import {runLayout} from './browser_qc_layout.mjs';
 
 function networkProof(hostNamespace){
   if(process.platform!=='linux'||process.getuid()===0)
@@ -40,9 +41,12 @@ try{
   if(processes.length!==1||!Number.isSafeInteger(processes[0].id)||
       fs.readlinkSync('/proc/'+processes[0].id+'/ns/net')!==net)
     throw Error('Browser network isolation not established');
-  const rows=await runCases(browser,html,request.cases);
+  const mode=request.mode??'functional';
+  if(!['functional','layout'].includes(mode))throw Error('Unknown trial mode');
+  const rows=mode==='layout'?await runLayout(browser,html,request.cases[0]):
+    await runCases(browser,html,request.cases);
   console.log(JSON.stringify({schema:'penny.browser-trial/v1',
-    sha256:hash,browser:version.product,network_namespace_verified:true,rows}));
+    sha256:hash,browser:version.product,network_namespace_verified:true,mode,rows}));
 }catch(e){
   console.error('Browser trial refused:',e.message);
   process.exitCode=1;

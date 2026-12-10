@@ -97,7 +97,7 @@ node --test tests/production-state.test.mjs tests/production-ai-status.test.mjs 
 echo "=== Browser interaction regressions ==="
 node --check scripts/browser_qc_pipe.mjs
 node --check scripts/browser_qc_run.mjs
-node --test tests/browser-qc-dom.test.mjs
+node --test tests/browser-qc-dom.test.mjs tests/browser-qc-layout.test.mjs
 python3 -m py_compile scripts/run_profit_browser_trial.py
 
 echo "=== Integrated offline qualification passed ==="
