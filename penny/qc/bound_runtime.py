@@ -10,6 +10,7 @@ from .bound_submission import submit_with_recovery
 from .p01_review_worker import P01ReviewPolicy, execute_p01_review
 from .web_review_worker import WebReviewPolicy, execute_web_review
 from .browser_ssh import open_browser_runner
+from .browser_credentials import read_browser_reference
 from .text_review_worker import TextReviewPolicy, execute_text_review
 from .review_recovery import reconcile_review
 from .bound_remote_review import open_review_adapter
@@ -87,7 +88,10 @@ def _review_with_recovery(context, policy, connect):
                 roots = (policy.db, policy.submission.workspace,
                          policy.submission.archive_root, policy.log_root,
                          policy.receipt_root, policy.good_root)
-                options["trusted_runner"] = open_browser_runner(link, protected_paths=roots)
+                # Resolve the protected credential only after authenticating QC.
+                cfg = read_browser_reference(link, protected_paths=roots)
+                options["trusted_runner"] = open_browser_runner(cfg, protected_paths=roots)
+                _claim(conn, context, policy, phase="review", profile=policy.review.reviewer_profile)
             else:
                 raise ValueError("Unsupported bound review policy type")
             if execute is execute_text_review and getattr(policy,"production_learning_scope",None) is not None:
