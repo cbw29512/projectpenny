@@ -58,6 +58,7 @@ def classify_output(output, exit_code):
             raise ValueError("Regression summary differs from observed cases")
         if f==0 and tuple(passed)==CASES and not failed and exit_code==0:
             status="passed"
+            names=[]
         elif f>0 and exit_code!=0 and len(failed)==f:
             # The existing suite may append failure reasons after the name.
             missing=set(CASES)-set(passed)
@@ -75,7 +76,8 @@ def classify_output(output, exit_code):
             raise ValueError("Regression result is incomplete or inconsistent")
         return {"schema":"penny.calculator-node-suite/v1","status":status,
                 "passed":p,"failed":f,"exit_code":exit_code,
-                "case_names":list(CASES),"output_sha256":sha256(output.encode()).hexdigest()}
+                "case_names":list(CASES),"failed_case_names":names,
+                "output_sha256":sha256(output.encode()).hexdigest()}
     except Exception as exc:
         logger.warning("Calculator regression output refused (%s)",type(exc).__name__)
         raise
