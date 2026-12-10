@@ -3,6 +3,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import sleep
 import unittest
+from unittest.mock import patch
+from penny.runtime import research_entrypoint as endpoint
 
 from penny.runtime.research_entrypoint import admission, deadline, load_config
 
@@ -21,6 +23,26 @@ class ResearchEndpointTests(unittest.TestCase):
                     self.fail("Competing request acquired the same slot")
         with admission(self.root):
             pass
+
+    def test_busy_endpoint_does_not_read_stale_configuration(self):
+        # A pending model switch holds the same admission slot. The
+        # endpoint must not load config or enter inference before it owns it.
+        args = ["research", "--config", "/protected/model.json",
+                "--state", str(self.root)]
+        with admission(self.root), \
+             patch("sys.argv", args), \
+             patch.object(endpoint.os, "getuid", return_value=self.root.stat().st_uid or 1000), \
+             patch.object(endpoint, "load_config") as load, \
+             patch.object(endpoint, "serve_once") as serve:
+            # Root CI runners have a distinct directory UID; mock admission
+            # explicitly in that case to avoid testing a different boundary.
+            if self.root.stat().st_uid == 0:
+                with patch.object(endpoint, "admission", side_effect=BlockingIOError):
+                    self.assertEqual(endpoint.main(), 1)
+            else:
+                self.assertEqual(endpoint.main(), 1)
+            load.assert_not_called()
+            serve.assert_not_called()
 
     def test_unsafe_lock_refused(self):
         outside = self.root/"other"
