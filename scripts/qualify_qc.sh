@@ -25,6 +25,7 @@ bash -n scripts/qualify_native_glassbox.sh
 bash -n scripts/qualify_native_bound_runtime.sh
 bash -n scripts/install_browser_held.sh
 bash -n scripts/upgrade_browser_protocol.sh
+bash -n scripts/install_accepted_delivery_timer.sh
 python3 -m py_compile scripts/stage_calculator_policy.py scripts/export_accepted_product.py scripts/deliver_accepted_product.py scripts/sync_accepted_products.py
 python3 -m py_compile scripts/native_company_probe.py scripts/native_remote_company_probe.py
 bash -n scripts/apply_isolated_native_patches.sh
