@@ -11,6 +11,8 @@ from .adapter_config import AdapterConfig
 from .archived_browser_comparison import CHECK_MODES
 from .common import exact_object, relative_path
 from .native_browser_check import run_native_browser_check
+from .native_calculator_suite import run_native_suite
+from .calculator_contract import TASK as CALCULATOR_TASK, NODE_CHECK, CHECKS as CALCULATOR_CHECKS, validate_lane_contract
 from .p01_edition import LIVE_P01_TASK
 from .p01_execution_log import verify_check_log
 from .product_coverage import validate_product_coverage
@@ -36,15 +38,20 @@ def validate_web_policy(policy,lane,reference,*,task_id,limits):
             raise ValueError("Invalid web review policy")
         exact_object(reference,("schema","path"),"web review reference")
         path=relative_path(reference["path"],limits)
-        if (reference["schema"]!="penny.profit-web-reference/v1"
-                or not path.lower().endswith(".html")
-                or lane.approved_paths!=frozenset({path})):
-            raise ValueError("Only a single self-contained calculator HTML is supported")
+        if task_id==CALCULATOR_TASK:
+            validate_lane_contract(lane,policy,reference)
+            required=CALCULATOR_CHECKS
+        else:
+            if (reference["schema"]!="penny.profit-web-reference/v1"
+                    or not path.lower().endswith(".html")
+                    or lane.approved_paths!=frozenset({path})):
+                raise ValueError("Only a single self-contained calculator HTML is supported")
+            required=CHECKS
         approved=validate_product_coverage(policy,lane,limits=limits,
-            supported_checks=CHECKS,mandatory_checks=CHECKS,mandatory_paths=frozenset({path}))
+            supported_checks=required,mandatory_checks=required,mandatory_paths=frozenset({path}))
         mapped={key for keys in policy.execution_map.values() for key in keys}
-        if mapped!=CHECKS:
-            raise ValueError("Both web checks require explicit execution criteria")
+        if mapped!=required:
+            raise ValueError("All web checks require explicit execution criteria")
         return approved,path
     except Exception:
         logger.exception("Native web policy refused")
@@ -62,6 +69,10 @@ def execute_web_review(conn,task_id,*,submission_lane,review_lane,reviewer_run_i
             raise ValueError("Trusted browser runner unavailable")
 
         def execute(check_id):
+            if check_id==NODE_CHECK:
+                return run_native_suite(conn,task_id,submission_lane=submission_lane,
+                    review_lane=review_lane,reviewer_run_id=reviewer_run_id,
+                    limits=limits,log_root=log_root)
             return run_native_browser_check(conn,task_id,submission_lane=submission_lane,
                 review_lane=review_lane,reviewer_run_id=reviewer_run_id,path=path,
                 check_id=check_id,limits=limits,log_root=log_root,trusted_runner=trusted_runner)
