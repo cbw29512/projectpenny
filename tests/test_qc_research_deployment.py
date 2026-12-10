@@ -39,6 +39,7 @@ class ResearchDeploymentTests(unittest.TestCase):
     def test_qualification_config_and_scope(self):
         config=AdapterConfig(**json.loads((ROOT/"model.json").read_text()))
         self.assertEqual(config.context,65536)
+        self.assertIs(config.think,False)
         self.assertEqual(config.max_prompt_bytes,20000)
         self.assertEqual(config.max_output_tokens,4096)
         self.assertEqual(config.model,"penny-research:9b-64k")
