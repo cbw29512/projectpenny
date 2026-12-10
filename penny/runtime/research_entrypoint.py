@@ -93,13 +93,15 @@ def main():
         if sys.platform != "linux" or os.getuid() == 0:
             raise ValueError("Unprivileged Linux Research endpoint required")
         os.umask(0o077)
-        config = load_config(args.config)
-        allowed = parse_allowlist(load_protected_json(args.sources)) if args.sources else None
-        # The fixed deployment command supplies both paths; request bytes
-        # cannot select configuration, a filesystem path or another command.
-        with deadline(config.timeout_seconds+10), admission(args.state):
-            serve_once(ResearchInference(config), sys.stdin.buffer, sys.stdout.buffer,
-                       allowed_sources=allowed)
+        # Read the protected configuration only inside admission. An operator
+        # may reconcile model residency and configuration under the same lock.
+        # The fixed command supplies paths; request bytes cannot choose them.
+        with admission(args.state):
+            config = load_config(args.config)
+            allowed = parse_allowlist(load_protected_json(args.sources)) if args.sources else None
+            with deadline(config.timeout_seconds+10):
+                serve_once(ResearchInference(config), sys.stdin.buffer, sys.stdout.buffer,
+                           allowed_sources=allowed)
         return 0
     except Exception as exc:
         logger.error("Research endpoint stopped (%s)", type(exc).__name__)
