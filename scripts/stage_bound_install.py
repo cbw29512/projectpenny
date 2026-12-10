@@ -28,6 +28,9 @@ PASS = {"status": "passed", "native_cycles": 2, "defect_rework": True,
 COMPANY_PASS = {"status":"passed","proposal_turns":6,"defect_rework":True,
     "independent_source_check":True,"decision_reconciled":True,"next_assignment_learning":True,
     "actual_model_inference":False,"live_containment":False}
+REMOTE_COMPANY_PASS = {"status":"passed","native_turns":6,"capture_count":2,
+    "remote_model_calls":3,"defect_rework":True,"decision_learning":True,
+    "actual_network":False,"actual_model_inference":False,"production_authorized":False}
 
 def git(root, *args):
     return subprocess.check_output(["git", "-C", str(root), *args])
@@ -43,7 +46,8 @@ def regular(root, relative):
 
 def verify_pass(probe):
     logs = []
-    for name, expected in (("native.log", PASS), ("company.log", COMPANY_PASS)):
+    for name, expected in (("native.log", PASS), ("company.log", COMPANY_PASS),
+                           ("remote-company.log", REMOTE_COMPANY_PASS)):
         raw = regular(probe, name)
         if len(raw) > 4 * 1024 * 1024:
             raise ValueError("Unexpected qualification log size")
