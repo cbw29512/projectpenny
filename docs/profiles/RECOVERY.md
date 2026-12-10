@@ -95,3 +95,28 @@ root tasks must receive subscriptions through owner-approved admission; native
 child inheritance may carry tagged subscriptions. Never revert the notifier
 while tagged subscriptions exist. This is notification wiring, not automatic
 repair authorization or a replacement for the calculator's missing policy.
+
+## Owner-directed two-attempt product rule (2026-12-10)
+
+For newly authorized production contracts, the normal budget is one correction
+(correction_limit=1): initial independent review, then one repaired immutable
+revision. First evidenced product failure returns exact findings to Penny.
+Second evidenced failure exhausts the correction budget; retain the rejected
+artifact, native intent/receipt and findings, hold that assignment for engineering
+triage, and permit unrelated eligible work through the existing Hermes dispatcher.
+Do not delete or mark failed work accepted. An infrastructure error, invalid
+review or unavailable evidence is not a product failure. Native infrastructure
+retry limits remain separate. Do not reset the correction count or auto-unblock
+an exhausted task. Any further attempt requires an authorized changed-condition
+recovery decision. Preserve already approved historical contracts and receipts.
+
+For independent engineering inspection, project sanitized review outcome data
+from reconciled native receipts: task, exact revision, review run, attempt,
+verdict, failed check IDs, bounded nonsecret findings and receipt digest.
+Preserve both passing and failing outcomes; report second-failure holds as
+engineering work rather than requiring routine owner intervention. Do not expose
+private answer keys, credentials, customer data or raw private evidence to Git
+or external monitors. A monitor is read-only with respect to native task state;
+engineering repairs follow normal repository qualification and maintenance.
+Actual authenticated export and monitor access require commissioning. No new
+scheduler or automatic external publication follows from this rule.
