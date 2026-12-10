@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import Mock
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from inspect_native_blockers import inspect
+from inspect_native_blockers import inspect,classify
 
 
 class BlockerTests(unittest.TestCase):
@@ -41,7 +41,11 @@ class BlockerTests(unittest.TestCase):
             by_id={r["id"]:r for r in rows}
             self.assertEqual(by_id["t_a"]["route"],"engineering_dependency_reconciliation")
             self.assertEqual(by_id["t_b"]["route"],"engineering_policy_missing")
-            self.assertEqual(by_id["t_c"]["route"],"input_request_triage")
+            self.assertEqual(by_id["t_c"]["route"],"engineering_policy_missing")
+            self.assertEqual(by_id["t_c"]["block_kind"],"needs_input")
+            self.assertEqual(classify({"id":"t_c","status":"blocked",
+                "block_kind":"needs_input","current_run_id":None},[],
+                "valid",{}),"input_request_triage")
             self.assertEqual(by_id["t_e"]["route"],"engineering_retry_breaker")
             self.assertNotIn("assignment",by_id["t_a"])
             one=inspect(conn,load_product=load,load_proposal=proposal,redact=redact,task_id="t_a")[0]
@@ -49,3 +53,11 @@ class BlockerTests(unittest.TestCase):
             self.assertEqual(one["latest_run"]["id"],7)
             self.assertEqual(one["event"]["reason"],"Missing parent")
             self.assertEqual(conn.execute("SELECT count(*) FROM tasks").fetchone()[0],5)
+
+    def test_unfinished_parent_does_not_create_downstream_repair_work(self):
+        row={"id":"t_child","status":"blocked","block_kind":None,
+             "current_run_id":None}
+        self.assertEqual(classify(row,[{"status":"blocked"}],"missing",{}),
+                         "wait_for_parent")
+        self.assertEqual(classify(row,[{"status":"done"}],"missing",{}),
+                         "engineering_policy_missing")

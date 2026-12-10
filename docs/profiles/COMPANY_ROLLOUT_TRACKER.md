@@ -45,6 +45,17 @@ Repair 5ad6ef3 allows only the two known predecessors and exact new candidate,
 preserving refusal of foreign bytes. Active role source now aligns with
 current host, project priority and verified milestones. No live mutation.
 
+Latest cleanup CI 48580599169 passed at 32a243f. Continue the calculator
+rather than reopening accepted gates. The live needs_input flag described
+a browser/tool limitation and cannot hide a missing protected QC policy.
+Repair triage precedence to preserve actual parent waits, retry breakers,
+and input-request evidence while routing missing policies to engineering.
+Add bounded static web control inventory using existing snapshot_workspace,
+not a new artifact store or browser executor. This enables exact browser
+case mapping from existing private calculator bytes; no execution or
+acceptance inferred. Physical Chromium and artifact interface readback
+remain required before choosing the isolated runner.
+
 ## Historical critical path — owner-corrected 2026-12-09 (superseded status)
 
 **Authoritative topology:** Penny and independent QC on MacBook; Research and
