@@ -23,6 +23,7 @@ python3 -m py_compile scripts/read_hermes_agent_usage.py scripts/export_qc_quali
 bash -n scripts/deploy_nucbox_agent_monitor.sh
 bash -n scripts/qualify_native_glassbox.sh
 bash -n scripts/qualify_native_bound_runtime.sh
+python3 -m py_compile scripts/native_company_probe.py scripts/native_remote_company_probe.py
 bash -n scripts/apply_isolated_native_patches.sh
 bash -n scripts/stage_native_compact_show.sh
 bash -n scripts/deploy_kiosk_layout.sh
