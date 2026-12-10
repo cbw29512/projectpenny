@@ -13,6 +13,7 @@ class Project:
     folder: str
     objective: str
     parents: tuple[str, ...] = ()
+    priority: int = 0  # Native Hermes ordering; never bypasses admission.
 
 
 PROJECTS = (
@@ -101,7 +102,8 @@ PROJECTS += (
             "Apply docs/FACELESS_YOUTUBE_ENGINE.md. Independent QC verifies factual claims, "
             "rights and actual audio/video quality under an approved executable policy. "
             "No publication, channel creation, spending or schedule activation until "
-            "the verified destination and exact owner release authority are established."),
+            "the verified destination and exact owner release authority are established.",
+            priority=100),
 )
 
 PREFIX = "owner-backlog-v1:"

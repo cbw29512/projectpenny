@@ -231,6 +231,15 @@ No publishing, spending or video-policy acceptance until actual operating and
 media-review gates are satisfied. Exact CI 48479320451 passed at ae2ecdb;
 local QC migration execution still requires target owner readback.
 
+Owner clarified portfolio order: faceless YouTube is the primary business
+priority, not an exclusive project. Keep all existing projects and original
+dependencies. New held faceless pilot carries native priority 100 versus
+unchanged backlog defaults 0. Existing card priorities are read back and
+mismatches reported without overwriting cards. Native resource, review,
+admission and owner release gates outrank business preference; continue
+eligible secondary work when the primary lane is blocked. No live board
+change or claim of dispatch. The installed runtime is unchanged.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.

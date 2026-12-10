@@ -25,7 +25,7 @@ PARENTS = {"t_a749b34c":"Pilot 06 - Modern Aesop animation",
 def stage(conn, products, kb, *, apply=False):
     with kb.write_txn(conn) if apply else nullcontext():
         rows = list(conn.execute("SELECT id,title,status,assignee,workspace_path,"
-                                 "workspace_kind,idempotency_key FROM tasks LIMIT 201"))
+                                 "workspace_kind,idempotency_key,priority FROM tasks LIMIT 201"))
         if len(rows) > 200:
             raise ValueError("Board exceeds approved display bound")
         by_id = {r["id"]:r for r in rows}
@@ -53,7 +53,11 @@ def stage(conn, products, kb, *, apply=False):
                     raise ValueError("Backlog identity mismatch: "+item.key)
                 tid = r["id"]
                 action = "reuse"
+                # Existing native card remains authoritative. Report a priority
+                # discrepancy instead of rewriting an active or held task.
+                current_priority = r["priority"]
             else:
+                current_priority = item.priority
                 if len(rows)+sum(r["action"] in ("create","created") for r in plan)>=200:
                     raise ValueError("Backlog exceeds display bound")
                 tid = None
@@ -63,14 +67,16 @@ def stage(conn, products, kb, *, apply=False):
                         assignee="penny",created_by="owner",workspace_kind="dir",
                         workspace_path=str(path),parents=parents,board=BOARD,project_id="",
                         initial_status="blocked",completion_contract="local-only",
-                        idempotency_key=key)
+                        idempotency_key=key,priority=item.priority)
                     task = kb.get_task(conn,tid)
                     if (task is None or task.status!="blocked" or task.assignee!="penny"
-                            or task.workspace_path!=str(path)):
+                            or task.workspace_path!=str(path) or task.priority!=item.priority):
                         raise ValueError("Native held card verification failed")
                     action = "created"
             known[item.key] = tid if tid is not None else "planned:"+item.key
-            plan.append(dict(key=item.key,id=tid,title=item.title,action=action,parents=parents))
+            plan.append(dict(key=item.key,id=tid,title=item.title,action=action,parents=parents,
+                             requested_priority=item.priority,native_priority=current_priority,
+                             priority_reconciliation_required=current_priority!=item.priority))
         return plan
 
 

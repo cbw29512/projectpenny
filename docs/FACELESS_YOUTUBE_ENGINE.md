@@ -5,6 +5,23 @@ channel, a live task, a granted publishing permission, or a revenue forecast.
 The existing Hermes scheduler and independent QC remain the only execution
 and acceptance authorities. No new spend, subscriptions or parallel scheduler.
 
+## Portfolio priority
+
+Owner direction: faceless YouTube is the primary commercial project. Preserve
+all existing product, animation, puzzle and book commitments and their
+dependencies. Continue eligible secondary work while the primary project is
+held, waiting on Research/QC, or otherwise unable to advance. Do not starve
+independent QC or preempt an active worker. No fixed time allocation or new
+parallel resource budget is authorized.
+
+The held faceless pilot receives native priority 100 at creation; other
+existing backlog definitions retain priority 0 (Hermes dispatches higher
+priority first among eligible cards within its native lanes). This is a
+relative default for newly staged cards, not an assertion about actual
+existing board priorities. Existing cards are never reprioritized silently;
+a mismatch is reported for explicit owner-side reconciliation. Preserve
+the first operating acceptance gate below.
+
 ## Entry and exit gates
 
 First complete the existing P01 local QC migration, actual dispatched
