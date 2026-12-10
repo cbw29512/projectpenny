@@ -28,12 +28,20 @@ def verify_containment(config):
         if any(name != "lo" for _, name in socket.if_nameindex()):
             raise ValueError("Unexpected network interface")
         # Check mount flags as well as ordinary account permissions.
-        for path in ("/opt/penny-browser-link", "/usr", "/etc"):
+        for path in ("/opt/penny-browser-link", "/usr", "/etc", "/run", "/var/lib"):
             if not os.statvfs(path).f_flag & os.ST_RDONLY:
                 raise ValueError("Required read-only mount missing: " + path)
         for path in ("/srv", "/mnt", "/media", "/run/user", "/root"):
             if os.path.exists(path) and os.access(path, os.R_OK | os.X_OK):
                 raise ValueError("Restricted directory accessible: " + path)
+        # A read-only mount alone does not prevent connecting to host sockets.
+        for path in ("/run/dbus/system_bus_socket", "/run/systemd/private",
+                     "/run/docker.sock", "/run/containerd/containerd.sock",
+                     "/dev/dri", "/dev/kvm", "/dev/nvidia0"):
+            if os.path.lexists(path):
+                raise ValueError("Host socket or device visible: " + path)
+        if set(p.name for p in Path("/var/lib").iterdir()) != {"penny-browser-link"}:
+            raise ValueError("Unexpected service data visibility")
         home = Path("/home")
         if set(p.name for p in home.iterdir()) != {"penny-browser-link"}:
             raise ValueError("Unexpected home directory visibility")
