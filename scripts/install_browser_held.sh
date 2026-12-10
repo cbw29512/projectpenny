@@ -30,7 +30,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'echo "ERROR: Browser install stopped at line $LINENO" >&2' ERR
 sudo -v
-for command in /usr/bin/systemd-run /usr/bin/python3 /usr/sbin/visudo /usr/sbin/sshd /snap/bin/chromium; do
+for command in /usr/bin/systemd-run /usr/bin/python3 /usr/sbin/visudo /usr/sbin/sshd /opt/google/chrome/chrome; do
     test -x "$command"
 done
 # Use the protected system executable, not a user-managed Hermes/NVM PATH entry.
@@ -91,7 +91,6 @@ sudo install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 0700 "$STATE"
 CREATED+=("$STATE")
 sudo install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 0700 "$HOME_DIR"
 CREATED+=("$HOME_DIR")
-sudo install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 0700 "$HOME_DIR/snap" "$HOME_DIR/snap/chromium" "$HOME_DIR/snap/chromium/common"
 # Verify installed imports as the unprivileged identity without execution.
 sudo -u "$ACCOUNT" /usr/bin/python3 -I -B -c 'import sys; sys.path.insert(0,"/opt/penny-browser-link"); from penny.qc.browser_entrypoint import main; from scripts.run_profit_browser_trial import trial'
 PASSED=1
