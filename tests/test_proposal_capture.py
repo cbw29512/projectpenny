@@ -88,8 +88,14 @@ class CaptureTests(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             resolve_capture(None,context,policy,clock=lambda:1000,capture=capture)
                         persist.assert_not_called()
-                capture.reset_mock()
+                # Valid source bytes can still be impossible to use within
+                # the approved prompt. Refuse before creating any archive.
                 capture.return_value=(snapshot,"text/plain",body)
+                with self.assertRaisesRegex(ValueError,"prompt budget"):
+                    resolve_capture(None,context,replace(policy,max_context_bytes=100),
+                                    clock=lambda:1000,capture=capture)
+                self.assertEqual(list(root.iterdir()),[])
+                capture.reset_mock()
                 first=resolve_capture(None,context,policy,clock=lambda:1000,capture=capture)
                 second=resolve_capture(None,{"profile":"qc","run_id":2},policy,
                                        clock=lambda:1001,capture=capture)
