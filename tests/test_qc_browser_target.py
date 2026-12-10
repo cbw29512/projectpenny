@@ -54,3 +54,17 @@ class BrowserTargetTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.serve()
         self.assertEqual(self.output.getvalue(),b"")
+
+    def test_versioned_request_checks_installed_revision_before_execution(self):
+        frame={**self.frame,"schema":"penny.browser-exchange/v2","runtime_revision":"a"*40}
+        for revision in (None,"b"*40):
+            with self.subTest(revision=revision), self.assertRaises(ValueError):
+                serve_browser_once(BytesIO(canonical_bytes(frame)), self.output,
+                                   runner=self.runner,runtime_revision=revision)
+        self.runner.assert_not_called()
+        self.assertEqual(self.output.getvalue(),b"")
+        serve_browser_once(BytesIO(canonical_bytes(frame)), self.output,
+                           runner=self.runner,runtime_revision="a"*40)
+        self.runner.assert_called_once_with(self.html,mode="layout")
+        self.assertEqual(self.output.getvalue(),
+                         canonical_bytes({**self.result,"runtime_revision":"a"*40}))
