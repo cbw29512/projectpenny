@@ -50,10 +50,12 @@ git -C "$ROOT" archive "$REV" "${CLIENT_FILES[@]}" | tar -x -C "$WORK/source"
 # installed on MacBook; the Linux endpoint and its service stay excluded.
 git -C "$ROOT" archive "$REV" penny/runtime/research_target.py | tar -x -C "$WORK/source"
 printf '%s\n' "$REV" > "$WORK/penny-revision"
-cp "$ROOT/scripts/native_bound_probe.py" "$WORK/source/native_bound_probe.py"
-cp "$ROOT/scripts/native_company_probe.py" "$WORK/source/native_company_probe.py"
-cp "$ROOT/scripts/native_remote_company_probe.py" "$WORK/source/native_remote_company_probe.py"
-cp "$ROOT/tests/test_qc_p01_scripture_check.py" "$WORK/source/test_qc_p01_scripture_check.py"
+# Read the fixtures from the same Git object as the package, not from the
+# working directory. Keep the existing fixture imports and filenames.
+for name in native_bound_probe.py native_company_probe.py native_remote_company_probe.py; do
+    git -C "$ROOT" show "$REV:scripts/$name" > "$WORK/source/$name"
+done
+git -C "$ROOT" show "$REV:tests/test_qc_p01_scripture_check.py" > "$WORK/source/test_qc_p01_scripture_check.py"
 env -i PATH="$PATH" HOME="$WORK/home" HERMES_HOME="$WORK/hermes" \
     HERMES_KANBAN_HOME="$WORK/hermes" TMPDIR="$WORK/tmp" \
     PYTHONPATH="$WORK/source" PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 \
