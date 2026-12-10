@@ -87,6 +87,30 @@ SYSTEM = (
 )
 
 
+def prepare_inspection(config, criterion, artifact):
+    """Build exactly the existing wire prompt, including all byte overhead."""
+    try:
+        if type(criterion) is not str or not criterion.strip():
+            raise ValueError("Criterion text is required")
+        if type(artifact) is not bytes:
+            raise ValueError("Verified immutable artifact bytes required")
+        if len(artifact) > config.max_prompt_bytes:
+            raise ValueError("Artifact exceeds prompt budget")
+        lines = artifact.decode("utf-8", errors="strict").splitlines()
+        content = json.dumps({"criterion": criterion, "lines": [
+            {"line": i, "text": line} for i, line in enumerate(lines, 1)
+        ]}, ensure_ascii=False)
+        schema = schema_for_lines(lines)
+        indexed = schema == INDEXED_SCHEMA
+        system = SYSTEM.replace(SOURCE_INSTRUCTIONS, INDEXED_INSTRUCTIONS) if indexed else SYSTEM
+        if len((system + content).encode("utf-8")) > config.max_prompt_bytes:
+            raise ValueError("Prompt exceeds byte budget; no silent truncation")
+        return lines, content, schema, indexed, system
+    except Exception as exc:
+        logger.warning("QC inspection prompt refused (%s)", type(exc).__name__)
+        raise
+
+
 def validate_residency(config, rows, *, exclusive=False):
     """Verify exact identity and optionally require sole model residency."""
     if type(rows) is not list or any(type(row) is not dict for row in rows):
@@ -129,22 +153,8 @@ class SemanticAdapter:
         if not self._lock.acquire(blocking=False):
             raise RuntimeError("QC adapter is busy")
         try:
-            if type(criterion) is not str or not criterion.strip():
-                raise ValueError("Criterion text is required")
-            if type(artifact) is not bytes:
-                raise ValueError("Verified immutable artifact bytes required")
             cfg = self.config
-            if len(artifact) > cfg.max_prompt_bytes:
-                raise ValueError("Artifact exceeds prompt budget")
-            lines = artifact.decode("utf-8", errors="strict").splitlines()
-            content = json.dumps({"criterion": criterion, "lines": [
-                {"line": i, "text": line} for i, line in enumerate(lines, 1)
-            ]}, ensure_ascii=False)
-            schema = schema_for_lines(lines)
-            indexed = schema == INDEXED_SCHEMA
-            system = SYSTEM.replace(SOURCE_INSTRUCTIONS, INDEXED_INSTRUCTIONS) if indexed else SYSTEM
-            if len((system + content).encode("utf-8")) > cfg.max_prompt_bytes:
-                raise ValueError("Prompt exceeds byte budget; no silent truncation")
+            lines, content, schema, indexed, system = prepare_inspection(cfg, criterion, artifact)
             self._check_resident()
             payload = {
                 "model": cfg.model, "stream": False, "format": schema,
