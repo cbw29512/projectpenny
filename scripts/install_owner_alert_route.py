@@ -92,7 +92,7 @@ def main():
             raise ValueError("Unknown native notifier modification")
         sys.path.insert(0,str(root))
         from gateway.config import Platform,load_gateway_config
-        from hermes_cli import kanban_db as kb
+        from hermes_cli import kanban_db_notify as kb
         from hermes_cli.gateway import find_gateway_pids
         from hermes_cli.kanban_db_dispatch import _worker_alive
         from install_bound_held import check_boards

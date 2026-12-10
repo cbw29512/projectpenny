@@ -569,6 +569,16 @@ calculator blocker evidence, native target installation, real delivery and
 automatic repair dispatch remain unverified. Do not release any of the
 24 missing-policy cards based on notification wiring.
 
+Owner alert candidate e2e3035 passed CI 48576181709. Pinned source
+review caught incorrect facade import: subscription methods live in
+hermes_cli.kanban_db_notify, not kanban_db. Use the actual module and
+refuse email if the configured home changed after subscription. Prior
+calculator run 7 verification evidence (Dec 4) reports 18/18 Node tests
+and no browser acceptance; do not rerun the same blocked MacBook browser
+path or weaken Glassbox. Inspect current exact product and NucBox installed
+browser capability before commissioning a browser QC contract.
+Live email route and delivery still unverified.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.

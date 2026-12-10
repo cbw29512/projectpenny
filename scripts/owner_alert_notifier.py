@@ -17,9 +17,15 @@ def _penny_owner_alert_message(n, ev):
                 or n.board_slug!="penny-business"
                 or n.platform_str!="email"
                 or n.sub.get("delivery_mode")!="notify"
+                or n.sub.get("notifier_profile")!="default"
+                or n.sub.get("thread_id")
                 or n.task_id in ("t_7ebe22d4","t_c25152fe")
                 or not n.task or n.task.status not in ("blocked","triage")
                 or n.task_id!=n.sub["task_id"]):
+            return None
+        # A changed owner home must not silently keep emailing the old route.
+        cfg=n.runner.config.platforms.get(n.platform_cls("email"))
+        if not cfg or not cfg.enabled or not cfg.home_channel or cfg.home_channel.chat_id!=n.sub["chat_id"]:
             return None
         # A claimed batch can include an old failure followed by recovery.
         # Only the newest lifecycle event of the batch can prompt an alert.

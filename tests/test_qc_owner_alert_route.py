@@ -16,9 +16,12 @@ class OwnerAlertTests(unittest.TestCase):
         self.ns={"_safe_review_reason":lambda s,n:s[:n],"logger":Mock()}
         exec(HELPER,self.ns)
         self.sub={"task_id":"t_a","delivery_mode":"notify",
+            "notifier_profile":"default","chat_id":"owner@example.org",
             "delivery_metadata":{"penny_owner_alerts":"v1"}}
         self.n=R(sub=self.sub,board_slug="penny-business",platform_str="email",
-                 task_id="t_a",task=R(status="blocked"),d={})
+                 task_id="t_a",task=R(status="blocked"),d={},platform_cls=lambda s:s,
+                 runner=R(config=R(platforms={"email":R(enabled=True,
+                     home_channel=R(chat_id="owner@example.org"))})))
 
     def message(self,kind,payload,*,latest=True):
         event=R(id=10,kind=kind,payload=payload)
@@ -41,6 +44,9 @@ class OwnerAlertTests(unittest.TestCase):
         self.assertIsNone(self.message("gave_up",{}))
         self.sub["delivery_mode"]="notify"
         self.n.platform_str="slack"
+        self.assertIsNone(self.message("gave_up",{}))
+        self.n.platform_str="email"
+        self.n.runner.config.platforms["email"].home_channel.chat_id="different@example.org"
         self.assertIsNone(self.message("gave_up",{}))
 
     def test_patch_anchors_and_normal_path(self):
