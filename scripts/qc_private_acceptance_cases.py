@@ -5,7 +5,7 @@ import logging
 
 from penny.qc.common import exact_object, text, canonical_sha256
 from penny.qc.ollama_transport import strict_json
-from penny.qc.semantic_adapter import schema_for_lines, INDEXED_SCHEMA
+from penny.qc.semantic_adapter import schema_for_lines, INDEXED_SCHEMA, prepare_inspection
 from penny.qc.semantic_exam_cases import Case
 from penny.qc.semantic_exam_suites import SUITES, select_fixtures
 
@@ -44,6 +44,8 @@ def load_cases(path, expected_sha256, config):
                 raise ValueError("Unknown project domain or outcome")
             if type(artifact) is not str or len(artifact.encode("utf-8")) > config.max_prompt_bytes:
                 raise ValueError("Invalid private artifact byte budget")
+            # Preflight the full prompt, not merely the raw artifact length.
+            prepare_inspection(config, criterion, artifact.encode("utf-8"))
             pair = (criterion, artifact)
             if cid in identities or pair in evidence or pair in public:
                 raise ValueError("Duplicate or public diagnostic case")
