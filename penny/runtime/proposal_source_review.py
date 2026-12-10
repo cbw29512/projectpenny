@@ -92,18 +92,26 @@ def inspect_sources(review,revision,evidence,*,now):
     try:
         require_fresh_sources(review, now=now)
         findings,checked=[],[]
+        # Keep the signed finding schema unchanged, but log a safe fixed
+        # validator location rather than dumping untrusted model content.
+        stage="proposal-fields"
         try:
             proposal=exact_object(strict_json(revision.decode("utf-8")),PROPOSAL_FIELDS,"proposal")
             for key in PROPOSAL_FIELDS:
+                stage="proposal."+key
                 text(proposal[key],key,2000)
+            stage="research-claims-array"
             claims=strict_json(evidence.decode("utf-8"))
             if type(claims) is not list or not 1<=len(claims)<=MAX_SOURCES:
                 raise ValueError("Invalid source quote list")
             seen=set()
             sources={s.source_id:s for s in review.sources}
-            for claim in claims:
+            for index, claim in enumerate(claims):
+                stage=f"research_claims[{index}].fields"
                 exact_object(claim,("source_id","quote"),"source claim")
+                stage=f"research_claims[{index}].source_id"
                 sid=text(claim["source_id"],"source ID",80)
+                stage=f"research_claims[{index}].quote"
                 quote=text(claim["quote"],"source quote",MAX_QUOTE_CHARS)
                 if sid in seen or sid not in sources:
                     findings.append({"source_id":sid,"code":"unknown-or-duplicate-source"})
@@ -118,7 +126,8 @@ def inspect_sources(review,revision,evidence,*,now):
                         "quote_sha256":sha256(quote.encode("utf-8")).hexdigest()})
             for sid in sorted(set(sources)-seen):
                 findings.append({"source_id":sid,"code":"required-source-missing"})
-        except (ValueError,TypeError,KeyError,UnicodeError,RecursionError):
+        except (ValueError,TypeError,KeyError,UnicodeError,RecursionError) as exc:
+            logger.warning("Invalid Research structure at %s (%s)",stage,type(exc).__name__)
             findings.append({"source_id":None,"code":"invalid-structured-proposal-or-claims"})
         return {"schema":"penny.proposal-source-review/v1",
                 "status":"failed" if findings else "passed",
