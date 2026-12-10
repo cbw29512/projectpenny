@@ -60,3 +60,23 @@ changes or an approved recovery policy permits it.
 Routine local fixes belong to Penny. QC diagnoses review failures but never
 edits producer work. Unrelated authorized work may proceed when Hermes
 permits it. No independent retry queue or competing scheduler is created.
+
+### Live owner escalation wiring
+
+Treat a native blocked card as unresolved work, not a permanent owner queue.
+Use `scripts/inspect_native_blockers.py` to read the actual native event,
+protected policy status, dependency graph, retry history and requested task
+brief. A needs_input label is only a request for triage, not proof of a
+human-only dependency (Hermes can reclassify a dependency with no open
+parent). Missing or invalid policies are engineering work, never ordinary
+producer retries or reasons to waive independent review. Routine defects
+must return to the responsible department. Keep other eligible work moving.
+
+Reuse native gateway notifications and their durable subscriptions when the
+owner's destination is explicitly configured and verified. Native email is
+available in the pinned upstream gateway, but configuration and successful
+delivery are separate acceptance gates. No credentials or raw blocker
+payloads in Git, no new scheduler, no guessed recipient or automatic
+external communication. Existing subscriptions start caught up and cannot
+be assumed to deliver already recorded blockers. Current owner triage
+reports are local only; automatic repair and notification remain open.

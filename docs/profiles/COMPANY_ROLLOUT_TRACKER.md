@@ -543,6 +543,20 @@ role. No scheduler or production changes. Verify actual API inventory,
 served assets and physical display after owner installation; target visual
 readback and actual update latency remain unverified.
 
+### Live queue display PASS; blocker recovery next — 2026-12-10
+
+Owner console confirmed f5bc803 CI 48570689723 success and live screen
+installation. Native API returned all 27 cards at sample age 2 seconds;
+served assets matched and kiosk restarted. Owner confirmed queue visible.
+24 business cards report policy_missing; two maintenance holds and one
+completed P01 remain. Calculator is visibly in blocked/attention; its
+actual native block reason must be read before deciding that owner input
+is genuinely needed. Add read-only native blocker triage with precise
+task/run evidence, dependency and policy classification, and nonsecret
+email route/subscription readiness. Reuse native recovery and notification
+interfaces; do not manufacture alerts or unconditionally reset blockers.
+Automatic repair dispatch and actual notification delivery remain open.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
