@@ -348,6 +348,16 @@ unknown/unverified receipt state, existing API and protected evidence.
 No new task authority or MacBook runtime changes. Exact deployed source
 compatibility, API readback and physical screen remain target gates.
 
+M09 owner installation at 1d7a34d, CI 48559066006 success, refused before
+any live mutation: locally extended renderCompanyMetrics no longer matched
+the repository's complete byte-exact old renderer. Repair the source adapter:
+retire unique named classic-script declarations without deleting local code,
+insert the qualified slim role/floor implementations, syntax-check the
+complete result, and retain the existing backup/rollback path. Add regression
+with an altered legacy renderer and owner-added activity banner; the active
+native floor still requires v3 evidence. Do not restart AI services or
+assume the physical display was updated. Target readback remains required.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.

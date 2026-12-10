@@ -66,4 +66,6 @@ def patch_lanes(js):
         "const detail=row.receipt==='pass'?'QC accepted · receipt verified':\n"
         "          row.receipt==='fail'?'QC failed · correction requested':\n"
         "          row.status==='blocked'&&row.admission==='policy_missing'?")
+    js=replace(js,"feed.cards.length+' native cards · '",
+               "feed.cards.length+' production cards · '")
     return js

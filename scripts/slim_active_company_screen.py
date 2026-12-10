@@ -10,6 +10,8 @@ import subprocess
 from active_screen_install import checked, install
 from stage_active_command_center import replace
 from patch_active_card_evidence import patch_evidence, patch_lanes
+from patch_active_queue_admission import patch_js
+from slim_renderer_switch import replace_renderer, relabel
 
 logger=logging.getLogger(__name__)
 REPO=Path(__file__).resolve().parents[1]
@@ -24,7 +26,8 @@ CSS="""
 .penny-input-requests{grid-column:1/-1;min-width:0;overflow:hidden}
 .penny-input-requests small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #company-measurements{grid-template-columns:repeat(3,minmax(0,1fr))}
-main{grid-template-rows:auto auto minmax(0,1fr) auto}
+main{grid-template-rows:auto auto minmax(0,1fr) auto auto}
+main:has(.bottom.penny-ops-hidden){grid-template-rows:auto auto minmax(0,1fr) auto}
 .company-measure b{font-size:clamp(.7rem,1vw,1rem)}
 .company-measure span{font-size:clamp(.8rem,1.2vw,1.15rem)}
 .company-measure small{font-size:clamp(.65rem,.85vw,.85rem)}
@@ -34,16 +37,10 @@ main{grid-template-rows:auto auto minmax(0,1fr) auto}
 def transform(html,js,css,*,legacy,slim):
     """Refuse unknown renderer revisions instead of deleting unseen code."""
     try:
-        expected=replace(legacy,"function renderCompanyMetrics(m){",
-            "function renderCompanyMetrics(m){\n  renderPennyCards(m?.production_cards);")
         if "pennyOpsProject" in js:
             raise ValueError("Operational screen is already patched")
-        js=replace(js,expected,slim)
-        html=replace(html,"NUCBOX <span>RESEARCH &amp; QC</span>",
-                     "NUCBOX <span>RESEARCH</span>")
-        html=replace(html,"MACBOOK AI <span>PRODUCTION</span>",
-                     "MACBOOK AI <span>PENNY &amp; QC</span>")
-        html=replace(html,"OWNER ATTENTION","BLOCKERS / ALERTS")
+        js=replace_renderer(js,"renderCompanyMetrics",slim)
+        html=relabel(html)
         # Existing metric helper keeps backend values and all other cards.
         # Only exact labels from the observed old screen are hidden.
         hidden=[]
@@ -53,9 +50,7 @@ def transform(html,js,css,*,legacy,slim):
             hidden.append(match.group(2))
             return "pennyOpsHiddenMetric("+match.group(1)+match.group(2)+match.group(1)
         js=re.sub(r"\bmetric\(\s*(['\"])([^'\"]+)\1",hide,js)
-        if "feed.cards.length+' native cards · '" in js:
-            js=replace(js,"feed.cards.length+' native cards · '",
-                       "feed.cards.length+' production cards · '")
+        # Leave the retired floor intact; its replacement uses production cards.
         return dict(zip(FILES,(html,js,css+"\n"+CSS))),hidden
     except Exception:
         logger.exception("Operational screen source refused")
@@ -73,7 +68,10 @@ def stage(root,work,*,apply=False):
         original[CARD_SOURCE]=checked(root,CARD_SOURCE).read_bytes()
         desired[CARD_SOURCE]=patch_evidence(original[CARD_SOURCE].decode("utf-8"),
             (REPO/"scripts/active_card_evidence.py").read_text())
-        desired["web/app.js"]=patch_lanes(desired["web/app.js"])
+        # Build the v3 floor from repository-qualified source, not the
+        # locally extended v2 renderer (which has a separate activity banner).
+        floor=patch_lanes(patch_js((REPO/"scripts/active_company_cards.js").read_text()))
+        desired["web/app.js"]=replace_renderer(desired["web/app.js"],"renderPennyCards",floor)
         folder=work/"stage"
         folder.mkdir(mode=0o700)
         for name,value in desired.items():
