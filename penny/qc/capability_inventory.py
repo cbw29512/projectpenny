@@ -9,6 +9,7 @@ import logging
 from .p01_edition import EDITION_CHECK_ID
 from .p01_native_check import CHECK_ID as SCRIPTURE_CHECK_ID, BASELINE_CHECK_ID, REVIEWED_TEST_ID
 from .text_structure_check import CHECK_ID as TEXT_CHECK_ID
+from .archived_browser_comparison import FUNCTIONAL_CHECK, LAYOUT_CHECK
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +51,17 @@ _TEXT = (
                "Does not establish factual accuracy, application execution or media quality."),
 )
 
+_WEB = (
+    Capability(FUNCTIONAL_CHECK, "self-contained calculator HTML",
+               "Independent browser interaction and exact numeric comparison",
+               ("archived HTML", "approved calculator interface", "commissioned browser runner"),
+               "Requires physical host and reviewer isolation; not a general web application test."),
+    Capability(LAYOUT_CHECK, "self-contained calculator HTML",
+               "Responsive geometry, accessible names and keyboard reachability",
+               ("archived HTML", "approved control mapping", "commissioned browser runner"),
+               "Scoped viewport checks only; not full accessibility certification."),
+)
+
 
 def capabilities(family):
     """Return immutable descriptors for one trusted native adapter family."""
@@ -58,6 +70,8 @@ def capabilities(family):
             return _SCRIPTURE
         if family == "text":
             return _TEXT
+        if family == "web":
+            return _WEB
         raise ValueError("Unknown native QC adapter family")
     except Exception as exc:
         logger.warning("QC capability lookup refused (%s)", type(exc).__name__)
@@ -99,7 +113,7 @@ def inventory_report():
             "schema": "penny.qc-capability-inventory/v1",
             "families": {
                 family: [asdict(item) for item in capabilities(family)]
-                for family in ("scripture", "text")
+                for family in ("scripture", "text", "web")
             },
             "qualification": "not_established",
             "production_authorized": False,
@@ -114,7 +128,7 @@ def main():
     import json
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--family", choices=("scripture", "text"))
+    parser.add_argument("--family", choices=("scripture", "text", "web"))
     parser.add_argument("--require", action="append", default=[])
     args = parser.parse_args()
     try:
