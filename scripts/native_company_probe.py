@@ -26,7 +26,7 @@ QUOTE="Synthetic observed price: 5 USD"
 LESSON="Synthetic lesson: prefer a small reversible experiment."
 
 
-def new_card(conn,db,root,archive,*,prior=None):
+def new_card(conn,db,root,archive,*,prior=None,policy_transform=None):
     work=root/("followup-work" if prior else "initial-work")
     work.mkdir(mode=0o700)
     tid=kb.create_task(conn,title="Synthetic proposal",assignee="penny-research",
@@ -41,6 +41,8 @@ def new_card(conn,db,root,archive,*,prior=None):
              "max_source_age":3600,"max_receipt_age":60,"key_hex":"ab"*32}}
     if prior:
         row["learning_scope"]={"predecessors":[asdict(prior)],"topics":["synthetic-market"],"limit":2}
+    if policy_transform is not None:
+        row=policy_transform(lane,row)
     key=canonical_sha256({"board":"penny-business","task_id":tid})
     persist_private_record(root/".penny-native",key,canonical_bytes(row))
     return lane
@@ -56,7 +58,7 @@ def turn(conn,lane,*,role,output=None,expected_status,expected_assignee,expected
     calls=[]
     def conversation(prompt,**kwargs):
         if output is None:
-            raise ValueError("QC unexpectedly started a model conversation")
+            raise ValueError("Unexpected local model conversation in this fixture")
         calls.append(prompt)
         if expected_text is not None and expected_text not in prompt:
             raise ValueError("Expected archived context missing from native prompt")
