@@ -46,7 +46,8 @@ live migration.
   Observed 65536 context, full GPU placement, 7633/16311 MiB total GPU
   usage, and three passing synthetic proposal/quotation cases. Exact
   candidate 9b99f7c, CI 48417415008. Evidence comment 7571664458.
-  No demonstrated live retrieval or native cross-host dispatch yet.
+  Historical 9B synthetic evidence; subsequent physical retrieval and
+  20B selection evidence are recorded below. No native cross-host task dispatch yet.
 
 - MacBook representative QC: owner-reviewed 12/12 actual text-inspection
   diagnostic across coloring-book metadata/schema and Iron Pit documentation;
@@ -61,8 +62,9 @@ live migration.
   Owner console evidence comment 7572187817. Independent verifier passed;
   owner-reviewed scoped diagnostic only, production authorization false.
 
-Do not repeat unchanged public/model smoke examinations, replace the resident
-models, or infer acceptance from these scores. M01 public and representative
+Do not repeat unchanged public/model smoke examinations or infer acceptance
+from these scores. Only the explicitly selected and qualified Research model
+may replace the historical 9B resident under owner-controlled maintenance. M01 public and representative
 text-inspection diagnostics are complete. Finished product acceptance remains open.
 M02 initial residency is observed on both hosts; unattended admission and
 contention are not qualified. The historical 12-case NucBox synthetic packet
@@ -90,12 +92,34 @@ of scope.
   at f2682d2; exact CI 48454320105 pending at this recording. The admission
   lock covers endpoint processes only, not all Ollama clients or inference
   continuing after a disconnect.
-- No physical installation or credential creation yet. Dedicated restricted
-  target identity, fixed command, immutable code/configuration, actual
-  credential/OS denial checks and physical transport qualification are still
-  required. Existing NucBox wired/MacBook Wi-Fi network needs no purchase.
-  The current approved-source capture remains on the trusted MacBook gateway;
-  actual NucBox source acquisition has not been wired or verified.
+- Dedicated restricted endpoint installed at d5e3769, CI 48456864165 passed.
+  Owner observed shell command refused (exit 126), authenticated NucBox
+  public-source capture and actual 9B inference. The 9B proposal failed
+  independent structure validation; later 4096-token exhaustion also
+  confirmed. Preserve those failures. See PR #27 comments 7572882243,
+  7572963224 and 7573574719.
+- Owner-selected GPT-OSS 20B (MXFP4, digest
+  `f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe`)
+  passed the local canonical source-capture/inference/literal-quote trial at
+  915d5ac, CI 48465012487. Observed 65536 context, full GPU placement,
+  13253/16311 MiB, 443 input and 110 output tokens, zero quote findings.
+  Reasoning low, temperature 0.0, 4096 output cap. Config SHA-256
+  `1afffd32c6493d163c9caac5d5112524456f681861d6504aff8bbb1c4b5001d2`.
+  Source coverage is not proof of hypotheses or commercial merits.
+  Owner report `penny-20b-result.uTP4uS59.log`, PR comment 7574065839.
+  Original 9B restored after the test. The selected 20B endpoint config
+  passed exact CI 48465380471 at 9099e35, but is not yet installed.
+- Selection repair 6e7a450 reads endpoint configuration inside admission.
+  The operator selection transaction reuses the existing model residency
+  guard, checks exact predecessor bytes, backs up files, and restores
+  predecessor configuration and residency on failure. Its tests are in
+  bec1070; require exact successful CI before owner deployment. It changes
+  only the two qualification endpoint files and the selected resident model.
+- Next physical gate: select 20B under the existing lock, and run the
+  MacBook-to-NucBox canonical public-source/inference/independent quote
+  exchange on that configuration. Do not repeat unchanged local model exams.
+  Actual worker containment, native role handoffs, MacBook admission,
+  commercial evaluation and unattended operation remain open.
   Existing P01 production hold and old QC credentials are unchanged.
 
 ## Historical critical path — audited 2026-12-08
