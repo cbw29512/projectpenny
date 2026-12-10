@@ -48,9 +48,22 @@ live migration.
   candidate 9b99f7c, CI 48417415008. Evidence comment 7571664458.
   No demonstrated live retrieval or native cross-host dispatch yet.
 
+- MacBook representative QC: owner-reviewed 12/12 actual text-inspection
+  diagnostic across coloring-book metadata/schema and Iron Pit documentation;
+  four satisfied, four controlled defects, four missing-evidence cases. No
+  false accepts, missed defects, unsupported accepts or evidence errors.
+  Exact candidate 77baef7, CI 48449673580. Report SHA-256
+  `c3d4621cdde72996edf3815cf0586ba20c298ecf690b6bd174b252a8b07cf8fa`;
+  canonical packet SHA-256
+  `2754ed692379edb0d120ea6b9e40fba80836a6fa7be68feb77b664a91ed91cd0`;
+  runtime SHA-256
+  `099547ba1139362710620e6d10d99ec12bcddcb34a3f26c533483c27847a7e22`.
+  Owner console evidence comment 7572187817. Independent verifier passed;
+  owner-reviewed scoped diagnostic only, production authorization false.
+
 Do not repeat unchanged public/model smoke examinations, replace the resident
-models, or infer acceptance from these scores. M01 public diagnostic is
-complete; independent representative product acceptance remains open.
+models, or infer acceptance from these scores. M01 public and representative
+text-inspection diagnostics are complete. Finished product acceptance remains open.
 M02 initial residency is observed on both hosts; unattended admission and
 contention are not qualified. The historical 12-case NucBox synthetic packet
 was previously exercised and is not a fresh independently adjudicated MacBook
@@ -58,10 +71,32 @@ holdout. The local representative diagnostic requires a separate reviewed
 packet and exact report/packet identities. Neither diagnostic grants
 production authority.
 
-Immediate acceptance path: independently adjudicated representative product
-packet, actual Research retrieval and native execution on NucBox, protected
-MacBook QC/CEO handoffs, actual native next eligible dispatch, and unattended
-resource/role containment. No additional scheduler or expansion of scope.
+Immediate acceptance path: actual Research retrieval and native execution on
+NucBox, protected MacBook QC/CEO handoffs, actual native next eligible dispatch,
+and unattended resource/role containment. No additional scheduler or expansion
+of scope.
+
+### Cross-host Research route implementation
+
+- Shared bounded inference/exchange passed CI 48452598255 at d5b48c7.
+- Canonical framing, bounded stream process and fixed dedicated Research SSH
+  client passed CI 48453888767 at dc71fc1.
+- Task-scoped protected Research reference and native gateway routing passed
+  CI 48454175270 at 5fdfad2. Explicit remote routes refuse transport failure
+  without local fallback. QC and CEO paths remain independent. The old local
+  proposal path is retained for existing historical/disposable qualifications,
+  not proof of corrected-topology commissioning.
+- Linux one-request endpoint and cross-process admission regression committed
+  at f2682d2; exact CI 48454320105 pending at this recording. The admission
+  lock covers endpoint processes only, not all Ollama clients or inference
+  continuing after a disconnect.
+- No physical installation or credential creation yet. Dedicated restricted
+  target identity, fixed command, immutable code/configuration, actual
+  credential/OS denial checks and physical transport qualification are still
+  required. Existing NucBox wired/MacBook Wi-Fi network needs no purchase.
+  The current approved-source capture remains on the trusted MacBook gateway;
+  actual NucBox source acquisition has not been wired or verified.
+  Existing P01 production hold and old QC credentials are unchanged.
 
 ## Historical critical path — audited 2026-12-08
 
