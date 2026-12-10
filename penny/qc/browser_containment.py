@@ -50,5 +50,5 @@ def verify_containment(config):
                 raise ValueError("Dedicated writable storage unavailable")
         return True
     except Exception as exc:
-        logger.warning("Browser containment preflight refused (%s)", type(exc).__name__)
+        logger.warning("Browser containment preflight refused (%s): %s", type(exc).__name__, exc)
         raise
