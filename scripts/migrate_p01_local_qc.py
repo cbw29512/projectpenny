@@ -15,9 +15,10 @@ from install_bound_held import check_boards
 from install_p01_policy_held import held_publication
 from provision_native_production_policy import check_task, check_disjoint
 from p01_local_policy_recovery import prepare_backup, verify_pair, recover_stopped
+from p01_local_policy_candidate import TASK, REV, OLD, LOCAL, candidate
+from p01_local_model_startup import ensure_resident, verify_installed_runtime
 
 logger = logging.getLogger(__name__)
-from p01_local_policy_candidate import TASK, REV, OLD, LOCAL, candidate
 
 
 def main():
@@ -28,10 +29,14 @@ def main():
     mode.add_argument("--apply",action="store_true")
     mode.add_argument("--recover",action="store_true",
                       help="Resume exact backed-up migration after an interrupted maintenance window")
+    parser.add_argument("--warm-local",action="store_true",
+                        help="Explicitly load only the qualified model if no model is resident")
     args = parser.parse_args()
     try:
         if sys.platform != "darwin":
             raise ValueError("MacBook owner maintenance only")
+        if args.warm_local and not (args.apply or args.recover):
+            raise ValueError("Model startup requires explicit held maintenance")
         os.umask(0o077)
         home = Path.home().resolve(strict=True)
         live = home / ".hermes/hermes-agent"
@@ -39,11 +44,7 @@ def main():
         cli = home / ".local/bin/hermes"
         if live.resolve(strict=True) != live or not cli.is_file():
             raise ValueError("Unexpected installed runtime")
-        for name in package_paths(args.repo,REV):
-            path = live/name
-            expected = subprocess.check_output(["git","-C",str(args.repo),"show",REV+":"+name],timeout=10)
-            if path.resolve(strict=True)!=path or path.read_bytes()!=expected:
-                raise ValueError("Installed runtime differs: "+name)
+        verify_installed_runtime(args.repo,live,REV,package_paths=package_paths)
         sys.path.insert(0,str(live))
         from penny.qc import bound_runtime_policy as runtime
         from penny.qc.common import canonical_bytes, canonical_sha256
@@ -110,10 +111,20 @@ def main():
                 if raw!=desired:
                     write_atomic(root/(key+".json"),desired,0o600)
                 verify()
-        plan()
         count=len(pids())
         if count!=1 and not (args.recover and count==0):
             raise ValueError("Expected one existing gateway; explicit recovery requires exact backup")
+        model_started=False
+        if args.warm_local:
+            with worker_slot("qc"):
+                check()
+                if read()!=raw or len(pids())!=count:
+                    raise ValueError("Maintenance boundary changed")
+                if args.recover:
+                    pair()
+                model_started=ensure_resident(policy.review_policy.model,transport=local_request,
+                                              validate=validate_residency)["model_started"]
+        plan()
         status="already-local" if raw==desired else "plan-valid"
         if args.recover:
             # Never manufacture predecessor bytes after an interrupted change.
@@ -136,7 +147,8 @@ def main():
             verify()
         print(json.dumps({"status":status,"task_id":TASK,
             "candidate_sha256":sha256(desired).hexdigest(),"model":LOCAL["model"],
-            "worker_id":"qc","remote_route":False,"production_authorized":False},sort_keys=True))
+            "worker_id":"qc","remote_route":False,"model_started":model_started,
+            "production_authorized":False},sort_keys=True))
         return 0
     except Exception as exc:
         logger.error("Local P01 policy migration stopped (%s); preserve recovery files",type(exc).__name__)

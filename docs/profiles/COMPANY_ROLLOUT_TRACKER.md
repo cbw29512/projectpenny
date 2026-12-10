@@ -251,6 +251,15 @@ Unknown/partial backup is never overwritten; no task released. Preserve
 dec38d93 installed runtime and existing diagnostic results. M07 still needs
 physical owner migration/readback, not another runtime installation.
 
+M07 migration recovery and modularization at 0ea65ee passed exact CI
+48552205092. Add explicit held owner --warm-local recovery for an empty
+Ollama inventory, reusing existing TrialResidency and exact installed
+model digest. Refuse wrong context/digest, foreign resident models,
+missing tags or visible/uncertain active client connections; no download,
+eviction or task release. A healthy resident model is not reloaded.
+This is guarded owner startup, not a global Ollama admission guarantee
+or automatic reboot commissioning. No change to the qualified runtime.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
