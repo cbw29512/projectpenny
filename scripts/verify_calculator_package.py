@@ -11,11 +11,8 @@ import json
 import logging
 import os
 from pathlib import Path
-import shlex
 import sqlite3
 import sys
-from tempfile import TemporaryDirectory
-from uuid import uuid4
 
 logger = logging.getLogger(__name__)
 TASK = "t_195fa06f"
@@ -28,7 +25,6 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence",required=True,type=Path)
     args=parser.parse_args()
-    env=None
     try:
         if sys.platform!="darwin":
             raise ValueError("MacBook owner only")
@@ -37,20 +33,14 @@ def main():
         live=home/".hermes/hermes-agent"
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
         sys.path.insert(1,str(live))
-        os.environ["HERMES_HOME"]=str(home/".hermes/profiles/penny")
-        from penny.qc.calculator_suite import PATHS,NODE_RELATIVE,verify_suite,classify_output
+        from penny.qc.calculator_suite import PATHS,verify_suite
+        from penny.qc.calculator_suite_execution import execute_suite
         from penny.qc.common import ValidationLimits,canonical_bytes
         from penny.qc.private_record import open_private_root
         from penny.qc.workspace_capture import snapshot_workspace
         from penny.qc.browser_ssh import parse_browser_link,open_browser_runner
         from penny.qc.calculator_package_observation import inspect_browser_package
         from hermes_cli import kanban_db as kb
-        from hermes_cli.config import load_config_readonly
-        from hermes_cli.plugins import discover_plugins
-        from gateway.session_kanban import kanban_launch_policy
-        from gateway.session_policy import policy_scope
-        from tools.file_tools import _get_file_ops
-        from tools.terminal_tool import _get_env_config
         os.close(open_private_root(args.evidence))
         workspace=home/"Penny/products/profit-calculator"
         if args.evidence.is_relative_to(workspace) or workspace.is_relative_to(args.evidence):
@@ -74,40 +64,12 @@ def main():
         if hashes["index.html"]!=ORIGINAL_HTML:
             raise ValueError("Original held HTML changed; reconcile before owner execution")
         print("Exact existing package:",json.dumps(hashes,sort_keys=True),flush=True)
-        node=home/NODE_RELATIVE
-        if not node.is_file() or not os.access(node,os.X_OK):
-            raise ValueError("Previously verified Hermes Node unavailable")
-        os.chdir(live)
-        launch=kanban_launch_policy(task,str(workspace),load_config_readonly())
-        os.chdir(workspace)
-        with policy_scope(launch,home=os.environ["HERMES_HOME"]):
-            discover_plugins()
-            config=_get_env_config()
-            if config["env_type"]!="glassbox" or config["cwd"]!=str(workspace):
-                raise ValueError("Actual calculator Glassbox scope unavailable")
-            env=_get_file_ops("owner-calculator-suite-"+uuid4().hex).env
-            if (getattr(env,"uses_host_filesystem",True) or Path(env.workspace)!=workspace
-                    or env.policy.network):
-                raise ValueError("Node execution confinement unavailable")
-            # A new scratch copy avoids executing tests in the original directory.
-            with TemporaryDirectory(prefix="penny-regression-",dir=workspace) as folder:
-                scratch=Path(folder)
-                for name in ("index.html","test.js"):
-                    (scratch/name).write_bytes(captured[name])
-                command="cd "+shlex.quote(str(scratch))+" && "+shlex.quote(str(node))+" test.js"
-                result=env.execute(command,timeout=60)
-                output=result.get("output")
-                if type(output) is not str or len(output.encode())>65536:
-                    raise ValueError("Missing or oversized Node output")
-                with (args.evidence/"node-output.txt").open("x") as stream:
-                    stream.write(output)
-                print(output,flush=True)
-                node_report=classify_output(output,result.get("returncode"))
-                for name in ("index.html","test.js"):
-                    if (scratch/name).read_bytes()!=captured[name]:
-                        raise ValueError("Executed regression copy changed")
-        env.cleanup()
-        env=None
+        # Use the exact same runner the independent native QC worker will use.
+        node_report=execute_suite(captured)
+        with (args.evidence/"node-output.txt").open("x") as stream:
+            stream.write(node_report["output"])
+        print(node_report["output"],flush=True)
+        node_report={k:v for k,v in node_report.items() if k!="output"}
         if snapshot_workspace(str(workspace),PATHS,limits=limits)!=captured:
             raise ValueError("Original product package changed during Node test")
         print("Node suite:",node_report["status"],flush=True)
@@ -138,12 +100,7 @@ def main():
     except Exception as exc:
         logger.error("Calculator package inspection stopped: %s",str(exc)[:300])
         return 1
-    finally:
-        if env is not None:
-            try:
-                env.cleanup()
-            except Exception:
-                logger.exception("Calculator sandbox cleanup failed")
+
 if __name__=="__main__":
     logging.basicConfig(level=logging.INFO)
     raise SystemExit(main())
