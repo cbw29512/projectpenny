@@ -29,14 +29,14 @@ def producer_section(raw):
             raise ValueError("Invalid playbook size")
         doc = raw.decode("utf-8", errors="strict")
         lines = doc.splitlines(keepends=True)
-        starts = [i for i, line in enumerate(lines) if line.strip() == "## Penny"]
+        starts = [i for i, line in enumerate(lines) if line.rstrip("\r\n") == "## Penny"]
         if len(starts) != 1:
             raise ValueError("Expected unique Penny section")
         start = starts[0]
         ends = [i for i in range(start+1, len(lines)) if lines[i].startswith("## ")]
-        if not ends or lines[ends[0]].strip() != "## QC":
+        if not ends or lines[ends[0]].rstrip("\r\n") != "## QC":
             raise ValueError("Expected distinct QC section")
-        if sum(line.strip() == "## QC" for line in lines) != 1:
+        if sum(line.rstrip("\r\n") == "## QC" for line in lines) != 1:
             raise ValueError("Expected unique QC section")
         excerpt = "".join(lines[start+1:ends[0]]).strip()
         if not excerpt:
