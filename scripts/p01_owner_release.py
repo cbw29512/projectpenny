@@ -55,18 +55,13 @@ def status(policy, kb):
 
 def release(policy,kb):
     from hermes_cli.kanban_db_connect import connect_closing
-    from penny.qc.bound_remote_review import open_review_adapter
-    if (policy.submission.contract_id,policy.submission.contract_version)!=("p01-web-source-baseline","2"):
-        raise ValueError("Unexpected P01 scope")
-    # Authenticate the commissioned review route before any task mutation.
-    with open_review_adapter(policy):
-        pass
+    from p01_local_readiness import local_ready, check_held_card
+    # A local adapter constructor is not a readiness check. Refuse the
+    # superseded remote lane and require actual exact sole model residency.
+    local_ready(policy)
     with connect_closing(Path(policy.db)) as conn:
         task=snapshot(conn,policy,kb)
-        if task.status!="blocked" or task.assignee!="penny" or task.current_run_id is not None:
-            raise ValueError("P01 is not in the initial held producer state")
-        if conn.execute("SELECT 1 FROM tasks WHERE id<>? AND status NOT IN ('blocked','done','archived') LIMIT 1",(TASK,)).fetchone():
-            raise ValueError("Another business card is not held")
+        check_held_card(conn,task,TASK)
         # Use the existing native transition, not direct SQL or a new dispatcher.
         if kb.unblock_task(conn,TASK) is not True:
             raise RuntimeError("Native unblock refused")
@@ -76,11 +71,8 @@ def release(policy,kb):
 def reopen_legacy_review(policy,kb):
     """Repair the observed old Penny-owned review, never a live QC claim."""
     from hermes_cli.kanban_db_connect import connect_closing
-    from penny.qc.bound_remote_review import open_review_adapter
-    if (policy.submission.contract_id,policy.submission.contract_version)!=("p01-web-source-baseline","2"):
-        raise ValueError("Unexpected P01 scope")
-    with open_review_adapter(policy):
-        pass
+    from p01_local_readiness import local_ready
+    local_ready(policy)
     with connect_closing(Path(policy.db)) as conn:
         task=snapshot(conn,policy,kb)
         if (task.status!="review" or task.assignee!="penny"
@@ -150,9 +142,7 @@ def recover_terminal(policy,kb,run_id):
     from hermes_cli.kanban_db_connect import connect_closing
     from hermes_cli.gateway import find_gateway_pids
     from hermes_cli.kanban_db_dispatch import _worker_alive
-    from penny.qc.bound_remote_review import open_review_adapter
-    if (policy.submission.contract_id,policy.submission.contract_version)!=("p01-web-source-baseline","2"):
-        raise ValueError("Unexpected P01 scope")
+    from p01_local_readiness import local_ready
     home=Path.home()
     cli=home/".local/bin/hermes"
     def check():
@@ -190,8 +180,7 @@ def recover_terminal(policy,kb,run_id):
                 return
             sleep(0.5)
         raise RuntimeError("Gateway did not reach requested state")
-    with open_review_adapter(policy):
-        pass
+    local_ready(policy)
     check()
     if len(pids())!=1:
         raise ValueError("Expected single existing gateway")
@@ -218,16 +207,21 @@ def recover_terminal(policy,kb,run_id):
     return status(policy,kb)
 
 
+def held_preflight(policy,kb):
+    from p01_local_readiness import preflight
+    return preflight(policy,kb,snapshot=snapshot)
+
+
 def main():
     try:
-        if sys.platform!="darwin" or sys.argv[1:] not in (["release"],["status"],["reopen-legacy-review"],["recover-run18"],["recover-run19"]):
+        if sys.platform!="darwin" or sys.argv[1:] not in (["release"],["status"],["preflight"],["reopen-legacy-review"],["recover-run18"],["recover-run19"]):
             raise ValueError("MacBook owner release or status only")
         home=Path.home().resolve(strict=True)
         sys.path.insert(0,str(home/".hermes/hermes-agent"))
         from hermes_cli import kanban_db as kb
         from penny.qc.bound_runtime_policy import load_policy
         policy=load_policy(TASK)
-        operation={"release":release,"status":status,"reopen-legacy-review":reopen_legacy_review,"recover-run18":recover_run18,"recover-run19":recover_run19}[sys.argv[1]]
+        operation={"release":release,"status":status,"preflight":held_preflight,"reopen-legacy-review":reopen_legacy_review,"recover-run18":recover_run18,"recover-run19":recover_run19}[sys.argv[1]]
         row=operation(policy,kb)
         print(json.dumps(row,sort_keys=True))
         return 0

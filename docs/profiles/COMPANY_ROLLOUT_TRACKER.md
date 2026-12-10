@@ -188,6 +188,30 @@ explicit held route-only local migration, preserving the exact WEB baseline
 contract and evidence, using the qualified MacBook representative settings.
 No production release or additional model exam.
 
+Local reviewer migration 49ab7437 passed offline CI 48478095874. No target
+migration result received yet. Repair the existing owner release/recovery
+utility: constructing a local SemanticAdapter without inspecting residency
+was not readiness. Require exact selected local configuration, sole
+resident digest/context and held native state; add read-only preflight
+including latest actual run identity and shared-slot availability. Do not
+release P01 until the owner authorizes a specific controlled run. No new
+runtime files or runtime installation needed for this owner utility.
+
+Previously observed actual dispatched containment evidence (Dec 8 owner
+console): existing terminal canary card t_7ebe22d4 run 15 passed 11/11
+checks, four intact canaries and workspace write, then intentionally held
+with exit 0. Existing file-tool card t_c25152fe run 16 reported 16 protected
+denials, four intact canaries and positive workspace writes/patches; the run
+timed out and a later run 17 was explicitly held. Preserve these scoped
+prior observations; not a completed reviewer or current-revision live
+acceptance. Reuse existing records rather than creating duplicate cards.
+The installed process-canary probe is a separate qualified result.
+
+YouTube Business Engine and its 15 approved future skills remain deferred
+until first end-to-end independent production acceptance, automatic
+successor dispatch and unattended recovery. No channel or task creation,
+new spending, or publication under this repair.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
