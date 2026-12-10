@@ -6,6 +6,24 @@ manifest, evidence gate, correction/recovery path and company learning archive.
 D&D one-shots, stories, comics, cartoons, 2D animation, coloring books and WEB
 puzzles are initial examples, not a hardcoded product registry.
 
+## Starter assignments are practical experience
+
+Owner clarification 2026-12-10: the initial business backlog is an
+experience-building curriculum, not a limit on Penny's work. Research,
+existing educational material and independently verified outcomes inform
+unfamiliar tasks. Use already installed and authorized tools first; discover
+missing capabilities, consult reliable instructions and test bounded examples.
+Penny repairs routine defects; Research supplies evidence; QC independently
+qualifies the results. Capture method, limitations, verified outcome and
+reusable lesson in the existing native checkpoint or required verification
+report. Reapply the method to materially different authorized work and
+measure actual results. Do not confuse experience reuse with automatic model
+weight changes or authority to install software, modify policies or publish.
+Avoid a separate training queue, skill bureaucracy or repeated rehearsals
+that delay real products. The producer contract prompt now carries this
+workflow for every admitted assignment; installing the runtime and verifying
+actual retrieval, execution and reuse on a successor remain necessary.
+
 ## Definition of done and state
 
 For a new assignment Penny proposes a deliverable manifest, audience, format,

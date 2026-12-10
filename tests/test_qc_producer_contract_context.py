@@ -46,6 +46,22 @@ class ProducerContractTests(unittest.TestCase):
         self.assertNotIn(self.policy.reference, prompt)
         self.assertNotIn(self.policy.remote, prompt)
 
+    def test_general_learning_is_part_of_every_producer_contract(self):
+        prompt = render_producer_contract(self.policy)
+        for instruction in (
+            "practical experience, not fixed recipes",
+            "approved reference excerpts and verified prior outcomes",
+            "permitted research and tool discovery",
+            "small reversible example before scaling",
+            "never assume that an old pass certifies a new artifact",
+            "existing task checkpoint or required verification report",
+            "routine repair and retesting within existing authority",
+            "missing capability or permission only when it prevents progress",
+        ):
+            self.assertIn(instruction, prompt)
+        self.assertNotIn(self.policy.reference, prompt)
+        self.assertNotIn(self.policy.remote, prompt)
+
     def test_native_producer_without_optional_learning_still_gets_contract(self):
         context = {"task_id":"t_15b3dc44","run_id":4,"profile":"penny"}
         with patch("penny.qc.production_learning.load_policy",return_value=self.policy), \

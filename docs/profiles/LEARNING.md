@@ -181,7 +181,8 @@ The owner must approve the cross-task scope and ensure finding summaries are
 appropriate to share. This establishes prior review outcomes, not the exact repair
 method or proof of future performance. The original review archive remains the
 source of truth. Missing/conflicting required evidence blocks retrieval; do not
-silently substitute unverified lessons. P01 is excluded from predecessor scope.
+silently substitute unverified lessons. Only the independently accepted P01 WEB baseline contract v2 is eligible as
+an explicitly approved predecessor; older P01 editions remain excluded.
 
 ## Inspection history reuse
 
