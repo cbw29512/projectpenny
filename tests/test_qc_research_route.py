@@ -40,7 +40,8 @@ class ResearchRouteTests(unittest.TestCase):
         self.turn = ProposalTurn("research", None, "Prepared prompt")
         self.policy = SimpleNamespace(lane=SimpleNamespace(task_id="fixture",
             research_profile="penny-research", workspace=str(self.work)),
-            archive_root=str(self.archive), max_result_bytes=1000, source_review=object())
+            archive_root=str(self.archive), max_context_bytes=20000,
+            max_result_bytes=1000, source_review=object())
         self.install()
 
     def install(self):
@@ -127,6 +128,28 @@ class ResearchRouteTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"stale or future"):
                 capture_remote(self.context,self.policy,"s",
                     "https://example.org/approved",clock=lambda:990)
+
+    def test_incompatible_lane_budget_refused_before_any_remote_call(self):
+        self.policy.capture_plan = SimpleNamespace(
+            sources=(("s","https://example.org/approved"),),max_source_age=60)
+        for field, limit in (("max_context_bytes",self.config.max_prompt_bytes),
+                             ("max_result_bytes",self.config.max_response_bytes)):
+            original = getattr(self.policy,field)
+            try:
+                for bad in (limit+1,0,True):
+                    setattr(self.policy,field,bad)
+                    with self.subTest(field=field,bad=bad), \
+                         patch("penny.runtime.research_route.retrieve") as fetch, \
+                         patch("penny.runtime.research_route.exchange") as infer:
+                        with self.assertRaisesRegex(ValueError,"budget exceeds remote contract"):
+                            capture_remote(self.context,self.policy,"s",
+                                "https://example.org/approved",clock=lambda:1000)
+                        with self.assertRaisesRegex(ValueError,"budget exceeds remote contract"):
+                            self.execute()
+                        fetch.assert_not_called()
+                        infer.assert_not_called()
+            finally:
+                setattr(self.policy,field,original)
 
     def test_native_capture_wrong_role_cannot_read_route(self):
         self.policy.capture_plan = SimpleNamespace(
