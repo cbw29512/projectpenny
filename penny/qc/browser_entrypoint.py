@@ -16,6 +16,7 @@ import sys
 import tempfile
 
 from .browser_target import serve_browser_once
+from .browser_containment import verify_containment
 from .common import exact_object
 from penny.runtime.research_entrypoint import load_protected_json, deadline, admission
 
@@ -77,6 +78,8 @@ def main():
         # The browser service has its own dedicated state directory.
         with admission(args.state):
             config=load_protected_json(args.config)
+            validate_environment(config)
+            verify_containment(config)
             from scripts.run_profit_browser_trial import trial
             runner=build_runner(config,trial=trial)
             with deadline(195):
