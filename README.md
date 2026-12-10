@@ -5,7 +5,7 @@
 Penny is an AI character and a human-operated business project pursuing $1 million in legitimate commercial earnings. Her secret hustle is disclosed entertainment, not concealment of real activity. Community input influences her decisions, and supporters receive bounded priority access.
 
 ## Status
-Specification baseline; application, payments and deployment are not yet implemented. Initial development is private and local; public production must be isolated from the founder's personal network.
+Private local company runtime and native board installed. Latest owner evidence: 27 cards, one independently accepted scripture-source milestone exported to NAS, and a working live NucBox queue display. Unattended production, commercial Research handoff, automatic recovery, notification delivery and public release are not commissioned. See the [current rollout status](docs/profiles/COMPANY_ROLLOUT_TRACKER.md) before selecting further work.
 
 ## Contracts
 - [MVP and Definition of Done](docs/MVP.md)
@@ -15,7 +15,7 @@ Specification baseline; application, payments and deployment are not yet impleme
 - [Producer and reviewer instruction candidates](docs/profiles/README.md)
 
 ## Development
-Qualify the MacBook shared Q8 brain, Penny producer and QC reviewer before commissioning autonomous production. NucBox AI is a separate project; retain NucBox monitoring and storage. See [selected architecture](docs/QC_SHARED_MODEL_CANDIDATE.md). Keep modules small and test each change. No private data, credentials, model weights or actual financial records in Git.
+Penny and independent QC use the MacBook shared inference resource sequentially; NucBox hosts Research and Little Brother monitoring. Use the [current department contract](docs/profiles/SPECIALIZATION.md), native Hermes lifecycle and exact protected QC policies. Starter projects build reusable experience; use existing references, tools and verified lessons before inventing replacements. Repair actual missing capabilities and continue eligible work. Preserve historical qualification evidence without repeating unchanged exams. Keep modules small and test each change. No private data, credentials, model weights or actual financial records in Git.
 
 ## License and branding
 

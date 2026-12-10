@@ -1,6 +1,6 @@
 # Department specialization contract
 
-Status: owner-directed operating design, corrected 2026-12-09; target not yet commissioned.
+Status: owner-directed operating design, reconciled 2026-12-10; full company workflow not yet commissioned.
 The current owner direction supersedes the December 6 NucBox QC target:
 Penny and independent QC run on the MacBook; Research runs on NucBox.
 Existing P01 qualification and historical records remain independent of this
@@ -54,25 +54,20 @@ may use the shared goal to override another's authority or owner approvals.
   use independently acquired, approved evidence through the trusted runner.
 - Owner: retains spending, public release and consequential authority.
 
-## Host transition and production hold
+## Current host assignment and production readiness
 
-The December 9 owner direction places Penny and independent QC on MacBook,
-with Research inference on NucBox. The previous December 6 NucBox QC target
-is historical. Preserve the installed and qualified NucBox QC service and
-evidence, inactive/disabled during transition; do not delete its model or
-reinterpret its qualification as MacBook QC acceptance. Do not release the
-existing P01 card under a changed reviewer configuration without exact
-policy reconciliation and qualified independent review.
-
-Reconcile the actual MacBook QC profile, model and resident context first.
-Shared weights or separate models are candidates, not yet a selected QC
-configuration. Separate roles, protected evidence, authenticated review,
-deterministic checks and independent receipts remain mandatory. Serialize
-Penny/QC inference on MacBook until resource behavior is qualified. Research
-owns its approved NucBox inference workload; preserve unrelated services.
-Shared NucBox Research/QC GPU arbitration is no longer a target requirement.
-Resource admission against other NucBox clients and MacBook concurrency
-remain unqualified. Never infer task activity from residency or gateway PID.
+Penny and independent QC use MacBook penny:latest (131072 context), with
+native sequential admission for the shared resource. P01 local review and
+exact NAS delivery were observed; this does not qualify every product family.
+NucBox Research uses the selected GPT-OSS 20B endpoint at 65536 context;
+physical restricted transport and inference passed, but actual native
+commercial proposal handoff remains outstanding. Little Brother observes
+and supports recovery. Preserve historical NucBox QC evidence and inactive
+service; no automatic fallback or new GPU arbitration between these roles.
+Separate roles, protected evidence, authenticated review, deterministic checks
+and independent receipts remain mandatory. Resource admission against other
+clients and broader worker containment remain open. Never infer task activity
+from residency or gateway PID.
 
 The owner retains authorization over spending, public actions and production
 release. Configuration and qualification mode remains in force until explicit
@@ -100,7 +95,7 @@ for selection, rejection or deferral and measured experiment results to
 Research so subsequent suggestions improve. QC independently verifies claims
 and inspects deliverables to the highest applicable approved quality standard
 before acceptance; QC does not choose business priorities or repair products.
-P01 and owner release authority remain unchanged.
+The accepted P01 source milestone is preserved. Owner release authority remains unchanged.
 
 ## Proposal handoff
 
@@ -157,19 +152,11 @@ The P01 production acceptance gate remains independent and unchanged.
 
 ## Qualification and rollout
 
-The 14B baseline achieved 20/20 answers and 18/20 exact evidence sets
-in a synthetic examination but its observed 8K allocation failed Hermes's
-64K minimum. The 9B candidate demonstrated 65,536 context and full GPU
-residency; its own factual and live retrieval qualification remains pending.
-Do not transfer the 14B scores to the 9B model. Verify actual no-cost web retrieval, independently
-check source claims, compare actionable proposals and measure resource usage.
-Require no fabricated sources, correct critical facts, and complete evidence
-before accepting a proposal. Test fresh cases and preserve failures; consider
-existing larger candidates only against the same workload. Set recurring research
-budget and cadence after owner approval and successful handoff qualification.
-
-Do not interrupt P01, alter active SOUL files, widen permissions, expose local
-inference ports, or replace existing services. No new worker scheduling until
-the shared task and permission boundaries are verified. Research failure must
-not prevent Penny completing already-authorized production. This document
-does not commission a profile, transport, scheduler or QC acceptance path.
+Use the current rollout tracker for gate status and historical model results.
+The selected MacBook and NucBox model paths have scoped qualification evidence;
+do not repeat unchanged model comparisons or public exams. Prior 14B and 9B
+experiments are historical, not current instructions to switch models.
+The next gates are executable product policies, actual commercial Research
+handoff, automatic recovery and learning reuse, and successive independently
+accepted deliverables. Do not interrupt working services or reopen accepted
+P01. No new scheduler, model replacement or widened permissions.

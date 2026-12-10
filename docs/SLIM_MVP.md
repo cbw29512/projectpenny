@@ -1,9 +1,12 @@
 # Project Penny — v2.1-slim implementation scope
 
-Status: owner-directed immediate scope, not commissioned. Supersedes the
-clean-runtime Q0–Q9 qualification stack for the first deliverable. Preserve
-the Constitution, owner authority, independent evidence requirements and
-existing history. The longer roadmap remains deferred until P01 is accepted.
+Status: historical first-deliverable qualification scope. The P01 WEB source
+baseline v2 was independently accepted and exported on 2026-12-10. This file
+preserves the original engineering path, not current release instructions.
+See [current rollout tracker](profiles/COMPANY_ROLLOUT_TRACKER.md) and
+[general production](profiles/GENERAL_PRODUCTION.md) for active work. The
+old crossword edition reconciliation remains unresolved; do not reopen the
+accepted baseline or rerun historical checks without new evidence.
 
 ## Objective
 

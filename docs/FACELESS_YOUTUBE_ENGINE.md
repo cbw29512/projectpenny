@@ -1,7 +1,8 @@
 # Penny faceless YouTube business engine
 
-Status: owner-directed priority; planned and held. This is not a commissioned
-channel, a live task, a granted publishing permission, or a revenue forecast.
+Status: owner-directed priority; native pilot t_e55d4c20 staged and held.
+This is not a commissioned channel, a granted publishing permission, or a
+revenue forecast.
 The existing Hermes scheduler and independent QC remain the only execution
 and acceptance authorities. No new spend, subscriptions or parallel scheduler.
 
@@ -26,13 +27,13 @@ the first operating acceptance gate below.
 
 ## Entry and exit gates
 
-First complete the existing P01 local QC migration, actual dispatched
-containment, independent production acceptance, native Research handoff,
-successor dispatch and unattended recovery. Retain existing evidence; do not
-repeat unchanged examinations. The current native backlog adds one private
-faceless-channel pilot, not fifteen executable jobs. Stage through existing
-owner-backlog tooling only after reconciling existing cards, channel identity
-and workspace. No release without the exact task policy and owner authority.
+The first P01 local independent source acceptance is complete. Remaining
+gates include applicable worker containment, actual native commercial Research
+handoff, successor dispatch, recovery and media-specific QC. Retain previous
+evidence; do not repeat unchanged examinations. The native backlog already
+contains one held private faceless pilot, not fifteen executable jobs. Reuse
+that card, verify channel identity/workspace and commission the exact policy
+before dispatch. No public release without exact owner authority.
 
 The pilot is finished when an original private video package has a rendered
 playable video, licensed or original assets, script, accurate captions, title,

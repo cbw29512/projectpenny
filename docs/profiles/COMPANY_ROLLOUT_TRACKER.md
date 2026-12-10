@@ -1,9 +1,51 @@
 # Project Penny company rollout tracker
 
-Status: MacBook runtime installed-held; company not commissioned. This tracks engineering qualification, not
-business task state. Hermes remains the only task authority.
+Status: private native company runtime installed; full autonomous operation not commissioned.
+Hermes remains the sole task authority. This tracker records engineering evidence, not live state.
 
-## Current critical path — owner-corrected 2026-12-09
+## Current operating baseline — 2026-12-10
+
+Use this section before the chronological records below. Do not reopen closed
+gates just because older entries say pending. Live board state comes from Hermes.
+
+| Gate | Latest verified or outstanding status |
+|---|---|
+| M01 | Scoped MacBook model diagnostics complete (100/100 public, 12/12 representative); new artifact-domain checks still required |
+| M02 | Native sequential shared admission installed; broader resource contention/reboot acceptance open |
+| M03 | Scoped producer canaries observed; complete actual worker/reviewer isolation still open |
+| M04 | Physical authenticated NucBox 20B exchange passed; native commercial Research-to-QC-to-Penny handoff open |
+| M05 | Protected reference and prior-review retrieval implemented; real successor learning reuse unverified |
+| M06 | Prior held runtime installation closed for its exact revision; changed components require qualification |
+| M07 | Protected local QC route and first real receipt observed; automatic recovery/reboot open |
+| M08 | P01 source acceptance and exact NAS export observed; correction/successor dispatch and remaining product policies open |
+| M09 | Live queue and physical display passed (27 cards; sample age 2 seconds); automatic owner alerts, business aggregates and recurring delivery open |
+
+Last owner board readback: 25 business assignments including one accepted
+P01 source milestone, 24 held business assignments with missing policies,
+and two held maintenance cards. No active production. Do not stage duplicate
+cards. Faceless YouTube is the primary commercial project; desired priority
+300 in source, actual native priority previously 100. Calculator priority 200.
+P01 is not a finished commercial puzzle pack and historical crossword edition
+compatibility remains unresolved. Preserve it; do not rerun source qualification.
+
+Immediate work: qualify installed NucBox browser fixture (24b9bae CI
+48578424715 passed), then independently execute the calculator under a
+qualified product boundary. Build missing reusable check coverage, not a
+calculator-specific scheduler. No broad policy bypass. Calculator t_195fa06f
+last observed blocked event 213/run 7; missing policy and prior MacBook
+browser limitation; no incomplete parents. Email route not configured;
+restricted notifier 15aa9db CI passed, not deployed. Real owner alert and
+AI repair dispatch remain open. Commercial Research sources and actual native
+handoff remain necessary for faceless pilot. Reuse approved reference material
+and verified learning; starter projects are experience, not a fixed catalog.
+
+Audit found latest producer guidance CI 48579286041 failed three installer
+checks because the qualified source digest remained pinned to its predecessor.
+Repair 5ad6ef3 allows only the two known predecessors and exact new candidate,
+preserving refusal of foreign bytes. Active role source now aligns with
+current host, project priority and verified milestones. No live mutation.
+
+## Historical critical path — owner-corrected 2026-12-09 (superseded status)
 
 **Authoritative topology:** Penny and independent QC on MacBook; Research and
 Little Brother on NucBox. See SPECIALIZATION.md and SLIM_MVP.md. This section
