@@ -37,7 +37,8 @@ def select_review_route(conn, context, policy, *, claim, text_executor,
             claim(conn, context, policy, phase="review", profile=policy.review.reviewer_profile)
             cfg = read_reference(link, protected_paths=roots)
             options["trusted_runner"] = commissioned_runner(commissioning, cfg,
-                open_runner(cfg, protected_paths=roots))
+                open_runner(cfg, protected_paths=roots,
+                            runtime_revision=commissioning.runtime_revision))
             claim(conn, context, policy, phase="review", profile=policy.review.reviewer_profile)
         else:
             raise ValueError("Unsupported bound review policy type")
