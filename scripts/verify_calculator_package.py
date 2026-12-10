@@ -144,8 +144,6 @@ def main():
                 env.cleanup()
             except Exception:
                 logger.exception("Calculator sandbox cleanup failed")
-
-
 if __name__=="__main__":
     logging.basicConfig(level=logging.INFO)
     raise SystemExit(main())
