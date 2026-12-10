@@ -94,6 +94,21 @@ class ResidencyTrialTests(unittest.TestCase):
                          [("original",0),("candidate",-1),("candidate",0),("original",-1)])
         self.assertEqual(self.ticks,2)
 
+    def test_select_retains_exact_accepted_resident(self):
+        accept = Mock()
+        row = self.trial.select(self.previous, self.candidate, accept=accept)
+        accept.assert_called_once_with(self.row(self.candidate))
+        self.assertEqual(row,self.row(self.candidate))
+        self.assertEqual(self.rows,[self.row(self.candidate)])
+        self.assertEqual(len(self.calls),2)
+
+    def test_select_restores_original_if_acceptance_fails(self):
+        with self.assertRaisesRegex(ValueError,"GPU placement"):
+            self.trial.select(self.previous,self.candidate,
+                accept=Mock(side_effect=ValueError("GPU placement")))
+        self.assertEqual(self.rows,[self.row(self.previous)])
+        self.assertEqual(len(self.calls),4)
+
     def test_foreign_resident_never_unloaded(self):
         with self.assertRaises(ValueError):
             with self.trial.temporary(self.previous,self.candidate):
