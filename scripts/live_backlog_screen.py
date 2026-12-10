@@ -73,7 +73,14 @@ def live_floor(prior):
     const columns=width>=680?3:width>=340?2:1;
     const capacity=Math.max(1,Math.floor((height+4)/44))*columns;
     const pages=Math.max(1,Math.ceil(rows.length/capacity));
-    const page=Math.floor(now/5)%pages;
+    const key=JSON.stringify([capacity,rows.map(c=>c.id)]);
+    if(!pennyLiveQueueRotation||pennyLiveQueueRotation.key!==key){
+      pennyLiveQueueRotation={key,page:0,at:now};
+    }else if(now-pennyLiveQueueRotation.at>=5){
+      pennyLiveQueueRotation.page=(pennyLiveQueueRotation.page+1)%pages;
+      pennyLiveQueueRotation.at=now;
+    }
+    const page=pennyLiveQueueRotation.page;
     queueList.style.gridTemplateColumns='repeat('+columns+',minmax(0,1fr))';
     const start=page*capacity,end=Math.min(start+capacity,rows.length);
     for(const row of rows.slice(start,end)){
@@ -88,7 +95,7 @@ def live_floor(prior):
     queuePage.textContent=(start+1)+'–'+end+' of '+rows.length+
       (pages>1?' · Page '+(page+1)+' / '+pages+' · auto-rotate':' · all queued cards');
   }""")
-    return js
+    return "let pennyLiveQueueRotation=null;\n"+js
 
 
 def stage(root,previous,work,*,apply=False):

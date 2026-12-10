@@ -33,5 +33,7 @@ class LiveBacklogTests(unittest.TestCase):
     def test_full_queue_renderer(self):
         js=live_floor(floor_source())
         subprocess.run(["node","--check"],input=js,text=True,check=True,timeout=15)
-        subprocess.run(["node","--test",str(ROOT/"tests/live-backlog-screen.test.mjs")],
+        # Invoke the test file directly so stdin reaches the actual VM fixture,
+        # rather than depending on the Node test-runner child stdin behavior.
+        subprocess.run(["node",str(ROOT/"tests/live-backlog-screen.test.mjs")],
             input=js,text=True,check=True,timeout=20)
