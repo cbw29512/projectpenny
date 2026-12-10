@@ -2,7 +2,7 @@
   "model": "penny-research:9b-64k",
   "model_digest": "0030bfd1336538115cf8b137f77de7c11dab36974ec47ebe4638e12ab322b3db",
   "context": 65536,
-  "think": null,
+  "think": false,
   "max_prompt_bytes": 20000,
   "max_output_tokens": 4096,
   "max_response_bytes": 2097152,
