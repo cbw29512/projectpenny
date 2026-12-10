@@ -79,6 +79,8 @@ def main():
         raw = approved_bytes(stage, key, expected, read_record=read_private_record)
         row = strict_json(raw)
         policy = runtime.validate_policy(row, args.task_id, root=root)
+        if policy.review.correction_limit != 1:
+            raise ValueError("New production policy requires one correction (two reviewed attempts)")
         if policy.submission.contract_id == "containment-owner-only":
             raise ValueError("Containment probes cannot be provisioned as production")
         check_disjoint(stage, root, policy.submission.workspace, policy.db,
