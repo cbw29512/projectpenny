@@ -22,7 +22,11 @@ class NativeFixture:
         conn.execute("INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?)",
             (tid,kw["title"],kw["initial_status"],kw["assignee"],
              kw["workspace_path"],kw["workspace_kind"],kw["idempotency_key"],kw["priority"]))
+        conn.executemany("INSERT INTO task_links VALUES (?,?)",
+                         [(pid,tid) for pid in kw["parents"]])
         return tid
+    def parent_ids(self,conn,tid):
+        return [r[0] for r in conn.execute("SELECT parent_id FROM task_links WHERE child_id=?",(tid,))]
     def get_task(self,conn,tid):
         return SimpleNamespace(**dict(conn.execute("SELECT * FROM tasks WHERE id=?",(tid,)).fetchone()))
 
@@ -33,6 +37,7 @@ class BacklogPriorityTests(unittest.TestCase):
             conn.row_factory=sqlite3.Row
             conn.execute("CREATE TABLE tasks(id TEXT,title TEXT,status TEXT,assignee TEXT,"
                          "workspace_path TEXT,workspace_kind TEXT,idempotency_key TEXT,priority INTEGER)")
+            conn.execute("CREATE TABLE task_links(parent_id TEXT,child_id TEXT)")
             for tid,title in PARENTS.items():
                 conn.execute("INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?)",
                              (tid,title,"blocked","penny",folder+"/"+tid,"dir",None,17))
@@ -57,4 +62,13 @@ class BacklogPriorityTests(unittest.TestCase):
             self.assertEqual(row["action"],"reuse")
             self.assertEqual(row["native_priority"],3)
             self.assertTrue(row["priority_reconciliation_required"])
+            self.assertEqual(conn.execute("SELECT count(*) FROM tasks").fetchone()[0],len(PARENTS)+len(PROJECTS))
+
+            # A preexisting card with a lost dependency must not be silently
+            # accepted as correctly queued, and no new card is created.
+            conn.execute("DELETE FROM task_links WHERE child_id=?",(
+                next(r["id"] for r in staged if r["key"]=="aesop-catalog"),))
+            conn.commit()
+            with self.assertRaises(ValueError):
+                stage(conn,root,fixture,apply=True)
             self.assertEqual(conn.execute("SELECT count(*) FROM tasks").fetchone()[0],len(PARENTS)+len(PROJECTS))

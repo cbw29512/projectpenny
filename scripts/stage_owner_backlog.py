@@ -52,6 +52,8 @@ def stage(conn, products, kb, *, apply=False):
                     item.title,str(path),"dir") or r["status"] == "archived":
                     raise ValueError("Backlog identity mismatch: "+item.key)
                 tid = r["id"]
+                if any(p.startswith("planned:") for p in parents) or set(kb.parent_ids(conn,tid))!=set(parents):
+                    raise ValueError("Existing backlog dependency graph differs: "+item.key)
                 action = "reuse"
                 # Existing native card remains authoritative. Report a priority
                 # discrepancy instead of rewriting an active or held task.
@@ -70,11 +72,13 @@ def stage(conn, products, kb, *, apply=False):
                         idempotency_key=key,priority=item.priority)
                     task = kb.get_task(conn,tid)
                     if (task is None or task.status!="blocked" or task.assignee!="penny"
-                            or task.workspace_path!=str(path) or task.priority!=item.priority):
+                            or task.workspace_path!=str(path) or task.priority!=item.priority
+                            or set(kb.parent_ids(conn,tid))!=set(parents)):
                         raise ValueError("Native held card verification failed")
                     action = "created"
             known[item.key] = tid if tid is not None else "planned:"+item.key
             plan.append(dict(key=item.key,id=tid,title=item.title,action=action,parents=parents,
+                             status=(r["status"] if action=="reuse" else "blocked"),
                              requested_priority=item.priority,native_priority=current_priority,
                              priority_reconciliation_required=current_priority!=item.priority))
         return plan

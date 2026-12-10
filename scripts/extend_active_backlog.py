@@ -15,23 +15,37 @@ NAME = "studio/active_company_cards.py"
 
 
 def extend(source):
-    if "penny-native-cards/v2" not in source:
-        raise ValueError("Install existing admission projection first")
-    source = replace(source, "def admission(tid, status):",
-        "BACKLOG = frozenset("+repr(KEYS)+")\ndef admission(tid, status, key):")
-    source = replace(source, "tid not in PLANNED:",
-        "(tid not in PLANNED and key not in BACKLOG):")
-    source = replace(source, "SELECT id,title,status,assignee FROM tasks",
-        "SELECT id,title,status,assignee,idempotency_key FROM tasks")
-    source = replace(source, "for tid,title,status,assignee in rows:",
-        "for tid,title,status,assignee,key in rows:")
-    source = replace(source, "admission(tid,status)", "admission(tid,status,key)")
-    compile(source, NAME, "exec")
-    tree = ast.parse(source)
-    remote = next(n.value for n in tree.body if isinstance(n, ast.Assign)
-                  and any(isinstance(t, ast.Name) and t.id=="REMOTE" for t in n.targets))
-    compile(ast.literal_eval(remote), "remote backlog probe", "exec")
-    return source
+    try:
+        # v3/v4 encode the remote program as a repr string. Decode first
+        # so source anchors are independent of outer string escaping.
+        tree=ast.parse(source)
+        node=next(n for n in tree.body if isinstance(n,ast.Assign)
+            and any(isinstance(t,ast.Name) and t.id=="REMOTE" for t in n.targets))
+        body=ast.literal_eval(node.value)
+        if not any("penny-native-cards/v"+v in body for v in ("2","3","4")):
+            raise ValueError("Install existing admission projection first")
+        if "BACKLOG = frozenset(" in body:
+            if ("BACKLOG = frozenset("+repr(KEYS)+")" not in body
+                    or "def admission(tid, status, key):" not in body):
+                raise ValueError("Existing backlog projection differs")
+            return source
+        body=replace(body,"def admission(tid, status):",
+            "BACKLOG = frozenset("+repr(KEYS)+")\ndef admission(tid, status, key):")
+        body=replace(body,"tid not in PLANNED:",
+            "(tid not in PLANNED and key not in BACKLOG):")
+        body=replace(body,"SELECT id,title,status,assignee FROM tasks",
+            "SELECT id,title,status,assignee,idempotency_key FROM tasks")
+        body=replace(body,"for tid,title,status,assignee in rows:",
+            "for tid,title,status,assignee,key in rows:")
+        body=replace(body,"admission(tid,status)","admission(tid,status,key)")
+        compile(body,"remote backlog probe","exec")
+        lines=source.splitlines(keepends=True)
+        source="".join(lines[:node.lineno-1])+"REMOTE = "+repr(body)+"\n"+"".join(lines[node.end_lineno:])
+        compile(source,NAME,"exec")
+        return source
+    except Exception:
+        LOG.exception("Backlog projection refused")
+        raise
 
 
 def main():

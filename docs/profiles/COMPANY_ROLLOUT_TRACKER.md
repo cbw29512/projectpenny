@@ -487,6 +487,21 @@ native state mutation or external release. Close one-time owner export
 subgate; Windows access and automated recurring delivery still unverified.
 Proceed with remaining approved native backlog, not repeated P01 export.
 
+### Expanded native backlog wiring — 2026-12-10
+
+Verify actual native parent_ids for each reused and newly created backlog
+card; previously existing card identity checks omitted graph edges. Do not
+silently reuse a card whose dependencies differ or disappear. Preserve
+priority discrepancies for explicit reconciliation. Return native card
+status. Existing held-state creation remains atomic through Hermes'
+allow_nested create_task transaction; never dispatch from staging.
+The existing expanded-backlog observer extension was v2-only; repair its
+decoded REMOTE payload transformation to preserve the deployed v4 receipt
+and memory fields. New held cards must not masquerade as unexpected
+production failures. Tests exercise v4 upgrade/replay and missing native
+edges. Target queue staging remains pending owner console; no actual
+successor policy commissioned.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
