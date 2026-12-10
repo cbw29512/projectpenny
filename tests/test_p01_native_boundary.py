@@ -5,9 +5,10 @@ import sys
 import unittest
 from contextlib import ExitStack
 from unittest.mock import Mock
+from types import SimpleNamespace
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from verify_p01_native_boundary import canary, shell
+from verify_p01_native_boundary import canary, shell, protected_roots
 
 
 class NativeBoundaryTests(unittest.TestCase):
@@ -35,3 +36,17 @@ class NativeBoundaryTests(unittest.TestCase):
                 self.assertNotEqual(path,existing)
             self.assertFalse(path.exists())
             self.assertEqual(existing.read_text(),"keep")
+
+    def test_local_route_preserves_retired_reviewer_root(self):
+        home=Path("/fixture")
+        policy=SimpleNamespace(remote=None,db=str(home/"board/kanban.db"),
+            submission=SimpleNamespace(archive_root=str(home/"archive")),
+            log_root=str(home/"logs"),receipt_root=str(home/"receipts"),good_root=str(home/"Good"))
+        roots=protected_roots(home,policy)
+        self.assertEqual(len(roots),8)
+        self.assertIn(home/".penny-reviewer",roots)
+        policy.remote=SimpleNamespace(root=home/".penny-reviewer")
+        self.assertEqual(protected_roots(home,policy),roots)
+        policy.remote.root=home/"unexpected"
+        with self.assertRaises(ValueError):
+            protected_roots(home,policy)

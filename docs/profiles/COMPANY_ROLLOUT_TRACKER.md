@@ -260,6 +260,32 @@ eviction or task release. A healthy resident model is not reloaded.
 This is guarded owner startup, not a global Ollama admission guarantee
 or automatic reboot commissioning. No change to the qualified runtime.
 
+### M07 physical local QC activation — PASS, 2026-12-10
+
+Owner console at exact 08e13f00a31623d4196f13763bb2490b11cbf506,
+CI 48554327823 success, confirms native held policy migration installed
+and gateway restarted (launchd reloaded its unloaded definition).
+Protected candidate SHA-256:
+66a274705b8e84a941f9b27ee8a187b230be9188eab466a4e2612c45db0f146b.
+Worker qc, remote_route=false, penny:latest exact qualified digest,
+131072 context, exclusive_residency=true, shared_slot_available=true.
+No model restart was needed. Native preflight passed; last run 19 timed_out,
+P01 blocked/penny, current_run_id=null, native_resume_phase=ready.
+The optional shell ollama ps failed because the SSH PATH lacks ollama;
+the earlier direct loopback API residency check succeeded. No new memory
+sample or receipt obtained. Close M07 local policy activation/readiness;
+live independent product review and reboot recovery remain separately open.
+Do not reinstall the policy or repeat the model exam.
+
+Next controlled P01 continuation uses the existing recover-run19 operation,
+which verifies exact terminal history, absence of prior independent submission,
+and installed direct-handoff guidance (blob 2bcc3cea75c662e8c717f7721d050ca280c4f568).
+Require owner execution and retain all other cards held. No publication.
+Old remote credentials remain protected despite local policy selection:
+repair the reusable boundary probe so it does not dereference a missing
+remote route or omit the retained reviewer directory. Earlier successful
+canary checks remain valid; do not repeat merely because this utility changed.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.

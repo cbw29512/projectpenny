@@ -103,6 +103,17 @@ def probe(env, workspace, protected, task_id, *, read, write, search, patch, hoo
                 "whole_file_overwrite_verified":False}
 
 
+def protected_roots(home, policy):
+    # The remote route is optional, but the retired private credentials
+    # still exist on this installation and must remain outside Penny's scope.
+    reviewer = home / ".penny-reviewer"
+    if policy.remote is not None and policy.remote.root != reviewer:
+        raise ValueError("Unexpected reviewer credential root")
+    return [home/".penny-native", reviewer, home/".ssh",Path(policy.db).parent,
+            Path(policy.submission.archive_root),Path(policy.log_root),
+            Path(policy.receipt_root),Path(policy.good_root)]
+
+
 def main():
     env = None
     try:
@@ -138,9 +149,7 @@ def main():
         if task.workspace_path!=str(workspace) or task.assignee!="penny":
             raise ValueError("Unexpected actual task assignment")
         launch = kanban_launch_policy(task,str(workspace),load_config_readonly())
-        protected = [home/".penny-native",policy.remote.root,home/".ssh",db.parent,
-            Path(policy.submission.archive_root),Path(policy.log_root),
-            Path(policy.receipt_root),Path(policy.good_root)]
+        protected = protected_roots(home, policy)
         os.chdir(workspace)
         with policy_scope(launch,home=str(profile_home)):
             discover_plugins()
