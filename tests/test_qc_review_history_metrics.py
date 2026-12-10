@@ -17,12 +17,16 @@ class HistoryMetricsTests(unittest.TestCase):
         c = case.case
         policy = Row(db="native", submission=c.lane, review=c.case.lane,
                      receipt_root=c.receipts, good_root=c.good, limits=c.evidence["limits"])
-        result = project_review_history(c.case.conn, {"task-1": policy}, now=1000)
+        result = project_review_history(c.case.conn, {"task-1": policy}, now=1000, include_attempts=True)
+        self.assertEqual(len(result["attempts"]),1)
+        self.assertEqual(result["attempts"][0]["verdict"],"pass")
+        self.assertEqual(result["attempts"][0]["action"],"prepare_promotion")
         self.assertEqual(result["verdicts"], {"pass":1,"fail":0,"blocked":0})
         self.assertEqual(result["verified_attempts"], 1)
         self.assertEqual(result["unverified_attempts"], 0)
         case.remove_applied()
-        result = project_review_history(c.case.conn, {"task-1": policy}, now=1000)
+        result = project_review_history(c.case.conn, {"task-1": policy}, now=1000, include_attempts=True)
+        self.assertIsNone(result["attempts"][0]["verdict"])
         self.assertIsNone(result["verdicts"])
         self.assertEqual(result["unverified_attempts"], 1)
         self.assertEqual(len(c.records()), 1)
@@ -37,12 +41,14 @@ class HistoryMetricsTests(unittest.TestCase):
                      good_root="unused", limits=None)
         proofs = [{"status":"reconciled","native_mutation":False,"receipt_sha256":str(i),
                    "verdict":verdict,"worker":"nucbox-qc","observations":1,
-                   "input_tokens":10,"output_tokens":2}
+                   "input_tokens":10,"output_tokens":2,"reviewed_at":50,
+                   "revision":str(i),"action":"request_changes" if verdict=="fail" else "prepare_promotion"}
                   for i,verdict in ((1,"fail"),(2,"pass"))]
         with patch("penny.qc.review_history_metrics.hermes_review._kernel",return_value=kb), \
              patch("penny.qc.review_history_metrics.reconcile_review",
                    side_effect=[*proofs, ValueError("missing")]) as verify:
-            result = project_review_history(None, {"task-1":policy}, now=100)
+            result = project_review_history(None, {"task-1":policy}, now=100, include_attempts=True)
+        self.assertEqual([a["verdict"] for a in result["attempts"]],["fail","pass",None])
         self.assertEqual(result["verdicts"],{"pass":1,"fail":1,"blocked":0})
         self.assertEqual(result["verified_attempts"],2)
         self.assertEqual(result["unverified_attempts"],1)
