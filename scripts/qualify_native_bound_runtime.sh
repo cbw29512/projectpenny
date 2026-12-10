@@ -30,8 +30,25 @@ bash "$ROOT/scripts/apply_isolated_native_patches.sh" "$WORK/source" \
     "$ROOT/patches/hermes-a6d60eda-glassbox-kanban-cwd.patch" \
     "$ROOT/patches/hermes-a6d60eda-compact-own-card-show.patch" \
     "$ROOT/patches/hermes-a6d60eda-penny-bound-runtime.patch"
-# Copy only the repository's existing package and synthetic probe fixtures.
-git -C "$ROOT" archive "$REV" penny | tar -x -C "$WORK/source"
+# Qualify the exact client inventory that staging will install, rather than
+# the entire repository package (which can hide missing dependencies).
+"$PY" -I -B -c '
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[1]) / "scripts"))
+from bound_package_inventory import package_paths
+print("\n".join(package_paths(Path(sys.argv[1]), sys.argv[2])))
+' "$ROOT" "$REV" > "$WORK/client-files.txt"
+CLIENT_FILES=()
+while IFS= read -r name; do
+    [[ "$name" =~ ^penny/(qc|runtime)/[A-Za-z0-9_]+\.py$ ]]
+    CLIENT_FILES+=("$name")
+done < "$WORK/client-files.txt"
+[[ ${#CLIENT_FILES[@]} -gt 0 ]]
+git -C "$ROOT" archive "$REV" "${CLIENT_FILES[@]}" | tar -x -C "$WORK/source"
+# The remote fixture needs the target protocol handler only. This is not
+# installed on MacBook; the Linux endpoint and its service stay excluded.
+git -C "$ROOT" archive "$REV" penny/runtime/research_target.py | tar -x -C "$WORK/source"
 printf '%s\n' "$REV" > "$WORK/penny-revision"
 cp "$ROOT/scripts/native_bound_probe.py" "$WORK/source/native_bound_probe.py"
 cp "$ROOT/scripts/native_company_probe.py" "$WORK/source/native_company_probe.py"
