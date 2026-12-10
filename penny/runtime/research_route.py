@@ -15,6 +15,7 @@ from penny.qc.ollama_transport import strict_json
 from penny.qc.private_record import read_private_record
 from penny.runtime.research_ssh import parse_link, send
 from penny.runtime.research_wire import exchange
+from penny.runtime.research_capture import retrieve
 
 logger = logging.getLogger(__name__)
 SCHEMA = "penny.remote-research/v1"
@@ -53,17 +54,15 @@ def route_key(task_id):
                              "purpose": "remote-research"})
 
 
-def execute_turn(context, policy, turn, prompt):
-    """Read the route only after prepare_turn authenticated the native claim."""
+def open_route(context, policy):
+    """Read protected credentials after the caller's authenticated native claim."""
     try:
         reference = policy.research_route
         lane = policy.lane
-        if (type(reference) is not ResearchReference or turn.role != "research"
-                or reference.task_id != lane.task_id
+        if (type(reference) is not ResearchReference or reference.task_id != lane.task_id
                 or context["task_id"] != lane.task_id
-                or context["profile"] != lane.research_profile
-                or policy.source_review is None):
-            raise ValueError("Foreign Research route or missing reviewed source")
+                or context["profile"] != lane.research_profile):
+            raise ValueError("Foreign Research route")
         raw = read_private_record(reference.root, route_key(reference.task_id), max_bytes=16384)
         if sha256(raw).hexdigest() != reference.credential_sha256:
             raise ValueError("Protected Research route changed")
@@ -84,8 +83,35 @@ def execute_turn(context, policy, turn, prompt):
         # Only the prepared model-visible text crosses hosts. No credentials,
         # conversation tool history, QC signing key or task transition authority.
         transport = partial(send, link, workspace=lane.workspace, protected_paths=protected)
+        return config, transport
+    except Exception as exc:
+        logger.warning("Native Research route refused (%s)", type(exc).__name__)
+        raise
+
+
+def execute_turn(context, policy, turn, prompt):
+    """Read the route only after prepare_turn authenticated the native claim."""
+    try:
+        if turn.role != "research" or policy.source_review is None:
+            raise ValueError("Research inference requires reviewed source input")
+        config, transport = open_route(context, policy)
         return exchange(config, prompt, max_result_bytes=policy.max_result_bytes,
                         send=transport).content
     except Exception as exc:
-        logger.warning("Native Research route refused (%s)", type(exc).__name__)
+        logger.warning("Native Research inference refused (%s)", type(exc).__name__)
+        raise
+
+
+def capture_remote(context, policy, source_id, url, *, clock):
+    """Called only by resolve_capture after its authenticated initial claim."""
+    try:
+        if policy.capture_plan is None or (source_id, url) not in policy.capture_plan.sources:
+            raise ValueError("Source not approved by native capture plan")
+        _, transport = open_route(context, policy)
+        snapshot, media, body = retrieve(source_id, url, send=transport)
+        if not 0 <= int(clock())-snapshot["captured_at"] <= policy.capture_plan.max_source_age:
+            raise ValueError("Remote source capture stale or future")
+        return snapshot, media, body
+    except Exception as exc:
+        logger.warning("Native Research acquisition refused (%s)", type(exc).__name__)
         raise
