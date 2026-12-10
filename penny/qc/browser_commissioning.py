@@ -81,8 +81,9 @@ def commissioned_runner(commissioning, cfg, runner):
         try:
             verify_credentials(commissioning, cfg)
             result = runner(raw, mode=mode)
-            if result.get("browser") != commissioning.browser:
-                raise ValueError("Commissioned browser version changed")
+            if (result.get("browser") != commissioning.browser
+                    or result.get("runtime_revision") != commissioning.runtime_revision):
+                raise ValueError("Commissioned browser version or runtime revision changed")
             verify_credentials(commissioning, cfg)
             return result
         except Exception as exc:
