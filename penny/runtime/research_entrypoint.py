@@ -19,11 +19,12 @@ from penny.qc.ollama_transport import strict_json
 from penny.qc.private_record import open_private_root
 from penny.runtime.research_inference import ResearchInference
 from penny.runtime.research_target import serve_once
+from penny.runtime.research_capture import parse_allowlist
 
 logger = logging.getLogger(__name__)
 
 
-def load_config(value):
+def load_protected_json(value):
     """Require a root-owned nonwritable configuration and ancestry."""
     path = Path(value)
     if not path.is_absolute() or path.resolve(strict=True) != path:
@@ -41,8 +42,12 @@ def load_config(value):
         raw = stream.read(16385)
     if not 0 < len(raw) <= 16384:
         raise ValueError("Research configuration exceeds limit")
-    return AdapterConfig(**exact_object(strict_json(raw), AdapterConfig.__dataclass_fields__,
-                                        "Research model"))
+    return strict_json(raw)
+
+
+def load_config(value):
+    return AdapterConfig(**exact_object(load_protected_json(value),
+                                        AdapterConfig.__dataclass_fields__, "Research model"))
 
 
 @contextmanager
@@ -82,16 +87,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
     parser.add_argument("--state", required=True)
+    parser.add_argument("--sources", help="Protected exact public source allowlist")
     args = parser.parse_args()
     try:
         if sys.platform != "linux" or os.getuid() == 0:
             raise ValueError("Unprivileged Linux Research endpoint required")
         os.umask(0o077)
         config = load_config(args.config)
+        allowed = parse_allowlist(load_protected_json(args.sources)) if args.sources else None
         # The fixed deployment command supplies both paths; request bytes
         # cannot select configuration, a filesystem path or another command.
         with deadline(config.timeout_seconds+10), admission(args.state):
-            serve_once(ResearchInference(config), sys.stdin.buffer, sys.stdout.buffer)
+            serve_once(ResearchInference(config), sys.stdin.buffer, sys.stdout.buffer,
+                       allowed_sources=allowed)
         return 0
     except Exception as exc:
         logger.error("Research endpoint stopped (%s)", type(exc).__name__)
