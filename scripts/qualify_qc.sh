@@ -94,4 +94,10 @@ echo "=== Existing dashboard regressions ==="
 node --test tests/production-state.test.mjs tests/production-ai-status.test.mjs \
     tests/production-board.test.mjs tests/command-center-state.test.mjs tests/command-center-agents.test.mjs tests/command-center-overview.test.mjs tests/command-center-company.test.mjs
 
+echo "=== Browser interaction regressions ==="
+node --check scripts/browser_qc_pipe.mjs
+node --check scripts/browser_qc_run.mjs
+node --test tests/browser-qc-dom.test.mjs
+python3 -m py_compile scripts/run_profit_browser_trial.py
+
 echo "=== Integrated offline qualification passed ==="

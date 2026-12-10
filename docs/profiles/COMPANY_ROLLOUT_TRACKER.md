@@ -76,6 +76,24 @@ captured results to the existing profit oracle and native receipt gate.
 Do not install another browser, disable sandboxing, or release the
 calculator from this diagnostic alone. Email route still unconfigured.
 
+### Exact calculator interface observed; browser trial implemented
+
+Owner static inspection: index.html 9522 bytes, test.js 5243 bytes, no
+duplicate IDs. Six numeric inputs price/units/transactions/pctFee/fixedFee/
+expenses, calcBtn, alert error, four rendered outputs outRevenue/outFees/
+outProfit/outMargin. Preserve original source. New case adapter maps only
+displayed values to existing independent profit oracle; eight cases cover
+original example, per-order fees, zero revenue, negative profit, fractional
+values and invalid inputs. Two-decimal tolerance is provisional. The
+owner-invoked actual trial uses a nonroot separate network namespace, fresh
+Chromium profile, native private debugging pipe and isolated DOM world.
+No producer Node execution, disabled browser sandbox or open debugging port.
+Refuse candidate navigation if browser namespace differs from trial process.
+This is limited diagnostic execution, not proof of complete hostile artifact
+containment, accessibility, responsive layout or native acceptance.
+Need actual target result, full protected QC policy and durable receipt.
+Keep private product bytes outside Git. No native task mutation.
+
 ## Historical critical path — owner-corrected 2026-12-09 (superseded status)
 
 **Authoritative topology:** Penny and independent QC on MacBook; Research and
