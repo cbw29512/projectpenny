@@ -13,7 +13,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from penny.runtime.research_pipe import exchange_pipe
 from penny.qc.ollama_transport import strict_json
-from import_accepted_product import MAX_BUNDLE, receive
+from scripts.import_accepted_product import MAX_BUNDLE, receive
 
 logger = logging.getLogger(__name__)
 MAC = "chriswilson@192.168.50.59"
