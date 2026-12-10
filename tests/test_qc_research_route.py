@@ -11,7 +11,7 @@ from penny.qc.adapter_config import AdapterConfig
 from penny.qc.common import canonical_bytes
 from penny.qc.private_record import persist_private_record
 from penny.runtime.bound_proposal_worker import ProposalTurn
-from penny.runtime.research_route import parse_reference, execute_turn, route_key, SCHEMA
+from penny.runtime.research_route import parse_reference, execute_turn, capture_remote, route_key, SCHEMA
 from penny.runtime.research_inference import ResearchResult
 
 
@@ -103,3 +103,37 @@ class ResearchRouteTests(unittest.TestCase):
         with patch("penny.runtime.research_route.exchange", side_effect=TimeoutError):
             with self.assertRaises(TimeoutError):
                 self.execute()
+
+
+    def test_native_capture_requires_exact_plan_and_fresh_reply(self):
+        self.policy.source_review = None
+        self.policy.capture_plan = SimpleNamespace(
+            sources=(("s","https://example.org/approved"),), max_source_age=60)
+        body = b"Fixture evidence"
+        snapshot = {"captured_at": 995, "content": body.decode()}
+        with patch("penny.runtime.research_route.retrieve",
+                   return_value=(snapshot, "text/plain", body)) as fetch:
+            self.assertEqual(capture_remote(self.context,self.policy,"s",
+                "https://example.org/approved",clock=lambda:1000),
+                (snapshot,"text/plain",body))
+            fetch.assert_called_once()
+            with self.assertRaisesRegex(ValueError,"not approved"):
+                capture_remote(self.context,self.policy,"s",
+                    "https://example.org/unapproved",clock=lambda:1000)
+            self.assertEqual(fetch.call_count,1)
+            with self.assertRaisesRegex(ValueError,"stale or future"):
+                capture_remote(self.context,self.policy,"s",
+                    "https://example.org/approved",clock=lambda:1100)
+            with self.assertRaisesRegex(ValueError,"stale or future"):
+                capture_remote(self.context,self.policy,"s",
+                    "https://example.org/approved",clock=lambda:990)
+
+    def test_native_capture_wrong_role_cannot_read_route(self):
+        self.policy.capture_plan = SimpleNamespace(
+            sources=(("s","https://example.org/approved"),),max_source_age=60)
+        self.context["profile"] = "qc"
+        with patch("penny.runtime.research_route.read_private_record") as read:
+            with self.assertRaises(ValueError):
+                capture_remote(self.context,self.policy,"s",
+                    "https://example.org/approved",clock=lambda:1000)
+            read.assert_not_called()
