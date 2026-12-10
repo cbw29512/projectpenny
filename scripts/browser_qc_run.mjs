@@ -61,5 +61,7 @@ try{
   process.exitCode=1;
 }finally{
   if(browser)await browser.close();
-  if(profile)fs.rmSync(profile,{recursive:true,force:true});
+  // Descendant shutdown can briefly outlive the browser parent.
+  // Retry transient directory races; persistent failure still fails closed.
+  if(profile)fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});
 }
