@@ -101,3 +101,42 @@ class CaptureTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"stale"):
                     resolve_capture(None,context,policy,clock=lambda:1200,capture=capture)
                 capture.assert_called_once()
+
+
+    def test_configured_remote_capture_never_falls_back_and_qc_reuses_archive(self):
+        with TemporaryDirectory() as folder:
+            root=Path(folder).resolve()
+            root.chmod(0o700)
+            lane=DecisionLane("penny-business","/db","task","/work","proposal",
+                "authority","penny-research","qc",2)
+            plan=parse_plan({"sources":[{"source_id":"s","url":"https://example.org/"}],
+                "max_source_age":100,"max_receipt_age":60,"key_hex":"ab"*32})
+            policy=ProposalPolicy(lane,str(root),10000,10000,capture_plan=plan,
+                                  research_route=Row(credential_sha256="b"*64))
+            context={"profile":"penny-research","task_id":"task","run_id":1}
+            body=b"Price: 5 USD"
+            snapshot={"source_id":"s","url":"https://example.org/","captured_at":990,
+                      "sha256":sha256(body).hexdigest(),"content":body.decode()}
+            with patch("penny.runtime.proposal_capture.validate_lane"), \
+                 patch("penny.runtime.proposal_capture._claim"), \
+                 patch("penny.runtime.proposal_capture.kernel") as kernel, \
+                 patch("penny.runtime.research_route.capture_remote") as remote:
+                kernel.return_value.list_events.return_value=[Row(id=1,run_id=1,kind="claimed")]
+                remote.side_effect=TimeoutError("synthetic")
+                with self.assertRaises(TimeoutError):
+                    resolve_capture(None,context,policy,clock=lambda:1000)
+                self.assertEqual(list(root.iterdir()),[])
+                remote.side_effect=None
+                remote.return_value=(snapshot,"text/plain",body)
+                first=resolve_capture(None,context,policy,clock=lambda:1000)
+                second=resolve_capture(None,{"profile":"qc","task_id":"task","run_id":2},
+                                       policy,clock=lambda:1001)
+                self.assertEqual(first.source_review,second.source_review)
+                self.assertEqual(remote.call_count,2)
+                # A local acquisition or different credential cannot adopt
+                # the previously bound remote archive.
+                for changed in (replace(policy,research_route=None),
+                    replace(policy,research_route=Row(credential_sha256="c"*64))):
+                    with self.assertRaisesRegex(ValueError,"identity"):
+                        resolve_capture(None,context,changed,clock=lambda:1001)
+                self.assertEqual(remote.call_count,2)
