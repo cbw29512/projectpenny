@@ -178,6 +178,16 @@ No evidence of an actual new native run, product receipt, or queue progression.
 Do not repeat the completed qualification or held installation. Next gate:
 actual dispatched worker containment and protected local reviewer reconciliation.
 
+Owner process probe after dec38d93 held installation: installed Seatbelt
+policy verified, Mach task-port access and external signaling denied, child
+signal allowed. This is a harmless external canary probe, not an actual live
+reviewer inspection. P01 blocked/penny, no active run; old remote nucbox-qc
+policy still selected (GPT-OSS 20B, context 8192). Owner baseline swap used
+1222.81 MiB; no inference attribution or trend established. Next repair:
+explicit held route-only local migration, preserving the exact WEB baseline
+contract and evidence, using the qualified MacBook representative settings.
+No production release or additional model exam.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
