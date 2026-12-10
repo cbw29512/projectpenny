@@ -76,8 +76,12 @@ repeating older completed diagnostics.
    Node 18/18, authenticated functional and layout checks passed; all three
    original artifact hashes preserved. Evidence penny-final-package.wUxSJSmu/evidence.
    This is physical package evidence, not a native review receipt or release.
-   Install the exact qualified runtime, provision the full protected policy,
-   and dispatch the existing held card only after owner commissioning.
+   Exact b11325a runtime installed-held on the MacBook: 145 verified files,
+   137 unchanged, 3 replacements, 5 additions; three disposable native probes
+   passed and gateway restarted (PID 51777). Recovery evidence
+   penny-final-runtime.zgQuHFuU/backup. Do not repeat installation or physical
+   product checks without a material change. Remaining: full protected policy,
+   owner-scoped commissioning and existing held card dispatch.
 3. Exact 3bdd7ee native runtime and managed role instructions installed on
    MacBook; native loader passed for both roles. Verify actual fresh-session
    behavior and producer/reviewer access separation. Do not repeat unchanged
