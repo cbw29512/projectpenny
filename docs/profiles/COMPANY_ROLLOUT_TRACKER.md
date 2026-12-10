@@ -286,6 +286,27 @@ repair the reusable boundary probe so it does not dereference a missing
 remote route or omit the retained reviewer directory. Earlier successful
 canary checks remain valid; do not repeat merely because this utility changed.
 
+### M08 controlled P01 release — PASS, 2026-12-10
+
+Owner console confirms preflight at 08e13f0 with local worker qc, exact
+model/context, sole residency, available shared slot and producer-ready
+resume phase. Existing recover-run19 verified the terminal history twice,
+stopped the native gateway, used the native transition, preserved run 19
+history and restarted the gateway successfully. Two owner readbacks showed
+t_15b3dc44 status=ready, assignee=penny, current_run_id=null,
+verified_pass=false. Other business cards remained held per recovery checks.
+MacBook swap baseline: 1222.81 MiB used of 2048 MiB.
+
+This is a successful controlled release, not a dispatched worker or product
+acceptance. Do not repeat recover-run19, reset retries, restart the gateway,
+or reinstall the local policy while the authorized run progresses. Observe
+actual subsequent claim/run, native review_requested and independent QC
+receipt/Good reconciliation. If the card blocks, retain the new terminal
+history and repair its actual cause. Do not admit other cards until their
+own executable policy and dependencies are satisfied. M08 dispatch, review,
+correction and successor acceptance remain open; M07 live reviewer execution
+can be evidenced by the same controlled cycle. No public release authorized.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
