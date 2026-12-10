@@ -38,6 +38,11 @@ def stage_candidate(*, stage, root, deployment, contract, credential, commission
         if deployment["db"] != str(db.resolve(strict=True)):
             raise ValueError("Calculator deployment must use existing business board")
         workspace = deployment["workspace"]
+        # A broad legacy Penny workspace would expose unrelated products to
+        # this producer. Bind the existing native card to its product directory.
+        target = home / "Penny/products/profit-calculator"
+        if workspace != str(target) or target.resolve(strict=True) != target:
+            raise ValueError("Narrow the held calculator workspace before staging")
         check_task(db, TASK, workspace)
         reviewer = root.parent / ".penny-browser-reviewer"
         protected = (root, reviewer, db, workspace, *(deployment[n] for n in
