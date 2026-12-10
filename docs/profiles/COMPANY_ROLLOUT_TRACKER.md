@@ -358,6 +358,36 @@ with an altered legacy renderer and owner-added activity banner; the active
 native floor still requires v3 evidence. Do not restart AI services or
 assume the physical display was updated. Target readback remains required.
 
+### M07/M08 first independent product acceptance; M09 deployment — PASS, 2026-12-10
+
+Owner NucBox console at c83151068adaafe525c410cc03638e6679c3c5c9,
+CI 48559745390 passed, confirms four dashboard assets installed,
+native-cards/v3 fresh feed verified and exact served files compared.
+Initial connection/refetch failures recovered inside the startup retry loop.
+Physical kiosk service restarted and reported active. Backup retained at
+/home/spare/penny-screen-repair.GEw4dIqo. AI services and native tasks were
+not modified by the dashboard installation.
+
+The new read-only per-card receipt reconciler reported P01
+(t_15b3dc44) status=done, receipt=pass. This is owner-observed independent
+receipt/Good acceptance, not a producer self-report. Close M07 first
+live product review and M08 first product acceptance subgates. Obtain exact
+reviewer run ID, receipt digest and terminal history through the existing
+owner status utility for the detailed evidence record; do not rerun P01.
+No public publication or revenue established. Live resource trend,
+reviewer containment, actual Research handoff, automatic successor dispatch,
+learning reuse and unattended recovery remain open separately.
+
+The verified board contains 11 nonarchived cards: P01 done, eight other
+product/pilot cards blocked, and two deliberately held maintenance cards.
+The faceless-channel priority definition is not yet present as a live
+native card. Next work is reconcile existing held backlog and qualified
+successor policy/admission, with faceless YouTube primary. No blind
+unblocking, duplicate card creation or unverified media approval.
+M09 target API/asset/kiosk-process deployment verified; visual readback,
+owner-specific escalation, current Research measurement and aggregate
+business/revenue scope remain distinct acceptance items.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
