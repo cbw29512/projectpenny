@@ -8,6 +8,7 @@ from penny.runtime.bound_proposal_worker import prepare_turn, apply_turn
 from penny.runtime.bound_proposal_review import run_proposal_review
 from penny.runtime.proposal_capture import resolve_capture
 from penny.runtime.proposal_source_review import require_fresh_sources
+from penny.runtime.research_route import execute_turn as execute_research_turn
 
 logger = logging.getLogger(__name__)
 
@@ -38,11 +39,17 @@ def run_proposal_turn(agent,frame,history,context,*,turn_author):
         prompt="\n\n".join(p for p in (context["context"],frame["text"],turn.prompt) if p)
         if len(prompt.encode("utf-8"))>policy.max_context_bytes:
             raise ValueError("Complete proposal prompt exceeds approved byte budget")
-        result=agent.run_conversation(prompt,conversation_history=history,
-                                      turn_author=turn_author)
-        if turn_exit_code(result,kanban_worker=True)!=0:
-            return result
-        receipt=apply_turn(context,policy,turn,result.get("final_response"))
+        if turn.role=="research" and getattr(policy,"research_route",None) is not None:
+            # A configured remote route is mandatory. Failure must never fall
+            # back to the MacBook agent or bypass native output reconciliation.
+            content=execute_research_turn(context,policy,turn,prompt)
+        else:
+            result=agent.run_conversation(prompt,conversation_history=history,
+                                          turn_author=turn_author)
+            if turn_exit_code(result,kanban_worker=True)!=0:
+                return result
+            content=result.get("final_response")
+        receipt=apply_turn(context,policy,turn,content)
         return {"completed":True,"final_response":"Native proposal: "+receipt["state"]}
     except Exception as exc:
         logger.warning("Native proposal dispatch stopped (%s)",type(exc).__name__)
