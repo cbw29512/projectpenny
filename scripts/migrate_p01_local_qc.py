@@ -5,9 +5,7 @@ import json
 import logging
 import os
 from pathlib import Path
-import subprocess
 import sys
-from time import sleep
 
 from bound_install_files import write_atomic
 from bound_package_inventory import package_paths
@@ -16,7 +14,8 @@ from install_p01_policy_held import held_publication
 from provision_native_production_policy import check_task, check_disjoint
 from p01_local_policy_recovery import prepare_backup, verify_pair, recover_stopped
 from p01_local_policy_candidate import TASK, REV, OLD, LOCAL, candidate
-from p01_local_model_startup import ensure_resident, verify_installed_runtime
+from p01_local_model_startup import warm_held, verify_installed_runtime
+from p01_local_policy_recovery import gateway_lifecycle
 
 logger = logging.getLogger(__name__)
 
@@ -76,20 +75,15 @@ def main():
         def check():
             check_boards(home/".hermes",_worker_alive)
             check_task(db,TASK,policy.submission.workspace)
+        def resident():
+            validate_residency(policy.review_policy.model,local_request("/api/ps",
+                timeout=10,max_response_bytes=2097152)["models"],exclusive=True)
         def plan():
             check()
             if read()!=raw:
                 raise ValueError("Policy changed during maintenance")
-            validate_residency(policy.review_policy.model,local_request("/api/ps",
-                timeout=10,max_response_bytes=2097152)["models"],exclusive=True)
-        def service(action):
-            subprocess.run([str(cli),"-p","default","gateway",action],stdin=subprocess.DEVNULL,check=True,timeout=150)
-        def wait(running):
-            for _ in range(40):
-                if bool(pids())==running:
-                    return
-                sleep(0.5)
-            raise RuntimeError("Gateway did not reach requested state")
+            resident()
+        service,wait=gateway_lifecycle(cli,pids)
         def prepare(before):
             return candidate(before,root=root,runtime=runtime,parse=strict_json,encode=canonical_bytes)[0]
         def pair():
@@ -98,8 +92,7 @@ def main():
             check()
             if read()!=desired or runtime.load_policy(TASK)!=policy:
                 raise RuntimeError("Local policy readback failed")
-            validate_residency(policy.review_policy.model,local_request("/api/ps",
-                timeout=10,max_response_bytes=2097152)["models"],exclusive=True)
+            resident()
         def publish():
             with worker_slot("qc"):
                 if pids():
@@ -114,16 +107,9 @@ def main():
         count=len(pids())
         if count!=1 and not (args.recover and count==0):
             raise ValueError("Expected one existing gateway; explicit recovery requires exact backup")
-        model_started=False
-        if args.warm_local:
-            with worker_slot("qc"):
-                check()
-                if read()!=raw or len(pids())!=count:
-                    raise ValueError("Maintenance boundary changed")
-                if args.recover:
-                    pair()
-                model_started=ensure_resident(policy.review_policy.model,transport=local_request,
-                                              validate=validate_residency)["model_started"]
+        model_started=args.warm_local and warm_held(policy.review_policy.model,slot=worker_slot,
+            check=check,unchanged=lambda:read()==raw and len(pids())==count,
+            pair=pair if args.recover else None,transport=local_request,validate=validate_residency)
         plan()
         status="already-local" if raw==desired else "plan-valid"
         if args.recover:

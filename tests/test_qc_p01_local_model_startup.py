@@ -1,4 +1,5 @@
 """Owner-held cold model startup never evicts or downloads a model."""
+from contextlib import nullcontext
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -6,7 +7,7 @@ import unittest
 from unittest.mock import Mock
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from p01_local_model_startup import ensure_resident, require_macbook_idle
+from p01_local_model_startup import ensure_resident, require_macbook_idle, warm_held
 from p01_local_policy_candidate import LOCAL
 from penny.qc.adapter_config import AdapterConfig
 from penny.qc.semantic_adapter import validate_residency
@@ -77,3 +78,13 @@ class LocalModelStartupTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.start()
         self.assertFalse(any(p=="/api/chat" for p,_ in self.calls))
+
+    def test_changed_maintenance_boundary_refuses_before_model_request(self):
+        slot=Mock(return_value=nullcontext())
+        pair=Mock()
+        with self.assertRaisesRegex(ValueError,"Maintenance boundary changed"):
+            warm_held(self.cfg,slot=slot,check=Mock(),unchanged=lambda:False,
+                pair=pair,transport=self.request,validate=validate_residency)
+        slot.assert_called_once_with("qc")
+        pair.assert_not_called()
+        self.assertEqual(self.calls,[])

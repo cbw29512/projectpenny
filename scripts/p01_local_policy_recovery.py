@@ -83,3 +83,23 @@ def recover_stopped(*, check, publish, verify, pids, service, wait):
     except Exception as exc:
         logger.error("Held recovery stopped (%s); preserve original evidence",type(exc).__name__)
         raise
+
+
+def gateway_lifecycle(cli,pids):
+    """Reuse the native owner gateway command with bounded PID readback."""
+    import subprocess
+    from time import sleep
+    def service(action):
+        try:
+            subprocess.run([str(cli),"-p","default","gateway",action],
+                stdin=subprocess.DEVNULL,check=True,timeout=150)
+        except Exception as exc:
+            logger.error("Gateway service operation stopped (%s)",type(exc).__name__)
+            raise
+    def wait(running):
+        for _ in range(40):
+            if bool(pids())==running:
+                return
+            sleep(0.5)
+        raise RuntimeError("Gateway did not reach requested state")
+    return service,wait

@@ -57,3 +57,18 @@ def verify_installed_runtime(repo,live,revision,*,package_paths):
     except Exception as exc:
         logger.error("Installed runtime verification stopped (%s)",type(exc).__name__)
         raise
+
+
+def warm_held(config, *, slot, check, unchanged, pair, transport, validate):
+    """Hold the existing QC slot while checking the exact owner boundary."""
+    try:
+        with slot("qc"):
+            check()
+            if not unchanged():
+                raise ValueError("Maintenance boundary changed")
+            if pair is not None:
+                pair()
+            return ensure_resident(config,transport=transport,validate=validate)["model_started"]
+    except Exception as exc:
+        logger.error("Held local startup stopped (%s)",type(exc).__name__)
+        raise
