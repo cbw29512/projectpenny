@@ -67,8 +67,14 @@ def resolve_capture(conn,context,policy,*,clock=time,capture=capture_source):
         claim()
         key=canonical_sha256({"schema":SCHEMA,"board":lane.board,"task":lane.task_id,
                               "proposal":lane.proposal_id,"authority":lane.authority_ref})
-        config_hash=canonical_sha256({"sources":plan.sources,"max_source_age":plan.max_source_age,
-                                     "max_receipt_age":plan.max_receipt_age})
+        config={"sources":plan.sources,"max_source_age":plan.max_source_age,
+                "max_receipt_age":plan.max_receipt_age}
+        remote=getattr(policy,"research_route",None)
+        if remote is not None:
+            # A local capture from a prior policy cannot masquerade as a
+            # physically remote acquisition after changing topology.
+            config["research_route"]=remote.credential_sha256
+        config_hash=canonical_sha256(config)
         new_capture=False
         try:
             raw=read_private_record(policy.archive_root,key,max_bytes=MAX_RECORD)
@@ -79,6 +85,12 @@ def resolve_capture(conn,context,policy,*,clock=time,capture=capture_source):
             terminal={"review_requested","changes_requested","completed","blocked"}
             if phase!="ready" or any(e.id<current.id and e.kind in terminal for e in events):
                 raise ValueError("Missing original independent capture; no replacement allowed")
+            if remote is not None and capture is capture_source:
+                # Resolve only after the initial claim and history checks.
+                # No local fallback if the approved remote channel fails.
+                from functools import partial
+                from penny.runtime.research_route import capture_remote
+                capture=partial(capture_remote,context,policy)
             entries=[]
             for sid,url in plan.sources:
                 snapshot,media,body=capture(sid,url,clock=clock)
