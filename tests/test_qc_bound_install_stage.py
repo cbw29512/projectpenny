@@ -21,6 +21,7 @@ class BoundInstallStageTests(unittest.TestCase):
             log = root / "native.log"
             company = root / "company.log"
             company.write_text(json.dumps(MODULE.COMPANY_PASS) + "\n")
+            (root / "remote-company.log").write_text(json.dumps(MODULE.REMOTE_COMPANY_PASS) + "\n")
             log.write_text("INFO: probe\n" + json.dumps(MODULE.PASS) + "\n")
             self.assertEqual(len(MODULE.verify_pass(root)), 64)
             for record in ({"status": "passed"}, {**MODULE.PASS, "native_cycles": 1},
@@ -37,6 +38,24 @@ class BoundInstallStageTests(unittest.TestCase):
                 MODULE.verify_pass(root)
             (root/"company.log").write_text(json.dumps({**MODULE.COMPANY_PASS,"next_assignment_learning":False})+"\n")
             with self.assertRaisesRegex(ValueError,"qualification"):
+                MODULE.verify_pass(root)
+
+    def test_remote_company_evidence_is_required(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root/"native.log").write_text(json.dumps(MODULE.PASS)+"\n")
+            (root/"company.log").write_text(json.dumps(MODULE.COMPANY_PASS)+"\n")
+            with self.assertRaises((ValueError, FileNotFoundError)):
+                MODULE.verify_pass(root)
+            remote = root/"remote-company.log"
+            remote.write_text(json.dumps({**MODULE.REMOTE_COMPANY_PASS,
+                                          "defect_rework":False})+"\n")
+            with self.assertRaisesRegex(ValueError, "remote-company"):
+                MODULE.verify_pass(root)
+            remote.write_text(json.dumps(MODULE.REMOTE_COMPANY_PASS)+"\n")
+            self.assertEqual(len(MODULE.verify_pass(root)),64)
+            remote.write_text(remote.read_text()+remote.read_text())
+            with self.assertRaisesRegex(ValueError,"remote-company"):
                 MODULE.verify_pass(root)
 
     def test_unknown_live_edit_is_not_replaced(self):
