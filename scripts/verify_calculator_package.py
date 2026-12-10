@@ -43,8 +43,7 @@ def main():
         from penny.qc.private_record import open_private_root
         from penny.qc.workspace_capture import snapshot_workspace
         from penny.qc.browser_ssh import parse_browser_link,open_browser_runner
-        from penny.qc.profit_browser_cases import compare_observations,specifications
-        from penny.qc.browser_layout_comparison import compare_layout
+        from penny.qc.calculator_package_observation import inspect_browser_package
         from hermes_cli import kanban_db as kb
         from hermes_cli.config import load_config_readonly
         from hermes_cli.plugins import discover_plugins
@@ -117,24 +116,14 @@ def main():
             "known_hosts":str(link/"known_hosts")},protected_paths=(workspace,args.evidence,home/".penny-native"))
         run=open_browser_runner(cfg,protected_paths=(workspace,args.evidence,home/".penny-native"),
                                 runtime_revision=REV)
-        reports={}
-        for mode in ("functional","layout"):
-            trial=run(captured["index.html"],mode=mode)
-            if (trial.get("browser")!=BROWSER or trial.get("runtime_revision")!=REV
-                    or trial.get("physical_browser_trial") is not True
-                    or trial.get("network_namespace_verified") is not True):
-                raise ValueError("Unexpected physical browser identity")
-            comparison=(compare_observations(trial["observations"]) if mode=="functional"
-                        else compare_layout(trial["observations"],specifications()[0]))
-            if canonical_bytes(comparison)!=canonical_bytes(trial["comparison"]):
-                raise ValueError("Independent browser comparison differs")
-            raw=canonical_bytes(trial)
+        def persist(mode,raw,comparison):
             with (args.evidence/(mode+".json")).open("xb") as stream:
                 stream.write(raw)
-            reports[mode]={"status":comparison["status"],"evidence_sha256":sha256(raw).hexdigest()}
             print(mode,comparison["status"],flush=True)
             if comparison["status"]!="passed":
                 print(json.dumps(comparison,sort_keys=True),flush=True)
+        reports=inspect_browser_package(captured["index.html"],runner=run,
+                    revision=REV,browser=BROWSER,persist=persist)
         if snapshot_workspace(str(workspace),PATHS,limits=limits)!=captured:
             raise ValueError("Product package changed during browser inspection")
         report={"schema":"penny.calculator-package-observation/v1","task_id":TASK,
