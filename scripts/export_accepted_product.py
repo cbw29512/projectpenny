@@ -61,9 +61,35 @@ def accepted_bundle(conn,task_id,policy,kb,*,reconcile,load,capture,now):
         raise
 
 
+def export_ready(conn, task_id, *, kb, load_policy, bundle, db, if_ready):
+    """Separate unfinished work from broken acceptance evidence.
+
+    Called within the same read-only SQLite snapshot as the existing exporter.
+    An absent card or inconsistent done state is an error, not a pending result.
+    """
+    try:
+        task = kb.get_task(conn, task_id)
+        if task is None:
+            raise ValueError("Approved delivery task is missing")
+        if task.status != "done":
+            if not if_ready or task.status not in (
+                    "blocked", "ready", "running", "review", "triage", "todo", "archived"):
+                raise ValueError("Task is not an accepted terminal product")
+            return {"schema":"penny.owner-good-pending/v1", "task_id":task_id}
+        policy = load_policy(task_id)
+        if Path(policy.db) != db:
+            raise ValueError("Policy differs from approved delivery board")
+        return bundle(conn, task_id, policy)
+    except Exception as exc:
+        logger.warning("Accepted delivery eligibility refused (%s)", type(exc).__name__)
+        raise
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task-id",required=True)
+    parser.add_argument("--if-ready",action="store_true",
+                        help="Return a pending record for unfinished approved work")
     args=parser.parse_args()
     try:
         if sys.platform!="darwin" or not re.fullmatch(r"t_[a-f0-9]{8}",args.task_id):
@@ -74,15 +100,20 @@ def main():
         from penny.qc.review_recovery import reconcile_review
         from penny.qc.submission_archive import load_submission
         from penny.qc.workspace_capture import capture_artifacts
-        policy=load_policy(args.task_id)
-        with closing(sqlite3.connect(Path(policy.db).as_uri()+"?mode=ro",uri=True,timeout=5)) as conn:
+        db=Path.home()/".hermes/kanban/boards/penny-business/kanban.db"
+        if db.resolve(strict=True)!=db or not db.is_file():
+            raise ValueError("Expected existing native business board")
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True,timeout=5)) as conn:
             conn.row_factory=sqlite3.Row
             conn.execute("PRAGMA query_only=ON")
             conn.execute("BEGIN")
-            bundle=accepted_bundle(conn,args.task_id,policy,kb,reconcile=reconcile_review,
-                load=load_submission,capture=capture_artifacts,now=int(time()))
+            def collect(conn, task_id, policy):
+                return accepted_bundle(conn,task_id,policy,kb,reconcile=reconcile_review,
+                    load=load_submission,capture=capture_artifacts,now=int(time()))
+            bundle=export_ready(conn,args.task_id,kb=kb,load_policy=load_policy,
+                                bundle=collect,db=db,if_ready=args.if_ready)
         raw=json.dumps(bundle,ensure_ascii=False,allow_nan=False,sort_keys=True).encode()
-        if len(raw)>MAX_BUNDLE:
+        if len(raw)+1>MAX_BUNDLE:
             raise ValueError("Export exceeds owner transfer cap")
         sys.stdout.buffer.write(raw+b"\n")
         return 0
