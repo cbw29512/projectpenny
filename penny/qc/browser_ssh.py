@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 import stat
 
-from .common import canonical_bytes, exact_object
+from .common import canonical_bytes, exact_object, digest
 from .ollama_transport import strict_json
 from penny.runtime.research_pipe import exchange_pipe
 
@@ -66,11 +66,13 @@ def command(cfg):
             "-o","ConnectionAttempts=1",USER+"@"+cfg.host,COMMAND]
 
 
-def open_browser_runner(cfg, *, protected_paths):
+def open_browser_runner(cfg, *, protected_paths, runtime_revision=None):
     """Create a fixed runner closure from trusted deployment configuration."""
     try:
         if type(cfg) is not BrowserLink:
             raise ValueError("Explicit browser link required")
+        if runtime_revision is not None:
+            digest(runtime_revision,"approved browser runtime",lengths=(40,))
         roots=tuple(protected_paths)
         row={"host":cfg.host,"identity":cfg.identity,"known_hosts":cfg.known_hosts}
         parse_browser_link(row,protected_paths=roots)
@@ -82,13 +84,19 @@ def open_browser_runner(cfg, *, protected_paths):
                         or mode not in ("functional","layout")):
                     raise ValueError("Invalid browser execution input")
                 expected=sha256(raw).hexdigest()
-                request=canonical_bytes({"schema":"penny.browser-exchange/v1",
+                frame={"schema":"penny.browser-exchange/v1",
                     "mode":mode,"artifact_sha256":expected,
-                    "html":base64.b64encode(raw).decode("ascii")})
+                    "html":base64.b64encode(raw).decode("ascii")}
+                if runtime_revision is not None:
+                    frame.update(schema="penny.browser-exchange/v2",
+                                 runtime_revision=runtime_revision)
+                request=canonical_bytes(frame)
                 reply=exchange_pipe(command(cfg),request,max_response_bytes=MAX_REPLY,timeout=210)
                 result=strict_json(reply.decode("utf-8",errors="strict"))
                 if (type(result) is not dict or result.get("artifact_sha256")!=expected
-                        or result.get("mode")!=mode):
+                        or result.get("mode")!=mode
+                        or (runtime_revision is not None and
+                            result.get("runtime_revision")!=runtime_revision)):
                     raise ValueError("Browser response identity mismatch")
                 return result
             except Exception as exc:
