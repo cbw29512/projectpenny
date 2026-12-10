@@ -43,7 +43,7 @@ Never infer production authorization from transport availability.
 | Same-task QC feedback | Receipt-backed correction context wired into producer prompt; offline CI passed; live correction not demonstrated |
 | Research | Physical authenticated NucBox exchange observed; full commercial native handoff outstanding |
 | Browser QC | NucBox Chrome 159.0.8154.58 at installed runtime 2ff1b69: owner physical replay passed all 20 layout/functional positive and negative cases and refused a foreign SSH command; stronger containment preflight passed on each accepted exchange. |
-| Web admission | Commissioned v2 native policy and reviewer route qualified at 53d2990 (CI 48643870495); owner approval and actual role isolation remain mandatory. Calculator policy builder and staging passed CI 48651820220; live provisioning and role isolation remain outstanding. |
+| Web admission | Commissioned v2 native policy and reviewer route qualified at 53d2990 (CI 48643870495); owner approval and actual role isolation remain mandatory. Calculator workspace repair 743ff6f (CI 48660020596) applied on MacBook: held card narrowed to actual product directory with unchanged artifact SHA-256. Actual installed Glassbox owner preflight passed 20 kernel denials and 40 file-hook denials across ten roots, five workspace controls, external signal and Mach task-port denial. Evidence penny-workspace-repair.yEFibaos. Live dispatched-worker proof and exact policy provisioning remain outstanding. |
 | NAS delivery | Owner observed acceptance-only penny-artifact-sync.timer active/enabled on NucBox at 3bdd7ee, CI 48654085779; real MacBook exporter returned calculator pending, service Result=success and ExecMainStatus=0. Accepted calculator transfer and subsequent timer recurrence remain to be observed. |
 | Knowledge | Existing protected producer references, scoped historical learning; live successor reuse outstanding |
 | Domain instructions | Seven candidate playbooks and registry; automatic role-specific loading and task contracts outstanding |
@@ -62,9 +62,9 @@ repeating older completed diagnostics.
 1. Preserve the passing physical browser replay at installed 2ff1b69 (CI 48639856294).
    Owner evidence: MacBook private replay directory penny-containment-replay-yato2gc4;
    20/20 cases, unauthorized SSH command refused, service idle after replay.
-   Remaining: independent commissioning evidence binding, actual producer denial
-   of new credential/evidence roots and process/host isolation checks not covered
-   by the preflight. Do not remove the web policy hold merely to admit a card.
+   Remaining: version-bound physical exchange, independent commissioning evidence
+   binding and live dispatched-worker coverage. Actual calculator native owner
+   sandbox probe now passed all ten protected roots and process controls. Do not remove the web policy hold merely to admit a card.
 2. Reconcile policy, capability inventory, installer inventory and exact
    approved calculator contract with actual existing artifacts. Run scoped
    physical layout and native review; preserve existing functional evidence.
