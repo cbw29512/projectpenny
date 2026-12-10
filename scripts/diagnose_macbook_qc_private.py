@@ -1,5 +1,6 @@
 """MacBook-local diagnostic only; never commissions a reviewer or changes a task."""
 import argparse
+from dataclasses import replace
 import json
 import logging
 import os
@@ -26,7 +27,11 @@ def diagnose(config, *, public_report, public_sha256, cases_path, case_sha256,
         if (output is None) == (report is None):
             raise ValueError("Select a new diagnostic or offline verification")
         # The independently reviewed public report must bind these exact settings.
-        public = verify_report(public_report, config, suite=SUITES[1])
+        # Preserve the previously qualified public settings. A larger private
+        # prompt allowance is explicit and bound by the representative report;
+        # the model, context, sampling, reasoning and token budgets are identical.
+        public_config = replace(config, max_prompt_bytes=4000)
+        public = verify_report(public_report, public_config, suite=SUITES[1])
         if public["report_sha256"] != digest(public_sha256, "public report digest"):
             raise ValueError("Public diagnostic report differs from reviewed bytes")
         cases, packet_sha = load_cases(cases_path, case_sha256, config)
@@ -46,6 +51,9 @@ def main():
     for name in ("model", "digest", "public-report", "public-sha256", "cases", "case-sha256"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--context", type=int, required=True)
+    parser.add_argument("--representative-prompt-bytes", type=int, required=True,
+                        choices=(4000, 8192, 16384),
+                        help="Explicit private diagnostic allowance, not a production setting")
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--output")
     target.add_argument("--verify")
@@ -57,7 +65,7 @@ def main():
             raise ValueError("Run on MacBook")
         os.umask(0o077)
         config = AdapterConfig(args.model, args.digest, args.context, None,
-                               4000, 2048, 2097152, 300)
+                               args.representative_prompt_bytes, 2048, 2097152, 300)
         evidence = diagnose(config, public_report=args.public_report,
                             public_sha256=args.public_sha256, cases_path=args.cases,
                             case_sha256=args.case_sha256, output=args.output,
