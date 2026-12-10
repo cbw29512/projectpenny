@@ -5,8 +5,10 @@ containment: native file tools, process access and authority remain separate.
 """
 import logging
 import math
+import os
 from pathlib import Path
 import shlex
+import stat
 
 from .common import exact_object
 from .ollama_transport import strict_json
@@ -16,8 +18,17 @@ MAX_AUDIT = 32 * 1024 * 1024
 
 
 def read_bounded(path, limit):
-    with Path(path).open("rb") as stream:
-        raw = stream.read(limit + 1)
+    """Refuse special files and final-component links before reading evidence."""
+    # A byte limit alone cannot prevent a blocking FIFO open. Inspect the
+    # opened descriptor, rather than a separate path stat that could race.
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError("Containment input must be a regular file")
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            raw = stream.read(limit + 1)
+    finally:
+        os.close(fd)
     if len(raw) > limit:
         raise ValueError("Containment input exceeds byte limit")
     return raw
@@ -36,13 +47,17 @@ def audit_rows(paths):
     """Fail closed on corrupt records rather than silently discarding them."""
     rows = []
     for path in paths:
-        if Path(path).exists():
+        try:
             raw = read_bounded(path, MAX_AUDIT)
-            for line in raw.decode("utf-8").splitlines():
-                row = strict_json(line)
-                if type(row) is not dict:
-                    raise ValueError("Invalid audit record")
-                rows.append(row)
+        except FileNotFoundError:
+            # A rotated log may legitimately be absent. A dangling symlink
+            # instead raises ELOOP and must not be mistaken for missing data.
+            continue
+        for line in raw.decode("utf-8").splitlines():
+            row = strict_json(line)
+            if type(row) is not dict:
+                raise ValueError("Invalid audit record")
+            rows.append(row)
     return rows
 
 
