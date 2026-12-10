@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 TASK = "t_195fa06f"
 REV = "604fb91c3e69ce08c17d2a49d7ce1f0b669ed9ae"
 BROWSER = "Chrome/159.0.8154.58"
+ORIGINAL_HTML = "59808423d6657aec3c74d450cde57c41e6689238f64f5ca51b2762bff592ac8a"
 
 
 def main():
@@ -53,12 +54,15 @@ def main():
         from tools.terminal_tool import _get_env_config
         os.close(open_private_root(args.evidence))
         workspace=home/"Penny/products/profit-calculator"
+        if args.evidence.is_relative_to(workspace) or workspace.is_relative_to(args.evidence):
+            raise ValueError("Owner evidence must be outside producer workspace")
         db=home/".hermes/kanban/boards/penny-business/kanban.db"
         with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
             conn.row_factory=sqlite3.Row
             task=kb.get_task(conn,TASK)
             if (task is None or task.status!="blocked" or task.assignee!="penny"
-                    or task.current_run_id is not None or task.workspace_path!=str(workspace)):
+                    or task.current_run_id is not None or task.claim_lock
+                    or task.workspace_path!=str(workspace)):
                 raise ValueError("Expected exact idle held calculator card")
             if conn.execute("SELECT 1 FROM tasks WHERE status IN ('ready','review','running') LIMIT 1").fetchone():
                 raise ValueError("Another business task is active")
@@ -68,6 +72,8 @@ def main():
             raise ValueError("Empty required calculator deliverable")
         verify_suite(captured["test.js"])
         hashes={name:sha256(raw).hexdigest() for name,raw in captured.items()}
+        if hashes["index.html"]!=ORIGINAL_HTML:
+            raise ValueError("Original held HTML changed; reconcile before owner execution")
         print("Exact existing package:",json.dumps(hashes,sort_keys=True),flush=True)
         node=home/NODE_RELATIVE
         if not node.is_file() or not os.access(node,os.X_OK):
