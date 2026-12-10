@@ -1,5 +1,6 @@
 """Synthetic integration regression; never evidence of actual model acceptance."""
 from functools import partial
+from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -23,10 +24,11 @@ class LocalPrivatePipelineTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         self.cfg = AdapterConfig("synthetic:1", "a"*64, 131072, None,
-                                 4000, 2048, 2097152, 300)
+                                 16384, 2048, 2097152, 300)
+        self.public_cfg = replace(self.cfg, max_prompt_bytes=4000)
         self.calls = 0
         self.cases_path = self.root/"cases.json"
-        # Short indexed fixtures exercise the actual 4000-byte MacBook budget.
+        # Indexed fixtures exercise the explicit representative allowance.
         # They are deliberately artificial, not the owner's independent packet.
         packet = {"schema": "penny.qc-private-acceptance/v1",
                   "adjudicator": "synthetic regression only", "cases": [
@@ -42,7 +44,7 @@ class LocalPrivatePipelineTests(unittest.TestCase):
         self.cases, _ = load_cases(self.cases_path, self.case_sha, self.cfg)
         self.public = self.root/"public.jsonl"
         with patch("builtins.print"):
-            self.assertEqual(public_run(self.cfg, self.public,
+            self.assertEqual(public_run(self.public_cfg, self.public,
                 transport=self.transport(select_fixtures(SUITES[1])),
                 suite=SUITES[1], exclusive_residency=True), 0)
         self.args = dict(public_report=self.public,
@@ -79,6 +81,10 @@ class LocalPrivatePipelineTests(unittest.TestCase):
                 private_run, transport=self.transport(self.cases))), patch("builtins.print"):
             result = local.diagnose(self.cfg, **self.args, output=output)
         self.assertEqual(result["summary"]["correct"], 12)
+        header = json.loads(output.read_text().splitlines()[0])
+        self.assertEqual(header["config"]["max_prompt_bytes"], 16384)
+        with self.assertRaises(ValueError):
+            local.diagnose(replace(self.cfg, max_prompt_bytes=8192), **self.args, report=output)
         self.assertFalse(result["production_authorized"])
         self.assertEqual(self.calls, 112)
         with patch.object(local, "run") as runner:
