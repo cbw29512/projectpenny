@@ -17,7 +17,7 @@ import tempfile
 
 from .browser_target import serve_browser_once
 from .common import exact_object
-from penny.runtime.research_entrypoint import load_protected_json, deadline
+from penny.runtime.research_entrypoint import load_protected_json, deadline, admission
 
 logger=logging.getLogger(__name__)
 ACCOUNT="penny-browser-link"
@@ -69,15 +69,18 @@ def build_runner(config, *, trial):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config",required=True)
+    parser.add_argument("--state",required=True)
     args=parser.parse_args()
     try:
         os.umask(0o077)
-        config=load_protected_json(args.config)
-        # Import only the fixed repository-authored diagnostic runner.
-        from scripts.run_profit_browser_trial import trial
-        runner=build_runner(config,trial=trial)
-        with deadline(195):
-            serve_browser_once(sys.stdin.buffer,sys.stdout.buffer,runner=runner)
+        # Reuse the existing nonblocking private-directory admission lock.
+        # The browser service has its own dedicated state directory.
+        with admission(args.state):
+            config=load_protected_json(args.config)
+            from scripts.run_profit_browser_trial import trial
+            runner=build_runner(config,trial=trial)
+            with deadline(195):
+                serve_browser_once(sys.stdin.buffer,sys.stdout.buffer,runner=runner)
         return 0
     except Exception as exc:
         logger.error("Browser endpoint stopped (%s)",type(exc).__name__)
