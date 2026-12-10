@@ -92,12 +92,12 @@ diff --git a/hermes_cli/kanban_db_dispatch.py b/hermes_cli/kanban_db_dispatch.py
 @@ -1901,4 +1904,7 @@
      """
 -    task_id = row["id"]
--    # Non-profile assignees
+-    # Non-profile assignees (control-plane lanes that pull via ``claim_task``)
 +    task_id = row["id"]
 +    if macbook_admission is not None and macbook_admission.deferred(assignee, lane):
 +        result.skipped_shared_macbook.append((task_id, assignee))
 +        return False
-+    # Non-profile assignees
++    # Non-profile assignees (control-plane lanes that pull via ``claim_task``)
      # would fail ``hermes -p <assignee>`` at startup and loop ready→crash→ready
 @@ -1948,6 +1954,8 @@
          # ticks re-query from the DB.
@@ -116,22 +116,22 @@ diff --git a/hermes_cli/kanban_db_dispatch.py b/hermes_cli/kanban_db_dispatch.py
      per_profile_cap: Optional[int] = None,
 -    per_profile_running: Optional[dict[str, int]] = None,
 -) -> bool:
--    """Mirror review dispatch gates
+-    """Mirror review dispatch gates before reserving ready-lane capacity.
 +    per_profile_running: Optional[dict[str, int]] = None,
 +    macbook_admission=None,
 +) -> bool:
-+    """Mirror review dispatch gates
++    """Mirror review dispatch gates before reserving ready-lane capacity.
  
 @@ -2130,5 +2139,7 @@
              continue
 -        if per_profile_cap is not None and running.get(assignee, 0) >= per_profile_cap:
 -            continue
--        if check_respawn_guard
+-        if check_respawn_guard(conn, row["id"], lane="review") is None:
 +        if per_profile_cap is not None and running.get(assignee, 0) >= per_profile_cap:
 +            continue
 +        if macbook_admission is not None and macbook_admission.deferred(assignee, "review"):
 +            continue
-+        if check_respawn_guard
++        if check_respawn_guard(conn, row["id"], lane="review") is None:
              return True
 @@ -2210,6 +2221,20 @@
              per_profile_running[prow["assignee"]] = int(prow["n"])
