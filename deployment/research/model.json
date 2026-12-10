@@ -1,8 +1,8 @@
 {
-  "model": "penny-research:9b-64k",
-  "model_digest": "0030bfd1336538115cf8b137f77de7c11dab36974ec47ebe4638e12ab322b3db",
+  "model": "gpt-oss:20b",
+  "model_digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
   "context": 65536,
-  "think": false,
+  "think": "low",
   "max_prompt_bytes": 20000,
   "max_output_tokens": 4096,
   "max_response_bytes": 2097152,
