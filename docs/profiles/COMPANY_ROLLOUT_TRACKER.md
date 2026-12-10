@@ -166,6 +166,18 @@ commit after its CI passes. Unknown live bytes still refuse. Do not repeat
 unchanged probes or release held cards. M02 disposable shared admission
 passed; held install, real memory measurements and live execution remain open.
 
+Owner installation readback: corrected staging helper 1e0bf5c34ee03e5b7915c651f32cc82ce1616cab,
+CI 48477421773 passed. Staged exact qualified runtime dec38d93:
+122 files (116 unchanged, 5 replacements, 1 addition). Installation reported
+installed-held, all 122 files verified, existing gateway restarted with PID
+60669, commissioned=false; recovery backup retained. The launchd unloaded-job
+warning was recovered by the existing installer. Close the changed held-runtime
+installation gate (M06); M02 native shared admission disposable qualification
+and installation are complete, but live workload/memory acceptance remains.
+No evidence of an actual new native run, product receipt, or queue progression.
+Do not repeat the completed qualification or held installation. Next gate:
+actual dispatched worker containment and protected local reviewer reconciliation.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
