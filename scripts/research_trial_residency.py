@@ -41,9 +41,17 @@ class TrialResidency:
         validate_residency(config, rows, exclusive=True)
         return rows[0]
 
+    @staticmethod
+    def require_identity(config, rows):
+        # A trial that loaded at the wrong context must still be removable.
+        # Check only exact model identity here, never unload a foreign model.
+        if (len(rows) != 1 or rows[0].get("name") != config.model
+                or rows[0].get("digest") != config.model_digest):
+            raise ValueError("Unexpected resident model")
+
     def unload(self, config):
         self.idle()
-        self.check(config)
+        self.require_identity(config, self.inventory())
         # No context option on the unload request; wait for actual removal.
         self.request("/api/chat", {"model":config.model, "messages":[],
                                    "stream":False, "keep_alive":0})
@@ -52,7 +60,7 @@ class TrialResidency:
             rows = self.inventory()
             if not rows:
                 return
-            validate_residency(config, rows, exclusive=True)
+            self.require_identity(config, rows)
             self.pause(1)
         raise TimeoutError("Model remained resident after unload request")
 
