@@ -1,0 +1,86 @@
+# Penny faceless YouTube business engine
+
+Status: owner-directed priority; planned and held. This is not a commissioned
+channel, a live task, a granted publishing permission, or a revenue forecast.
+The existing Hermes scheduler and independent QC remain the only execution
+and acceptance authorities. No new spend, subscriptions or parallel scheduler.
+
+## Entry and exit gates
+
+First complete the existing P01 local QC migration, actual dispatched
+containment, independent production acceptance, native Research handoff,
+successor dispatch and unattended recovery. Retain existing evidence; do not
+repeat unchanged examinations. The current native backlog adds one private
+faceless-channel pilot, not fifteen executable jobs. Stage through existing
+owner-backlog tooling only after reconciling existing cards, channel identity
+and workspace. No release without the exact task policy and owner authority.
+
+The pilot is finished when an original private video package has a rendered
+playable video, licensed or original assets, script, accurate captions, title,
+thumbnail, metadata, source manifest, checks and an independent receipt for
+the exact artifact bytes. A validated private package is not permission to
+publish. Confirm channel ID, audience classification, destination and owner
+release before uploading. Record actual upload/video ID and release time only
+after a successful provider readback.
+
+## Skill inventory and outputs
+
+| ID | Skill | Responsible role | Required output |
+|---|---|---|---|
+| 01 | Niche Score | Research | Evidence, competitors, audience, costs, uncertainty, test |
+| 02 | Competitor DNA | Research | Dated public performance observations and reusable format insights, no copying |
+| 03 | Title Generator | Penny | Original titles consistent with actual video |
+| 04 | Hook Builder | Penny | Opening alternatives and selected truthful hook |
+| 05 | Script Ghostwriter | Penny | Original script, claim references, narration |
+| 06 | Thumbnail Brief | Penny | Original image brief and actual matching thumbnail |
+| 07 | Upload Planner | Penny | Proposed schedule, not an activated schedule |
+| 08 | Channel Identity | Penny | Owner-confirmed channel ID, audience, brand and content boundaries |
+| 09 | SEO Keyword Miner | Research | Dated query evidence, provenance and unknowns, no invented volumes |
+| 10 | Partner Map | Research | Verified current YouTube eligibility rules and actual progress |
+| 11 | Revenue Intelligence | Research | Actual owner-authorized revenue/cost data, unknowns, net result |
+| 12 | Retention Analyzer | Research | Actual measured audience retention with sample size and time window |
+| 13 | Production Manager | Penny | Runtime, failures, artifact inventory, resource and cost records |
+| 14 | Compliance Auditor | QC | Independent rights, factual, audience, policy and actual media checks |
+| 15 | Performance Optimizer | Penny | Evidence-backed continue/change/stop decision and next authorized brief |
+
+Research owns public-source discovery and measurement; Penny decides and
+produces; QC independently checks actual evidence, not business targets.
+QC does not produce or approve its own content. Do not build specialized
+skill code until the existing operating gates pass. Use existing proposal,
+submission, correction, receipt, Good and learning interfaces.
+
+## Data contract
+
+Reuse native Hermes task/run IDs, proposal IDs and immutable artifact digests.
+Per channel: verified channel ID, owner-approved brand, audience classification,
+permitted content scope, and release authority. Missing fields stay unknown.
+Per episode: stable episode key, approved brief, evidence URLs/retrieval dates,
+source and rights manifest, script/captions, media and metadata hashes,
+render/check results, approved QC policy, native review receipt and correction
+history. Per release: exact approved revision, verified destination, owner
+authorization, platform video ID and actual release time. Per measurement:
+verified source, date range, counts, denominator and cost basis; do not
+infer revenue from views. No secrets or private analytics in Git.
+
+## Workflow
+
+Research -> independent source verification -> Penny selection -> private
+production -> immutable submission -> independent media QC -> bounded rework
+or Good -> separately authorized publication -> verified performance ->
+Research and Penny next decision. One native scheduler, no self-approval,
+no automatic spending, no fabricated counts, no unauthorized publication.
+
+Keep children's animation and general-audience faceless content separate.
+Use current platform rules at acceptance time, not stale eligibility figures.
+No deceptive metadata, copied scripts, unlicensed assets, mass-produced
+repetitive low-value uploads, or guarantees of monetization. A text-only
+QC result cannot certify actual visuals, audio, timing or playback. Verify
+those capabilities before enabling a native video policy.
+
+## Initial experiment
+
+Research should propose and substantiate a niche rather than assume the
+owner's existing WEB channel is the target. Select one original low-cost
+format with a measurable test and produce one private finished pilot.
+No upload cadence or channel name is fixed by this specification.
+Existing channel records are reconciled, not duplicated.

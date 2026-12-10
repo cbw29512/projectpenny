@@ -222,6 +222,15 @@ mocked validator. Both changes are owner-side utilities; qualified dec38d93
 runtime remains unchanged. Await owner migration/readiness output before any
 controlled run; no additional install or model examination.
 
+Owner priority 2026-12-10: Penny's original faceless YouTube channel.
+The approved 15-skill inventory and data/release contract are recorded in
+docs/FACELESS_YOUTUBE_ENGINE.md and one held pilot is defined in the existing
+owner backlog. No live card or channel created. Keep the existing P01 critical
+path first; do not redirect the existing WEB channel or assume a destination.
+No publishing, spending or video-policy acceptance until actual operating and
+media-review gates are satisfied. Exact CI 48479320451 passed at ae2ecdb;
+local QC migration execution still requires target owner readback.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.

@@ -89,6 +89,21 @@ PROJECTS += (
             tuple("monster-"+key for key, _ in VOLUMES)),
 )
 
+# A held experiment, not an authorized channel or a publication schedule.
+PROJECTS += (
+    Project("faceless-youtube-pilot", "Faceless YouTube - first original video experiment",
+            "faceless-youtube-pilot",
+            "After Penny's end-to-end acceptance and native queue qualification, reconcile "
+            "the owner-confirmed channel ID and existing work; request NucBox Research "
+            "evidence for niche, competitors and search opportunities. Penny selects an "
+            "original format and produces one complete private video package, with title, "
+            "hook, script, thumbnail, captions, metadata, asset rights and measured cost. "
+            "Apply docs/FACELESS_YOUTUBE_ENGINE.md. Independent QC verifies factual claims, "
+            "rights and actual audio/video quality under an approved executable policy. "
+            "No publication, channel creation, spending or schedule activation until "
+            "the verified destination and exact owner release authority are established."),
+)
+
 PREFIX = "owner-backlog-v1:"
 KEYS = tuple(PREFIX+p.key for p in PROJECTS)
 COMMON = (
