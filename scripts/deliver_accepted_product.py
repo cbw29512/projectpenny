@@ -21,7 +21,7 @@ TASK_PATTERN = r"t_[a-f0-9]{8}"
 
 
 def deliver(task_id, *, root, python, exporter, identity, known_hosts,
-            exchange=exchange_pipe, importer=receive):
+            exchange=exchange_pipe, importer=receive, if_ready=False):
     """One authenticated pull, exact digest verification, atomic idempotent copy."""
     try:
         if not re.fullmatch(TASK_PATTERN, task_id):
@@ -48,12 +48,20 @@ def deliver(task_id, *, root, python, exporter, identity, known_hosts,
                "-o", "PermitLocalCommand=no", "-o", "ConnectTimeout=5",
                "-o", "ConnectionAttempts=1", MAC, str(python), "-I", "-B",
                str(exporter), "--task-id", task_id]
+        if type(if_ready) is not bool:
+            raise ValueError("Invalid readiness option")
+        if if_ready:
+            cmd.append("--if-ready")
         # The existing bounded transport drains stderr, caps response bytes
         # during transfer and requires a successful complete process exit.
         raw = exchange(cmd, b"\n", max_response_bytes=MAX_BUNDLE, timeout=60)
         if not 0 < len(raw) <= MAX_BUNDLE:
             raise ValueError("Accepted export exceeds transfer limit")
         row = strict_json(raw)
+        if isinstance(row, dict) and row.get("schema") == "penny.owner-good-pending/v1":
+            if not if_ready or row != {"schema":"penny.owner-good-pending/v1", "task_id":task_id}:
+                raise ValueError("Unexpected pending product identity")
+            return None
         target = importer(root, row, task_id)
         # Reuse the importer's existing full inventory and byte readback.
         if importer(root, row, task_id) != target:
