@@ -16,9 +16,12 @@ exec /usr/bin/systemd-run --system --quiet --pipe --wait --collect \
     --property=WorkingDirectory=/opt/penny-browser-link \
     --property=PrivateNetwork=yes \
     --property=PrivateTmp=yes \
+    --property=PrivateDevices=yes \
+    --property=PrivateIPC=yes \
+    "--property=TemporaryFileSystem=/run:ro /var/lib:ro" \
     --property=ProtectSystem=strict \
     --property=ProtectHome=tmpfs \
-    --property=BindPaths=/home/penny-browser-link \
+    "--property=BindPaths=/home/penny-browser-link /var/lib/penny-browser-link" \
     --property=ReadWritePaths=/home/penny-browser-link \
     --property=ReadWritePaths=/var/lib/penny-browser-link \
     "--property=InaccessiblePaths=/srv /mnt /media /run/user" \
