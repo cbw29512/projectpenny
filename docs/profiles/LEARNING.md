@@ -247,3 +247,16 @@ only through independent adjudication, not agreement with its own verdict.
 For method-level learning, record the actual versioned procedure and later
 verified result, including failed attempts; compare comparable cases before
 ranking a method. No model weight updates, additional queue or store.
+
+### First accepted production predecessor
+
+P01's exact owner-verified WEB baseline v2 may now be explicitly selected in
+a successor's protected production_learning_scope. Its earlier unqualified
+contract remains prohibited. Retrieval requires the existing applied receipt,
+read-only Good reconciliation and matching predecessor contract completed
+before the successor began. Never create a missing receipt while learning.
+Include bounded historical producer-facing criterion descriptions and receipt
+identities so a successor can interpret the outcomes, not only opaque hashes.
+They remain data, not current instructions or proof of reusable skill mastery.
+No protected comparison text, raw artifacts, reviewer answer keys or automatic
+policy changes. Actual successor policy commissioning and reuse remain gates.

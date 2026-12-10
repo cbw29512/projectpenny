@@ -446,6 +446,19 @@ qualification. Owner-friendly read-only Good export is proposed, not
 installed or authorized for automatic copying. Successor admission remains
 the next production gate.
 
+### M05 verified production learning repair — 2026-12-10
+
+The existing scope parser rejected P01 unconditionally, even after exact
+owner-verified acceptance. Allow only t_15b3dc44 under protected
+p01-web-source-baseline v2 predecessor scope; preserve self/legacy rejection.
+Use read-only applied receipt/Good reconciliation when projecting history,
+never create a receipt from a learning request. Include bounded historical
+producer-facing criteria alongside their hashes so lessons have context;
+never transfer protected answer data. Unit regressions cover exact contract,
+foreign/legacy versions, actual scope, receipt identity, and missing receipt.
+No automatic model training or permission change. Runtime installation and
+actual second-task learning reuse remain unverified; no live release claimed.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.

@@ -6,6 +6,11 @@ from .common import exact_object, integer, text
 
 logger = logging.getLogger(__name__)
 
+# P01's earlier unqualified edition contract remains excluded. The owner
+# has now observed exact independent acceptance of the WEB baseline v2.
+P01_TASK = "t_15b3dc44"
+P01_LEARNING_CONTRACT = ("p01-web-source-baseline", "2")
+
 
 @dataclass(frozen=True)
 class ReviewPredecessor:
@@ -31,8 +36,11 @@ def parse_production_scope(row, task_id):
             exact_object(item,("task_id","contract_id","contract_version"),"production predecessor")
             for key in item:
                 text(item[key],key,160)
-            if item["task_id"] in (task_id,"t_15b3dc44"):
-                raise ValueError("Unapproved production learning predecessor")
+            if item["task_id"] == task_id:
+                raise ValueError("Self-referential production learning predecessor")
+            if (item["task_id"] == P01_TASK and
+                    (item["contract_id"],item["contract_version"]) != P01_LEARNING_CONTRACT):
+                raise ValueError("P01 learning requires the approved WEB baseline v2")
             predecessors.append(ReviewPredecessor(**item))
         if len({p.task_id for p in predecessors})!=len(predecessors):
             raise ValueError("Duplicate production learning predecessor")
