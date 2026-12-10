@@ -7,7 +7,7 @@ control. Markdown cannot authorize a tool or relax technical restrictions.
 | Action | Penny | Independent QC |
 |---|---|---|
 | Read approved task and permitted evidence | Allowed within scope | Assigned review only |
-| Research with approved tools | Within assigned scope | Only approved evidence; NucBox model has no browsing |
+| Research with approved tools | Within assigned scope | Only approved evidence; semantic inspector has no browsing |
 | Edit approved producer workspace | Within assignment | Prohibited |
 | Execute local tests | Approved environment only | Independent qualified sandbox only |
 | Prepare draft product and release package | Within assignment | Inspect only |

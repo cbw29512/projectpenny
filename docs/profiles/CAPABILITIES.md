@@ -1,6 +1,6 @@
 # Penny capability register
 
-Version: 1.1-candidate. This is a readiness checklist, not a second scheduler,
+Version: 1.2-candidate. Latest documented owner observations 2026-12-10; This is a readiness checklist, not a second scheduler,
 tool registry implementation or deployment authorization. Record actual host,
 tool version, authorized scope, test date, evidence reference and status
 before a capability is used for consequential production work.
@@ -12,11 +12,11 @@ tool names, credentials or effective permissions.
 
 | Capability | Candidate implementation | Current evidence / gap | Acceptance check |
 |---|---|---|---|
-| Agent orchestration | Existing Hermes profiles/Kanban | Installed; live handoffs outstanding | Correct task recovery, rework and independent acceptance |
+| Agent orchestration | Existing Hermes profiles/Kanban | Installed; one native independent acceptance, successor dispatch outstanding | Correct task recovery, rework and independent acceptance |
 | Local producer inference | MacBook Ollama Qwen3.8 27B | Prior local endpoint and basic inference check | Representative agent tasks, long-context accuracy, measured memory |
-| Semantic review | Shared MacBook Q8 qc profile | MacBook sequential manual 5/5 decisions, 0/26 tools, no swap; structured smoke passed | Structured profile and native diagnostics, unseen holdout, concurrency and independent evidence |
-| Web research | Hermes approved web search/extract | Effective backend/limits not verified | Retrieve current official source and corroborate claim with URLs |
-| Browser operation | Isolated local browser, Playwright candidate | Not qualified | Exercise actual test page, capture evidence, no real account writes |
+| Semantic review | Shared MacBook Q8 qc profile | 100/100 public and 12/12 representative text diagnostics; protected local route and P01 receipt observed | Qualify new artifact families, rework and broader containment |
+| Web research | Restricted NucBox GPT-OSS 20B source-capture route | Authenticated physical capture/inference passed; actual commercial native handoff outstanding | Approve relevant sources and verify a real Research/QC/Penny handoff |
+| Browser operation | Existing NucBox Chromium | Installed browser and Node/bwrap observed; trusted fixture probe CI passed; physical qualification and untrusted product isolation pending | Execute controlled positive/negative interactions and prove restricted artifact execution |
 | Coding/workspace | Existing restricted tools and Git | Scope and live end-to-end qualification outstanding | Implement, test, checkpoint and recover assigned sandbox task |
 | Dependency management | Isolated Python env, uv candidate | Runtime dependency policy not qualified | Reproduce locked environment without altering other services |
 | Independent execution | Restricted deterministic sandbox; host not yet selected, no NucBox AI dependency | Outstanding | Reject host/secret/network access; bound processes/resources |
@@ -25,11 +25,12 @@ tool names, credentials or effective permissions.
 | Document/puzzle products | Existing project tooling | Product-specific checks outstanding | Exact source, solvability, render/print inspection, deliverable manifest |
 | Shared GitHub repository | Existing Git and restricted file tools | Public repository, anonymous read candidate; live role access unverified | Verify exact approved commit and actual permitted file reads in each role; deny credential, write and held-out evidence access |
 | Durable knowledge | Hermes memory/skills, versioned reference docs | Effective profile and write controls unverified | Retrieve approved policy and prior result; reject poisoned instructions |
-| Artifact delivery | Existing NucBox private NAS sync | Prior sync verified; revision provenance outstanding | Verify exact immutable output bytes and access restrictions |
+| Artifact delivery | Existing NucBox private NAS | First exact QC-accepted P01 export observed; automatic delivery and access restrictions outstanding | Verify recurring immutable export and owner readback |
 | Market validation | Approved public research and read-only analytics | Access and source coverage not verified | Trace demand claim and traffic metric to actual source/date |
 | Release preparation | Approved channels and packaging tools | No automatic publication authorized | Produce inspectable release bundle; reject unapproved external action |
 | Accounting | Approved private business ledger | Implementation/actual data access outstanding | Reconcile receipts, fees, refunds and costs without invented values |
-| Monitoring/recovery | Existing kiosk and service supervision | QC heartbeat and restart qualification outstanding | Observe genuine worker activity and recover interrupted task |
+| Monitoring/recovery | Existing kiosk and native Hermes | 27/27 cards and physical queue display observed; one sample 2 seconds old | Verify real automatic blocker recovery and subsequent dispatch |
+| Owner escalation | Native restricted email notifier | Source CI passed; live email route not configured, zero subscriptions | Configure approved account, deliver a real scoped alert, verify recovery |
 | Technology improvement | RESEARCH.md | Proposed policy only | Compare pinned candidate and baseline, record evidence and rollback |
 
 ## Operating rule

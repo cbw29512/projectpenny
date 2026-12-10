@@ -1,6 +1,6 @@
 # Versioned agent business operating manual
 
-Status: staged instruction candidates, not installed profiles.
+Status: versioned managed instruction source. Do not assume the exact current revision is installed. See the [current rollout tracker](COMPANY_ROLLOUT_TRACKER.md) for observed state; historical qualification manuals are not active instructions.
 
 The approved constitution is the canonical identity and authority source.
 The existing live SOUL.md and workspace instructions must be inspected and
@@ -12,7 +12,7 @@ files by filename or recursively loads links.
 | [Constitution](../CONSTITUTION.md) | Human owner | Mission, identity and non-negotiable boundaries |
 | [Penny operating rules](PENNY_OPERATING_RULES.md) | Producer | Core execution loop |
 | [QC qualification identity](QC_QUALIFICATION_SOUL.md) | Qualification operator | Compact structured-output candidate; not live production authority |
-| [QC operating rules](NUCBOX_QC_OPERATING_RULES.md) | Independent reviewer | Core inspection loop |
+| [QC operating rules](NUCBOX_QC_OPERATING_RULES.md) | Independent MacBook reviewer | Core inspection loop (legacy filename retained for bundle compatibility) |
 | [BUSINESS](BUSINESS.md) | Producer | Opportunity selection and commercial experiments |
 | [AUTHORITY](AUTHORITY.md) | Shared | Permissions and approval boundaries |
 | [STANDARDS](STANDARDS.md) | Shared | Product contracts and evidence requirements |
@@ -34,7 +34,7 @@ authority. If instructions conflict, stop the affected action and report it.
 
 Keep core role instructions concise. Load only relevant reference documents
 using verified runtime capabilities. Do not duplicate the full business manual
-in SOUL.md or include business strategy in the NucBox semantic model prompt.
+in SOUL.md or include business strategy in the independent semantic model prompt.
 The reviewer needs the approved contract, not revenue pressure or producer
 priorities. Exact contracts and runtime controls remain authoritative; generic
 standards cannot change an existing task's criteria.
@@ -59,8 +59,8 @@ identity and Glassbox restrictions. Record exact file digests and inspect the
 effective prompt after restart. Keep rollback copies outside the active prompt.
 
 Use mock transition tests, role behavior qualification and live target
-acceptance before enabling automatic review transitions. The NucBox semantic
-adapter has a separate narrow system instruction; qualify it independently.
+acceptance before enabling automatic review transitions. The semantic adapter has a separate narrow system instruction; qualify
+its actual selected route independently.
 Never mistake Markdown rules for access control, actual execution evidence,
 retry enforcement or financial authorization.
 
