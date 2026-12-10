@@ -19,6 +19,7 @@ files by filename or recursively loads links.
 | [RECOVERY](RECOVERY.md) | Shared | Checkpoint, bounded recovery and escalation |
 | [LEARNING](LEARNING.md) | Shared | Evidence-backed skill reuse and improvement |
 | [GENERAL_PRODUCTION](GENERAL_PRODUCTION.md) | Shared | Reusable production and mastery lifecycle |
+| [Project-family playbooks](playbooks/README.md) | Shared | Candidate specialized production and QC guidance; protected runtime loading pending |
 | [SPECIALIZATION](SPECIALIZATION.md) | Owner-directed | Department boundaries and proposal handoff |
 | [RESEARCH](RESEARCH.md) | Research department | Current research and controlled technology improvement |
 | [CAPABILITIES](CAPABILITIES.md) | Shared | Evidence-backed readiness and qualification |
