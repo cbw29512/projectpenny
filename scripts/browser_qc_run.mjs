@@ -31,10 +31,19 @@ try{
     throw Error('Candidate hash differs');
   if(!Array.isArray(request.cases)||!request.cases.length||request.cases.length>16)
     throw Error('Invalid trial cases');
-  const parent=path.join(os.homedir(),'snap/chromium/common');
+  // Dedicated fresh profile in the service's private temporary filesystem.
+  const parent='/tmp';
+  const executable='/opt/google/chrome/chrome';
+  for(let item=executable;;item=path.dirname(item)){
+    const info=fs.lstatSync(item);
+    if(info.isSymbolicLink()||info.uid!==0||(info.mode&0o022))
+      throw Error('Unprotected Chrome executable or ancestry');
+    if(item==='/')break;
+  }
+  fs.accessSync(executable,fs.constants.X_OK);
   if(fs.realpathSync(parent)!==parent)throw Error('Noncanonical profile parent');
   profile=fs.mkdtempSync(path.join(parent,'penny-qc-case-'));
-  browser=new BrowserPipe('/snap/bin/chromium',profile);
+  browser=new BrowserPipe(executable,profile);
   const version=await browser.call('Browser.getVersion');
   const info=await browser.call('SystemInfo.getProcessInfo');
   const processes=info.processInfo.filter(p=>p.type==='browser');
