@@ -42,6 +42,7 @@ class ResearchInference:
         """Return untrusted text only. Caller owns independent QC and transitions."""
         if not self._lock.acquire(blocking=False):
             raise RuntimeError("Research executor is busy")
+        stage = "request-budget"
         try:
             cfg = self.config
             if (type(prompt) is not str or not prompt.strip()
@@ -50,6 +51,7 @@ class ResearchInference:
             if (type(max_result_bytes) is not int
                     or not 1 <= max_result_bytes <= cfg.max_response_bytes):
                 raise ValueError("Invalid Research result budget")
+            stage = "pre-inference-residency"
             self.check_resident()
             payload = {"model": cfg.model, "stream": False, "keep_alive": -1,
                        "messages": [{"role": "user", "content": prompt}],
@@ -58,10 +60,16 @@ class ResearchInference:
                                    "temperature": cfg.temperature}}
             if cfg.think is not None:
                 payload["think"] = cfg.think
+            stage = "model-call"
             raw = self._call("/api/chat", payload)
+            stage = "completion"
             if (raw.get("model") != cfg.model or raw.get("done") is not True
                     or raw.get("done_reason") != "stop"):
+                if (raw.get("model") == cfg.model and raw.get("done") is True
+                        and raw.get("done_reason") == "length"):
+                    stage = "output-token-limit"
                 raise ValueError("Incomplete or mismatched model reply")
+            stage = "message-token-validation"
             msg = raw["message"]
             p, o = raw["prompt_eval_count"], raw["eval_count"]
             if (type(msg) is not dict or msg.get("role") != "assistant"
@@ -69,13 +77,15 @@ class ResearchInference:
                     or type(p) is not int or type(o) is not int or p < 0 or o < 0
                     or o > cfg.max_output_tokens or p+o > cfg.context):
                 raise ValueError("Invalid Research response or token budget")
+            stage = "result-byte-budget"
             content = msg["content"]
             if type(content) is not str or not 0 < len(content.encode("utf-8")) <= max_result_bytes:
                 raise ValueError("Invalid Research output size")
+            stage = "post-inference-residency"
             self.check_resident()
             return ResearchResult(content, p, o)
         except Exception as exc:
-            logger.warning("Research inference refused (%s)", type(exc).__name__)
+            logger.warning("Research inference stage %s refused (%s)", stage, type(exc).__name__)
             raise
         finally:
             self._lock.release()
