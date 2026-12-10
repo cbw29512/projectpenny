@@ -8,6 +8,8 @@ export class BrowserPipe {
       '--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND',
       '--remote-debugging-pipe','--user-data-dir='+profile,'about:blank'
     ],{stdio:['ignore','ignore','inherit','pipe','pipe']});
+    // Register immediately, including failed spawn and early exit.
+    this.closed=new Promise(resolve=>this.child.once('close',resolve));
     this.pending=new Map();
     this.id=0;
     this.buffer=Buffer.alloc(0);
@@ -62,8 +64,20 @@ export class BrowserPipe {
     } finally {
       this.child.stdio[3].destroy();
       this.child.stdio[4].destroy();
-      if(this.child.exitCode===null && this.child.signalCode===null)
+      // Allow graceful exit before escalating; never remove a live profile.
+      const wait=async ms=>{
+        let timer;
+        try{return await Promise.race([this.closed.then(()=>true),
+          new Promise(resolve=>{timer=setTimeout(()=>resolve(false),ms);})]);}
+        finally{clearTimeout(timer);}
+      };
+      if(!await wait(2000)){
         this.child.kill('SIGTERM');
+        if(!await wait(2000)){
+          this.child.kill('SIGKILL');
+          if(!await wait(2000))throw Error('Browser process did not close');
+        }
+      }
       this.fail(new Error('Browser closed'));
     }
   }
