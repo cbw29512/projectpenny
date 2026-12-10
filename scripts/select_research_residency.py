@@ -38,7 +38,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--previous", required=True)
     parser.add_argument("--selected", required=True)
-    parser.add_argument("--restore", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--restore", action="store_true")
+    mode.add_argument("--verify", action="store_true")
     args = parser.parse_args()
     try:
         if sys.platform != "linux" or pwd.getpwuid(os.getuid()).pw_name != "penny-research-link":
@@ -46,7 +48,10 @@ def main():
         previous = read_config(args.previous, OLD)
         selected = read_config(args.selected, NEW)
         trial = TrialResidency()
-        if args.restore:
+        if args.verify:
+            row = trial.check(selected)
+            check_gpu(row)
+        elif args.restore:
             trial.restore(previous, selected)
             row = trial.check(previous)
         else:
