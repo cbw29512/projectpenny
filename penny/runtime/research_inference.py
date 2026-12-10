@@ -6,8 +6,43 @@ from threading import Lock
 from penny.qc.adapter_config import AdapterConfig
 from penny.qc.ollama_transport import local_request
 from penny.qc.semantic_adapter import validate_residency
+from penny.runtime.proposal_source_review import PROPOSAL_FIELDS
 
 logger = logging.getLogger(__name__)
+
+
+def proposal_schema():
+    """Fixed output shape, derived from independent review contract.
+
+    Grammar constraints do not prove evidence validity; the independent
+    checker still validates exact fields, string bounds and literal quotes.
+    """
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["proposal", "research_claims"],
+        "properties": {
+            "proposal": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": list(PROPOSAL_FIELDS),
+                "properties": {field: {"type": "string"} for field in PROPOSAL_FIELDS},
+            },
+            "research_claims": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["source_id", "quote"],
+                    "properties": {
+                        "source_id": {"type": "string"},
+                        "quote": {"type": "string"},
+                    },
+                },
+            },
+        },
+    }
+
 
 
 @dataclass(frozen=True)
@@ -55,6 +90,7 @@ class ResearchInference:
             self.check_resident()
             payload = {"model": cfg.model, "stream": False, "keep_alive": -1,
                        "messages": [{"role": "user", "content": prompt}],
+                       "format": proposal_schema(),
                        "options": {"num_ctx": cfg.context,
                                    "num_predict": cfg.max_output_tokens,
                                    "temperature": cfg.temperature}}
