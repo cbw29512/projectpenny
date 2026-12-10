@@ -128,6 +128,34 @@ Execute only the exact existing candidate using the already exercised
 network namespace; do not rerun unchanged functional cases. Native
 product policy and trusted execution integration remain uncommissioned.
 
+### Current source integration reconciliation — 2026-12-10
+
+Exact f500163fb1d30b196d524a591c440af9247da74c passed offline CI
+48608578716. The web worker, independent archived comparator, protected
+execution log, authenticated SSH client, receiving protocol, Linux entrypoint,
+reviewer-only credential reference, explicit native dispatch and web-policy
+schema are implemented. The policy loader deliberately rejects web admission
+with "Browser host commissioning not established". This is an actual remaining
+dependency, not a failed product or commissioned capability. Complete restricted
+host launcher/service, filesystem/process/network negative controls, protected
+commissioning evidence and actual layout/native acceptance before activation.
+Do not repeat unchanged physical functional observations.
+
+Same-task correction context is connected to the existing authenticated
+producer prompt and uses read-only reconciled QC receipts. Offline CI passed;
+actual automatic correction and successor dispatch remain unobserved.
+General two-way question exchange is not implemented by correction context.
+
+Seven candidate domain playbooks and their registry passed offline CI
+48610651664 at f8894fed. Existing installed instructions are not automatically
+updated. The existing producer reference context supports bounded exact
+owner-selected excerpts for v2 text policies; QC project brief binds semantic
+criteria, not arbitrary Markdown. Use these existing boundaries rather than
+creating another instruction store. Web policy still requires commissioning;
+do not claim runtime playbook loading from Markdown links. Reconcile exact
+role source and installed prompt, task-specific contracts, tool coverage and
+installer dependency inventory. No new board or production mutation observed.
+
 ## Historical critical path — owner-corrected 2026-12-09 (superseded status)
 
 **Authoritative topology:** Penny and independent QC on MacBook; Research and
