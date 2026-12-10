@@ -47,6 +47,20 @@ def check_held_card(conn, task, task_id):
         raise ValueError("Another business card is not held")
 
 
+def check_producer_resume(conn, kb, task_id):
+    """Use the pinned Hermes unblock predicates, never guess its landing lane."""
+    try:
+        # A blocked review resumes in review even when the old assignee is
+        # Penny. Reject that legacy self-review instead of resetting retries.
+        if kb._resume_status_from_events(conn, task_id) != "ready":
+            raise ValueError("Blocked review requires explicit review reconciliation")
+        if kb._landing_status_after_parents(conn, task_id) != "ready":
+            raise ValueError("P01 has unfinished native dependencies")
+    except Exception as exc:
+        logger.warning("P01 producer resume refused (%s)", type(exc).__name__)
+        raise
+
+
 def preflight(policy, kb, *, snapshot):
     """Inspect the exact native state and resident model without unblocking."""
     from contextlib import closing
@@ -66,6 +80,7 @@ def preflight(policy, kb, *, snapshot):
             conn.execute("BEGIN")
             task=snapshot(conn,policy,kb)
             check_held_card(conn,task,task.id)
+            check_producer_resume(conn,kb,task.id)
             if DispatchAdmission(conn).deferred("qc","review"):
                 raise ValueError("Shared MacBook worker slot unavailable")
             runs=kb.list_runs(conn,task.id)
@@ -76,7 +91,7 @@ def preflight(policy, kb, *, snapshot):
                     "last_run_id":last.id if last else None,
                     "last_run_profile":last.profile if last else None,
                     "last_run_outcome":last.outcome if last else None,
-                    "shared_slot_available":True,**readiness,
+                    "shared_slot_available":True,"native_resume_phase":"ready",**readiness,
                     "task_released":False,"production_authorized":False}
     except Exception as exc:
         logger.warning("P01 held readiness stopped (%s)",type(exc).__name__)

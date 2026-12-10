@@ -55,13 +55,14 @@ def status(policy, kb):
 
 def release(policy,kb):
     from hermes_cli.kanban_db_connect import connect_closing
-    from p01_local_readiness import local_ready, check_held_card
-    # A local adapter constructor is not a readiness check. Refuse the
-    # superseded remote lane and require actual exact sole model residency.
-    local_ready(policy)
+    from p01_local_readiness import preflight, check_held_card, check_producer_resume
+    # The owner release must enforce the same readiness checks as preflight,
+    # rather than treating that read-only command as optional evidence.
+    preflight(policy,kb,snapshot=snapshot)
     with connect_closing(Path(policy.db)) as conn:
         task=snapshot(conn,policy,kb)
         check_held_card(conn,task,TASK)
+        check_producer_resume(conn,kb,TASK)
         # Use the existing native transition, not direct SQL or a new dispatcher.
         if kb.unblock_task(conn,TASK) is not True:
             raise RuntimeError("Native unblock refused")

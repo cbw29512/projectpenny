@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import Mock
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from p01_local_readiness import verify_local_review, check_held_card
+from p01_local_readiness import verify_local_review, check_held_card, check_producer_resume
 from migrate_p01_local_qc import LOCAL
 from penny.qc.adapter_config import AdapterConfig
 from penny.qc.semantic_adapter import validate_residency
@@ -56,3 +56,19 @@ class P01LocalReadinessTests(unittest.TestCase):
             conn.execute("INSERT INTO tasks VALUES ('other','ready')")
             with self.assertRaisesRegex(ValueError,"Another business"):
                 check_held_card(conn,task,"p01")
+
+    def test_native_unblock_destination_must_be_producer_ready(self):
+        native=Mock()
+        native._resume_status_from_events.return_value="ready"
+        native._landing_status_after_parents.return_value="ready"
+        conn=object()
+        check_producer_resume(conn,native,"p01")
+        native._resume_status_from_events.assert_called_once_with(conn,"p01")
+        native._landing_status_after_parents.assert_called_once_with(conn,"p01")
+        native._resume_status_from_events.return_value="review"
+        with self.assertRaisesRegex(ValueError,"review reconciliation"):
+            check_producer_resume(conn,native,"p01")
+        native._resume_status_from_events.return_value="ready"
+        native._landing_status_after_parents.return_value="todo"
+        with self.assertRaisesRegex(ValueError,"unfinished native dependencies"):
+            check_producer_resume(conn,native,"p01")

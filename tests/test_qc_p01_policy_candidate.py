@@ -56,6 +56,34 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(row["remote"],{"credential_sha256":"e"*64})
         self.assertEqual(row["review"]["worker_id"],"nucbox-qc")
         self.assertEqual(list(self.root.iterdir()),[])
+ 
+    def test_migration_validated_by_real_runtime_policy(self):
+        # Build a full P01 fixture via the existing pinned contract builder.
+        # Do not substitute a mocked validate_policy for the actual validator.
+        from penny.qc import bound_runtime_policy
+        from penny.qc.common import canonical_bytes
+        from penny.qc.ollama_transport import strict_json
+        import sys
+        with patch.object(sys,"path",[str(Path(__file__).resolve().parents[1]/"scripts"),*sys.path]):
+            from migrate_p01_local_qc import candidate, OLD, LOCAL
+        self.deployment["model"]=dict(OLD)
+        row=self.prepare()
+        raw=canonical_bytes(row)
+        desired,policy=candidate(raw,root=self.root,runtime=bound_runtime_policy,
+            parse=strict_json,encode=canonical_bytes)
+        expected=strict_json(raw)
+        del expected["remote"]
+        expected["schema"]="penny.native-policy/v1"
+        expected["review"]["worker_id"]="qc"
+        expected["review_policy"]["model"]=dict(LOCAL)
+        self.assertEqual(strict_json(desired),expected)
+        self.assertIsNone(policy.remote)
+        self.assertEqual(asdict(policy.review_policy.model),LOCAL)
+        self.assertEqual(policy.review.worker_id,"qc")
+        self.assertEqual(list(self.root.iterdir()),[])
+        replay,_=candidate(desired,root=self.root,runtime=bound_runtime_policy,
+            parse=strict_json,encode=canonical_bytes)
+        self.assertEqual(replay,desired)
 
     def test_modified_code_and_missing_artifacts_rejected(self):
         self.artifacts[TEST]=b"changed"

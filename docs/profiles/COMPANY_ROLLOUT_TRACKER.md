@@ -212,6 +212,16 @@ until first end-to-end independent production acceptance, automatic
 successor dispatch and unattended recovery. No channel or task creation,
 new spending, or publication under this repair.
 
+Pinned Hermes unblock_task restores the previous review phase and re-gates
+parents, not necessarily producer-ready. The owner release now enforces its
+own held preflight and native resume/parent predicates before unblocking.
+A blocked review or unfinished dependency refuses without mutation; existing
+explicit recovery remains separate. Full-contract migration regression now
+uses the actual installed-schema validator with disposable paths, not only a
+mocked validator. Both changes are owner-side utilities; qualified dec38d93
+runtime remains unchanged. Await owner migration/readiness output before any
+controlled run; no additional install or model examination.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
