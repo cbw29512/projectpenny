@@ -88,10 +88,7 @@ def _review_with_recovery(context, policy, connect):
     except Exception:
         if authenticated:
             try:
-                # Use a fresh connection after the failed execution connection
-                # closes. Never treat its uncommitted state as durable proof.
-                # The existing reconciler verifies the exact intent, native
-                # terminal event and (on pass) promoted artifact bytes.
+                # Reconcile durable intent and terminal evidence on a fresh connection.
                 with connect(Path(policy.db)) as conn:
                     recovered = reconcile_review(conn, context["task_id"],
                         submission_lane=policy.submission, review_lane=policy.review,
