@@ -1,0 +1,40 @@
+#!/bin/sh
+# Root-owned, fixed-argument launcher. Install only for the dedicated identity.
+# Candidate containment settings require physical qualification before admission.
+set -eu
+if [ "$#" -ne 0 ] || [ "$(/usr/bin/id -u)" -ne 0 ] ||
+    [ "${SUDO_USER-}" != penny-browser-link ]; then
+    printf '%s\n' 'Browser launcher authorization refused' >&2
+    exit 126
+fi
+# The service runs unprivileged. A fixed unit name also prevents overlap.
+# Keep Chromium sandbox enabled; incompatibility must stop commissioning.
+exec /usr/bin/systemd-run --system --quiet --pipe --wait --collect \
+    --unit=penny-browser-exchange --service-type=exec \
+    --property=User=penny-browser-link \
+    --property=Group=penny-browser-link \
+    --property=WorkingDirectory=/opt/penny-browser-link \
+    --property=PrivateNetwork=yes \
+    --property=PrivateTmp=yes \
+    --property=ProtectSystem=strict \
+    --property=ProtectHome=tmpfs \
+    --property=BindPaths=/home/penny-browser-link \
+    --property=ReadWritePaths=/home/penny-browser-link \
+    --property=ReadWritePaths=/var/lib/penny-browser-link \
+    "--property=InaccessiblePaths=/srv /mnt /media /run/user" \
+    --property=ProtectKernelTunables=yes \
+    --property=ProtectKernelModules=yes \
+    --property=ProtectControlGroups=yes \
+    --property=ProtectProc=invisible \
+    --property=NoNewPrivileges=yes \
+    --property=CapabilityBoundingSet= \
+    --property=RestrictSUIDSGID=yes \
+    --property=UMask=0077 \
+    --property=KillMode=control-group \
+    --property=RuntimeMaxSec=200 \
+    --property=TimeoutStopSec=5 \
+    --property=TasksMax=256 \
+    --property=MemoryMax=2G \
+    --setenv=HOME=/home/penny-browser-link \
+    /usr/bin/python3 -I -B -c 'import sys; sys.path.insert(0, "/opt/penny-browser-link"); from penny.qc.browser_entrypoint import main; sys.exit(main())' \
+    --config /opt/penny-browser-link/browser.json --state /var/lib/penny-browser-link
