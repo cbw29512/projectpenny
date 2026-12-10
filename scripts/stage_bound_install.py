@@ -20,11 +20,12 @@ from bound_native_variants import build_variants, extend_prior_variants
 logger = logging.getLogger(__name__)
 PIN = "a6d60eda2aa6d0bf59189a79647ca8e35600a141"
 TARGETS = ("gateway/session_kanban.py", "tools/kanban_tools.py",
-           "tools/kanban_tools_schemas.py")
+           "tools/kanban_tools_schemas.py", "hermes_cli/kanban_db_dispatch.py")
 PATCHES = ("glassbox-kanban-cwd", "compact-own-card-show", "penny-bound-runtime")
 PASS = {"status": "passed", "native_cycles": 2, "defect_rework": True,
         "exact_completion": True, "receipt_reconciliation": True,
-        "live_containment": False}
+        "live_containment": False, "shared_macbook_admission": True,
+        "worker_slot_contention": True}
 COMPANY_PASS = {"status":"passed","proposal_turns":6,"defect_rework":True,
     "independent_source_check":True,"decision_reconciled":True,"next_assignment_learning":True,
     "actual_model_inference":False,"live_containment":False}

@@ -5,6 +5,9 @@ import base64
 import json
 import logging
 import os
+import sqlite3
+from contextlib import closing
+from unittest.mock import patch
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -22,6 +25,8 @@ from penny.qc.review_recovery import reconcile_review
 from penny.qc.bound_runtime_policy import load_policy
 from penny.qc.bound_submission import reconcile_submission
 from penny.qc.submission_archive import load_submission
+from penny.qc.macbook_admission import worker_slot, MacBookSlotBusy
+from hermes_cli import kanban_db_dispatch as dispatcher
 from test_qc_p01_scripture_check import P01Tests, raw
 
 logger = logging.getLogger(__name__)
@@ -43,6 +48,34 @@ def bind(conn, task, db):
     return context
 
 
+def verify_dispatch_admission():
+    """Run the patched native lane selector on disposable in-memory rows."""
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.row_factory = sqlite3.Row
+        conn.execute("CREATE TABLE tasks (id TEXT, assignee TEXT, status TEXT, "
+                     "claim_lock TEXT, priority INTEGER, created_at INTEGER)")
+        conn.executemany("INSERT INTO tasks VALUES (?,?,?,NULL,?,1)", [
+            ("producer", "penny", "ready", 10),
+            ("research", "penny-research", "ready", 5),
+            ("review", "qc", "review", 1)])
+        with patch.object(dispatcher, "_run_reclaim_phase"), \
+             patch.object(dispatcher, "_tick_spawn_budget", return_value=(True, None)), \
+             patch.object(dispatcher, "review_dispatch_enabled", return_value=True), \
+             patch.object(dispatcher, "_profile_exists_fn", return_value=lambda name: True), \
+             patch.object(dispatcher, "check_respawn_guard", return_value=None):
+            def select():
+                return dispatcher._dispatch_once_locked(conn, board="penny-business", dry_run=True)
+            result = select()
+            assert {row[0] for row in result.spawned} == {"research", "review"}, result
+            assert ("producer", "penny") in result.skipped_shared_macbook
+            conn.execute("UPDATE tasks SET status='running' WHERE id='producer'")
+            assert {row[0] for row in select().spawned} == {"research"}
+            conn.execute("UPDATE tasks SET status='ready' WHERE id='producer'")
+            with worker_slot("penny"):
+                assert {row[0] for row in select().spawned} == {"research"}
+            assert {row[0] for row in select().spawned} == {"research", "review"}
+
+
 def run():
     root = Path.home().resolve()
     source_root = Path(__file__).resolve().parent
@@ -52,6 +85,7 @@ def run():
         root / p for p in ("workspace","archive","logs","receipts","good",".penny-native")]
     for path in (work, archive, logs, receipts, good, policy_root):
         path.mkdir(mode=0o700)
+    verify_dispatch_admission()
     fixture = P01Tests()
     fixture.setUp()
     approved_source = b"synthetic source"
@@ -123,6 +157,15 @@ def run():
             review = kb.claim_review_task(conn, tid, ttl_seconds=300)
             assert review is not None
             context = bind(conn, review, db)
+            # A live claim cannot bypass the cross-role worker lock.
+            with worker_slot("penny"):
+                try:
+                    gateway._run_task_turns(SimpleNamespace(), {}, [], context)
+                except MacBookSlotBusy:
+                    pass
+                else:
+                    raise AssertionError("Concurrent QC worker was admitted")
+                assert kb.get_task(conn, tid).current_run_id == review.current_run_id
             # No actual agent needed: patched gateway intercepts the QC turn.
             result = gateway._run_task_turns(SimpleNamespace(), {}, [], context)
             assert result["completed"] is True
@@ -140,7 +183,8 @@ def run():
         assert len(list(good.glob("[0-9a-f]*"))) == 1
         assert len(list(logs.glob("*.json"))) == 4, "Expected both checks on each review"
         print(json.dumps({"status":"passed","native_cycles":2,"defect_rework":True,
-            "exact_completion":True,"receipt_reconciliation":True,"live_containment":False}))
+            "exact_completion":True,"receipt_reconciliation":True,"live_containment":False,
+            "shared_macbook_admission":True,"worker_slot_contention":True}))
 
 
 if __name__ == "__main__":
