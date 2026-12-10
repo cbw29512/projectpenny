@@ -34,6 +34,22 @@ class ResearchPipeTests(unittest.TestCase):
             with self.subTest(code=code), self.assertRaises(RuntimeError):
                 self.run_child(code)
 
+    def test_bounded_stderr_does_not_deadlock_or_leak_raw_content(self):
+        code = ("import sys; sys.stdin.buffer.read(); "
+                "sys.stderr.buffer.write(b'private-data\\nResearch inference stage "
+                "output-token-limit refused (ValueError)\\n'+b'x'*200000); sys.exit(1)")
+        with self.assertLogs("penny.runtime.research_pipe", level="WARNING") as logs:
+            with self.assertRaisesRegex(RuntimeError, "exit=1; .*output-token-limit") as err:
+                self.run_child(code)
+        self.assertNotIn("private-data", str(err.exception))
+        self.assertNotIn("private-data", "".join(logs.output))
+
+    def test_unrecognized_stderr_is_not_exposed(self):
+        code = "import sys; sys.stdin.buffer.read(); sys.stderr.write('private-data'); sys.exit(1)"
+        with self.assertRaisesRegex(RuntimeError, "no recognized endpoint diagnostic") as err:
+            self.run_child(code)
+        self.assertNotIn("private-data", str(err.exception))
+
     def test_total_deadline(self):
         with self.assertRaises((TimeoutError, subprocess.TimeoutExpired)):
             self.run_child("import sys,time; sys.stdin.buffer.read(); time.sleep(20)", timeout=1)
