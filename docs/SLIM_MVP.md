@@ -71,8 +71,13 @@ repeating older completed diagnostics.
    outcome in existing native history. Earlier HTML-only candidate policy is
    insufficient for the original contract. Do not admit it as full product
    acceptance. Preserve exact prior artifacts and current authenticated replay.
-   Candidate package observation utility must run on the owner host; its
-   results do not constitute a native review receipt.
+   Complete native calculator contract and shared Node executor at b11325a
+   passed CI 48669018928. Owner ran that exact package verifier on MacBook:
+   Node 18/18, authenticated functional and layout checks passed; all three
+   original artifact hashes preserved. Evidence penny-final-package.wUxSJSmu/evidence.
+   This is physical package evidence, not a native review receipt or release.
+   Install the exact qualified runtime, provision the full protected policy,
+   and dispatch the existing held card only after owner commissioning.
 3. Exact 3bdd7ee native runtime and managed role instructions installed on
    MacBook; native loader passed for both roles. Verify actual fresh-session
    behavior and producer/reviewer access separation. Do not repeat unchanged
