@@ -9,7 +9,10 @@ if [ "$#" -ne 0 ] || [ "$(/usr/bin/id -u)" -ne 0 ] ||
 fi
 # The service runs unprivileged. A fixed unit name also prevents overlap.
 # Keep Chromium sandbox enabled; incompatibility must stop commissioning.
-exec /usr/bin/systemd-run --system --quiet --pipe --wait --collect \
+# /run is already replaced in its entirety; do not add overlapping
+# ProtectHome=/run/user and InaccessiblePaths=/run/user mounts.
+# Keep systemd-run diagnostics on stderr for startup/namespace failures.
+exec /usr/bin/systemd-run --system --pipe --wait --collect \
     --unit=penny-browser-exchange --service-type=exec \
     --property=User=penny-browser-link \
     --property=Group=penny-browser-link \
@@ -18,13 +21,12 @@ exec /usr/bin/systemd-run --system --quiet --pipe --wait --collect \
     --property=PrivateTmp=yes \
     --property=PrivateDevices=yes \
     --property=PrivateIPC=yes \
-    "--property=TemporaryFileSystem=/run:ro /var/lib:ro" \
+    "--property=TemporaryFileSystem=/home:ro /run:ro /var/lib:ro" \
     --property=ProtectSystem=strict \
-    --property=ProtectHome=tmpfs \
     "--property=BindPaths=/home/penny-browser-link /var/lib/penny-browser-link" \
     --property=ReadWritePaths=/home/penny-browser-link \
     --property=ReadWritePaths=/var/lib/penny-browser-link \
-    "--property=InaccessiblePaths=/srv /mnt /media /run/user" \
+    "--property=InaccessiblePaths=/srv /mnt /media /root" \
     --property=ProtectKernelTunables=yes \
     --property=ProtectKernelModules=yes \
     --property=ProtectControlGroups=yes \
