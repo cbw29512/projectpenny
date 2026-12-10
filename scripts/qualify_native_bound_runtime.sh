@@ -35,6 +35,7 @@ git -C "$ROOT" archive "$REV" penny | tar -x -C "$WORK/source"
 printf '%s\n' "$REV" > "$WORK/penny-revision"
 cp "$ROOT/scripts/native_bound_probe.py" "$WORK/source/native_bound_probe.py"
 cp "$ROOT/scripts/native_company_probe.py" "$WORK/source/native_company_probe.py"
+cp "$ROOT/scripts/native_remote_company_probe.py" "$WORK/source/native_remote_company_probe.py"
 cp "$ROOT/tests/test_qc_p01_scripture_check.py" "$WORK/source/test_qc_p01_scripture_check.py"
 env -i PATH="$PATH" HOME="$WORK/home" HERMES_HOME="$WORK/hermes" \
     HERMES_KANBAN_HOME="$WORK/hermes" TMPDIR="$WORK/tmp" \
@@ -45,6 +46,11 @@ env -i PATH="$PATH" HOME="$WORK/company-home" HERMES_HOME="$WORK/company-hermes"
     HERMES_KANBAN_HOME="$WORK/company-hermes" TMPDIR="$WORK/tmp" \
     PYTHONPATH="$WORK/source" PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 \
     "$PY" "$WORK/source/native_company_probe.py" 2>&1 | tee "$WORK/company.log"
+mkdir -m 700 "$WORK/remote-company-home" "$WORK/remote-company-hermes"
+env -i PATH="$PATH" HOME="$WORK/remote-company-home" HERMES_HOME="$WORK/remote-company-hermes" \
+    HERMES_KANBAN_HOME="$WORK/remote-company-hermes" TMPDIR="$WORK/tmp" \
+    PYTHONPATH="$WORK/source" PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 \
+    "$PY" "$WORK/source/native_remote_company_probe.py" 2>&1 | tee "$WORK/remote-company.log"
 echo "Native source and disposable-board qualification passed."
 echo "No live services, task state, profiles, or production policy changed."
 echo "Actual worker containment and commissioning remain separate requirements."
