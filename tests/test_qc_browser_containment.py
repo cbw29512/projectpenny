@@ -18,6 +18,8 @@ class BrowserContainmentTests(unittest.TestCase):
         self.readonly = True
         self.visible = [Path("/home/penny-browser-link")]
         self.exposed = set()
+        self.host_objects = set()
+        self.service_data = [Path("/var/lib/penny-browser-link")]
         self.writable = True
 
     def check(self):
@@ -32,7 +34,9 @@ class BrowserContainmentTests(unittest.TestCase):
                  f_flag=os.ST_RDONLY if self.readonly else 0)), \
              patch(MODULE+".os.path.exists", return_value=True), \
              patch(MODULE+".os.access", side_effect=access), \
-             patch(MODULE+".Path.iterdir", return_value=iter(self.visible)):
+             patch(MODULE+".os.path.lexists", side_effect=lambda p: p in self.host_objects), \
+             patch(MODULE+".Path.iterdir", autospec=True, side_effect=lambda p: iter(
+                 self.service_data if str(p)=="/var/lib" else self.visible)):
             return verify_containment({"host_netns": "net:[11]"})
 
     def test_expected_boundary(self):
@@ -48,6 +52,10 @@ class BrowserContainmentTests(unittest.TestCase):
                 ("readonly", False),
                 ("visible", [Path("/home/penny-browser-link"), Path("/home/other")]),
                 ("exposed", {"/srv"}),
+                ("host_objects", {"/run/dbus/system_bus_socket"}),
+                ("host_objects", {"/run/docker.sock"}),
+                ("host_objects", {"/dev/nvidia0"}),
+                ("service_data", [Path("/var/lib/penny-browser-link"), Path("/var/lib/other")]),
                 ("writable", False)):
             with self.subTest(field=field, bad=bad):
                 original = getattr(self, field)
