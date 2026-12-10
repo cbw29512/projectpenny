@@ -43,7 +43,9 @@ def normalize(field,raw):
         raise ValueError("Invalid visible output")
     raw=raw.strip()
     if field=="outMargin":
-        if raw.lower() in ("n/a","not applicable"):
+        # Explicit no-revenue display observed in the real Chromium trial.
+        # The exact oracle still rejects None when gross revenue is nonzero.
+        if raw.lower() in ("n/a","not applicable","— (no revenue)"):
             return None
         if not PERCENT.fullmatch(raw):
             raise ValueError("Unknown margin display")

@@ -94,6 +94,28 @@ containment, accessibility, responsive layout or native acceptance.
 Need actual target result, full protected QC policy and durable receipt.
 Keep private product bytes outside Git. No native task mutation.
 
+### Actual calculator Chromium trial — 2026-12-10
+
+Owner ran exact 76532b34e9289362ed65a031a468adbe1f04b941, CI 48584332186
+passed, on NucBox. Original index.html hash matched
+59808423d6657aec3c74d450cde57c41e6689238f64f5ca51b2762bff592ac8a.
+Chrome/158.0.8127.36 reported verified network namespace. All eight
+interactions returned visible DOM evidence. Seven passed the original
+comparator. Zero-revenue returned correct $0.00 revenue, $1.00 fees,
+$-3.25 profit and explicit "— (no revenue)" margin; comparator incorrectly
+refused the display spelling. Fix only the exact null-margin spelling and
+add regression replay of all eight observed strings, including negative
+controls for nonzero-revenue null margin, numeric zero at zero revenue
+and ambiguous dash. Preserve original browser result; re-evaluation is
+not another physical run or native receipt. No product code changed.
+
+D-Bus and GPU diagnostic messages did not prevent actual interaction.
+Physical browser functionality is demonstrated for this candidate;
+full hostile-artifact isolation, accessibility/responsive behavior,
+independent Node execution, protected policy, ledger/instruction
+reconciliation and native receipt remain outstanding. Do not release
+or mark the calculator done on this comparison alone.
+
 ## Historical critical path — owner-corrected 2026-12-09 (superseded status)
 
 **Authoritative topology:** Penny and independent QC on MacBook; Research and
