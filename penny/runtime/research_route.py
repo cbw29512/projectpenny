@@ -74,6 +74,14 @@ def open_route(context, policy):
                                                "Research model"))
         if config.context < 65536:
             raise ValueError("Research requires 64K context")
+        # The protected lane cannot promise a larger request or response
+        # than its exact remote executor can accept. Check before capture
+        # as well as inference so an incompatible lane cannot freeze evidence.
+        for name, limit in (("max_context_bytes", config.max_prompt_bytes),
+                            ("max_result_bytes", config.max_response_bytes)):
+            budget = getattr(policy, name)
+            if type(budget) is not int or not 1 <= budget <= limit:
+                raise ValueError("Native Research budget exceeds remote contract: "+name)
         protected = (reference.policy_root, policy.archive_root,
                      reference.policy_root.parent/".penny-reviewer")
         link = parse_link(row["link"], workspace=lane.workspace, protected_paths=protected)
