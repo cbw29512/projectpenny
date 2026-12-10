@@ -5,7 +5,8 @@ import unittest
 
 from penny.qc.adapter_config import AdapterConfig
 from penny.runtime.research_exchange import make_request, execute_request, validate_response
-from penny.runtime.research_inference import ResearchInference
+from penny.runtime.research_inference import ResearchInference, proposal_schema
+from penny.runtime.proposal_source_review import PROPOSAL_FIELDS
 
 
 class ResearchExchangeTests(unittest.TestCase):
@@ -24,7 +25,8 @@ class ResearchExchangeTests(unittest.TestCase):
         if path == "/api/ps":
             return {"models": deepcopy(self.inventory)}
         self.assertEqual(path, "/api/chat")
-        self.assertEqual(set(payload), {"model", "stream", "keep_alive", "messages", "options"})
+        self.assertEqual(set(payload), {"model", "stream", "keep_alive", "messages", "options", "format"})
+        self.assertEqual(payload["format"], proposal_schema())
         self.assertEqual(payload["options"], {"num_ctx": 65536, "num_predict": 4096,
                                                "temperature": 0.0})
         return deepcopy(self.reply)
@@ -42,6 +44,32 @@ class ResearchExchangeTests(unittest.TestCase):
         self.assertEqual(self.calls[1][1]["messages"],
                          [{"role": "user", "content": request["prompt"]}])
         self.assertNotIn("authority", response)
+
+    def test_structured_candidate_disables_thinking_and_preserves_schema(self):
+        config = replace(self.config, think=False)
+        def transport(path, payload, **kwargs):
+            if path == "/api/chat":
+                self.assertIs(payload["think"], False)
+                schema = payload["format"]
+                self.assertEqual(schema["required"], ["proposal", "research_claims"])
+                self.assertFalse(schema["additionalProperties"])
+                proposal = schema["properties"]["proposal"]
+                self.assertEqual(set(proposal["required"]), set(PROPOSAL_FIELDS))
+                self.assertFalse(proposal["additionalProperties"])
+                self.assertTrue(all(row == {"type": "string"}
+                                    for row in proposal["properties"].values()))
+                claims = schema["properties"]["research_claims"]
+                self.assertEqual(claims["type"], "array")
+                self.assertEqual(claims["items"]["required"], ["source_id", "quote"])
+                self.assertFalse(claims["items"]["additionalProperties"])
+                self.assertEqual(payload["options"]["num_predict"], 4096)
+                self.assertNotIn("tools", payload)
+                return deepcopy(self.reply)
+            return self.transport(path, payload, **kwargs)
+        request = make_request(config, "Synthetic proposal", max_result_bytes=1000)
+        result = validate_response(config, request, execute_request(
+            ResearchInference(config, transport=transport), request))
+        self.assertEqual(result.content, self.reply["message"]["content"])
 
     def test_fresh_request_cannot_accept_old_response(self):
         request = self.request()
