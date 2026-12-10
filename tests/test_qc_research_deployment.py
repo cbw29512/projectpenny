@@ -38,12 +38,13 @@ class ResearchDeploymentTests(unittest.TestCase):
 
     def test_qualification_config_and_scope(self):
         config=AdapterConfig(**json.loads((ROOT/"model.json").read_text()))
+        self.assertEqual(config,AdapterConfig(**json.loads((ROOT/"candidate-gpt-oss-20b.json").read_text())))
         self.assertEqual(config.context,65536)
-        self.assertIs(config.think,False)
+        self.assertEqual(config.think,"low")
         self.assertEqual(config.max_prompt_bytes,20000)
         self.assertEqual(config.max_output_tokens,4096)
-        self.assertEqual(config.model,"penny-research:9b-64k")
+        self.assertEqual(config.model,"gpt-oss:20b")
         self.assertEqual(config.model_digest,
-            "0030bfd1336538115cf8b137f77de7c11dab36974ec47ebe4638e12ab322b3db")
+            "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe")
         self.assertEqual(parse_allowlist(json.loads((ROOT/"sources.json").read_text())),
                          frozenset({("qualification","https://example.org/")}))
