@@ -7,11 +7,12 @@ from time import time
 from . import hermes_review
 from .bound_runtime_policy import load_policy
 from .bound_submission import submit_with_recovery
-from .p01_review_worker import P01ReviewPolicy, execute_p01_review
-from .web_review_worker import WebReviewPolicy, execute_web_review
+from .p01_review_worker import execute_p01_review
+from .bound_review_route import select_review_route
+from .web_review_worker import execute_web_review
 from .browser_ssh import open_browser_runner
 from .browser_credentials import read_browser_reference
-from .text_review_worker import TextReviewPolicy, execute_text_review
+from .text_review_worker import execute_text_review
 from .review_recovery import reconcile_review
 from .bound_remote_review import open_review_adapter
 from .inspection_learning import load_inspection_priority
@@ -71,29 +72,10 @@ def _review_with_recovery(context, policy, connect):
             _claim(conn, context, policy, phase="review", profile=policy.review.reviewer_profile)
             # Recovery is only available to the already authenticated bound run.
             authenticated = True
-            # Explicit dispatch prevents unknown policy types falling into scripture QC.
-            options = {}
-            kind = type(policy.review_policy)
-            if kind is TextReviewPolicy:
-                execute = execute_text_review
-            elif kind is P01ReviewPolicy:
-                execute = execute_p01_review
-            elif kind is WebReviewPolicy:
-                execute = execute_web_review
-                # Only the protected deployment policy may supply this link.
-                # The policy loader must independently gate commissioning.
-                link = getattr(policy, "browser_link", None)
-                if link is None:
-                    raise ValueError("Protected browser route not commissioned")
-                roots = (policy.db, policy.submission.workspace,
-                         policy.submission.archive_root, policy.log_root,
-                         policy.receipt_root, policy.good_root)
-                # Resolve the protected credential only after authenticating QC.
-                cfg = read_browser_reference(link, protected_paths=roots)
-                options["trusted_runner"] = open_browser_runner(cfg, protected_paths=roots)
-                _claim(conn, context, policy, phase="review", profile=policy.review.reviewer_profile)
-            else:
-                raise ValueError("Unsupported bound review policy type")
+            execute, options = select_review_route(conn, context, policy, claim=_claim,
+                text_executor=execute_text_review, scripture_executor=execute_p01_review,
+                web_executor=execute_web_review, read_reference=read_browser_reference,
+                open_runner=open_browser_runner)
             if execute is execute_text_review and getattr(policy,"production_learning_scope",None) is not None:
                 options["inspection_priority"] = load_inspection_priority(conn,context,policy)
                 _claim(conn,context,policy,phase="review",profile=policy.review.reviewer_profile)
