@@ -4,13 +4,15 @@ Called by an owner-controlled sync invocation, not by Penny or a new scheduler.
 Reuse exact Good export and NAS importer; no board mutation or external release.
 """
 import argparse
-import json
 import logging
 import os
 from pathlib import Path
 import re
-import subprocess
+import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from penny.runtime.research_pipe import exchange_pipe
+from penny.qc.ollama_transport import strict_json
 from import_accepted_product import MAX_BUNDLE, receive
 
 logger = logging.getLogger(__name__)
@@ -19,7 +21,7 @@ TASK_PATTERN = r"t_[a-f0-9]{8}"
 
 
 def deliver(task_id, *, root, python, exporter, identity, known_hosts,
-            exchange=subprocess.run, importer=receive):
+            exchange=exchange_pipe, importer=receive):
     """One authenticated pull, exact digest verification, atomic idempotent copy."""
     try:
         if not re.fullmatch(TASK_PATTERN, task_id):
@@ -46,19 +48,12 @@ def deliver(task_id, *, root, python, exporter, identity, known_hosts,
                "-o", "PermitLocalCommand=no", "-o", "ConnectTimeout=5",
                "-o", "ConnectionAttempts=1", MAC, str(python), "-I", "-B",
                str(exporter), "--task-id", task_id]
-        # Spool to a private temporary file and enforce the output limit before
-        # decoding; never let a partial or unsuccessful export reach the NAS.
-        import tempfile
-        with tempfile.TemporaryFile() as stream:
-            result = exchange(cmd, stdin=subprocess.DEVNULL, stdout=stream,
-                              stderr=subprocess.DEVNULL, timeout=60, check=True)
-            if result.returncode != 0:
-                raise RuntimeError("Accepted export failed")
-            stream.seek(0)
-            raw = stream.read(MAX_BUNDLE+1)
+        # The existing bounded transport drains stderr, caps response bytes
+        # during transfer and requires a successful complete process exit.
+        raw = exchange(cmd, b"\n", max_response_bytes=MAX_BUNDLE, timeout=60)
         if not 0 < len(raw) <= MAX_BUNDLE:
             raise ValueError("Accepted export exceeds transfer limit")
-        row = json.loads(raw)
+        row = strict_json(raw)
         target = importer(root, row, task_id)
         # Reuse the importer's existing full inventory and byte readback.
         if importer(root, row, task_id) != target:
