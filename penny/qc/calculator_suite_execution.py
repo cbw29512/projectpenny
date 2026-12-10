@@ -1,0 +1,132 @@
+"""Run the existing calculator Node suite using the installed Glassbox backend.
+
+The trusted QC caller supplies archived bytes. A fresh subprocess selects the
+already installed Penny sandbox profile and a disposable workspace, not the
+live product directory. No model call, package install or scheduler mutation.
+"""
+from contextlib import closing
+from hashlib import sha256
+import json
+import logging
+import os
+from pathlib import Path
+import shlex
+import sqlite3
+import sys
+from tempfile import TemporaryDirectory
+from uuid import uuid4
+
+from .calculator_suite import NODE_RELATIVE, MAX_OUTPUT, verify_suite, classify_output
+from .common import canonical_bytes
+from .ollama_transport import strict_json
+from penny.runtime.research_pipe import exchange_pipe
+
+logger = logging.getLogger(__name__)
+TASK = "t_195fa06f"
+MAX_HTML = 256*1024
+SIGNAL_RULES = "(deny signal)\n(allow signal (target self))\n(allow signal (target children))"
+
+
+def execute_suite(artifacts):
+    """Run only the pinned regression suite against immutable candidate HTML."""
+    try:
+        if sys.platform != "darwin":
+            raise ValueError("Installed MacBook Node executor required")
+        html, tests = artifacts["index.html"], artifacts["test.js"]
+        verify_suite(tests)
+        if type(html) is not bytes or not 0<len(html)<=MAX_HTML:
+            raise ValueError("Invalid archived HTML size")
+        home=Path.home().resolve(strict=True)
+        live=home/".hermes/hermes-agent"
+        source=Path(__file__).resolve().parents[2]
+        with TemporaryDirectory(prefix="penny-node-review-",dir=home) as folder:
+            scratch=Path(folder)
+            for name,raw in (("index.html",html),("test.js",tests)):
+                (scratch/name).write_bytes(raw)
+            code=("import sys;sys.path[:0]=sys.argv[1:3];"
+                  "from penny.qc.calculator_suite_execution import child;"
+                  "raise SystemExit(child())")
+            reply=exchange_pipe([sys.executable,"-I","-B","-c",code,str(source),
+                str(live),str(scratch),sha256(html).hexdigest()],b"run",
+                max_response_bytes=MAX_OUTPUT*3,timeout=100)
+            if any((scratch/name).read_bytes()!=raw for name,raw in
+                   (("index.html",html),("test.js",tests))):
+                raise ValueError("Regression input changed during execution")
+            row=strict_json(reply)
+            if set(row)!={"output","exit_code"}:
+                raise ValueError("Invalid bounded Node execution response")
+            return {"output":row["output"],**classify_output(row["output"],row["exit_code"])}
+    except Exception as exc:
+        logger.warning("Calculator sandbox execution refused (%s)",type(exc).__name__)
+        raise
+
+
+def child():
+    """Trusted subprocess; use the same actual launch policy as owner preflight."""
+    env=None
+    try:
+        if sys.platform!="darwin" or sys.stdin.buffer.read(4)!=b"run":
+            raise ValueError("Invalid owner execution frame")
+        home=Path.home().resolve(strict=True)
+        scratch=Path(sys.argv[3])
+        if (scratch.parent!=home or not scratch.name.startswith("penny-node-review-")
+                or scratch.resolve(strict=True)!=scratch):
+            raise ValueError("Unexpected disposable regression workspace")
+        if sha256((scratch/"index.html").read_bytes()).hexdigest()!=sys.argv[4]:
+            raise ValueError("Disposable HTML identity differs")
+        verify_suite((scratch/"test.js").read_bytes())
+        os.environ["HERMES_HOME"]=str(home/".hermes/profiles/penny")
+        from hermes_cli import kanban_db as kb
+        from hermes_cli.config import load_config_readonly
+        from hermes_cli.plugins import discover_plugins
+        from gateway.session_kanban import kanban_launch_policy
+        from gateway.session_policy import policy_scope
+        from tools.file_tools import _get_file_ops
+        from tools.terminal_tool import _get_env_config
+        db=home/".hermes/kanban/boards/penny-business/kanban.db"
+        product=home/"Penny/products/profit-calculator"
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            conn.row_factory=sqlite3.Row
+            task=kb.get_task(conn,TASK)
+            if (task is None or task.workspace_path!=str(product)
+                    or (task.status,task.assignee) not in (("blocked","penny"),("running","qc"))):
+                raise ValueError("Calculator is not held or in independent review")
+        node=home/NODE_RELATIVE
+        if not node.is_file() or not os.access(node,os.X_OK):
+            raise ValueError("Previously verified Hermes Node unavailable")
+        os.chdir(home/".hermes/hermes-agent")
+        launch=kanban_launch_policy(task,str(scratch),load_config_readonly())
+        os.chdir(scratch)
+        with policy_scope(launch,home=os.environ["HERMES_HOME"]):
+            discover_plugins()
+            config=_get_env_config()
+            if config["env_type"]!="glassbox" or config["cwd"]!=str(scratch):
+                raise ValueError("Disposable Glassbox workspace unavailable")
+            env=_get_file_ops("native-calculator-suite-"+uuid4().hex).env
+            if (getattr(env,"uses_host_filesystem",True) or Path(env.workspace)!=scratch
+                    or env.policy.network or SIGNAL_RULES not in env.profile_path.read_text()):
+                raise ValueError("Regression execution confinement unavailable")
+            # Verify the disposable sandbox cannot open the live candidate.
+            # The approved suite must read only its own immutable copy.
+            denial=env.execute("exec 3<"+shlex.quote(str(product/"index.html")),timeout=10)
+            if (type(denial.get("returncode")) is not int or denial["returncode"]==0
+                    or not any(x in denial.get("output","") for x in
+                               ("Operation not permitted","Permission denied"))):
+                raise ValueError("Live product is accessible from disposable sandbox")
+            command="cd "+shlex.quote(str(scratch))+" && /usr/bin/env -i PATH=/usr/bin:/bin HOME="+shlex.quote(str(scratch))+" TMPDIR="+shlex.quote(str(scratch))+" "+shlex.quote(str(node))+" test.js"
+            row=env.execute(command,timeout=60)
+            output=row.get("output")
+            classify_output(output,row.get("returncode"))
+        env.cleanup()
+        env=None
+        sys.stdout.buffer.write(canonical_bytes({"output":output,"exit_code":row["returncode"]}))
+        return 0
+    except Exception as exc:
+        logger.error("Calculator Node executor stopped (%s)",type(exc).__name__)
+        return 1
+    finally:
+        if env is not None:
+            try:
+                env.cleanup()
+            except Exception:
+                logger.exception("Calculator Node sandbox cleanup failed")
