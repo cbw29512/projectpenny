@@ -90,6 +90,12 @@ def main():
         for directory in (root, policy.submission.archive_root, policy.log_root,
                           policy.receipt_root, policy.good_root):
             os.close(open_private_root(directory))
+        from provision_browser_credential import prepare_browser_credential, publish_browser_credential
+        browser_roots = (root, stage, policy.db, policy.submission.workspace,
+                         policy.submission.archive_root, policy.log_root,
+                         policy.receipt_root, policy.good_root)
+        browser_credential = (prepare_browser_credential(policy.browser_link, stage,
+            protected_paths=browser_roots) if policy.browser_link is not None else None)
         credential = None
         if policy.remote is not None:
             from penny.qc.reviewer_credentials import read_reviewer, reviewer_key, ReviewerReference
@@ -139,6 +145,9 @@ def main():
             persist_private_record(policy.remote.root, reviewer_key(args.task_id), credential)
         if policy.remote is not None:
             parse_remote(read_reviewer(policy.remote), workspace=policy.submission.workspace)
+        if policy.browser_link is not None:
+            publish_browser_credential(policy.browser_link, browser_credential,
+                                       protected_paths=browser_roots)
         if find_gateway_pids(all_profiles=True):
             raise ValueError("Gateway restarted during credential publication")
         # Immutable no-overwrite publication; exact replay is safe.
