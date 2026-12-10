@@ -39,8 +39,8 @@ SETTINGS = ("authenticationmethods publickey","pubkeyauthentication yes",
 def inventory(names):
     """Explicit install manifest: original source plus only the approved delta."""
     if (len(names)!=len(set(names)) or not DELTA.issubset(names)
-            or any(not re.fullmatch(r"penny/(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+\.py",p)
-                   for p in names)):
+            or any(not re.fullmatch(r"penny/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+",p)
+                   or any(part in (".","..") for part in p.split("/")) for p in names)):
         raise ValueError("Unexpected original browser package inventory")
     rows = {p:(REV if p in DELTA else BASE,p) for p in (*names,*SCRIPTS)}
     rows.update({p:(BASE,"deployment/browser/"+p) for p in LAUNCHERS})
@@ -102,6 +102,9 @@ def main():
         auth=elevated("/usr/bin/cat","/etc/ssh/penny-browser-link.authorized_keys")
         if not re.fullmatch(rb'from="192\.168\.50\.59",restrict ssh-ed25519 [A-Za-z0-9+/=]+ penny-browser-link\n',auth):
             raise ValueError("Unexpected browser authorized key scope")
+        fingerprint=elevated("/usr/bin/ssh-keygen","-lf","/etc/ssh/penny-browser-link.authorized_keys").decode().split()
+        if len(fingerprint)<2 or fingerprint[1]!="SHA256:0M4aGaI2AL2FSe3CKLiEobqFcd6dHREX1/YkUjIPXU4":
+            raise ValueError("Browser authorized public key differs from approved identity")
         elevated("/usr/bin/sudo","-l","-U",ACCOUNT,str(TARGET/"isolated-browser-root"))
         for command in ([str(TARGET/"isolated-browser-root"),"extra"],["/bin/sh"]):
             if subprocess.run(["/usr/bin/sudo","-l","-U",ACCOUNT,*command],
