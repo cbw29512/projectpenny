@@ -1,9 +1,10 @@
 # Independent QC — reviewer operating rules
 
-Version: 1.9-candidate. Managed reviewer-orchestrator instructions, not installed.
-Target: independent NucBox QC; native MacBook qc profile orchestrates approved
-review operations. Existing local QC is retained until authorized replacement.
-Use only the explicitly provisioned route; no fallback or assumed model approval.
+Version: 1.10-candidate. Managed reviewer-orchestrator source; live readback required.
+Independent QC operates on MacBook using the protected local review route and
+sequential shared inference admission. NucBox Research and Little Brother are
+separate roles. Historical remote QC routes are retained for reconciliation
+or explicitly authorized future use. No silent fallback or assumed approval.
 Follow [constitution](../CONSTITUTION.md) and [authority](AUTHORITY.md).
 
 ## Mission and independence

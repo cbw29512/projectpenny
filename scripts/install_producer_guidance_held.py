@@ -15,7 +15,8 @@ from install_bound_held import check_boards
 LOG = logging.getLogger(__name__)
 NAME = "penny/qc/producer_contract_context.py"
 BEFORE = "6d6b029a02bbbffc656e153d170ecfa5c098112e"
-AFTER = "2bcc3cea75c662e8c717f7721d050ca280c4f568"
+PRIOR_GUIDANCE = "2bcc3cea75c662e8c717f7721d050ca280c4f568"
+AFTER = "714341923f581e95975438a7f996aa47a0cfd304"
 
 
 def blob(raw):
@@ -28,7 +29,7 @@ def plan(live, source):
     current = read_path(live, NAME)
     if desired is None or blob(desired) != AFTER:
         raise ValueError("Unexpected qualified guidance bytes")
-    if current is None or blob(current) not in (BEFORE, AFTER):
+    if current is None or blob(current) not in (BEFORE, PRIOR_GUIDANCE, AFTER):
         raise ValueError("Unexpected installed guidance; reconcile before replacing")
     compile(desired, NAME, "exec")
     # Confirm the existing trusted native entry points are present. This is
