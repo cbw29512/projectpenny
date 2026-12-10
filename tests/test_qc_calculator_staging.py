@@ -29,7 +29,8 @@ class CalculatorStagingTests(unittest.TestCase):
         self.workspace.mkdir(parents=True, mode=0o700)
         self.deployment["workspace"] = str(self.workspace)
         self.artifact = self.workspace / "index.html"
-        self.artifact.write_bytes(case.raw)
+        for name,raw in case.artifacts.items():
+            (self.workspace/name).write_bytes(raw)
         with sqlite3.connect(self.db) as conn:
             conn.execute("CREATE TABLE tasks (id TEXT, status TEXT, workspace_path TEXT, assignee TEXT, workspace_kind TEXT)")
             conn.execute("INSERT INTO tasks VALUES (?,?,?,?,?)",
