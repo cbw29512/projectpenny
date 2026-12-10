@@ -72,35 +72,61 @@ class TrialResidency:
             "stream":False, "keep_alive":-1, "options":{"num_ctx":config.context}})
         return self.check(config)
 
-    @contextmanager
-    def temporary(self, previous, candidate):
-        """Caller holds existing Research admission lock. Never stop foreign models."""
+    def preflight(self, previous, candidate):
         self.check(previous)
         installed = self.request("/api/tags", timeout=5)["models"]
         if not any(row.get("name")==candidate.model and
                    row.get("digest")==candidate.model_digest for row in installed):
             raise ValueError("Exact candidate not installed")
         self.idle()
+
+    def restore(self, previous, candidate):
+        """Restore only known identities; do not evict another workload."""
+        print("=== RESTORE ORIGINAL MODEL ===", flush=True)
         try:
-            print("=== UNLOAD ORIGINAL MODEL ===", flush=True)
-            self.unload(previous)
-            print("=== LOAD EXACT RESEARCH CANDIDATE ===", flush=True)
-            yield self.load(candidate)
+            self.idle()
+            rows = self.inventory()
+            if not rows:
+                self.load(previous)
+            elif len(rows)==1 and rows[0].get("digest")==candidate.model_digest:
+                self.unload(candidate)
+                self.load(previous)
+            self.check(previous)
+            print("ORIGINAL MODEL RESTORED", flush=True)
+        except Exception:
+            logger.exception("Original residency restoration failed; manual reconciliation required")
+            raise
+
+    def switch(self, previous, candidate):
+        print("=== UNLOAD ORIGINAL MODEL ===", flush=True)
+        self.unload(previous)
+        print("=== LOAD EXACT RESEARCH CANDIDATE ===", flush=True)
+        return self.load(candidate)
+
+    def select(self, previous, candidate, *, accept):
+        """Retain a candidate only after the operator's explicit acceptance check.
+
+        Caller owns the existing admission lock and protected config update.
+        No task or scheduler authority is granted.
+        """
+        self.preflight(previous, candidate)
+        try:
+            row = self.switch(previous, candidate)
+            accept(row)
+            return row
+        except Exception:
+            logger.exception("Research selection failed")
+            self.restore(previous, candidate)
+            raise
+
+    @contextmanager
+    def temporary(self, previous, candidate):
+        """Caller holds existing Research admission lock. Never stop foreign models."""
+        self.preflight(previous, candidate)
+        try:
+            yield self.switch(previous, candidate)
         except Exception:
             logger.exception("Research candidate trial failed")
             raise
         finally:
-            print("=== RESTORE ORIGINAL MODEL ===", flush=True)
-            try:
-                self.idle()
-                rows = self.inventory()
-                if not rows:
-                    self.load(previous)
-                elif len(rows)==1 and rows[0].get("digest")==candidate.model_digest:
-                    self.unload(candidate)
-                    self.load(previous)
-                self.check(previous)
-                print("ORIGINAL MODEL RESTORED", flush=True)
-            except Exception:
-                logger.exception("Original residency restoration failed; manual reconciliation required")
-                raise
+            self.restore(previous, candidate)
