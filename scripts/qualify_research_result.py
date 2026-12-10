@@ -1,5 +1,6 @@
 """One scoped physical Research result qualification; no native task mutations."""
 import argparse
+from dataclasses import asdict
 from functools import partial
 from hashlib import sha256
 import json
@@ -11,11 +12,12 @@ from time import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from penny.qc.adapter_config import AdapterConfig
-from penny.qc.common import canonical_bytes, exact_object
+from penny.qc.common import canonical_bytes, canonical_sha256, exact_object
 from penny.qc.ollama_transport import strict_json
 from penny.runtime.research_ssh import parse_link, send
 from penny.runtime.research_capture import retrieve
 from penny.runtime.research_wire import exchange
+from penny.runtime.research_inference import proposal_schema
 from penny.runtime.research_prompt import structured_research_instruction
 from penny.runtime.proposal_source_review import parse_source_review, inspect_sources
 
@@ -32,7 +34,8 @@ def run(config, transport, output):
                 stream.flush()
                 os.fsync(stream.fileno())
 
-            record("start", production_authorized=False)
+            record("start", production_authorized=False, config=asdict(config),
+                   schema_sha256=canonical_sha256(proposal_schema()))
             try:
                 snapshot, media, body = retrieve("qualification", "https://example.org/",
                                                  send=transport)
@@ -54,6 +57,9 @@ def run(config, transport, output):
                                           canonical_bytes(row["research_claims"]), now=int(time()))
                 record("review", result=checked)
                 return {"status":checked["status"], "model":config.model,
+                        "think":config.think, "context":config.context,
+                        "config_sha256":canonical_sha256(asdict(config)),
+                        "schema_sha256":canonical_sha256(proposal_schema()),
                         "input_tokens":result.input_tokens,"output_tokens":result.output_tokens,
                         "source_review":checked,"production_authorized":False}
             except Exception as exc:
