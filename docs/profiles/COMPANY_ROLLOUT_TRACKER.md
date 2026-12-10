@@ -307,6 +307,23 @@ own executable policy and dependencies are satisfied. M08 dispatch, review,
 correction and successor acceptance remain open; M07 live reviewer execution
 can be evidenced by the same controlled cycle. No public release authorized.
 
+### M08 actual native producer dispatch — PASS, 2026-12-10
+
+Owner read-only SQLite output confirms P01 t_15b3dc44 running, assignee penny,
+current_run_id=20. Run 20 started_at=1796908980, status=running, ended_at=null.
+Events 532 claimed, 533 spawned, 534 owner_admitted, 535 worker_bound,
+536 and 537 heartbeat; latest observed heartbeat 1796909045. Previous runs
+19 timed_out and 18 crashed remain intact. MacBook swap remained 1222.81 MiB
+used, unchanged from the measured release baseline.
+
+Close the actual native producer claim/spawn/binding subgate. Heartbeats
+prove observed worker liveness, not productive inference, submission, or
+independent review. M07 live QC and M08 submission/receipt/successor gates
+remain open. No task or runtime mutation while run 20 is active. Preserve
+the existing retry budget, inspect its actual outcome, and do not repeat
+owner recovery or reinstall. This observation is not proof of unattended
+reboot, full live containment or stable resource consumption over time.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
