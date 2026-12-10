@@ -42,7 +42,7 @@ Never infer production authorization from transport availability.
 | Native review lifecycle | Existing submission, evidence gate, finalization and receipt recovery |
 | Same-task QC feedback | Receipt-backed correction context wired into producer prompt; offline CI passed; live correction not demonstrated |
 | Research | Physical authenticated NucBox exchange observed; full commercial native handoff outstanding |
-| Browser QC | NucBox Chrome 159.0.8154.58 at installed runtime 2ff1b69: owner physical replay passed all 20 layout/functional positive and negative cases and refused a foreign SSH command; stronger containment preflight passed on each accepted exchange. |
+| Browser QC | NucBox Chrome 159.0.8154.58: original physical replay 20/20, foreign command refused; exact installed host inventory and version-bound authenticated v2 replay at 604fb91 passed 20/20 on owner host (CI 48664472145). Private MacBook evidence penny-browser-commission.BbuZy261. Complete hostile HTML isolation is not established. |
 | Web admission | Commissioned v2 native policy and reviewer route qualified at 53d2990 (CI 48643870495); owner approval and actual role isolation remain mandatory. Calculator workspace repair 743ff6f (CI 48660020596) applied on MacBook: held card narrowed to actual product directory with unchanged artifact SHA-256. Actual installed Glassbox owner preflight passed 20 kernel denials and 40 file-hook denials across ten roots, five workspace controls, external signal and Mach task-port denial. Evidence penny-workspace-repair.yEFibaos. Live dispatched-worker proof and exact policy provisioning remain outstanding. |
 | NAS delivery | Owner observed acceptance-only penny-artifact-sync.timer active/enabled on NucBox at 3bdd7ee, CI 48654085779; real MacBook exporter returned calculator pending, service Result=success and ExecMainStatus=0. Accepted calculator transfer and subsequent timer recurrence remain to be observed. |
 | Knowledge | Existing protected producer references, scoped historical learning; live successor reuse outstanding |
@@ -62,12 +62,17 @@ repeating older completed diagnostics.
 1. Preserve the passing physical browser replay at installed 2ff1b69 (CI 48639856294).
    Owner evidence: MacBook private replay directory penny-containment-replay-yato2gc4;
    20/20 cases, unauthorized SSH command refused, service idle after replay.
-   Remaining: version-bound physical exchange, independent commissioning evidence
-   binding and live dispatched-worker coverage. Actual calculator native owner
+   Version-bound physical exchange and host inventory now passed; remaining:
+   independent commissioning evidence binding and live dispatched-worker coverage. Actual calculator native owner
    sandbox probe now passed all ten protected roots and process controls. Do not remove the web policy hold merely to admit a card.
-2. Reconcile policy, capability inventory, installer inventory and exact
-   approved calculator contract with actual existing artifacts. Run scoped
-   physical layout and native review; preserve existing functional evidence.
+2. Actual held card requirements retrieved: preserve index.html, test.js and
+   VERIFICATION.md; run existing Node suite and independent functional/layout
+   checks, audit scoped accessibility and error handling, retain experiment
+   outcome in existing native history. Earlier HTML-only candidate policy is
+   insufficient for the original contract. Do not admit it as full product
+   acceptance. Preserve exact prior artifacts and current authenticated replay.
+   Candidate package observation utility must run on the owner host; its
+   results do not constitute a native review receipt.
 3. Exact 3bdd7ee native runtime and managed role instructions installed on
    MacBook; native loader passed for both roles. Verify actual fresh-session
    behavior and producer/reviewer access separation. Do not repeat unchanged
