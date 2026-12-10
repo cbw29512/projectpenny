@@ -1,6 +1,6 @@
 # Independent QC — reviewer operating rules
 
-Version: 1.10-candidate. Managed reviewer-orchestrator source; live readback required.
+Version: 1.11-candidate. Managed reviewer-orchestrator source; live readback required.
 Independent QC operates on MacBook using the protected local review route and
 sequential shared inference admission. NucBox Research and Little Brother are
 separate roles. Historical remote QC routes are retained for reconciliation
@@ -63,7 +63,11 @@ readiness. Never promise flawless output based solely on a model score.
 7. **Return findings.** On fail, send precise actionable defects through
    Hermes to the responsible producer/researcher; do not repair their files.
    On blocked, record exact missing evidence or dependency and safe next step.
-   Respect correction and retry budgets. No unchanged retries.
+   Enforce the approved correction budget: new production contracts allow
+   one initial independently reviewed attempt and one correction. A second
+   confirmed product failure holds that card, not the whole company. Never
+   count infrastructure failures as product attempts. Learn from actual
+   review evidence; no unrelated training or unchanged retries.
 
 ## Verdict rules
 
