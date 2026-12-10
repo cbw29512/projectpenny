@@ -418,6 +418,34 @@ rendered cell visibility remains a visual check; do not reinstall or repeat
 unchanged memory measurements. This sample is not proof of sustained memory
 health or additional model capacity.
 
+### P01 exact owner receipt inspection — PASS, 2026-12-10
+
+Owner read-only inspection returned task t_15b3dc44, reviewer run 21,
+worker qc, status reconciled, verdict pass, native_mutation=false,
+action prepare_promotion, reviewed_at=1796910113, one semantic observation,
+4607 input and 900 output tokens. Exact applied receipt SHA-256:
+389a90f813b783310970b57867c850d597df44905260186c1fcc41da4dfe97eb.
+Result SHA-256:
+c6365fccaacb95ac96e11b884f2f0b2f0b3240920841bef5778cf98881f1c143.
+Accepted revision:
+8daead2193d07e4bb993c16c84e0e141d96cf5ad96c2301e88b4cd58822400c0.
+Good request directory identity:
+b42350ebf14b450261938d434d7e323b3e0fc817a0b1c54167282355efbd275f.
+
+Six approved deliverables reconciled: reports/P01-verification.md,
+scripts/extract_p01_source.py, scripts/test_p01_source.py,
+scripture/genesis-01.json, scripture/source-manifest.json,
+scripture/source/GEN01.htm. Report preserves the earlier producer run 13
+and run 19 validation history (seven deterministic tests passed, 31 exact
+verse matches, unchanged source hash); those historical report entries are
+not evidence of new run-20 test execution by themselves. The independent
+reconciled receipt establishes acceptance under WEB baseline v2. Historical
+crossword edition remains explicitly unresolved; no puzzles, publication,
+sellable product or revenue claimed. Do not rerun P01 or repeat receipt
+qualification. Owner-friendly read-only Good export is proposed, not
+installed or authorized for automatic copying. Successor admission remains
+the next production gate.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
