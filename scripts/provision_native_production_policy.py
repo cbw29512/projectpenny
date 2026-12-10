@@ -95,7 +95,8 @@ def main():
                          policy.submission.archive_root, policy.log_root,
                          policy.receipt_root, policy.good_root)
         browser_credential = (prepare_browser_credential(policy.browser_link, stage,
-            protected_paths=browser_roots) if policy.browser_link is not None else None)
+            protected_paths=browser_roots, commissioning=policy.browser_commissioning)
+            if policy.browser_link is not None else None)
         from provision_remote_credential import prepare_remote_credential, publish_remote_credential
         credential = (prepare_remote_credential(policy, stage, check_disjoint=check_disjoint)
                       if policy.remote is not None else None)
@@ -129,7 +130,8 @@ def main():
             publish_remote_credential(policy, credential)
         if policy.browser_link is not None:
             publish_browser_credential(policy.browser_link, browser_credential,
-                                       protected_paths=browser_roots)
+                                       protected_paths=browser_roots,
+                                       commissioning=policy.browser_commissioning)
         if find_gateway_pids(all_profiles=True):
             raise ValueError("Gateway restarted during credential publication")
         # Immutable no-overwrite publication; exact replay is safe.
