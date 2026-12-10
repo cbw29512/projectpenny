@@ -48,7 +48,7 @@ Never infer production authorization from transport availability.
 | Knowledge | Existing protected producer references, scoped historical learning; live successor reuse outstanding |
 | Domain instructions | Seven candidate playbooks and registry; automatic role-specific loading and task contracts outstanding |
 | Dashboard | Native queue and physical display previously observed; current live status requires readback |
-| Deployment | Owner observed NucBox browser protocol 604fb91 installed and delivery timer 3bdd7ee activated on 2026-12-10. Latest MacBook native runtime and role instruction installation outstanding. |
+| Deployment | Owner observed NucBox browser protocol 604fb91 installed and delivery timer 3bdd7ee activated on 2026-12-10. MacBook exact 3bdd7ee installed-held, 140 files verified (116 unchanged, 6 replaced, 18 added), gateway PID 24631; all three disposable native probes passed. Owner private evidence penny-runtime-transfer.5EaiyEv3. Updated role instruction installation, live isolation and commissioning outstanding. |
 
 Exact f500163fb1d30b196d524a591c440af9247da74c passed offline CI
 48608578716; playbook revision f8894fed passed 48610651664;
@@ -68,9 +68,9 @@ repeating older completed diagnostics.
 2. Reconcile policy, capability inventory, installer inventory and exact
    approved calculator contract with actual existing artifacts. Run scoped
    physical layout and native review; preserve existing functional evidence.
-3. Deploy exact qualified runtime and managed role instructions in the
-   existing held maintenance transaction. Verify actual effective context
-   and producer/reviewer access separation.
+3. Exact 3bdd7ee native runtime is installed-held on MacBook. Install updated
+   managed role instructions; verify actual effective context and producer/reviewer
+   access separation. Do not repeat unchanged disposable qualification.
 4. Complete the calculator through independent acceptance, correction if
    required, exact Good and verified NAS delivery. Prove next eligible native
    dispatch without duplicate assignment. Do not alter original working
