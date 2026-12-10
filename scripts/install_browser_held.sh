@@ -37,8 +37,10 @@ done
 NODE="$(realpath -e /usr/bin/node)"
 test -x "$NODE"
 # Refuse to modify pre-existing identities or paths.
-! getent passwd "$ACCOUNT" >/dev/null
-! getent group "$ACCOUNT" >/dev/null
+if getent passwd "$ACCOUNT" >/dev/null || getent group "$ACCOUNT" >/dev/null; then
+    echo "Dedicated browser identity already exists; use a held upgrade" >&2
+    exit 1
+fi
 for path in "$TARGET" "$STATE" "$HOME_DIR" /etc/sudoers.d/penny-browser-link /etc/ssh/sshd_config.d/92-penny-browser-link.conf /etc/ssh/penny-browser-link.authorized_keys; do
     if sudo test -e "$path" || sudo test -L "$path"; then
         echo "Existing browser object; reconcile first: $path" >&2
