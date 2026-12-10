@@ -502,6 +502,33 @@ production failures. Tests exercise v4 upgrade/replay and missing native
 edges. Target queue staging remains pending owner console; no actual
 successor policy commissioned.
 
+### Live native backlog staging PASS — 2026-12-10
+
+Owner console verified exact 8a3cb21ac02b7f5316fccf45b89608a8a636774f
+CI 48566760686 success. Authenticated transfer from NucBox and native
+atomic staging created all sixteen missing cards. Final native readback:
+27 nonarchived cards, 1 done (P01), 24 held business cards, 2 held
+maintenance cards, zero running. All new cards have observed native IDs:
+
+- Modern Aesop catalog t_b2925ab7; Ember and Fire slate t_f42f3367;
+  trend originals t_78cf508e; Dungeon Court slate t_fb69dfd2;
+  Bible Puzzle Arcade t_bc493810.
+- Monster audit t_e9277440; template t_3a783a21; Underdark t_c8e1a50b;
+  Mountains t_af68da7a; Seas t_25fab948; Freshwater t_23ebf479;
+  Deserts t_ca75fa0b; Forests t_ec91ed5d; Special t_3c4a57e6;
+  Master t_f07f3cb8.
+- Faceless YouTube pilot t_e55d4c20, native priority 100 on creation.
+
+Observed existing calculator priority 200, first product 100. To implement
+the previously approved primary-project ordering, set the faceless pilot's
+desired priority to 300 (higher than both observed existing priorities).
+Keep all other priorities intact. Use native edit_task for owner
+reconciliation of the exact idle held card; no direct SQL mutation,
+release or preemption. Source change alone does not change live priority.
+Backlog presence and dependency staging gate closed. Do not rerun staging
+just to measure progress. Next gates: actual research task, executable
+product policies, native successor dispatch and learning reuse.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.

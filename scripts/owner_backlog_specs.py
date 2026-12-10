@@ -103,7 +103,7 @@ PROJECTS += (
             "rights and actual audio/video quality under an approved executable policy. "
             "No publication, channel creation, spending or schedule activation until "
             "the verified destination and exact owner release authority are established.",
-            priority=100),
+            priority=300),
 )
 
 PREFIX = "owner-backlog-v1:"

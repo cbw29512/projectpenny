@@ -14,7 +14,9 @@ held, waiting on Research/QC, or otherwise unable to advance. Do not starve
 independent QC or preempt an active worker. No fixed time allocation or new
 parallel resource budget is authorized.
 
-The held faceless pilot receives native priority 100 at creation; other
+The held faceless pilot's desired priority is 300 after owner-observed
+existing priorities of 200 and 100. Existing pilot t_e55d4c20 was created
+at 100; native owner reconciliation is required. Other
 existing backlog definitions retain priority 0 (Hermes dispatches higher
 priority first among eligible cards within its native lanes). This is a
 relative default for newly staged cards, not an assertion about actual

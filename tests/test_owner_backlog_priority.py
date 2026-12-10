@@ -50,7 +50,7 @@ class BacklogPriorityTests(unittest.TestCase):
             self.assertEqual(len(dry),len(PROJECTS))
             staged=stage(conn,root,fixture,apply=True)
             main=next(r for r in staged if r["key"]=="faceless-youtube-pilot")
-            self.assertEqual(main["native_priority"],100)
+            self.assertEqual(main["native_priority"],300)
             self.assertTrue(all(r["native_priority"]==0 for r in staged if r is not main))
             self.assertEqual(initial,[tuple(r) for r in conn.execute("SELECT * FROM tasks WHERE id IN ("+
                 ",".join("?" for _ in PARENTS)+")",tuple(PARENTS))])
