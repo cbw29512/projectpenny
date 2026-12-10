@@ -95,10 +95,22 @@ class CaptureTests(unittest.TestCase):
                     resolve_capture(None,context,replace(policy,max_context_bytes=100),
                                     clock=lambda:1000,capture=capture)
                 self.assertEqual(list(root.iterdir()),[])
+                # Source-only budget succeeds but complete gateway admission
+                # fails. No immutable record may survive this rejection.
+                preflight=Mock(side_effect=ValueError("Complete proposal prompt exceeds approved byte budget"))
+                with self.assertRaisesRegex(ValueError,"Complete proposal prompt"):
+                    resolve_capture(None,context,policy,clock=lambda:1000,
+                                    capture=capture,preflight=preflight)
+                preflight.assert_called_once()
+                self.assertIsNotNone(preflight.call_args.args[0].source_review)
+                self.assertEqual(list(root.iterdir()),[])
                 capture.reset_mock()
-                first=resolve_capture(None,context,policy,clock=lambda:1000,capture=capture)
+                admitted=Mock()
+                first=resolve_capture(None,context,policy,clock=lambda:1000,
+                                      capture=capture,preflight=admitted)
                 second=resolve_capture(None,{"profile":"qc","run_id":2},policy,
-                                       clock=lambda:1001,capture=capture)
+                                       clock=lambda:1001,capture=capture,preflight=admitted)
+                admitted.assert_called_once_with(first)
                 self.assertEqual(first.source_review,second.source_review)
                 capture.assert_called_once()
                 changed=replace(policy,capture_plan=replace(plan,max_source_age=200))

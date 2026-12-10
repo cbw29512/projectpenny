@@ -129,3 +129,22 @@ class ProposalGatewayAdmissionTests(unittest.TestCase):
             self.assertTrue(self.invoke()["completed"])
             remote.assert_not_called()
             self.agent.run_conversation.assert_called_once()
+
+    def test_initial_capture_checks_full_native_prompt_before_publication(self):
+        self.policy.capture_plan = object()
+        self.policy.source_review = self.source(990)
+        self.prepare_turn.return_value = SimpleNamespace(role="research", prompt="Bound prompt")
+        # UTF-8 byte overhead (not just character count) must be included.
+        self.context["context"] = "é" * 30
+        self.policy.max_context_bytes = 55
+
+        def capture(conn, context, policy, *, preflight):
+            preflight(policy)
+            self.fail("Oversized prompt admitted before capture publication")
+
+        self.resolve_capture.side_effect = capture
+        with patch.object(gateway, "apply_turn") as apply:
+            with self.assertRaisesRegex(ValueError, "Complete proposal prompt"):
+                self.invoke()
+            apply.assert_not_called()
+        self.agent.run_conversation.assert_not_called()

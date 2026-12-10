@@ -50,7 +50,8 @@ def parse_plan(row):
         raise
 
 
-def resolve_capture(conn,context,policy,*,clock=time,capture=capture_source):
+def resolve_capture(conn,context,policy,*,clock=time,capture=capture_source,
+                    preflight=None):
     """Only the authenticated initial Research run may create the archive."""
     try:
         plan=policy.capture_plan
@@ -129,6 +130,12 @@ def resolve_capture(conn,context,policy,*,clock=time,capture=capture_source):
             from penny.runtime.research_prompt import structured_research_instruction
             if len(structured_research_instruction(review).encode("utf-8")) > policy.max_context_bytes:
                 raise ValueError("Source instruction exceeds approved proposal prompt budget")
+            # Gateway callers also check the exact native prompt, including
+            # assignment, archived learning and frame text, before publication.
+            resolved=replace(policy,source_review=review)
+            if preflight is not None:
+                preflight(resolved)
+            claim()
             persist_private_record(policy.archive_root,key,raw)
             claim()
         return replace(policy,source_review=review)
