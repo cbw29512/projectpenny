@@ -53,7 +53,7 @@ class BrowserCommissioningTests(unittest.TestCase):
 
     def test_runner_pins_credentials_before_candidate_exchange(self):
         commission = parse_commissioning(self.row, self.ref)
-        reply = {"browser": commission.browser}
+        reply = {"browser": commission.browser, "runtime_revision": commission.runtime_revision}
         transport = Mock(return_value=reply)
         runner = commissioned_runner(commission, self.cfg, transport)
         self.assertIs(runner(b"html", mode="layout"), reply)
@@ -66,9 +66,18 @@ class BrowserCommissioningTests(unittest.TestCase):
     def test_browser_version_change_fails_closed(self):
         commission = parse_commissioning(self.row, self.ref)
         runner = commissioned_runner(commission, self.cfg,
-            Mock(return_value={"browser": "Chrome/160.0.0.0"}))
+            Mock(return_value={"browser": "Chrome/160.0.0.0",
+                               "runtime_revision": commission.runtime_revision}))
         with self.assertRaises(ValueError):
             runner(b"html", mode="functional")
+
+    def test_runtime_revision_change_fails_closed(self):
+        commission = parse_commissioning(self.row, self.ref)
+        runner = commissioned_runner(commission, self.cfg,
+            Mock(return_value={"browser": commission.browser,
+                               "runtime_revision": "f"*40}))
+        with self.assertRaises(ValueError):
+            runner(b"html", mode="layout")
 
 
 if __name__ == "__main__":
