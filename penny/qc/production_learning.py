@@ -18,6 +18,7 @@ from . import hermes_review
 from .bound_runtime_policy import load_policy
 from .production_reference_context import render_reference_context
 from .producer_contract_context import render_producer_contract
+from .correction_context import current_correction_context
 
 logger = logging.getLogger(__name__)
 
@@ -140,6 +141,10 @@ def bound_production_context(context, *, connect=None, clock=time):
             if len(current)!=1 or not 0<=current[0].started_at<=int(clock()):
                 raise ValueError("Current producer start is unproven")
             sections = [render_producer_contract(policy)]
+            correction=current_correction_context(conn,policy,context,current[0],
+                                                   verify_result=_verified_result,kernel=kb)
+            if correction is not None:
+                sections.append(correction)
             if references is not None:
                 sections.append(render_reference_context(references))
             if policy.production_learning_scope is not None:
