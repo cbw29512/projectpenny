@@ -529,6 +529,20 @@ Backlog presence and dependency staging gate closed. Do not rerun staging
 just to measure progress. Next gates: actual research task, executable
 product policies, native successor dispatch and learning reuse.
 
+### Complete live backlog visibility — 2026-12-10
+
+Owner reports physical screen not showing all 27 confirmed native cards.
+Existing v4 screen predates expanded backlog admission projection and shows
+only two cards per lane with eight-second rotation. Preserve exact v4
+receipt and memory contract; install the qualified expanded backlog
+classification, native priority ordering, single-flight five-second
+minimum read interval, explicit sample age and measured compact queue
+layout with automatic overflow rotation. Distinguish typed input requests
+from held policy-dependent work. Map native penny-research to Research
+role. No scheduler or production changes. Verify actual API inventory,
+served assets and physical display after owner installation; target visual
+readback and actual update latency remain unverified.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
