@@ -339,6 +339,15 @@ receipt reconciliation remain M09 work. No agent or task mutation, and no
 claim of physical layout acceptance until installed/observed. Source mismatch
 refuses rather than guessing the installed frontend revision.
 
+M09 first screen cleanup 92d801a passed CI 48558389656. Extend existing
+read-only card projection to v3 with latest applicable native receipt
+reconciliation (PASS only exact completed review; FAIL only exact
+changes_requested review) and typed native needs_input flags. Show requests
+for input, not an invented owner-specific count. Preserve raw task status,
+unknown/unverified receipt state, existing API and protected evidence.
+No new task authority or MacBook runtime changes. Exact deployed source
+compatibility, API readback and physical screen remain target gates.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.

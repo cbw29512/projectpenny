@@ -7,6 +7,8 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from slim_active_company_screen import transform
+from patch_active_card_evidence import patch_evidence, patch_lanes
+from patch_active_queue_admission import patch_python, patch_js
 
 
 class SlimScreenTests(unittest.TestCase):
@@ -30,3 +32,19 @@ class SlimScreenTests(unittest.TestCase):
     def test_projection_uses_fresh_native_state_and_correct_model(self):
         subprocess.run(["node","--test",str(ROOT/"tests/slim-active-screen.test.mjs")],
                        check=True,timeout=20)
+
+    def test_upgrade_real_existing_v2_source(self):
+        source=patch_python((ROOT/"scripts/active_company_cards.py").read_text())
+        upgraded=patch_evidence(source,(ROOT/"scripts/active_card_evidence.py").read_text())
+        ns={"__name__":"fixture"}
+        exec(upgraded,ns)
+        self.assertIn("penny-native-cards/v3",ns["REMOTE"])
+        row={"schema":"penny-native-cards/v3","sampled_at":100,
+             "cards":[{"id":"one","title":"One","status":"done","assignee":"qc",
+                       "admission":"not_applicable","receipt":"pass","input_requested":False}]}
+        self.assertIsNotNone(ns["validate"](row,100))
+        row["cards"][0]["status"]="running"
+        self.assertIsNone(ns["validate"](row,100))
+        js=patch_lanes(patch_js((ROOT/"scripts/active_company_cards.js").read_text()))
+        subprocess.run(["node","--check"],input=js,text=True,check=True)
+        self.assertIn("row.receipt==='pass')lane='pass'",js)

@@ -10,13 +10,17 @@ const pennyOpsFresh=(sample,now)=>pennyOpsCount(sample)&&now-sample>=-2&&now-sam
 function pennyOpsProject(m,now){
   const feed=m?.production_cards;
   const seen=new Set();
-  const valid=m?.schema===1&&feed?.schema==='penny-native-cards/v2'&&
+  const valid=m?.schema===1&&feed?.schema==='penny-native-cards/v3'&&
     pennyOpsFresh(feed.sampled_at,now)&&Array.isArray(feed.cards)&&feed.cards.length<=200&&
     feed.cards.every(c=>{
       if(!c||typeof c.id!=='string'||!c.id||typeof c.title!=='string'||!c.title||
          typeof c.status!=='string'||c.status==='archived'||
          (c.assignee!==null&&typeof c.assignee!=='string')||
          !['not_applicable','policy_valid','policy_missing','policy_unavailable'].includes(c.admission)||
+         !['pass','fail','unverified','not_applicable'].includes(c.receipt)||
+         typeof c.input_requested!=='boolean'||(c.receipt==='pass'&&c.status!=='done')||
+         (c.receipt==='fail'&&!['ready','todo'].includes(c.status))||
+         (c.input_requested&&!['blocked','triage'].includes(c.status))||
          seen.has(c.id))return false;
       seen.add(c.id);return true;
     });
@@ -34,7 +38,7 @@ function pennyOpsProject(m,now){
       u.source==='hermes-session-route'&&u.model===PENNY_OPS_MODELS[role]&&
       pennyOpsFresh(u.sampled_at,now)&&pennyOpsCount(u.observed_at)&&u.observed_at<=u.sampled_at&&
       [u.input_tokens,u.output_tokens,u.api_calls].every(pennyOpsCount)&&u.api_calls>0;
-    roles[role]={state:!cards?'UNKNOWN':active.length?'ACTIVE':waiting.length?'WAITING':'NO ACTIVE TASK',
+    roles[role]={state:!cards?'UNKNOWN':active.length?'ACTIVE':waiting.length?'WAITING':'NO ACTIVE BOARD TASK',
       // Task activity is not proof of a model inference or a remote worker.
       active:active?.length??null,waiting:waiting?.length??null,
       usage:matched&&role!=='qc'?u:null};
@@ -52,6 +56,7 @@ function pennyOpsProject(m,now){
   const local=r?.inspection_usage?.qc;
   return {feed:cards?{...feed,cards}:null,roles,
     maintenance:cards?feed.cards.length-cards.length:null,
+    inputRequests:cards?cards.filter(c=>c.input_requested):null,
     reviews:verified?{pass:v.pass,fail:v.fail,blocked:v.blocked,attempts:r.verified_attempts,
       policies:r.validated_policies,totalPolicies:r.tasks,
       usage:local&&[local.observations,local.input_tokens,local.output_tokens].every(pennyOpsCount)&&
@@ -72,8 +77,14 @@ function pennyOpsHideBusiness(){
   const panel=[...bottom.children].find(c=>c===business||c.contains(business));
   // Never hide the attention panel when an unfamiliar DOM nests both together.
   if(panel&&!/OWNER ATTENTION|BLOCKERS \/ ALERTS/.test(panel.textContent.toUpperCase())){
-    panel.classList.add('penny-ops-hidden');
-    bottom.classList.add('penny-ops-single');
+    // The native floor now carries ordinary blockers. Only hide the old
+    // mixed attention section when its exact two panels can be identified.
+    if(bottom.children.length===2&&/OWNER ATTENTION|BLOCKERS \/ ALERTS/.test(bottom.textContent.toUpperCase())){
+      bottom.classList.add('penny-ops-hidden');
+    }else{
+      panel.classList.add('penny-ops-hidden');
+      bottom.classList.add('penny-ops-single');
+    }
   }
 }
 
@@ -109,5 +120,16 @@ function renderCompanyMetrics(m){
     }
     target.append(box);
   }
+  const input=node('div',null,'company-measure penny-input-requests');
+  input.append(node('b','NATIVE INPUT REQUESTS'));
+  if(view.inputRequests===null)input.append(node('small','Task feed unavailable'));
+  else if(!view.inputRequests.length)input.append(node('small','No typed input requests · owner-specific feed not connected'));
+  else{
+    const rows=view.inputRequests;
+    const page=Math.floor(Date.now()/8000)%Math.ceil(rows.length/2);
+    input.append(node('small',`${rows.length} request(s) · owner destination unverified`));
+    for(const c of rows.slice(page*2,page*2+2))input.append(node('small',c.title));
+  }
+  target.append(input);
   pennyOpsHideBusiness();
 }

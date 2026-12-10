@@ -6,8 +6,8 @@ const code=fs.readFileSync(new URL('../scripts/slim_active_company_screen.js',im
 const ctx=vm.createContext({});
 vm.runInContext(code,ctx);
 const now=1000;
-const card=(id,title,status,assignee='penny')=>({id,title,status,assignee,admission:'not_applicable'});
-const data=()=>({schema:1,production_cards:{schema:'penny-native-cards/v2',sampled_at:now,cards:[
+const card=(id,title,status,assignee='penny')=>({id,title,status,assignee,admission:'not_applicable',receipt:'not_applicable',input_requested:false});
+const data=()=>({schema:1,production_cards:{schema:'penny-native-cards/v3',sampled_at:now,cards:[
   card('p01','P01','running'),card('t_7ebe22d4','Owner live containment qualification','blocked'),
   card('t_c25152fe','Owner file-tool containment qualification','blocked'),card('other','Other','blocked')
 ]},usage:{research:{schema:'penny-agent-usage/v1',role:'research',model:'penny-research:9b-64k',
@@ -16,7 +16,7 @@ test('only exact held canaries are excluded; no legacy research model',()=>{
   const v=ctx.pennyOpsProject(data(),now);
   assert.equal(v.maintenance,2);assert.equal(v.feed.cards.length,2);
   assert.equal(v.roles.penny.state,'ACTIVE');assert.equal(v.roles.research.usage,null);
-  assert.equal(v.roles.qc.state,'NO ACTIVE TASK');assert.equal(v.reviews,null);
+  assert.equal(v.roles.qc.state,'NO ACTIVE BOARD TASK');assert.equal(v.reviews,null);
   const changed=data();changed.production_cards.cards[1].status='running';
   assert.equal(ctx.pennyOpsProject(changed,now).maintenance,1);
 });
@@ -35,4 +35,11 @@ test('verified product review counts and only local inspector usage',()=>{
   let v=ctx.pennyOpsProject(d,now);assert.equal(v.reviews.pass,1);assert.equal(v.reviews.usage.input_tokens,11);
   d.product_reviews.validated_policies=0;d.product_reviews.unavailable_policies=2;
   assert.equal(ctx.pennyOpsProject(d,now).reviews,null);
+});
+
+test('typed input requests exclude ordinary holds',()=>{
+  const d=data();d.production_cards.cards[3].input_requested=true;
+  let v=ctx.pennyOpsProject(d,now);assert.equal(v.inputRequests.length,1);
+  assert.equal(v.inputRequests[0].id,'other');
+  d.production_cards.cards[3].status='running';assert.equal(ctx.pennyOpsProject(d,now).feed,null);
 });
