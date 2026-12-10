@@ -579,6 +579,22 @@ path or weaken Glassbox. Inspect current exact product and NucBox installed
 browser capability before commissioning a browser QC contract.
 Live email route and delivery still unverified.
 
+### Live calculator blocker confirmed — 2026-12-10
+
+Owner readback: t_195fa06f blocked needs_input, event 213, run 7, no
+parents, missing protected policy, failures 0, recurrence 1. Prior producer
+reported 18/18 Node tests, no browser acceptance. NucBox has snap Chromium,
+Node and bwrap. Email route not configured, subscriptions zero (inspection
+process configuration; verify actual gateway route before commissioning).
+Restricted notifier correction 15aa9db passed exact CI 48577211329.
+Add trusted fixed browser interaction positive/seeded-negative qualification,
+using separate temporary profile, no sandbox-disable flag, no producer HTML.
+Host capability does not establish untrusted artifact containment or native
+browser QC coverage. Retain existing calculator artifacts and native card.
+Do not force release, self-approve, or treat old producer tests as QC proof.
+Next gate: actual target browser fixture, isolated product execution and
+protected executable contract. No new packages or kiosk changes.
+
 ## Historical critical path — audited 2026-12-08
 
 Latest owner-observed installed-held MacBook runtime 30f3ecac3d826d11566d499fc5369c289c36336a passed exact CI 48218711646 and target disposable native/company probes; 112 files reconciled, gateway PID 90781. Historical gate evidence below remains retained; do not repeat unchanged physical probes or the installed runtime. The later owner maintenance utilities are not runtime changes. Work packages are not individual defect counts.
