@@ -1,110 +1,109 @@
-# Project Penny — v2.1-slim implementation scope
+# Project Penny — active slim MVP implementation contract
 
-Status: historical first-deliverable qualification scope. The P01 WEB source
-baseline v2 was independently accepted and exported on 2026-12-10. This file
-preserves the original engineering path, not current release instructions.
-See [current rollout tracker](profiles/COMPANY_ROLLOUT_TRACKER.md) and
-[general production](profiles/GENERAL_PRODUCTION.md) for active work. The
-old crossword edition reconciliation remains unresolved; do not reopen the
-accepted baseline or rerun historical checks without new evidence.
+Status: active company integration baseline, 2026-12-10. The historical
+first-deliverable qualification scope remains available in Git history.
+P01 WEB source baseline v2 was independently accepted and exported; it is
+not a finished commercial puzzle pack. Preserve its accepted bytes and do
+not reopen its completed source checks absent material new evidence.
 
-## Objective
+## Objective and definition of done
 
-One real deliverable through Hermes, Penny, independent QC, correction if
-needed, and exact-byte promotion to Good. One board, one dispatcher, one
-task at a time. MacBook Ollama penny:latest, loopback only. The initial P01 check does not
-require model inference: the deterministic reviewer runs against an independent
-approved reference. The owner-corrected 2026-12-09 topology in
-[Specialization](profiles/SPECIALIZATION.md) assigns Penny and independent QC
-to MacBook, Research to NucBox, and Little Brother to NucBox. Hermes remains
-the sole dispatcher. Use the existing local review route after independent
-MacBook QC qualification and explicit protected-policy reconciliation. The
-currently held P01 remote policy and its historical qualification are retained;
-no silent fallback, scope change, task release or transfer of model scores.
+Demonstrate an unattended, authorized, complete commercial-product cycle
+through the existing Hermes board: assignment, evidence-based production,
+independent QC, bounded correction when required, exact accepted promotion
+and verified NAS delivery, followed by native dispatch of the next eligible
+assignment. Then extend the same architecture across existing product
+families. A model response, Markdown manual, source commit, offline CI pass
+or narrow source acceptance alone does not satisfy this definition.
 
-## Data and state
+## Architecture and state
 
-The existing Hermes card owns the task ID, approved workspace and state.
-Every new card specifies an absolute canonical dir workspace. Retain task/run
-identity, source URL and retrieval date, exact edition, owner-supplied reference
-key, approved DoD and check IDs, submitted revision and SHA-256, saved check
-output, independent QC receipt, owner-specified correction limit and accepted
-byte digest. No guessed numbers, no model-generated approval.
+MacBook: Penny produces and repairs; independent QC orchestrates review.
+NucBox: Research, Little Brother and the candidate isolated browser executor.
+Hermes is the sole task authority and dispatcher. Existing protected policy,
+manifest, evidence, receipt, correction and recovery schemas remain controlling.
+Reuse sequential shared admission on MacBook; qualify broader contention and
+restart recovery. No duplicate scheduler, database, paid service or silent
+reviewer fallback.
 
-Approved -> dispatched -> contained producer -> immutable submission ->
-independent review -> pass or bounded rework -> Good -> owner spot check.
-Infrastructure or missing reference evidence blocks acceptance; a failed
-check is an actual defect. Preserve the existing receipt and revision gates.
-Hermes remains sole scheduler. No public release is implied by Good.
+Approved task -> protected executable contract -> authenticated producer ->
+immutable submission -> independent review -> bounded correction or accepted
+Good revision -> verified NAS export -> next authorized native assignment.
+Missing evidence or capability blocks acceptance; an evidenced violation fails
+review. Retain task/run, contract/version, artifact paths and digests, reviewer
+identity, executed checks, findings, correction budget and receipt provenance.
+Never infer production authorization from transport availability.
 
-## P01 finish line
+## Current implementation baseline
 
-Existing task t_15b3dc44 has an explicit dir workspace, verified on the Mac.
-Exactly 31 verses, numbered in order, no changed words versus the approved
-World English Bible edition. Reconcile the crossword answer key edition before
-acceptance. Run count, numbering, per-verse SHA-256 against Chris's answer key,
-whole-file digest. QC reruns checks itself and rejects hidden changed-word and
-missing-verse cases, naming the affected verse. Penny cannot read hidden cases
-or write Good. Owner checks one verse before MVP completion.
+| Component | Source / observed status |
+|---|---|
+| P01 source milestone | Independently accepted and exact owner NAS export observed |
+| Native review lifecycle | Existing submission, evidence gate, finalization and receipt recovery |
+| Same-task QC feedback | Receipt-backed correction context wired into producer prompt; offline CI passed; live correction not demonstrated |
+| Research | Physical authenticated NucBox exchange observed; full commercial native handoff outstanding |
+| Browser QC | Original functional observations replayed; responsive comparator, archived comparison, web worker, SSH transport, endpoint, entrypoint and protected reference implemented |
+| Web admission | Explicit native web schema and dispatch; policy deliberately refuses admission pending browser host commissioning |
+| Knowledge | Existing protected producer references, scoped historical learning; live successor reuse outstanding |
+| Domain instructions | Seven candidate playbooks and registry; automatic role-specific loading and task contracts outstanding |
+| Dashboard | Native queue and physical display previously observed; current live status requires readback |
+| Deployment | Prior exact held revision installed; latest source changes not established installed |
 
-## Current narrow repair
+Exact f500163fb1d30b196d524a591c440af9247da74c passed offline CI
+48608578716; playbook revision f8894fed passed 48610651664;
+documentation reconciliation 98a32656 passed 48611935829.
+Policy loader extraction 0e37a79 is a newer candidate pending CI.
+Use the current rollout tracker and exact-head evidence rather than
+repeating older completed diagnostics.
 
-The actual installed Hermes commit a6d60eda2aa6d0bf59189a79647ca8e35600a141
-passes the claimed workspace to build_policy without cwd_explicit. The
-terminal_uses_host_cwd predicate recognizes local and mounted Docker, not
-Glassbox. This is a source-level explanation consistent with two actual
-worker policies missing the project after a gateway restart; live causality
-still requires proof. The proposed patch is
-patches/hermes-a6d60eda-glassbox-kanban-cwd.patch. It adjusts only the validated
-Glassbox Kanban terminal policy, not remote backends, plugin permissions,
-process-wide environment or generated sandbox files. Native regressions
-exercise saved/restored terminal policy, conflicting cwd, other backends
-and missing workspace refusal. Run them before deployment. Then verify the
-actual dispatched worker policy and audit, including positive project read/write
-and negative protected/Good access. Do not rely on a preview.
+## Remaining MVP critical path
 
-Current installation and clean candidate are preserved. The existing P01 card
-may run within its approved qualification scope; all other business cards stay
-held unless their own approved workspace and independent review lane are ready. The isolated candidate has an unresolved
-dependency environment; defer that rebuild. Separate standard macOS users
-with restricted permissions remain fallback if Glassbox cannot reliably
-provide producer/reviewer/Good separation. No unrestricted shell, policy
-self-edit, spending, external communications or publishing.
+1. Establish protected NucBox browser service and physical containment,
+   including filesystem, process, network and negative-access checks.
+   Connect independently established commissioning evidence; do not remove
+   the web policy hold just to admit a card.
+2. Reconcile policy, capability inventory, installer inventory and exact
+   approved calculator contract with actual existing artifacts. Run scoped
+   physical layout and native review; preserve existing functional evidence.
+3. Deploy exact qualified runtime and managed role instructions in the
+   existing held maintenance transaction. Verify actual effective context
+   and producer/reviewer access separation.
+4. Complete the calculator through independent acceptance, correction if
+   required, exact Good and verified NAS delivery. Prove next eligible native
+   dispatch without duplicate assignment. Do not alter original working
+   calculator code absent an evidenced defect.
+5. Connect role-specific project playbook loading using existing protected
+   context boundaries; reconcile task-specific contracts and independently
+   qualify actual required product checks. Exercise live commercial Research,
+   QC and Penny exchange and successor learning.
+6. Qualify unattended resource/restart/recovery behavior, recurring delivery,
+   owner alerts and authoritative business dashboard metrics.
 
-## Native regression runner
+## Engineering completion standard
 
-Run scripts/qualify_native_glassbox.sh with the absolute path of the
-existing Hermes Git checkout and its existing runtime Python interpreter.
-The runner archives the pinned revision into a private disposable directory,
-uses an empty HOME/HERMES_HOME, verifies source import origins, executes six
-standard-library native probes and two unpatched Glassbox negative controls.
-The installed interpreter lacks pytest; this is not the upstream pytest suite.
-A dependency failure is not a successful regression. No live files, model,
-board, gateway, permissions or configuration are changed. Preserve the
-reported private logs. A pass qualifies source behavior only;
-the actual dispatched worker containment remains an independent gate.
+Before changing a module inspect the current code, contracts, dependencies
+and tests. Define schema/state first, reuse qualified primitives, validate
+inputs and log meaningful failures without secrets. Split Python modules
+over 150 lines without weakening behavior; preserve public/import contracts
+and update dependent tests and installation inventory. Execute focused
+regressions and exact-head CI; reconcile relevant Markdown, capability
+records and rollout status with actual evidence in the same repair batch.
+Distinguish implemented, integrated, offline tested, deployed, independently
+accepted, release-ready, released and revenue-verified. External release,
+spending and authority expansion remain separately controlled.
 
-P01 source candidate is WEB Protestant ENGWEBP Genesis 1
-(https://ebible.org/engwebp/GEN01.htm). Retain the existing required outputs
-scripture/genesis-01.json, scripture/source-manifest.json and
-reports/P01-verification.md. The crossword edition and independent owner
-reference still need reconciliation; no inferred approval. The recorded
-task retry policy is separate from the approved QC correction budget.
-The independent P01 CLI now requires `--source` (actual local HTML),
-`--candidate`, `--reference`, `--output`, `--reference-sha256` and
-`--source-sha256`. Both digests must be obtained independently of the producer.
-The CLI refuses mismatched actual source bytes before writing any report. Its
-pass is a deterministic finding only, not a QC receipt or edition reconciliation.
+## Authoritative references
 
-## Remaining release blockers
+- [Current rollout tracker](profiles/COMPANY_ROLLOUT_TRACKER.md)
+- [General production](profiles/GENERAL_PRODUCTION.md)
+- [Capability register](profiles/CAPABILITIES.md)
+- [Standards](profiles/STANDARDS.md)
+- [Managed role instructions](profiles/README.md)
+- [Domain playbooks](profiles/playbooks/README.md)
+- [Specialization](profiles/SPECIALIZATION.md)
+- [Native runtime](profiles/BOUND_NATIVE_RUNTIME.md)
+- [Authority](profiles/AUTHORITY.md)
 
-- Native Glassbox regression was reported passed on the pinned source; actual
-  worker negative containment, policy propagation and settings isolation remain
-  unverified. Positive reads/writes and existing outputs are not proof of isolation.
-- Owner-approved edition-reconciled answer key and correction limit.
-- Independent execution and receipt provenance; safe automatic review,
-  correction and exact-byte Good promotion; first owner sample spot check.
-
-Defer 24-hour tests, public product, payments, new models, new projects,
-market discovery and dashboard polish until P01 is accepted. No retry of an
-unchanged infrastructure failure.
+These are versioned sources, not automatic live prompt includes. Preserve
+historical qualification and original evidence; do not claim physical
+readiness from repository changes.
