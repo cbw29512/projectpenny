@@ -6,6 +6,8 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from penny.qc.bound_runtime import _claim, _review_with_recovery
+from penny.qc.p01_review_worker import P01ReviewPolicy
+from penny.qc.web_review_worker import WebReviewPolicy
 from penny.qc.native_manifest import build_request
 from penny.qc.hermes_submission import submit_for_review
 from penny.qc.submission_archive import load_submission
@@ -93,7 +95,7 @@ class BoundReviewRecoveryTests(unittest.TestCase):
     def setUp(self):
         self.context = {"task_id": "task-1", "run_id": 7}
         self.policy = Row(db="/private/test.db", submission=object(),
-            review=Row(reviewer_profile="qc"), review_policy=Row(semantic_map={}),
+            review=Row(reviewer_profile="qc"), review_policy=P01ReviewPolicy(frozenset(), {}, {}, None, "qc"),
             reference=object(), limits=object(), log_root="/private/logs",
             receipt_root="/private/receipts", good_root="/private/good")
         self.first, self.second = MagicMock(), MagicMock()
@@ -155,3 +157,16 @@ class BoundReviewRecoveryTests(unittest.TestCase):
             self.run_review()
         self.execute.assert_called_once()
         self.reconcile.assert_called_once()
+
+
+    def test_unknown_policy_never_falls_back_to_scripture(self):
+        self.policy.review_policy = Row(semantic_map={})
+        with self.assertRaisesRegex(ValueError, "Unsupported bound review"):
+            self.run_review()
+        self.execute.assert_not_called()
+
+    def test_web_route_requires_commissioned_link(self):
+        self.policy.review_policy = WebReviewPolicy(frozenset(), {}, {}, None, "qc")
+        with self.assertRaisesRegex(ValueError, "not commissioned"):
+            self.run_review()
+        self.execute.assert_not_called()
