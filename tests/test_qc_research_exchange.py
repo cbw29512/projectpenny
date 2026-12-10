@@ -80,6 +80,16 @@ class ResearchExchangeTests(unittest.TestCase):
                 execute_request(self.executor, self.request())
             self.reply = original
 
+    def test_token_exhaustion_reports_exact_stage_without_accepting_partial_content(self):
+        self.reply["done_reason"] = "length"
+        self.reply["message"]["content"] = "private-partial-output"
+        with self.assertLogs("penny.runtime.research_inference", level="WARNING") as logs:
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                execute_request(self.executor, self.request())
+        self.assertIn("output-token-limit", logs.output[0])
+        self.assertNotIn("private-partial-output", logs.output[0])
+        self.assertEqual([path for path, _ in self.calls], ["/api/ps", "/api/chat"])
+
     def test_residency_loss_after_inference_refused(self):
         def changed(path, payload, **kwargs):
             response = self.transport(path, payload, **kwargs)
