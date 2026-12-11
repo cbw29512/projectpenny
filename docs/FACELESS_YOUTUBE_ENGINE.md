@@ -169,6 +169,23 @@ and external captions using the new scoped inspection path; burned caption
 pixels, intelligibility, visual quality, editorial pacing, rights manifest,
 thumbnail and native media policy still require separate evidence.
 
+### Owner creative review and quality upgrade — 2026-12-11
+
+The owner considers the first video a useful start but rejects its basic
+visual presentation and robotic macOS speech as commercial quality.
+Preserve the existing working pipeline and exact first render. No daily
+production or publication from this quality baseline. Audition the same
+opening narration with two English-native Qwen3-TTS preset voices (Ryan
+and Aiden), using the Apache-2.0 MLX 4-bit CustomVoice model and isolated
+MLX-Audio 0.6.10 environment. The candidate is not installed or qualified
+by this commit. Record model snapshot, version, elapsed time and WAV
+measurements; owner listens for natural phrasing, clarity and pacing.
+No cloned reference voices, paid inference or existing environment changes.
+Technical signal checks do not approve creative quality. After voice
+selection, use the existing local illustration path for original consistent
+character designs and scene-specific artwork; qualify a 30–60 second
+private sample before a full rerender. Do not infer native acceptance.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
