@@ -145,6 +145,17 @@ reads the copied video and SRT, verifies stream structure, extracts and
 compares embedded captions, decodes audio/video, and records hashes.
 This is not perceptual review, sandbox qualification or native QC.
 
+## First long-form animated story
+
+Owner selected the fictional what-if format and approved "What If Nobody
+Could Lie for 24 Hours?" as a private pilot. The earlier static slide was
+rejected as a commercial format. The scene contract is
+`examples/faceless/truth_day.json`: ordered location, action, chapter title
+and original narration. Recurring characters, actual motion, readable burned
+captions and 16:9 delivery are required. Target at least eight minutes of
+substantive narration, not padding. No channel or publication authorization
+is inferred. This is a provisional niche test, not a completed market audit.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
