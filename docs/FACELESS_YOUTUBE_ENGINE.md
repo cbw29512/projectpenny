@@ -97,6 +97,17 @@ repetitive low-value uploads, or guarantees of monetization. A text-only
 QC result cannot certify actual visuals, audio, timing or playback. Verify
 those capabilities before enabling a native video policy.
 
+## Candidate rendering engine
+
+MoneyPrinterTurbo v1.3.12 (upstream commit
+eebdcbc7eaa3fe9b9a1c6df1d2f7cc9a3a381375, MIT) is the candidate local
+assembly backend. `scripts/qualify_moneyprinterturbo_local.sh` installs a
+separate pinned environment and runs one owner-only synthetic render using
+local script, media and narration, no provider credentials or auto-post.
+It is not a commissioned native worker or an isolation proof. Custom audio
+does not supply Edge subtitle timing; captions require a separately qualified
+local method. Keep Hermes as sole company dispatcher.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
