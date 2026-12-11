@@ -15,6 +15,8 @@ from penny.runtime.proposal_source_review import parse_source_review, MAX_SOURCE
 from penny.runtime.public_source_capture import capture_source, extract_text, source_url
 from types import SimpleNamespace
 
+from penny.runtime.proposal_event_history import prior_terminal_events
+
 logger = logging.getLogger(__name__)
 SCHEMA="penny.proposal-source-capture/v1"
 MAX_RECORD=5*1024*1024
@@ -83,8 +85,7 @@ def resolve_capture(conn,context,policy,*,clock=time,capture=capture_source,
             events=kernel().list_events(conn,lane.task_id)
             current=unique([e for e in events if e.run_id==context["run_id"] and e.kind=="claimed"],
                            "capture claim")
-            terminal={"review_requested","changes_requested","completed","blocked"}
-            if phase!="ready" or any(e.id<current.id and e.kind in terminal for e in events):
+            if phase!="ready" or prior_terminal_events(events, current.id):
                 raise ValueError("Missing original independent capture; no replacement allowed")
             if remote is not None and capture is capture_source:
                 # Resolve only after the initial claim and history checks.

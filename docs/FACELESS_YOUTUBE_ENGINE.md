@@ -99,6 +99,11 @@ those capabilities before enabling a native video policy.
 
 ## Initial experiment
 
+Native owner-staged initial holds are admission state, not failed proposal
+attempts. The shared Research history path distinguishes the exact initial
+owner hold followed by explicit unblock from actual run failures. This does
+not release a card or replace protected proposal or media policies.
+
 The calculator experiment demonstrated that functional output alone does not
 justify further commercial investment. Before rendering a video, compare free
 and paid substitutes, audience demand, original value, incremental cost and

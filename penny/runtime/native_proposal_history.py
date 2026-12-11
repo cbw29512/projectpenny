@@ -8,6 +8,8 @@ from penny.runtime.native_decision_history import kernel, metadata, unique, vali
 from penny.runtime.proposal_handoff import FIELDS, ProposalSnapshot, plan_proposal
 from penny.runtime.proposal_qc_receipt import BODY_FIELDS, SCHEMA as RECEIPT_SCHEMA
 
+from penny.runtime.proposal_event_history import prior_terminal_events
+
 logger = logging.getLogger(__name__)
 SCHEMA = "penny.native-proposal-intent/v2"
 MAX_BYTES = 32768
@@ -106,8 +108,7 @@ def plan_from_history(conn, lane, message, *, archive_root, verified_qc_sha256, 
         if (run.profile != profile(lane, sender) or run.started_at > now
                 or claim.payload.get("source_status", "ready") != ("review" if sender == "qc" else "ready")):
             raise ValueError("Wrong native proposal worker phase")
-        previous = [e for e in events if e.id < claim.id and e.kind in
-                    ("review_requested","changes_requested","completed","blocked")]
+        previous = prior_terminal_events(events, claim.id)
         used = sum(e.kind == "changes_requested" for e in previous)
         revision, state, previous_id = None, "new", None
         old_evidence = None

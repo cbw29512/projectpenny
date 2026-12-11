@@ -73,7 +73,13 @@ class CaptureTests(unittest.TestCase):
                  patch("penny.runtime.proposal_capture._claim"), \
                  patch("penny.runtime.proposal_capture.kernel") as kernel, \
                  patch("penny.runtime.proposal_capture.capture_source") as capture:
-                kernel.return_value.list_events.return_value=[Row(id=1,run_id=1,kind="claimed")]
+                kernel.return_value.list_events.return_value=[
+                    Row(id=1,run_id=None,kind="created",payload={"status":"blocked"}),
+                    Row(id=2,run_id=None,kind="blocked",payload={
+                        "reason":"initial_status","status":"blocked","actor":"owner"}),
+                    Row(id=3,run_id=None,kind="unblocked",payload={}),
+                    Row(id=4,run_id=1,kind="claimed"),
+                ]
                 # Rejected initial capture must not poison the protected archive.
                 bad_body=b"x"*1001
                 bad=dict(snapshot,content=bad_body.decode(),

@@ -84,6 +84,13 @@ class ProposalTests(unittest.TestCase):
             archive_root=c.archive,now=self.run.started_at+2)
 
     def test_research_rework_qc_and_ceo_decision(self):
+        # Match the real owner-staged native board lifecycle.
+        self.case.events.extend([
+            Row(id=1,run_id=None,kind="created",payload={"status":"blocked"}),
+            Row(id=2,run_id=None,kind="blocked",payload={
+                "reason":"initial_status","status":"blocked","actor":"owner"}),
+            Row(id=3,run_id=None,kind="unblocked",payload={}),
+        ])
         self.start("research","submit","qc")
         self.assertEqual(self.apply()["state"],"review")
         self.start("qc","request_changes","research")

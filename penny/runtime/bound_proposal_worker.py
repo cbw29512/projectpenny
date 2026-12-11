@@ -22,8 +22,10 @@ from penny.runtime.proposal_source_review import require_fresh_sources
 from penny.runtime.research_prompt import structured_research_instruction, COMMERCIAL_DECISION
 from penny.runtime.bound_learning import prior_lessons
 
+from penny.runtime.proposal_event_history import prior_terminal_events
+
 logger = logging.getLogger(__name__)
-TERMINAL = frozenset(("review_requested","changes_requested","completed","blocked"))
+
 
 
 @dataclass(frozen=True)
@@ -47,7 +49,7 @@ def prepare_turn(conn,context,policy,*,now):
         events=kb.list_events(conn,lane.task_id)
         claim=unique([e for e in events if e.run_id==context["run_id"] and e.kind=="claimed"],
                      "proposal worker claim")
-        prior=[e for e in events if e.id<claim.id and e.kind in TERMINAL]
+        prior=prior_terminal_events(events, claim.id)
         inputs=None
         if role!="research" or prior:
             inputs=read_bound_inputs(conn,lane,context,archive_root=policy.archive_root,now=now)
