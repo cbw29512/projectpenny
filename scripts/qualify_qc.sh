@@ -93,6 +93,7 @@ patterns = (
     "test_print_story.py",
     "test_print_pdf_evidence.py",
     "test_print_enhancement.py",
+    "test_print_candidate_integrity.py",
 )
 
 try:

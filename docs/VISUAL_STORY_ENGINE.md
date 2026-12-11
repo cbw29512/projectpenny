@@ -128,3 +128,27 @@ trial. No vision exam has been executed on the host. Poppler installation
 preview lists 49 dependencies; prefer a separately qualified inspection
 runtime or controlled owner maintenance instead of an automatic shared
 Homebrew change. No new spending or role reassignment.
+
+## Observed NucBox print qualification (2026-12-11)
+
+Owner terminal output reports successful actual execution of
+scripts.qualify_print_pipeline at revision d6f5194d0c9949b5c2d543c2c230321677d60a81
+with Pillow 12.3.0, ReportLab 4.4.9 and /usr/bin Poppler tools. Evidence
+retained on the NucBox in the owner-reported qualification directory.
+Coloring book: two pages, PDF SHA-256
+97800d1c1c023dc16c8287795c25933dcfded83716e4582a6b99b54046cf433d.
+Comic book: one page, PDF SHA-256
+a64dbc4bc481aed446ff98e570f044b9b47fd23cf49fe02eda607fbdd6646eab.
+Both passed effective resolution and geometry/render gates. Synthetic
+artwork only; actual artistic review not_run, native_accepted false,
+publication_authorized false. Do not repeat this unchanged synthetic exam
+unless its inputs or runtime change. Next physical gate is real SDXL print
+artwork under owner-controlled resource admission. The MacBook remains
+producer, and NucBox PDF tooling is an operator qualification path, not a
+change to the approved departmental role placement.
+
+Run python -m scripts.verify_print_candidates JOBS KIND ARTWORK to verify
+all original candidates after rendering or transfer. It checks exact job and
+report, expected candidate order and seeds, PNG dimensions, decoded pixels
+and distinct image hashes, and computes actual native print density. It does
+not select, judge quality, approve or automatically enhance artwork.
