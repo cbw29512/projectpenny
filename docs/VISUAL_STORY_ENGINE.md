@@ -97,3 +97,15 @@ clean whites, character details and absence of artificial textures. A larger
 pixel count is not native detail or independent acceptance. Actual model
 choice, model checksum/licensing, memory admission, visual comparison,
 transport size and physical PDF qualification remain open.
+
+## Real print pipeline smoke qualification
+
+Before generating production art, run the explicit synthetic-only exam:
+python -m scripts.qualify_print_pipeline NEW_OUTPUT ABSOLUTE_POPPLER_BIN_DIR
+This uses actual Pillow PNG generation, ReportLab export and Poppler
+inspection on both product formats, including exact source/selection hashes,
+positive 300-DPI geometry gates, captions and all rendered pages. Synthetic
+art is deliberately not a product. No model call, service changes, auto-install,
+perceptual quality claim or production acceptance. The earlier unit tests
+alone do not establish this target runtime gate. Record exact tool versions
+and retain qualification.json and rendered evidence for the host exam.
