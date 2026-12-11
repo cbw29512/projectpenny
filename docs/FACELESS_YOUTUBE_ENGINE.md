@@ -135,6 +135,16 @@ implied. A static graphic is not the intended repeated channel format.
 The reusable `scripts/render_private_video.sh` accepts a bounded script and
 explicit local visual files without paid services or auto-post.
 
+Owner observed the private editorial preview at 5e0bf4f (CI
+48702892222): 2026-12-10 22:04 EST, 31.221 seconds, 976211 bytes,
+1080x1920 H.264/AAC/mov_text, nine sample-timed caption segments, full
+decode passed. Evidence: editorial.mT5XVdtj; renderer task
+6f7b9a60-84ac-4938-a051-91d1367abd4e. No native acceptance or publication.
+The owner-side NucBox `scripts/inspect_private_video.py` independently
+reads the copied video and SRT, verifies stream structure, extracts and
+compares embedded captions, decodes audio/video, and records hashes.
+This is not perceptual review, sandbox qualification or native QC.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
