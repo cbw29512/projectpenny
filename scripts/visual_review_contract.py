@@ -19,8 +19,10 @@ else:
     from video_project_direction import targets, bounded_text
 
 logger = logging.getLogger(__name__)
-CRITERIA = ("identity", "wardrobe", "environment", "props_action",
-            "composition", "anatomy", "style", "unwanted_text")
+if __package__:
+    from .video_visual_criteria import CRITERIA
+else:
+    from video_visual_criteria import CRITERIA
 MAX_REPAIRS = 4
 
 

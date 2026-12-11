@@ -373,6 +373,23 @@ must use the existing authenticated Hermes correction context and
 approved policy before production admission. A local JSON review is
 not an authorization receipt. No new scheduler, no auto-publication.
 
+### Shared producer and independent visual reviewer instructions
+
+One reusable criterion registry supplies both roles and the visual decision
+validator. The producer receives project direction and requirements; the
+reviewer receives the same context plus exact candidate and anchor image
+paths and hashes, bound to the artwork report. The reviewer must inspect
+actual pixels, return observations per criterion, block missing evidence
+and never repair or self-authorize. The producer must retain accepted
+assets, apply scoped corrections and resubmit through existing authority.
+The brief compiler does not invoke a model or authenticate a review; a
+trusted adapter must deliver and reverify actual image bytes, validate
+model output, and bind its result to the existing review route. Keep the
+existing text-only QC SOUL and protected policies unchanged. No new
+scheduler, live profile changes or release permission. Current scope
+is still images; motion, speech and final film criteria require their
+own qualified evidence paths.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
