@@ -354,6 +354,25 @@ This is a one-character reusable visual path, not yet the full multi-cast
 project registry, autonomous reviewer, scheduler adapter or full-episode
 assembly. Hermes remains sole dispatch authority; no publication implied.
 
+### Private visual review and targeted repair
+
+A penny.visual-review/v1 record binds the plan, direction, exact artwork
+report, shot and attempt. Review all candidates in report order against
+identity, wardrobe, environment, props/action, composition, anatomy,
+style and unwanted text. Each criterion records pass/fail/blocked and
+a bounded observation; rejected candidates need a concrete correction.
+Retain a passing candidate without regenerating it. If all candidates
+fail and no observation is blocked, derive a targeted reference repair
+for a non-anchor character shot. Hold blocked observations, exhausted
+four-repair budgets and shots requiring original generation. Repair
+uses the immutable anchor and original composition, appends scoped
+visual feedback and varies seeds by attempt. New output is separate,
+with review hash and attempt recorded. No independent authentication
+or actual vision model is provided by this private CLI; native review
+must use the existing authenticated Hermes correction context and
+approved policy before production admission. A local JSON review is
+not an authorization receipt. No new scheduler, no auto-publication.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
