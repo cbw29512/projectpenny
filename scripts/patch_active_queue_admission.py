@@ -31,12 +31,8 @@ def patch_python(src):
 sys.path.insert(0, str(Path.home()/'.hermes/hermes-agent'))
 logging.disable(logging.WARNING)
 PLANNED = frozenset(""" + repr(PLANNED) + """)
-def admission(tid, status, assignee, key):
-    # Native owner backlog identity is display metadata, never authority.
-    planned = tid in PLANNED or (assignee == 'penny' and
-        isinstance(key, str) and key.startswith('owner-backlog-v1:') and
-        len(key) > len('owner-backlog-v1:'))
-    if status != 'blocked' or not planned:
+def admission(tid, status):
+    if status != 'blocked' or tid not in PLANNED:
         return 'not_applicable'
     try:
         from penny.qc.bound_runtime_policy import load_policy
@@ -49,12 +45,8 @@ def admission(tid, status, assignee, key):
 """
     src = replace(src, "p = Path.home() / '.hermes/kanban/boards/penny-business/kanban.db'",
                   helper + "\np = Path.home() / '.hermes/kanban/boards/penny-business/kanban.db'")
-    src = replace(src, "SELECT id,title,status,assignee FROM tasks",
-                  "SELECT id,title,status,assignee,idempotency_key FROM tasks")
-    src = replace(src, "for tid,title,status,assignee in rows:",
-                  "for tid,title,status,assignee,key in rows:")
     src = replace(src, "status=status,assignee=assignee))",
-                  "status=status,assignee=assignee,admission=admission(tid,status,assignee,key)))")
+                  "status=status,assignee=assignee,admission=admission(tid,status)))")
     src = src.replace("penny-native-cards/v1", "penny-native-cards/v2")
     src = replace(src, '{"id","title","status","assignee"}',
                   '{"id","title","status","assignee","admission"}')
@@ -83,7 +75,7 @@ def patch_js(src):
     src = replace(src, "const detail=['done','completed'].includes(row.status)?",
                   "const detail=row.status==='blocked'&&row.admission==='policy_missing'?"
                   "'HELD · awaiting QC policy':\n          ['done','completed'].includes(row.status)?")
-    # Capacity rotation keeps the entire native backlog accessible.
+    # Capacity rotation keeps all eight cards accessible, not just the first two.
     return src
 
 

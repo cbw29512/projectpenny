@@ -24,15 +24,11 @@ class QueueAdmissionTests(unittest.TestCase):
             db=home/".hermes/kanban/boards/penny-business/kanban.db"
             db.parent.mkdir(parents=True)
             with sqlite3.connect(db) as conn:
-                conn.execute("CREATE TABLE tasks(id TEXT,title TEXT,status TEXT,assignee TEXT,idempotency_key TEXT)")
-                conn.executemany("INSERT INTO tasks VALUES(?,?,?,?,?)",[
-                    (PLANNED[0],"Planned","blocked","penny",None),
-                    ("t_7ebe22d4","Maintenance","blocked","penny",None),
-                    ("t_15b3dc44","Active","running","penny",None),
-                    ("t_c8e1a50b","Underdark","blocked","penny","owner-backlog-v1:monster-underdark"),
-                    ("t_b2925ab7","Aesop","blocked","penny","owner-backlog-v1:aesop-catalog"),
-                    ("t_11111111","Other failure","blocked","penny","other:job"),
-                    ("t_22222222","Other role","blocked","qc","owner-backlog-v1:other")])
+                conn.execute("CREATE TABLE tasks(id TEXT,title TEXT,status TEXT,assignee TEXT)")
+                conn.executemany("INSERT INTO tasks VALUES(?,?,?,?)",[
+                    (PLANNED[0],"Planned","blocked","penny"),
+                    ("t_7ebe22d4","Maintenance","blocked","penny"),
+                    ("t_15b3dc44","Active","running","penny")])
             before=db.read_bytes()
             out=StringIO()
             level=logging.root.manager.disable
@@ -51,11 +47,6 @@ class QueueAdmissionTests(unittest.TestCase):
             self.assertEqual(cards[PLANNED[0]]["status"],"blocked")
             self.assertEqual(cards["t_7ebe22d4"]["admission"],"not_applicable")
             self.assertEqual(cards["t_15b3dc44"]["admission"],"not_applicable")
-            for tid in ("t_c8e1a50b","t_b2925ab7"):
-                self.assertEqual(cards[tid]["admission"],"policy_missing")
-                self.assertEqual(cards[tid]["status"],"blocked")
-            for tid in ("t_11111111","t_22222222"):
-                self.assertEqual(cards[tid]["admission"],"not_applicable")
 
     def test_render_preserves_native_status(self):
         js=patch_js((ROOT/"scripts/active_company_cards.js").read_text())
