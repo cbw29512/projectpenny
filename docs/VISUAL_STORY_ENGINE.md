@@ -65,3 +65,18 @@ Actual PDF rendering, page inspection, font embedding, Unicode lettering,
 rights/print specifications, qualified higher-resolution path and native QC
 remain outstanding. Existing CI now explicitly discovers media unit tests;
 previous green runs did not establish coverage of these newer suites.
+
+## Independent exported-interior inspection
+
+Run python -m scripts.inspect_story_interior JOBS KIND ARTWORK SELECTION
+EXPORTED NEW_EVIDENCE ABSOLUTE_POPPLER_BIN_DIR in the isolated inspection
+runtime with Pillow and existing pdfinfo, pdfimages, pdftotext, pdftoppm.
+The inspector independently checks exact PDF and source hashes, page count,
+trim/crop/media boxes, rotation, embedded image count, source dimensions,
+actual embedded resolution, caption text and every rendered page's nonblank
+content and safe margins. Preserve 150-DPI rendered evidence and exact hashes
+for later visual review. No PDF metadata-only DPI pass. No automatic install,
+new scheduler, perceptual acceptance, font embedding certification, cover,
+physical print proof or release permission. Image resolution below 300 DPI
+is reported rather than hidden. Poppler invocation is a private qualification
+path, not a new protected native execution route.
