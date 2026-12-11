@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 from hashlib import sha256
 
-from penny.runtime.bound_proposal_worker import ProposalTurn, apply_turn
+from penny.runtime.bound_proposal_worker import ProposalTurn, apply_turn, prepare_turn
 from penny.runtime.native_decision_history import DecisionLane
 
 
@@ -59,6 +59,27 @@ class ProposalWorkerTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "stale or future"):
                 self.apply('{"proposal":{},"research_claims":[]}')
             run.assert_not_called()
+
+    def test_ceo_prompt_preserves_reject_and_defer_for_weak_opportunities(self):
+        self.context["profile"] = "penny"
+        self.policy.max_context_bytes = 10000
+        claim = SimpleNamespace(id=2, run_id=1, kind="claimed")
+        inputs = SimpleNamespace(revision_sha256="a"*64, revision=b"proposal",
+                                 research_evidence=b"claims", qc_evidence=b"review")
+        module = "penny.runtime.bound_proposal_worker."
+        with patch(module+"validate_lane"), patch(module+"_claim"), \
+             patch(module+"kernel") as kernel, \
+             patch(module+"read_bound_inputs", return_value=inputs), \
+             patch(module+"prior_lessons", return_value=[]):
+            kernel.return_value.list_events.return_value = [claim]
+            turn = prepare_turn(object(), self.context, self.policy, now=1000)
+        self.assertEqual(turn.role, "penny")
+        for phrase in ("customer demand", "free and paid substitutes",
+                       "cheapest measurable test", "Reject weak ideas",
+                       "defer when decision-critical evidence is missing",
+                       "not evidence of demand or revenue",
+                       "No production/release authority"):
+            self.assertIn(phrase, turn.prompt)
 
     def test_qc_model_output_cannot_issue_receipt(self):
         self.turn=ProposalTurn("qc","a"*64,"approved input")

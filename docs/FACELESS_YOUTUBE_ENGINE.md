@@ -99,6 +99,14 @@ those capabilities before enabling a native video policy.
 
 ## Initial experiment
 
+The calculator experiment demonstrated that functional output alone does not
+justify further commercial investment. Before rendering a video, compare free
+and paid substitutes, audience demand, original value, incremental cost and
+a measurable stop criterion. Reject weak ideas, defer evidence gaps and retain
+useful internal artifacts without treating sunk costs as justification.
+Use the existing Research-to-QC-to-Penny decision lane; selection authorizes
+no external release and does not commission media review.
+
 Research should propose and substantiate a niche rather than assume the
 owner's existing WEB channel is the target. Select one original low-cost
 format with a measurable test and produce one private finished pilot.

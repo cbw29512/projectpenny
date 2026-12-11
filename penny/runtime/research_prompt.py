@@ -29,6 +29,10 @@ def structured_research_instruction(review):
         return ("Return only JSON with proposal object (string fields: "+
                 ", ".join(PROPOSAL_FIELDS)+") and research_claims list of objects "+
                 "with source_id and quote. Hypotheses and experiments are unverified. "+
+                "Within those existing fields identify the audience, demand evidence, competing "
+                "free and paid alternatives, original value, cost, and a cheap measurable test "
+                "with a stop rule. Put unknowns in limitations; do not infer demand from "
+                "technical feasibility or claim revenue from views. "
                 "The proposal must contain exactly those five keys, each a nonempty, "+
                 "trimmed, single-line string of at most 2000 characters, not arrays, objects, "+
                 "numbers or null. Keep each field concise. No control characters. "+
