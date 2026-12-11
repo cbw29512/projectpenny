@@ -7,12 +7,12 @@ from pathlib import Path
 
 from scripts.video_review_brief import reviewer
 from scripts.visual_review_contract import decide
-from scripts.local_visual_observer import observe, MODEL
+from scripts.local_visual_observer import observe, MODEL, CANDIDATE_MODELS
 
 logger = logging.getLogger(__name__)
 
 
-def inspect(plan, shot, artwork, originals, anchor, model_digest, output, *, observer=observe):
+def inspect(plan, shot, artwork, originals, anchor, model_digest, output, *, observer=observe, model=MODEL):
     try:
         # The exact brief is generated locally, never supplied by the producer model.
         brief = reviewer(plan, shot, artwork, originals, anchor)
@@ -22,7 +22,7 @@ def inspect(plan, shot, artwork, originals, anchor, model_digest, output, *, obs
         (root / "brief.json").write_text(json.dumps(brief, indent=2))
         rows = []
         for entry in brief["requests"]:
-            result = observer(brief, entry, model_digest)
+            result = observer(brief, entry, model_digest, model=model)
             rows.append({"sha256": entry["candidate_sha256"], **result})
         # Refuse changes to the plan, references or candidate set during inspection.
         if reviewer(plan, shot, artwork, originals, anchor) != brief:
@@ -31,7 +31,7 @@ def inspect(plan, shot, artwork, originals, anchor, model_digest, output, *, obs
                   "plan_sha256": context["plan_sha256"],
                   "direction_sha256": context["direction_sha256"],
                   "artwork_report_sha256": brief["artwork_report_sha256"],
-                  "attempt": brief["attempt"], "reviewer": MODEL,
+                  "attempt": brief["attempt"], "reviewer": model,
                   "model_digest": model_digest, "candidates": rows,
                   "review_authenticated": False, "publication_authorized": False}
         path = root / "review.json"
@@ -49,7 +49,8 @@ if __name__ == "__main__":
     for name in ("plan", "shot", "artwork", "originals", "model_digest", "output"):
         parser.add_argument(name)
     parser.add_argument("--anchor-sha")
+    parser.add_argument("--model", choices=sorted(CANDIDATE_MODELS), default=MODEL)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     print(json.dumps(inspect(args.plan, args.shot, args.artwork, args.originals,
-                             args.anchor_sha, args.model_digest, args.output), indent=2))
+                             args.anchor_sha, args.model_digest, args.output, model=args.model), indent=2))

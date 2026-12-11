@@ -109,3 +109,22 @@ art is deliberately not a product. No model call, service changes, auto-install,
 perceptual quality claim or production acceptance. The earlier unit tests
 alone do not establish this target runtime gate. Record exact tool versions
 and retain qualification.json and rendered evidence for the host exam.
+
+## Observed MacBook inventory and trial admission
+
+Owner console confirms Pillow 12.3.0 and ReportLab 4.4.9 in the isolated
+book environment. Ollama HTTP is active despite the unavailable CLI;
+installed penny:latest and qwen4:35b-a3b advertise vision. This establishes
+capability metadata, not inspection accuracy. Reuse an explicitly selected
+installed candidate before downloading another model. The private shot
+inspection CLI accepts --model penny:latest or --model qwen4:35b-a3b
+with the exact installed digest. It now refuses any resident model before
+inference because its 8192-context/keep_alive=0 trial would otherwise risk
+reconfiguring or unloading a live worker model. Postflight validates identity
+without requiring instantaneous unload. An idle check is not a resource lock:
+operator-controlled native admission remains necessary. The live resident
+penny:latest at 131072 context must not be stopped or reconfigured for this
+trial. No vision exam has been executed on the host. Poppler installation
+preview lists 49 dependencies; prefer a separately qualified inspection
+runtime or controlled owner maintenance instead of an automatic shared
+Homebrew change. No new spending or role reassignment.

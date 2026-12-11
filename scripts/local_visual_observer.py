@@ -12,6 +12,8 @@ from scripts.video_project_direction import bounded_text
 
 logger = logging.getLogger(__name__)
 MODEL = "qwen3-vl:8b-instruct"
+# Explicit private trial candidates; no automatic selection or cloud fallback.
+CANDIDATE_MODELS = frozenset((MODEL, "penny:latest", "qwen4:35b-a3b"))
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_REPLY_BYTES = 256 * 1024
 TIMEOUT = 300
@@ -28,18 +30,23 @@ FORMAT = {"type": "object", "additionalProperties": False,
                          "correction": {"type": "string", "maxLength": 2000}}}
 
 
-def model_preflight(expected_digest, request=local_request):
+def model_preflight(expected_digest, request=local_request, *, model=MODEL, idle=True):
     """Require an explicitly pinned installed model; do not pull or evict models."""
     try:
+        if model not in CANDIDATE_MODELS:
+            raise ValueError("Unapproved vision trial model")
         if not re.fullmatch(r"[0-9a-f]{64}", expected_digest):
             raise ValueError("Full installed model digest required")
         tags = request("/api/tags", timeout=15, max_response_bytes=MAX_REPLY_BYTES)
-        rows = [row for row in tags["models"] if row["name"] == MODEL]
-        if len(rows) != 1 or rows[0]["digest"] != expected_digest:
+        rows = [row for row in tags["models"] if row["name"] == model]
+        if (len(rows) != 1 or rows[0]["digest"] != expected_digest
+                or "vision" not in rows[0].get("capabilities", [])):
             raise ValueError("Approved local vision model is missing or changed")
         resident = request("/api/ps", timeout=15, max_response_bytes=MAX_REPLY_BYTES)
-        if any(row["name"] != MODEL for row in resident["models"]):
-            raise ValueError("Another model is resident; defer to existing resource admission")
+        if (idle and resident["models"]) or any(
+                row["name"] != model or row.get("digest") != expected_digest
+                for row in resident["models"]):
+            raise ValueError("Resident model present; private trial requires an idle admission window")
         return expected_digest
     except Exception:
         logger.exception("Vision model preflight refused")
@@ -61,10 +68,10 @@ def image_bytes(entry):
         raise
 
 
-def parse_observation(reply):
+def parse_observation(reply, *, model=MODEL):
     try:
         if (reply.get("done") is not True or reply.get("done_reason") != "stop"
-                or reply.get("model") != MODEL or reply["message"].get("role") != "assistant"
+                or reply.get("model") != model or reply["message"].get("role") != "assistant"
                 or reply["message"].get("tool_calls")):
             raise ValueError("Incomplete or unexpected vision response")
         raw = reply["message"]["content"]
@@ -91,15 +98,15 @@ def parse_observation(reply):
         raise
 
 
-def observe(brief, entry, digest, request=local_request):
+def observe(brief, entry, digest, request=local_request, *, model=MODEL):
     try:
-        model_preflight(digest, request)
+        model_preflight(digest, request, model=model)
         images = [image_bytes(item) for item in entry["images"]]
         if not 1 <= len(images) <= 2:
             raise ValueError("Unsupported image count")
         context = {"project": brief["context"],
                    "image_order": [item["role"] for item in entry["images"]]}
-        payload = {"model": MODEL, "stream": False, "format": FORMAT,
+        payload = {"model": model, "stream": False, "format": FORMAT,
                    "keep_alive": 0, "options": {"temperature": 0, "num_ctx": 8192,
                                                 "num_predict": 4096},
                    "messages": [{"role": "system", "content": brief["instructions"]},

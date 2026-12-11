@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from scripts.local_visual_observer import observe, MODEL, parse_observation, CRITERIA
+from scripts.local_visual_observer import observe, MODEL, parse_observation, CRITERIA, model_preflight
 
 DIGEST = "a" * 64
 
@@ -30,7 +30,7 @@ class VisionTransportTests(TestCase):
             sent = []
             def request(path, payload=None, **kwargs):
                 if path == "/api/tags":
-                    return {"models": [{"name": MODEL, "digest": DIGEST}]}
+                    return {"models": [{"name": MODEL, "digest": DIGEST, "capabilities": ["vision"]}]}
                 if path == "/api/ps":
                     return {"models": []}
                 sent.append(payload)
@@ -58,3 +58,21 @@ class VisionTransportTests(TestCase):
         reply["message"]["content"] = '{"criteria":{},"correction":""}'
         with self.assertRaises(ValueError):
             parse_observation(reply)
+
+    def test_installed_vision_model_requires_idle_window(self):
+        model = "penny:latest"
+        resident = []
+        def request(path, **kwargs):
+            if path == "/api/tags":
+                return {"models": [{"name": model, "digest": DIGEST,
+                                    "capabilities": ["completion", "vision"]}]}
+            return {"models": resident}
+        self.assertEqual(model_preflight(DIGEST, request, model=model), DIGEST)
+        resident.append({"name": model, "digest": DIGEST})
+        with self.assertRaises(ValueError):
+            model_preflight(DIGEST, request, model=model)
+        with self.assertRaises(ValueError):
+            model_preflight(DIGEST, request, model="unapproved:cloud")
+        reply = good_reply()
+        reply["model"] = model
+        self.assertEqual(set(parse_observation(reply, model=model)["criteria"]), set(CRITERIA))
