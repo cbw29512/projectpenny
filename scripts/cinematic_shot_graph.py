@@ -4,6 +4,11 @@ import logging
 from pathlib import Path
 import re
 
+if __package__:
+    from .video_project_direction import direction
+else:
+    from video_project_direction import direction
+
 logger = logging.getLogger(__name__)
 WIDTH, HEIGHT = 1344, 768
 NEGATIVE = ("blurry, low resolution, deformed hands, extra fingers, duplicated limbs, "
@@ -17,7 +22,7 @@ def load_plan(path):
         if len(raw) > 65536:
             raise ValueError("Shot plan exceeds size limit")
         plan = json.loads(raw)
-        if plan["schema"] != "penny.opening-shot-plan/v1":
+        if plan["schema"] not in ("penny.opening-shot-plan/v1", "penny.video-shot-plan/v2"):
             raise ValueError("Incorrect shot schema")
         shots = plan["shots"]
         if not isinstance(shots, list) or not 1 <= len(shots) <= 24:
@@ -36,7 +41,7 @@ def load_plan(path):
         for value in (plan["style"], plan["character"]["description"]):
             if not isinstance(value, str) or not 1 <= len(value.strip()) <= 2000:
                 raise ValueError("Missing visual direction")
-        return plan
+        return direction(plan, path, raw)
     except Exception:
         logger.exception("Shot plan rejected")
         raise
@@ -47,7 +52,7 @@ def workflow(plan, shot, checkpoint, seed, prefix):
         if not checkpoint or type(seed) is not int or not 0 <= seed < 2**64:
             raise ValueError("Invalid SDXL configuration")
         positive = plan["style"] + ". " + shot["prompt"]
-        if shot["scene"] == 1:
+        if shot["character_visible"]:
             positive += ". " + plan["character"]["description"]
         def node(kind, **inputs):
             return {"class_type": kind, "inputs": inputs}

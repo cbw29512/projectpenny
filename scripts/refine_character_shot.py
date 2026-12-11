@@ -10,13 +10,13 @@ from uuid import uuid4
 if __package__:
     from .cinematic_shot_graph import load_plan, WIDTH, HEIGHT
     from .cinematic_motion_graph import preflight
-    from .character_reference_graph import workflow, MODELS, TARGETS
+    from .character_reference_graph import workflow, MODELS, targets
     from .selected_shot_artwork import selected
     from .local_comfy_client import request, render
 else:
     from cinematic_shot_graph import load_plan, WIDTH, HEIGHT
     from cinematic_motion_graph import preflight
-    from character_reference_graph import workflow, MODELS, TARGETS
+    from character_reference_graph import workflow, MODELS, targets
     from selected_shot_artwork import selected
     from local_comfy_client import request, render
 
@@ -27,10 +27,10 @@ def generate(plan_path, artwork, anchor_sha, shot_id, target_sha, model, comfy, 
     try:
         from PIL import Image
         plan = load_plan(plan_path)
-        if shot_id not in TARGETS or model not in MODELS:
+        if shot_id not in targets(plan) or model not in MODELS:
             raise ValueError("Unsupported character trial")
         shot = next(row for row in plan["shots"] if row["id"] == shot_id)
-        anchor = selected(plan_path, artwork, "01-bedroom", anchor_sha)
+        anchor = selected(plan_path, artwork, plan["anchor_shot"], anchor_sha)
         target = selected(plan_path, artwork, shot_id, target_sha)
         if anchor_sha == target_sha:
             raise ValueError("Anchor and composition must be distinct")
@@ -49,6 +49,7 @@ def generate(plan_path, artwork, anchor_sha, shot_id, target_sha, model, comfy, 
                   "plan_sha256": sha256(Path(plan_path).read_bytes()).hexdigest(),
                   "width": WIDTH, "height": HEIGHT, "candidates": [],
                   "anchor_sha256": anchor_sha, "composition_sha256": target_sha,
+                  "direction_sha256": plan["direction_sha256"],
                   "creative_approved": False, "native_accepted": False,
                   "publication_authorized": False}
         for variant in (1, 2):

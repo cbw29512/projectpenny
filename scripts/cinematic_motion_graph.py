@@ -6,21 +6,13 @@ UNET = "wan2.2_ti2v_5B_fp16.safetensors"
 CLIP = "umt5_xxl_fp8_e4m3fn_scaled.safetensors"
 VAE = "wan2.2_vae.safetensors"
 WIDTH, HEIGHT, FRAMES, FPS = 1280, 704, 121, 24
-MOTION = {
-    "01-bedroom": "Maya wakes, blinks naturally and lifts her phone. Curtains move gently in morning air.",
-    "02-phone": "Her thumb moves toward the phone screen and pauses. Subtle breathing and focus change.",
-    "03-hesitation": "Her brows tighten, her thumb stops, and her eyes lift with dawning confusion.",
-    "04-sweater": "A hand slowly slides the drawer open to reveal the folded sweater, natural contact and fabric.",
-    "05-realization": "Maya looks up from her phone, eyes widen slightly, expression settles into concern.",
-    "06-city": "Commuters walk naturally, several pause to look at their phones, traffic moves in the background.",
-}
 
 
 def workflow(shot, input_name, prefix, seed):
     try:
-        if shot["id"] not in MOTION or type(seed) is not int or not 0 <= seed < 2**64:
+        if not shot["subject_motion"].strip() or type(seed) is not int or not 0 <= seed < 2**64:
             raise ValueError("Unsupported motion shot or seed")
-        positive = (shot["prompt"] + ". " + MOTION[shot["id"]] + " Camera: "
+        positive = (shot["prompt"] + ". " + shot["subject_motion"] + " Camera: "
                     + shot["motion"] + ". Preserve the supplied image's art style, "
                     "character identity, wardrobe and environment. Continuous natural motion.")
         def node(kind, **inputs):

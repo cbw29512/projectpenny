@@ -7,12 +7,12 @@ from pathlib import Path
 
 if __package__:
     from .cinematic_shot_graph import load_plan, WIDTH, HEIGHT
-    from .character_reference_graph import TARGETS
+    from .video_project_direction import targets
     from .selected_shot_artwork import selected
     from .opening_edit_contract import read_json
 else:
     from cinematic_shot_graph import load_plan, WIDTH, HEIGHT
-    from character_reference_graph import TARGETS
+    from video_project_direction import targets
     from selected_shot_artwork import selected
     from opening_edit_contract import read_json
 
@@ -35,17 +35,16 @@ def reconcile(plan_path, originals, choices, output):
         source_report = read_json(originals / "report.json")
         if "anchor_sha256" in source_report:
             raise ValueError("Original artwork must be the unrefined source")
-        anchor = rows[0]["sha256"]
-        if rows[0]["shot"] != "01-bedroom":
-            raise ValueError("Missing designated master character shot")
+        anchor = next(row["sha256"] for row in rows if row["shot"] == plan["anchor_shot"])
         staged = []
         # Verify all choices before creating any final assets.
         for row in rows:
             shot, digest = row["shot"], row["sha256"]
             source = Path(row["directory"]).resolve(strict=True)
             report = read_json(source / "report.json")
-            if shot in TARGETS:
+            if shot in targets(plan):
                 if (source == originals or report.get("anchor_sha256") != anchor
+                        or report.get("direction_sha256") != plan["direction_sha256"]
                         or not report.get("composition_sha256")):
                     raise ValueError("Refined shot must use the selected master character")
                 selected(plan_path, originals, shot, report["composition_sha256"])
@@ -62,6 +61,7 @@ def reconcile(plan_path, originals, choices, output):
         final = {"schema": "penny.opening-artwork/v1", "plan_sha256": plan_hash,
                  "checkpoint": "mixed-reviewed-candidates", "width": WIDTH,
                  "height": HEIGHT, "anchor_sha256": anchor, "candidates": [],
+                 "direction_sha256": plan["direction_sha256"],
                  "creative_approved": False, "native_accepted": False,
                  "publication_authorized": False}
         for shot, raw, candidate, report in staged:

@@ -337,6 +337,23 @@ continuity; do not preserve known-wrong composition details. Original
 shot plan remains unchanged so existing source evidence remains valid.
 Refinement and creative acceptance are still outstanding.
 
+### Owner direction: reusable autonomous video engine
+
+The pilot is a qualification fixture, not the product architecture. New
+projects use penny.video-shot-plan/v2 with project-specific style, character,
+anchor_shot, continuity, and ordered shot data (id, scene, beat, prompt,
+motion, character_visible, subject_motion, correction). SDXL, reference
+editing and Wan consume these fields instead of hardcoded Maya shot IDs.
+The legacy pilot keeps its exact original plan bytes; its corrections and
+motion instructions live in a hash-bound sibling .direction.json file.
+All new transfers of the updated legacy scripts must include that file and
+scripts/video_project_direction.py. Refined artwork records direction hash;
+reconciliation refuses stale corrections. A second lighthouse fixture
+exercises the same graph functions with unrelated characters and scenes.
+This is a one-character reusable visual path, not yet the full multi-cast
+project registry, autonomous reviewer, scheduler adapter or full-episode
+assembly. Hermes remains sole dispatch authority; no publication implied.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal

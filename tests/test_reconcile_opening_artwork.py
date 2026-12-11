@@ -8,7 +8,9 @@ from unittest.mock import patch
 
 from scripts.reconcile_opening_artwork import reconcile
 from scripts.cinematic_shot_graph import load_plan, WIDTH, HEIGHT
-from scripts.character_reference_graph import TARGETS
+from scripts.video_project_direction import targets
+
+
 
 PLAN = Path(__file__).resolve().parents[1] / "examples/faceless/truth_day_opening_shots.json"
 
@@ -20,7 +22,9 @@ class ReconciliationTests(TestCase):
             originals = root / "originals"
             originals.mkdir()
             plan_hash = sha256(PLAN.read_bytes()).hexdigest()
-            shots = [s["id"] for s in load_plan(PLAN)["shots"]]
+            plan = load_plan(PLAN)
+            required = targets(plan)
+            shots = [s["id"] for s in plan["shots"]]
             raw = {shot: shot.encode() for shot in shots}
             hashes = {shot: sha256(data).hexdigest() for shot, data in raw.items()}
             common = {"schema": "penny.opening-artwork/v1", "plan_sha256": plan_hash,
@@ -33,12 +37,13 @@ class ReconciliationTests(TestCase):
             for candidate in candidates:
                 shot = candidate["shot"]
                 source = originals
-                if shot in TARGETS:
+                if shot in required:
                     source = root / shot
                     source.mkdir()
                     (source / "report.json").write_text(json.dumps({
                         **common, "candidates": [candidate],
                         "anchor_sha256": hashes[shots[0]],
+                        "direction_sha256": plan["direction_sha256"],
                         "composition_sha256": hashes[shot]}))
                 rows.append({"shot": shot, "sha256": hashes[shot], "directory": str(source)})
             choices = root / "choices.json"
@@ -51,7 +56,7 @@ class ReconciliationTests(TestCase):
                 self.assertFalse(report["creative_approved"])
                 self.assertEqual((root / "out" / (shots[0]+"-1.png")).read_bytes(),
                                  raw[shots[0]])
-                target = root / TARGETS[0] / "report.json"
+                target = root / required[0] / "report.json"
                 bad = json.loads(target.read_text())
                 bad["anchor_sha256"] = "wrong"
                 target.write_text(json.dumps(bad))
