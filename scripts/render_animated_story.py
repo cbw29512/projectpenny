@@ -11,37 +11,16 @@ import wave
 from local_narration_captions import synthesize, RATE, stamp
 from inspect_private_video import cues
 from animated_story_frames import frame
+from animated_story_contract import story, frame_count, FPS
 
 logger=logging.getLogger(__name__)
-FPS=12
 FF="/opt/homebrew/bin/ffmpeg"
 PROBE="/opt/homebrew/bin/ffprobe"
 
 
-def story(path):
-    with Path(path).open("rb") as src:
-        raw=src.read(65537)
-    if len(raw)>65536:
-        raise ValueError("Story exceeds input limit")
-    row=json.loads(raw)
-    if (row.get("schema")!="penny.animated-story/v1" or row.get("fiction") is not True
-            or not 8<=len(row["scenes"])<=50):
-        raise ValueError("Invalid original fictional story")
-    for scene in row["scenes"]:
-        if (set(scene)!={"title","location","action","narration"}
-                or scene["location"] not in {"home","street","cafe","office","shop","court","news"}
-                or scene["action"] not in {"wake","walk","talk","react","phone"}
-                or not 1<=len(scene["title"])<=45
-                or not 40<=len(scene["narration"])<=1200):
-            raise ValueError("Unsupported scene")
-    return row
-
-
 def render_scene(scene, speech, target, start, samples, index, total):
     """Render real animation to a bounded local encoder, without a shell."""
-    count=((start+samples)*FPS+RATE-1)//RATE-(start*FPS+RATE-1)//RATE
-    if not 1<=count<=FPS*90:
-        raise ValueError("Scene duration outside bounds")
+    count=frame_count(start,samples)
     rows=cues((speech/"captions.srt").read_bytes())
     cmd=[FF,"-nostdin","-v","error","-n","-f","rawvideo","-pixel_format","rgb24",
          "-video_size","960x540","-framerate",str(FPS),"-i","-","-an",
