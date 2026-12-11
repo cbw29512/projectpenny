@@ -33,6 +33,51 @@ class AnimatedStoryContractTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "story.json"
             path.write_text(json.dumps({"schema":"penny.animated-story/v1",
-                    "fiction":True,"scenes":[scene]*8}))
+                    "title":"Test story","fiction":True,"scenes":[scene]*8}))
             with self.assertRaises(ValueError):
                 story(path)
+
+
+    def test_preflight_rejects_malformed_story_before_rendering(self):
+        scene = {"title": "Scene", "location": "office", "action": "talk",
+                 "narration": "An original fictional scene with enough narration."}
+        valid = {"schema": "penny.animated-story/v1", "fiction": True,
+                 "title": "Test story", "scenes": [scene] * 8}
+        invalid = [
+            {k: v for k, v in valid.items() if k != "title"},
+            {**valid, "title": "   "},
+            {**valid, "title": ["Not text"]},
+            {**valid, "scenes": {str(i): scene for i in range(8)}},
+            {**valid, "scenes": [None] * 8},
+            {**valid, "scenes": [{**scene, "title": ["Not text"]}] * 8},
+            {**valid, "scenes": [{**scene, "title": " "}] * 8},
+            {**valid, "scenes": [{**scene, "narration": ["word"] * 40}] * 8},
+            {**valid, "scenes": [{**scene, "narration": " " * 50}] * 8},
+            {**valid, "scenes": [{**scene, "location": ["office"]}] * 8},
+            [],
+        ]
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "story.json"
+            path.write_text(json.dumps(valid), encoding="utf-8")
+            self.assertEqual(story(path), valid)
+            for index, payload in enumerate(invalid):
+                with self.subTest(case=index):
+                    path.write_text(json.dumps(payload), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        story(path)
+
+    def test_duplicate_storyboard_keys_refused(self):
+        scene = {"title": "Scene", "location": "office", "action": "talk",
+                 "narration": "An original fictional scene with enough narration."}
+        valid = {"schema": "penny.animated-story/v1", "fiction": True,
+                 "title": "Test story", "scenes": [scene] * 8}
+        raw = json.dumps(valid)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "story.json"
+            for payload in (raw.replace('"title": "Test story"',
+                                        '"title": "Other", "title": "Test story"'),
+                            raw.replace('"action": "talk"',
+                                        '"action": "walk", "action": "talk"', 1)):
+                path.write_text(payload, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Duplicate storyboard key"):
+                    story(path)
