@@ -51,6 +51,13 @@ class ProducerGuidanceInstallTests(unittest.TestCase):
             row, = installer.plan(self.live, self.source)
             self.assertEqual(row[:3], (installer.NAME, previous, self.new))
 
+    def test_last_qualified_guidance_is_an_allowed_predecessor(self):
+        previous = b"last qualified guidance fixture\n"
+        self.put(self.live, installer.NAME, previous)
+        with patch.object(installer, "LAST_GUIDANCE", installer.blob(previous)):
+            row, = installer.plan(self.live, self.source)
+            self.assertEqual(row[:3], (installer.NAME, previous, self.new))
+
     def test_unknown_installed_source_refused(self):
         self.put(self.live, installer.NAME, b"x = 2\n")
         with self.assertRaisesRegex(ValueError, "Unexpected installed"):
