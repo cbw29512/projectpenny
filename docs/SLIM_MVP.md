@@ -80,8 +80,15 @@ repeating older completed diagnostics.
    137 unchanged, 3 replacements, 5 additions; three disposable native probes
    passed and gateway restarted (PID 51777). Recovery evidence
    penny-final-runtime.zgQuHFuU/backup. Do not repeat installation or physical
-   product checks without a material change. Remaining: full protected policy,
-   owner-scoped commissioning and existing held card dispatch.
+   product checks without a material change. P01's three-criterion limit caused
+   the calculator staging refusal; corrected calculator-specific bounds at
+   d5678b6 passed CI 48676856676 and physical staging. Owner approved and
+   published exact policy 625fea26bb7c940b8908a4cb7b7337fdb30d03ee8caeb7591794c0f7e8804be7,
+   using activation utility qualified at 76ac4a7 (CI 48675682483). Gateway
+   restarted and native calculator release succeeded. Do not re-release or
+   repeat installation. Await actual native worker, independent receipt,
+   accepted NAS delivery and next eligible dispatch evidence. Scoped physical
+   controls passed; full hostile-content isolation is not established.
 3. Exact 3bdd7ee native runtime and managed role instructions installed on
    MacBook; native loader passed for both roles. Verify actual fresh-session
    behavior and producer/reviewer access separation. Do not repeat unchanged
