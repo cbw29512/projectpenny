@@ -123,6 +123,18 @@ boundaries from cumulative sample counts. It does not infer word timing,
 certify intelligibility, or authorize publishing. Physical qualification
 and native worker admission remain required.
 
+## First editorial preview
+
+The existing calculator experiment is a candidate original business-story
+format, not a confirmed channel niche. The owner-only `scripts/preview_penny_editorial.sh`
+assembles one private narrated vertical preview with an original editorial
+card, exact sample-timed SRT and selectable MP4 captions using the pinned
+installed engine. It is intentionally a low-cost proof of concept; no
+thumbnail or media quality acceptance, native admission or publishing is
+implied. A static graphic is not the intended repeated channel format.
+The reusable `scripts/render_private_video.sh` accepts a bounded script and
+explicit local visual files without paid services or auto-post.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
