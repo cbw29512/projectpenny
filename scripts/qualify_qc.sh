@@ -74,6 +74,23 @@ patterns = (
     "test_company_qc_local.py",
     "test_proposal_qc_receipt.py",
     "test_external_intelligence.py",
+    "test_animated_story_contract.py",
+    "test_audition_neural_voice.py",
+    "test_audition_original_voice.py",
+    "test_character_reference_graph.py",
+    "test_cinematic_motion_graph.py",
+    "test_cinematic_opening_assembly.py",
+    "test_cinematic_shot_graph.py",
+    "test_inspect_animated_video.py",
+    "test_inspect_private_video.py",
+    "test_local_visual_observer.py",
+    "test_qualify_storyteller.py",
+    "test_reconcile_opening_artwork.py",
+    "test_video_project_direction.py",
+    "test_video_review_brief.py",
+    "test_visual_review_contract.py",
+    "test_visual_story_compile.py",
+    "test_print_story.py",
 )
 
 try:

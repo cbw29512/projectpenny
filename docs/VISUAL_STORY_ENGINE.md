@@ -42,3 +42,26 @@ work rather than dropping characters. Multi-cast reference generation,
 per-format image dimensions, print image generation, page rendering/PDF,
 lettering, full-episode video assembly, actual audio/vision qualification,
 rights evidence and authenticated Hermes orchestration remain outstanding.
+
+## Draft print production
+
+Use python -m scripts.generate_print_artwork JOBS KIND CHECKPOINT NEW_OUTPUT.
+The shared SDXL graph renders two candidates per asset, with project-specific
+cast and aspect ratio. Coloring direction requests clean closed black outlines
+on white, not grayscale conversion of color panels. Reference conditioning
+and actual visual review remain required before final acceptance.
+
+After independent candidate selection, use a penny.story-print-selection/v1
+JSON record with job_sha256, report_sha256 and ordered assets [{asset,sha256}].
+Run python -m scripts.export_story_interior JOBS KIND ARTWORK SELECTION NEW_OUTPUT.
+Requires Pillow and ReportLab in an approved isolated environment; no automatic
+installation. See https://docs.reportlab.com/reportlab/userguide/ch2_graphics/ .
+The exporter embeds selected PNGs without stretching or cropping, reserves
+caption space, validates fit and records effective pixel density per panel.
+300 DPI is a provisional interior resolution target, not a universal publisher
+requirement. Native SDXL may fall below it; no fake DPI or silent upscaling.
+This is a draft interior, not a cover, final print package or accepted product.
+Actual PDF rendering, page inspection, font embedding, Unicode lettering,
+rights/print specifications, qualified higher-resolution path and native QC
+remain outstanding. Existing CI now explicitly discovers media unit tests;
+previous green runs did not establish coverage of these newer suites.
