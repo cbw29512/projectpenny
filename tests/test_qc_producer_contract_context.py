@@ -75,6 +75,25 @@ class ProducerContractTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bound_production_context(context,connect=MagicMock(),clock=lambda:101)
 
+    def test_commissioned_browser_role_supersedes_stale_local_instructions(self):
+        baseline = render_producer_contract(self.policy)
+        self.assertNotIn("independent QC owns browser execution", baseline)
+        self.policy.browser_commissioning = Row(credential_sha256="private-browser-pin")
+        prompt = render_producer_contract(self.policy)
+        for expected in (
+            "independent QC owns browser execution",
+            "A local producer browser is not required for handoff",
+            "supersedes older card and workspace instructions",
+            "do not claim a browser pass",
+            "mandatory for QC",
+            "native board transition",
+        ):
+            self.assertIn(expected, prompt)
+        self.assertNotIn("private-browser-pin", prompt)
+        self.assertTrue(prompt.startswith(baseline))
+        self.policy.browser_commissioning = None
+        self.assertEqual(render_producer_contract(self.policy), baseline)
+
     def test_invalid_contract_fails_closed(self):
         for criteria, paths in ((CRITERIA,frozenset({"../outside"})),
                                 ((("duplicate","One"),("duplicate","Two")),PATHS),

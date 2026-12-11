@@ -47,6 +47,22 @@ def render_producer_contract(policy):
                   "If the tool returns an error, preserve the artifacts and report the exact error; "
                   "do not attempt alternative shell or direct database transitions. "
                   "Do not self-approve.\n"+canonical_bytes(payload).decode("utf-8"))
+        # The protected policy loader only supplies commissioning for an
+        # approved web review route. Expose role responsibility, not credentials.
+        if getattr(policy, "browser_commissioning", None) is not None:
+            result += (
+                "\n\nCurrent browser responsibility: independent QC owns browser "
+                "execution through the commissioned reviewer-only route after native "
+                "submission. A local producer browser is not required for handoff. "
+                "This supersedes older card and workspace instructions requiring "
+                "producer-local Chromium, gateway desktop placement or loopback access. "
+                "Do not request those changes or repeat local browser diagnostics. "
+                "Record producer browser checks as not_run, pending independent QC; "
+                "do not claim a browser pass. Keep all browser acceptance criteria "
+                "mandatory for QC. Submit the exact approved files when producer "
+                "checks are complete. The native board transition, not a ledger entry "
+                "or a statement of intent, confirms the handoff."
+            )
         if len(result.encode("utf-8")) > MAX_CONTEXT_BYTES:
             raise ValueError("Producer contract exceeds context budget")
         return result
