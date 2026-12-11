@@ -21,7 +21,7 @@ def millis(value):
     return ((h * 60 + m) * 60 + s) * 1000 + ms
 
 
-def cues(raw):
+def cues(raw, *, max_cues=60):
     """Require nonoverlapping, ordered captions with nonempty text."""
     if len(raw) > 65536:
         raise ValueError("Caption byte limit exceeded")
@@ -37,7 +37,7 @@ def cues(raw):
         if not body.strip():
             raise ValueError("Empty caption")
         rows.append((start, end, body))
-    if not 1 <= len(rows) <= 60:
+    if not 1 <= len(rows) <= max_cues:
         raise ValueError("Caption count outside pilot bounds")
     return rows
 

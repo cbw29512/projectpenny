@@ -156,6 +156,19 @@ captions and 16:9 delivery are required. Target at least eight minutes of
 substantive narration, not padding. No channel or publication authorization
 is inferred. This is a provisional niche test, not a completed market audit.
 
+### Full-length physical render — 2026-12-11
+
+Owner console evidence at d9c9dd5, CI 48797479483 passed: 30 scenes,
+596.166667 seconds, 143 external caption segments, 1920x1080 contract,
+full decode and NAS delivery hash verified. Video SHA-256:
+`1f97f86f3ebb55c4227f3f12f7242b5be033950cedf38bf801659afcfef6a06e`.
+No rerender of these unchanged bytes required for technical inspection.
+This is owner-observed rendering evidence, not native acceptance or
+publication authority. Independently inspect the copied landscape video
+and external captions using the new scoped inspection path; burned caption
+pixels, intelligibility, visual quality, editorial pacing, rights manifest,
+thumbnail and native media policy still require separate evidence.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
