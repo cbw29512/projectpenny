@@ -201,6 +201,21 @@ For consistent future episodes, qualify a selected synthetic reference
 with the Base model across different scenes before approving its identity.
 No native acceptance or publication authority.
 
+### Storyteller selection and consistency — 2026-12-11
+
+Owner selected Storyteller after all three original VoiceDesign auditions
+passed physical signal checks at 90b1c2d / CI 48812689302.
+Reference: d03cfbffff4af6bb2fbb4ccc6d612a2e39f0f1c2321fa9b95823f499e975239d,
+18.72 seconds, VoiceDesign snapshot 5c390979e4b93af5f2932f90742ca99c7dd04687.
+The original reference is immutable; qualification uses the Base 1.7B
+4-bit model with the exact original transcript and two unseen scenes plus
+a separate repeat. Listening review must establish identity, pronunciation,
+naturalness and script completeness; technical success alone cannot.
+No third-party reference voice. The candidate opening shot plan specifies
+original cinematic illustration, consistent Maya design and six shots
+for the opening. It is not rendered artwork or a finished animation.
+No native acceptance, external publication or new paid services.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
