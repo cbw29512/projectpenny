@@ -76,3 +76,19 @@ class ExportTests(unittest.TestCase):
         row["files"][0]["sha256"]="d"*64
         with self.assertRaises(ValueError):
             validate(row,TASK)
+
+    def test_portable_directory_identity_and_manifest_collision(self):
+        row=self.emit()
+        first=row["files"][0]
+        for paths in (("Art/one.txt","art/two.txt"),
+                      ("art/One/a.txt","art/one/b.txt"),
+                      ("QC-ACCEPTANCE.json/nested.txt",),
+                      ("qc-acceptance.JSON/nested.txt",),
+                      ("art","art/file.txt")):
+            row["files"]=[{**first,"path":path} for path in paths]
+            with self.subTest(paths=paths), self.assertRaises(ValueError):
+                validate(row,TASK)
+        row["files"]=[{**first,"path":path}
+                      for path in ("Art/one.txt","Art/two.txt")]
+        self.assertEqual(set(validate(row,TASK)),
+                         {"Art/one.txt","Art/two.txt","QC-ACCEPTANCE.json"})

@@ -37,7 +37,8 @@ def validate(row,task_id):
         if type(files) is not list or not 1<=len(files)<=200:
             raise ValueError("Invalid artifact count")
         artifacts={}
-        folded=set()
+        folded={MANIFEST.casefold()}
+        spellings={MANIFEST.casefold():MANIFEST}
         total=0
         for item in files:
             if type(item) is not dict or set(item)!={"path","sha256","size_bytes","base64"}:
@@ -54,6 +55,12 @@ def validate(row,task_id):
             if path.casefold() in folded:
                 raise ValueError("Conflicting artifact paths")
             folded.add(path.casefold())
+            # Check every prefix, not only complete file paths: NAS clients
+            # may resolve differently cased directory names as one directory.
+            for i in range(1,len(parts)+1):
+                prefix="/".join(parts[:i])
+                if spellings.setdefault(prefix.casefold(),prefix)!=prefix:
+                    raise ValueError("Conflicting artifact path spelling")
             size=item["size_bytes"]
             if type(size) is not int or not 0<=size<=MAX_BUNDLE:
                 raise ValueError("Invalid artifact byte count")
