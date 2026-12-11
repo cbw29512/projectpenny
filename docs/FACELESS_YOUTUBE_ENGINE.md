@@ -286,6 +286,25 @@ This is a private audition, not a publication or native acceptance.
 The first-scene reference duration (18.72s) requires 450 frames at 24fps;
 example allocations 85/70/100/121/74 are only provisional edit timing.
 
+### Reference-conditioned character consistency candidate
+
+Research: https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit-2511
+and https://huggingface.co/Qwen/Qwen-Image-Edit-2511 (Apache-2.0).
+Native reference graph checked against Comfy-Org/workflow_templates
+templates/image_qwen_image_edit_2511.json and core nodes_qwen.py,
+nodes_flux.py, nodes_cfg.py and nodes_model_advanced.py. Retain a selected
+SDXL bedroom anchor and a separate shot composition; both enter positive
+and negative Qwen edit conditioning. Generate two candidates per selected
+shot at 40 steps, CFG4, no Lightning shortcut. BF16 or explicitly selected
+FP8mixed candidate, no automatic precision fallback. Model filenames and
+node schemas checked before submission; no model installation or service
+mutation. BF16 weights and encoder alone occupy roughly 47 GB on disk,
+so MacBook shared-memory headroom and MPS operation must be measured;
+do not assume concurrent Hermes inference can coexist. The candidate
+report is compatible with per-shot motion selection. A complete mixed
+artwork-set reconciliation, character perceptual review and physical
+execution remain outstanding. Original assets remain unchanged.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
