@@ -216,6 +216,29 @@ original cinematic illustration, consistent Maya design and six shots
 for the opening. It is not rendered artwork or a finished animation.
 No native acceptance, external publication or new paid services.
 
+## Quality-first production (owner direction, 2026-12-11)
+
+The owner explicitly prioritizes video quality over rendering speed. Dedicated
+24/7 hardware permits longer local generation and rework; there is no fixed
+daily episode quota. Do not select a lower-quality model, reduce resolution,
+skip review, or substitute repetitive still imagery merely to meet a time
+target. Compare higher-precision models and stronger animation workflows
+through short, reproducible trials before committing a full episode.
+Record measured time, resource use and output quality separately. Use
+checkpointed, resumable, scene-level work and preserve accepted assets;
+regenerate only failed components. Respect hardware resource limits and
+existing service availability; do not add paid services without approval.
+
+Before commercial readiness, require evidence of original story and artwork,
+consistent characters and selected narrator, meaningful motion, coherent
+editing, intelligible and balanced audio, readable synchronized captions,
+at least 1920x1080 landscape output, and a rights/source manifest. Independent
+review must assess actual audiovisual content, not merely metadata or
+technical decode. Rework failed scenes and re-review the assembled episode.
+A failed quality gate cannot be overridden by elapsed production time.
+Native acceptance and public release remain separate, explicitly authorized
+steps. Keep Hermes as sole dispatcher; no new parallel scheduler.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
