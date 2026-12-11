@@ -318,6 +318,25 @@ existing artwork schema consumed by animation and assembly. Explicit
 candidate selection does not imply perceptual approval or native admission.
 Physical generation and owner review are still required.
 
+### Physical artwork review
+
+Owner console confirmed 12/12 SDXL candidates generated and recovered to
+NAS with original SHA-256 verification; SCP delivery succeeded after the
+tar pipeline stopped. Visual review of the ten uploaded bedroom through
+realization candidates supports the graphic-novel palette but rejects
+wardrobe, room and action inconsistencies. Provisional master is
+01-bedroom-2.png (original NAS hash
+e18ecf4b3957bbce936b049581be09a5982f59ef584969ba1595b0ab0df008ac).
+Uploaded display copies have different byte hashes; use original NAS
+files for execution, not chat copies. City candidates not reviewed.
+Require reference refinement for phone, hesitation, sweater and
+realization. Correct camera angle, remove headphones/laptop/logo-like
+details, rebuild drawer geometry with unworn folded sweater, and show
+a reaction rather than a phone call. Image 2 controls wardrobe and room
+continuity; do not preserve known-wrong composition details. Original
+shot plan remains unchanged so existing source evidence remains valid.
+Refinement and creative acceptance are still outstanding.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal

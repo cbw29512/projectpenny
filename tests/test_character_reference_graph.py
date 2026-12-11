@@ -28,3 +28,16 @@ class CharacterReferenceTests(TestCase):
                             ("a.png", "b.png", "unknown")):
             with self.assertRaises(ValueError):
                 workflow(plan, plan["shots"][2], a, b, model, 7, "trial")
+
+    def test_review_corrections_cover_rejected_action_and_props(self):
+        plan = load_plan(PLAN)
+        prompts = {}
+        for shot in plan["shots"][1:5]:
+            graph = workflow(plan, shot, "target.png", "anchor.png", MODELS[0], 7, "trial")
+            prompts[shot["id"]] = graph["9"]["inputs"]["prompt"]
+            self.assertIn("canonical teal clothing", prompts[shot["id"]])
+            self.assertIn("follow the correction", prompts[shot["id"]])
+        self.assertIn("over-the-shoulder", prompts["02-phone"])
+        self.assertIn("Remove all headphones, laptops, logos", prompts["03-hesitation"])
+        self.assertIn("her body is outside the drawer", prompts["04-sweater"])
+        self.assertIn("not making a phone call", prompts["05-realization"])
