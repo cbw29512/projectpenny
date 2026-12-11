@@ -239,6 +239,21 @@ A failed quality gate cannot be overridden by elapsed production time.
 Native acceptance and public release remain separate, explicitly authorized
 steps. Keep Hermes as sole dispatcher; no new parallel scheduler.
 
+### Physical Storyteller evidence and local artwork stage
+
+Owner terminal evidence confirms the Base 4-bit snapshot
+37e955a1deb861c088ae5f3a67043185f3d1a60c generated scene 2 (17.92s),
+scene 3 (18.40s), and a separate scene 2 repeat (20.32s), all passing
+PCM checks and delivered to NAS. Perceptual voice consistency remains
+open. The opening artwork runner now submits local-only SDXL graphs to
+ComfyUI, uses 40 sampling steps, two deterministic candidates per shot,
+and records exact workflows, seeds, output hashes and prompt IDs.
+It verifies checkpoint availability and image dimensions. Candidate art
+is not accepted art: prompt consistency does not establish character
+identity; review and reference-conditioned refinement are still needed.
+No actual image-to-video generation or native production admission yet.
+Existing services and prior output are preserved.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
