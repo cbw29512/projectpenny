@@ -270,6 +270,22 @@ Only local core nodes. No model installation, paid inference, service
 changes or native admission. Actual hardware support, character continuity,
 motion quality and final assembly remain unqualified.
 
+### Private opening assembly and voice mastering
+
+Two-pass FFmpeg loudness normalization masters the exact Storyteller
+reference to -16 LUFS and -1.5 dBTP target, with a measured post-master
+gate and duration preservation. The explicit edit contract
+penny.opening-edit/v1 contains plan_sha256 and ordered shots; each row
+specifies shot, artwork_sha256, motion_directory, video_sha256, start_frame
+and frames. First scene only, all five shots, no looping, freeze frames
+or speed changes. Verify actual source clip hashes, image provenance and
+motion report before assembly. Output is 1920x1080 24fps H.264 CRF17,
+stereo AAC, decoded and loudness-checked. Final cut timing needs editorial
+review; no automatic subtitle alignment or music/sound mix is claimed.
+This is a private audition, not a publication or native acceptance.
+The first-scene reference duration (18.72s) requires 450 frames at 24fps;
+example allocations 85/70/100/121/74 are only provisional edit timing.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
