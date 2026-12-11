@@ -9,7 +9,7 @@ COMPANY = frozenset(("bound_company","bound_proposal_inputs","bound_proposal_pol
     "bound_proposal_worker","bound_proposal_gateway","company_knowledge",
     "company_recovery","decision_archive","decision_learning","native_decision",
     "native_decision_history","native_proposal","native_proposal_history",
-    "proposal_evidence","proposal_handoff","proposal_qc_receipt",
+    "proposal_evidence","proposal_event_history","proposal_handoff","proposal_qc_receipt",
     "proposal_source_review","bound_proposal_review","public_source_capture","proposal_capture","bound_learning",
     "research_capture","research_exchange","research_inference","research_pipe",
     "research_prompt","research_route","research_ssh","research_wire"))

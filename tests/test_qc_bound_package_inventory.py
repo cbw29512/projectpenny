@@ -35,7 +35,7 @@ class PackageInventoryTests(unittest.TestCase):
         self.assertNotIn("penny/runtime/research_target.py", names)
 
     def test_each_missing_client_dependency_refuses_staging(self):
-        for name in RESEARCH_CLIENT:
+        for name in RESEARCH_CLIENT | {"penny/runtime/proposal_event_history.py"}:
             with self.subTest(name=name):
                 self.paths.remove(name)
                 try:
