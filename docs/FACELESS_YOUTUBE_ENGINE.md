@@ -451,3 +451,19 @@ perceptual quality, caption sync, native acceptance or production admission.
 Physically qualify landscape output using actual selected local artwork
 and Storyteller audio; if the backend fails a precise editorial requirement,
 record that gap before using a targeted existing FFmpeg operation.
+
+### Prepared assembly audit repair
+
+Pinned upstream app/services/video.py combine_videos and render_image_zoom_video
+show that the 60-second image duration would allow the first image to consume
+an 18-second opening. The prepared image-only route now validates narration
+PCM and exact caption text/duration, chooses ceil(audio_seconds/image_count),
+refuses an interval that would omit the last intended image, uses upstream
+zoom and contain fitting, and invokes the existing independent decoder and
+caption inspector with explicit landscape/portrait configuration and expected
+narration duration. No claim that source order or actual rendered image content
+has been independently verified yet. The legacy portrait preview remains.
+The explicit opening trial stages one original candidate per shot and masters
+the owner-selected Storyteller reference. Whole-clip caption timing only;
+not production subtitle alignment. No animation generation, new dependencies,
+cloud calls, installation, or release. Actual render and editorial review pending.

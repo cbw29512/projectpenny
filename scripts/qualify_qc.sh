@@ -84,6 +84,7 @@ patterns = (
     "test_cinematic_shot_graph.py",
     "test_inspect_animated_video.py",
     "test_inspect_private_video.py",
+    "test_prepared_video_contract.py",
     "test_local_visual_observer.py",
     "test_qualify_storyteller.py",
     "test_reconcile_opening_artwork.py",

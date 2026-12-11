@@ -8,6 +8,9 @@ test "$#" -ge 3
 # Default preserves the previously qualified portrait preview behavior.
 ASPECT=9:16
 PREPARED=""
+CLIP_SECONDS=60
+IMAGE_MOTION=static
+FIT_MODE=cover
 if [ "$1" = "--prepared" ]; then
     test "$#" -ge 6
     PREPARED="$2"
@@ -35,8 +38,17 @@ for FILE in "$@"; do
     test -f "$FILE" && test ! -L "$FILE"
     MATERIALS="${MATERIALS:+$MATERIALS,}$FILE"
 done
+case "$OUT" in /*) ;; *) echo "Absolute output path required" >&2; exit 1;; esac
+if [ -n "$PREPARED" ]; then
+    # Validate the exact prepared source before allocating a render workspace.
+    PLAN="$("$PY" "$HERE/prepared_video_contract.py" "$SCRIPT" "$PREPARED" "$@")"
+    CLIP_SECONDS="$("$PY" -c 'import json,sys; print(json.loads(sys.argv[1])["clip_seconds"])' "$PLAN")"
+    IMAGE_MOTION=zoom
+    FIT_MODE=contain
+fi
 mkdir -m 700 "$OUT"
 if [ -n "$PREPARED" ]; then
+    printf '%s\n' "$PLAN" > "$OUT/assembly-plan.json"
     # Preserve supplied narration and captions; do not synthesize a second voice.
     test -f "$PREPARED/narration.wav" && test ! -L "$PREPARED/narration.wav"
     test -f "$PREPARED/captions.srt" && test ! -L "$PREPARED/captions.srt"
@@ -74,7 +86,8 @@ TOML
         --video-script "$NARRATION" --video-source local \
         --video-materials "$MATERIALS" --custom-audio-file "$OUT/speech/narration.wav" \
         --video-count 1 --video-aspect "$ASPECT" --video-concat-mode sequential \
-        --video-clip-duration 60 --n-threads 2 --image-motion static \
+        --video-clip-duration "$CLIP_SECONDS" --n-threads 2 --image-motion "$IMAGE_MOTION" \
+        --video-fit-mode "$FIT_MODE" \
         --bgm-type none --no-subtitle-enabled --stop-at video > "$OUT/result.json"
 )
 VIDEO="$("$PY" - "$OUT" <<'PY'
@@ -100,9 +113,17 @@ PY
 ffmpeg -nostdin -v error -n -i "$VIDEO" -i "$OUT/speech/captions.srt" \
     -map 0:v:0 -map 0:a:0 -map 1:s:0 -c:v copy -c:a copy -c:s mov_text \
     -metadata:s:s:0 language=eng -movflags +faststart "$OUT/preview.mp4"
-ffmpeg -nostdin -v error -xerror -i "$OUT/preview.mp4" -f null -
-ffprobe -v error -show_entries stream=codec_type,codec_name,width,height \
-    -show_entries format=duration,size -of json "$OUT/preview.mp4"
+if [ -n "$PREPARED" ]; then
+    "$PY" "$HERE/inspect_private_video.py" "$OUT/preview.mp4" \
+        "$OUT/speech/captions.srt" --aspect "$ASPECT" \
+        --binary-dir /opt/homebrew/bin --narration "$OUT/speech/narration.wav" \
+        > "$OUT/inspection.json"
+    cat "$OUT/inspection.json"
+else
+    ffmpeg -nostdin -v error -xerror -i "$OUT/preview.mp4" -f null -
+    ffprobe -v error -show_entries stream=codec_type,codec_name,width,height \
+        -show_entries format=duration,size -of json "$OUT/preview.mp4"
+fi
 echo "Private preview: $OUT/preview.mp4"
 echo "Captions: $OUT/speech/captions.srt"
 echo "Owner preview only; no native acceptance or publication."
