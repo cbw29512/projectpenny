@@ -305,6 +305,19 @@ report is compatible with per-shot motion selection. A complete mixed
 artwork-set reconciliation, character perceptual review and physical
 execution remain outstanding. Original assets remain unchanged.
 
+### Mixed artwork handoff
+
+The reconciliation CLI consumes a penny.artwork-selection/v1 manifest:
+plan_sha256 and ordered shots (shot, sha256, directory). The chosen
+01-bedroom image is the immutable character anchor. Each required
+reference-conditioned shot must name this anchor and a verified original
+composition; unrefined shots must originate in the original set. The
+runner validates all selected bytes before creating a fresh unified
+artwork directory, preserves per-shot source reports, and emits the
+existing artwork schema consumed by animation and assembly. Explicit
+candidate selection does not imply perceptual approval or native admission.
+Physical generation and owner review are still required.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
