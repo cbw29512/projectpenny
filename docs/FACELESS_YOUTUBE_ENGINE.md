@@ -186,6 +186,21 @@ selection, use the existing local illustration path for original consistent
 character designs and scene-specific artwork; qualify a 30–60 second
 private sample before a full rerender. Do not infer native acceptance.
 
+### Neural narration physical milestone and original voice trial
+
+Owner console at 99c5090 / CI 48808832572 confirms MLX-Audio 0.6.10
+and Qwen3-TTS CustomVoice snapshot f35faf19b0cc2160865af64ecf0f22f83d335135.
+Ryan: 24.08s audio, 29.49s generation; Aiden: 17.76s audio, 7.67s
+generation. Both passed PCM checks and reached NAS. Owner finds both
+decent and requests a more distinctive original narrator. Do not reinstall
+the working environment. Audition VoiceDesign 4-bit with three original
+descriptions using identical opening text, existing PCM checks and exact
+model snapshot evidence. Model download and physical test remain open.
+Do not imitate a named narrator. Choose by listening, not signal metrics.
+For consistent future episodes, qualify a selected synthetic reference
+with the Base model across different scenes before approving its identity.
+No native acceptance or publication authority.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
