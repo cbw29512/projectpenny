@@ -80,3 +80,20 @@ new scheduler, perceptual acceptance, font embedding certification, cover,
 physical print proof or release permission. Image resolution below 300 DPI
 is reported rather than hidden. Poppler invocation is a private qualification
 path, not a new protected native execution route.
+
+## Learned print enhancement candidate
+
+Use python -m scripts.enhance_print_artwork JOBS KIND ARTWORK SELECTION
+COMFY_WORKSPACE INSTALLED_MODEL NEW_OUTPUT. Reuse the native LoadImage,
+UpscaleModelLoader, ImageUpscaleWithModel and SaveImage graph documented at
+https://github.com/Comfy-Org/ComfyUI/blob/master/comfy_extras/nodes_upscale_model.py .
+Only an explicit installed model is accepted; no model download, service
+mutation or fallback. Preserve original selected bytes and exact provenance.
+Skip resampling if the source already meets the density target. Reject
+aspect changes, insufficient effective density and oversized output. Output
+uses the existing print candidate schema and requires a fresh selection and
+perceptual comparison to the original, especially closed coloring contours,
+clean whites, character details and absence of artificial textures. A larger
+pixel count is not native detail or independent acceptance. Actual model
+choice, model checksum/licensing, memory admission, visual comparison,
+transport size and physical PDF qualification remain open.
