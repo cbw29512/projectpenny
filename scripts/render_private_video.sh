@@ -5,6 +5,18 @@ umask 077
 trap 'echo "ERROR: Private video preview stopped at line $LINENO" >&2' ERR
 test "$(uname -s)" = Darwin
 test "$#" -ge 3
+# Default preserves the previously qualified portrait preview behavior.
+ASPECT=9:16
+PREPARED=""
+if [ "$1" = "--prepared" ]; then
+    test "$#" -ge 6
+    PREPARED="$2"
+    ASPECT="$3"
+    shift 3
+    case "$ASPECT" in 9:16|16:9) ;; *) exit 1;; esac
+    case "$PREPARED" in /*) ;; *) exit 1;; esac
+fi
+test "$#" -ge 3
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SCRIPT="$1"
@@ -24,7 +36,24 @@ for FILE in "$@"; do
     MATERIALS="${MATERIALS:+$MATERIALS,}$FILE"
 done
 mkdir -m 700 "$OUT"
-"$PY" "$HERE/local_narration_captions.py" "$SCRIPT" "$OUT/speech"
+if [ -n "$PREPARED" ]; then
+    # Preserve supplied narration and captions; do not synthesize a second voice.
+    test -f "$PREPARED/narration.wav" && test ! -L "$PREPARED/narration.wav"
+    test -f "$PREPARED/captions.srt" && test ! -L "$PREPARED/captions.srt"
+    mkdir "$OUT/speech"
+    cp "$PREPARED/narration.wav" "$OUT/speech/narration.wav"
+    cp "$PREPARED/captions.srt" "$OUT/speech/captions.srt"
+    # Use the existing caption parser to reject malformed or empty timing.
+    "$PY" - "$HERE" "$OUT/speech/captions.srt" <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from inspect_private_video import cues
+cues(Path(sys.argv[2]).read_bytes(), max_cues=1000)
+PY
+else
+    "$PY" "$HERE/local_narration_captions.py" "$SCRIPT" "$OUT/speech"
+fi
 NARRATION="$("$PY" -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))))' "$SCRIPT")"
 mkdir "$OUT/runtime"
 cat > "$OUT/runtime/config.toml" <<'TOML'
@@ -44,7 +73,7 @@ TOML
         "$PY" "$SRC/cli.py" --video-subject "Original private pilot" \
         --video-script "$NARRATION" --video-source local \
         --video-materials "$MATERIALS" --custom-audio-file "$OUT/speech/narration.wav" \
-        --video-count 1 --video-aspect 9:16 --video-concat-mode sequential \
+        --video-count 1 --video-aspect "$ASPECT" --video-concat-mode sequential \
         --video-clip-duration 60 --n-threads 2 --image-motion static \
         --bgm-type none --no-subtitle-enabled --stop-at video > "$OUT/result.json"
 )

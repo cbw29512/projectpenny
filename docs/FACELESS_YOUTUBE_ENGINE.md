@@ -433,3 +433,21 @@ owner's existing WEB channel is the target. Select one original low-cost
 format with a measurable test and produce one private finished pilot.
 No upload cadence or channel name is fixed by this specification.
 Existing channel records are reconciled, not duplicated.
+
+## Reuse-first production direction (owner, 2026-12-11)
+
+Use the pinned installed MoneyPrinterTurbo backend instead of rebuilding
+its generic assembly, concatenation, encoding and music features. Keep the
+existing FFmpeg exact-frame path only where the upstream backend cannot meet
+a measured editing contract. Preserve both existing qualified previews.
+The same render_private_video.sh wrapper now also accepts:
+bash scripts/render_private_video.sh --prepared ABSOLUTE_SPEECH_DIR 16:9 SCRIPT_JSON NEW_OUTPUT LOCAL_MATERIAL...
+The prepared directory contains narration.wav and captions.srt from the
+approved voice workflow; no second synthesis, provider calls or automatic
+posting. Input materials are explicit local files, order is sequential.
+The exact pinned upstream cli.py was inspected for the supported options.
+This is a private draft assembly route, not proof of exact shot timing,
+perceptual quality, caption sync, native acceptance or production admission.
+Physically qualify landscape output using actual selected local artwork
+and Storyteller audio; if the backend fails a precise editorial requirement,
+record that gap before using a targeted existing FFmpeg operation.

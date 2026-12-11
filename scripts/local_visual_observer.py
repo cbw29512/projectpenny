@@ -114,8 +114,8 @@ def observe(brief, entry, digest, request=local_request, *, model=MODEL):
                                     ensure_ascii=False, allow_nan=False), "images": images}]}
         response = request("/api/chat", payload, timeout=TIMEOUT,
                            max_response_bytes=MAX_REPLY_BYTES)
-        result = parse_observation(response)
-        model_preflight(digest, request)
+        result = parse_observation(response, model=model)
+        model_preflight(digest, request, model=model, idle=False)
         return result
     except Exception:
         logger.exception("Local visual observation failed; no verdict inferred")

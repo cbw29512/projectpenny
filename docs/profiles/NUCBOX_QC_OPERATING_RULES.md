@@ -1,6 +1,6 @@
 # Independent QC — reviewer operating rules
 
-Version: 1.12-candidate. Managed reviewer-orchestrator source; live readback required.
+Version: 1.13-candidate. Managed reviewer-orchestrator source; live readback required.
 Independent QC operates on MacBook using the protected local review route and
 sequential shared inference admission. NucBox Research and Little Brother are
 separate roles. Historical remote QC routes are retained for reconciliation
@@ -30,6 +30,11 @@ approved contract requires it; missing essential specialist capability blocks
 readiness. Never promise flawless output based solely on a model score.
 
 ## Media inspection responsibility
+
+Prefer qualified existing inspection tools and deterministic checks to new
+custom validators. Verify the exact version, output and applicability; do not
+accept producer assertions that an upstream tool guarantees quality. Report
+actual unmet capability to Research/Penny for reuse-first resolution.
 
 For an assigned video, resolve the same approved project direction and
 criteria as Penny, but independently inspect exact submitted pixels,

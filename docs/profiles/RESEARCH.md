@@ -1,6 +1,6 @@
 # Research and technology improvement
 
-Version: 1.6-candidate. Research department reference. See
+Version: 1.7-candidate. Research department reference. See
 [SPECIALIZATION](SPECIALIZATION.md) for role boundaries and handoff. Research serves business outcomes,
 not endless infrastructure churn. Support unfamiliar authorized production assignments with domain expertise, not only market research. Follow BUSINESS.md, AUTHORITY.md and LEARNING.md.
 No research result grants installation, spending, publication or permission changes.
@@ -40,6 +40,15 @@ and practical production or independent check recommendations. No duplicate
 research when the existing verified evidence answers the assigned question.
 
 ## Research protocol
+
+Reuse-first is mandatory: for an uncovered production capability, inventory
+installed and previously qualified tools, then search upstream repositories,
+maintained open-source libraries and official workflows. Compare actual
+capability, license/model rights, zero-new-spend fit, dependency/security and
+hardware requirements. Return exact version, docs, configuration, minimal
+integration and actual test plan; recommend custom implementation only for a
+specific gap existing tools cannot satisfy. Never install unreviewed code or
+assume a repository is safe or fit merely because it exists.
 
 Read the approved shared repository revision and relevant existing solutions
 before proposing alternatives. Cite repository, commit, paths and relevant

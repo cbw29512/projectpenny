@@ -1,6 +1,6 @@
 # Penny capability register
 
-Version: 1.2-candidate. Latest documented owner observations 2026-12-10; This is a readiness checklist, not a second scheduler,
+Version: 1.3-candidate. Latest documented owner observations 2026-12-10; This is a readiness checklist, not a second scheduler,
 tool registry implementation or deployment authorization. Record actual host,
 tool version, authorized scope, test date, evidence reference and status
 before a capability is used for consequential production work.
@@ -21,7 +21,9 @@ tool names, credentials or effective permissions.
 | Dependency management | Isolated Python env, uv candidate | Runtime dependency policy not qualified | Reproduce locked environment without altering other services |
 | Independent execution | MacBook QC orchestration; NucBox browser execution candidate | Browser network checks and bounded transport implemented, full filesystem/process isolation unqualified; existing text/scripture checks separate | Reject host/secret/network access; bound processes/resources; no diagnostic-to-acceptance shortcut |
 | Image production | Existing MacBook ComfyUI/SDXL | Prior image and NAS delivery verified; product QA outstanding | Reproduce approved workflow and inspect actual exported asset |
-| Audio/video production | Local audio/FFmpeg workflow candidates | Not qualified | Create, inspect and export a licensed sample with no paid calls |
+| Video assembly | MoneyPrinterTurbo v1.3.12 + FFmpeg | Installed and owner-observed local assembly and 31s preview passed; native dispatch and prepared neural audio landscape trial pending | Actual private render, duration, captions, visual order, no paid calls |
+| Neural voice | MLX-Audio 0.6.10 + Qwen3-TTS | Storyteller reference and multiple speech trials technically verified; perceptual consistency pending | Actual listening and script/timing review |
+| Print production | ReportLab 4.4.9 + Pillow 12.3.0 + NucBox Poppler | Two-format synthetic PDF and rendering gates physically passed; eight actual SDXL candidates generated, artistic review pending | Real selected art, exact-byte print review, rights and native acceptance |
 | Document/puzzle products | Existing project tooling | Product-specific checks outstanding | Exact source, solvability, render/print inspection, deliverable manifest |
 | Shared GitHub repository | Existing Git and restricted file tools | Public repository, anonymous read candidate; live role access unverified | Verify exact approved commit and actual permitted file reads in each role; deny credential, write and held-out evidence access |
 | Durable knowledge | Protected production reference excerpts, reconciled review history and same-task correction context | Source-level feedback and prior-outcome retrieval passed CI; specialized playbooks committed, automatic role-specific loading not wired | Verify effective installed context and actual correction/successor reuse; reject poisoned or foreign references |

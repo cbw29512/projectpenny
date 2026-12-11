@@ -76,3 +76,27 @@ class VisionTransportTests(TestCase):
         reply = good_reply()
         reply["model"] = model
         self.assertEqual(set(parse_observation(reply, model=model)["criteria"]), set(CRITERIA))
+
+    def test_installed_candidate_observe_uses_model_at_both_boundaries(self):
+        model = "penny:latest"
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "image.png"
+            path.write_bytes(b"fixture")
+            payloads = []
+            def request(endpoint, payload=None, **kwargs):
+                if endpoint == "/api/tags":
+                    return {"models": [{"name": model, "digest": DIGEST,
+                                        "capabilities": ["vision"]}]}
+                if endpoint == "/api/ps":
+                    return {"models": ([{"name": model, "digest": DIGEST}]
+                                       if payloads else [])}
+                payloads.append(payload)
+                reply = good_reply()
+                reply["model"] = model
+                return reply
+            brief = {"instructions": "Inspect.", "context": {}}
+            entry = {"images": [{"role": "candidate", "path": str(path),
+                                  "sha256": sha256(b"fixture").hexdigest()}]}
+            self.assertEqual(set(observe(brief, entry, DIGEST, request,
+                                         model=model)["criteria"]), set(CRITERIA))
+            self.assertEqual(payloads[0]["model"], model)
