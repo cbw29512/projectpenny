@@ -7,6 +7,13 @@ from penny.runtime.proposal_source_review import (
 
 logger = logging.getLogger(__name__)
 
+COMMERCIAL_DECISION = (" Evaluate customer demand, existing free and paid substitutes, "
+    "distinctive original value, incremental cost and the cheapest measurable test. "
+    "Select only a justified bounded experiment, not an entire production slate. "
+    "Reject weak ideas even if work has already been invested; "
+    "defer when decision-critical evidence is missing. "
+    "Technical feasibility is not evidence of demand or revenue.")
+
 
 def source_lines(content):
     """Preserve source lines and identify quote eligibility using QC's validator."""
