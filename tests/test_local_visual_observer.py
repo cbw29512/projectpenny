@@ -1,0 +1,60 @@
+"""Test actual image transport shape, digest pinning and malformed model replies."""
+import base64
+from hashlib import sha256
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+from scripts.local_visual_observer import observe, MODEL, parse_observation, CRITERIA
+
+DIGEST = "a" * 64
+
+
+def good_reply():
+    return {"model": MODEL, "done": True, "done_reason": "stop",
+            "message": {"role": "assistant", "content": json.dumps(
+                {"criteria": {key: {"status": "pass", "observation": "fixture"}
+                              for key in CRITERIA}, "correction": ""})}}
+
+
+class VisionTransportTests(TestCase):
+    def test_actual_bytes_and_distinct_reference_are_sent(self):
+        with TemporaryDirectory() as tmp:
+            entries = []
+            for role, raw in (("candidate", b"candidate"), ("reference", b"reference")):
+                path = Path(tmp) / (role + ".png")
+                path.write_bytes(raw)
+                entries.append({"path": str(path), "role": role,
+                                "sha256": sha256(raw).hexdigest()})
+            sent = []
+            def request(path, payload=None, **kwargs):
+                if path == "/api/tags":
+                    return {"models": [{"name": MODEL, "digest": DIGEST}]}
+                if path == "/api/ps":
+                    return {"models": []}
+                sent.append(payload)
+                return good_reply()
+            brief = {"instructions": "Inspect pixels.", "context": {"project": "fixture"}}
+            result = observe(brief, {"images": entries}, DIGEST, request)
+            self.assertEqual(set(result["criteria"]), set(CRITERIA))
+            self.assertEqual(len(sent), 1)
+            self.assertEqual([base64.b64decode(i) for i in sent[0]["messages"][1]["images"]],
+                             [b"candidate", b"reference"])
+            self.assertEqual(sent[0]["keep_alive"], 0)
+            Path(entries[0]["path"]).write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                observe(brief, {"images": entries}, DIGEST, request)
+            self.assertEqual(len(sent), 1)
+            with self.assertRaises(ValueError):
+                observe(brief, {"images": entries}, "b" * 64, request)
+
+    def test_missing_or_truncated_response_rejected(self):
+        reply = good_reply()
+        reply["done_reason"] = "length"
+        with self.assertRaises(ValueError):
+            parse_observation(reply)
+        reply = good_reply()
+        reply["message"]["content"] = '{"criteria":{},"correction":""}'
+        with self.assertRaises(ValueError):
+            parse_observation(reply)

@@ -390,6 +390,29 @@ scheduler, live profile changes or release permission. Current scope
 is still images; motion, speech and final film criteria require their
 own qualified evidence paths.
 
+### Local visual model qualification adapter
+
+Use the existing bounded loopback Ollama transport. The initial explicit
+candidate is qwen3-vl:8b-instruct (6.2 GB listed by Ollama); this is not a
+replacement for the Penny or QC agent model. Verify installed digest
+through /api/tags, refuse other resident models, and require existing
+owner-controlled resource admission; /api/ps alone is not a concurrency
+lock. The adapter does not pull models, change settings or unload other
+models. Send actual hash-checked base64 image bytes in candidate/reference
+order using /api/chat with JSON schema format, bounded context/output,
+temperature 0 and keep_alive 0. Reject incomplete/invalid output and
+changed inputs, then derive the existing private visual repair decision.
+Run from repo root: python -m scripts.inspect_visual_shot PLAN SHOT
+ARTWORK ORIGINALS FULL_MODEL_DIGEST NEW_OUTPUT [--anchor-sha HASH].
+Each image must be <=8 MiB for this trial; unsupported larger input holds.
+Sources: https://docs.ollama.com/capabilities/vision ,
+https://docs.ollama.com/capabilities/structured-outputs ,
+https://docs.ollama.com/api/chat and
+https://ollama.com/library/qwen3-vl:8b-instruct .
+Unit tests mock transport; actual visual accuracy, multi-image behavior,
+hardware compatibility, concurrent admission and authenticated Hermes
+handoff remain unqualified. No native review receipt or publication.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
