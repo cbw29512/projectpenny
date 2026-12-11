@@ -108,6 +108,21 @@ It is not a commissioned native worker or an isolation proof. Custom audio
 does not supply Edge subtitle timing; captions require a separately qualified
 local method. Keep Hermes as sole company dispatcher.
 
+### Physical assembly evidence
+
+Owner observed the pinned MoneyPrinterTurbo v1.3.12 installation (120
+packages) and local CLI render on MacBook, 2026-12-10 21:58 EST. H.264
+1080x1920, AAC, 3.800 seconds, 104563 bytes, full decode passed; task
+129b7eeb-ca7a-4a1b-af44-6ac937c1fee2. Private evidence
+pilot.GspE81v8. This is owner smoke evidence, not native QC or channel
+commissioning. Do not repeat unchanged installation.
+
+`scripts/local_narration_captions.py` is the candidate local caption path.
+It generates each spoken line separately, normalizes PCM and derives SRT
+boundaries from cumulative sample counts. It does not infer word timing,
+certify intelligibility, or authorize publishing. Physical qualification
+and native worker admission remain required.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
