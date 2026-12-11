@@ -254,6 +254,22 @@ identity; review and reference-conditioned refinement are still needed.
 No actual image-to-video generation or native production admission yet.
 Existing services and prior output are preserved.
 
+### Local image-to-video candidate
+
+The Wan 2.2 TI2V 5B full FP16 diffusion candidate is wired using native
+ComfyUI nodes and the documented Wan22ImageToVideoLatent start_image input.
+Reference: https://docs.comfy.org/tutorials/video/wan/wan2_2 .
+A single-shot owner trial accepts an explicit shot and exact image SHA-256
+from the artwork report, validates the generating plan and image bytes,
+and checks installed model choices and node inputs before submission.
+1280x704, 121 frames, 24 fps, 30 sampling steps; shot-specific subject
+motion and camera instructions. This is source motion, not final 1080p
+delivery; compare quality and resource use before scaling. Retains prompt
+ID, workflow and output digest; no automatic resubmission on ambiguity.
+Only local core nodes. No model installation, paid inference, service
+changes or native admission. Actual hardware support, character continuity,
+motion quality and final assembly remain unqualified.
+
 ## Initial experiment
 
 Native owner-staged initial holds are admission state, not failed proposal
