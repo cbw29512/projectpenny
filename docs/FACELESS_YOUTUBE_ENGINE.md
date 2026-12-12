@@ -747,3 +747,19 @@ transcription, artwork generation, dependencies or native release. Run
 scripts.prepare_retained_mpt_opening with explicit previous prepared/timed
 and edit paths, then existing render_speech_aligned_opening with new prepared
 root. This is private opening assembly, not full episode or channel readiness.
+
+### Episode narration integration (2026-12-12)
+
+Retained opening adapter 9c8878e passed CI 48953664112. Reuse previously
+qualified local MLX-Audio 0.6.10 Storyteller base snapshot
+37e955a1deb861c088ae5f3a67043185f3d1a60c and exact original reference.
+New run_episode_narration supports bounded storyboard scenes, exact text
+and raw/mastered voice identity, scene-level checkpoints and safe admission
+through the same MacBook slot and memory guard. Scene one copies the original
+reference instead of synthesizing a clone; master_recording reuses the
+existing two-pass loudness engine. Previously completed batch scenes are
+verified and skipped. Partial scene evidence fails closed. Default preview
+only; explicit apply needed. No model downloads or native release. New
+narration is not independently transcript-verified or perceptually accepted;
+connect existing Whisper per-scene review next. Physical co-resident voice
+qualification and full episode visual plan/assembly still outstanding.

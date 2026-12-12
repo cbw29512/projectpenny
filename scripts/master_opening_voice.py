@@ -71,10 +71,10 @@ def validate_output(path, source_seconds):
         raise
 
 
-def master(storyboard, reference, transcript, output):
+def master_recording(reference, output):
+    """Reuse the existing loudness contract for a verified scene recording."""
     try:
-        reference, transcript, output = map(Path, (reference, transcript, output))
-        verify_reference(reference, transcript, story(storyboard)["scenes"][0]["narration"])
+        reference, output = map(Path, (reference, output))
         with wave.open(str(reference), "rb") as src:
             duration = src.getnframes() / src.getframerate()
         stats = measure(reference)
@@ -86,6 +86,16 @@ def master(storyboard, reference, transcript, output):
         run(["-v", "error", "-n", "-i", str(reference), "-af", filters,
              "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(output)])
         return validate_output(output, duration)
+    except Exception:
+        logger.exception("Scene narration mastering stopped")
+        raise
+
+
+def master(storyboard, reference, transcript, output):
+    try:
+        reference,transcript=Path(reference),Path(transcript)
+        verify_reference(reference,transcript,story(storyboard)["scenes"][0]["narration"])
+        return master_recording(reference,output)
     except Exception:
         logger.exception("Opening narration mastering stopped")
         raise
