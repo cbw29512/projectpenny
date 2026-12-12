@@ -100,3 +100,37 @@ class VisionTransportTests(TestCase):
             self.assertEqual(set(observe(brief, entry, DIGEST, request,
                                          model=model)["criteria"]), set(CRITERIA))
             self.assertEqual(payloads[0]["model"], model)
+
+    def test_explicit_resident_reuse_keeps_existing_context_and_lifetime(self):
+        model = "penny:latest"
+        resident = [{"name": model, "digest": DIGEST, "context_length": 131072,
+                     "expires_at": "2319-03-22T21:21:05-04:00"}]
+        sent = []
+        def request(path, payload=None, **kwargs):
+            if path == "/api/tags":
+                return {"models": [{"name": model, "digest": DIGEST,
+                                    "capabilities": ["vision"]}]}
+            if path == "/api/ps":
+                return {"models": resident}
+            sent.append(payload)
+            reply = good_reply()
+            reply["model"] = model
+            return reply
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"image.png"
+            path.write_bytes(b"fixture")
+            entry={"images":[{"role":"candidate","path":str(path),
+                              "sha256":sha256(b"fixture").hexdigest()}]}
+            brief={"instructions":"Inspect.","context":{}}
+            observe(brief,entry,DIGEST,request,model=model,resident_context=131072)
+            self.assertEqual(sent[0]["keep_alive"],-1)
+            self.assertEqual(sent[0]["options"]["num_ctx"],131072)
+            with self.assertRaises(ValueError):
+                observe(brief,entry,DIGEST,request,model=model,resident_context=8192)
+            resident[0]["expires_at"]="2000-01-01T00:00:00Z"
+            with self.assertRaises(ValueError):
+                observe(brief,entry,DIGEST,request,model=model,resident_context=131072)
+            resident.clear()
+            with self.assertRaises(ValueError):
+                observe(brief,entry,DIGEST,request,model=model,resident_context=131072)
+            self.assertEqual(len(sent),1)

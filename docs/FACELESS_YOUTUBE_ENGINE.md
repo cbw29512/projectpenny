@@ -547,3 +547,19 @@ for other opening shots. No accepted anchor means hold, not fabricated
 comparisons. Reuse existing exact image and structured review contracts;
 no new model download or native task transition. Local semantic findings
 are provisional, requiring independent qualification against actual pixels.
+
+### Explicit resident-model review admission
+
+Owner console at f82fbb8 / CI 48921497923 shows the intended Penny Q8 model
+already persistently resident with exact pinned digest and context 131072.
+The cold-only preflight correctly stopped before inference; no artistic
+result was produced. Preserve default cold-only behavior. Explicit
+--reuse-resident-context 131072 requires exactly one matching resident model,
+matching allocated context and existing very long-lived expiry before and
+after each call. Use documented Ollama num_ctx and keep_alive=-1 to retain
+the existing long-lived runner rather than requesting 8192 and unloading it.
+No service restart, daemon configuration change or eviction command. Actual
+runner reuse must be verified on host; matching options cannot guarantee the
+server never reloads. Operator must exclude concurrent Hermes and ComfyUI
+work: model residency is not proof of idleness or a resource lock. This is a
+private qualification only; no independent native reviewer commissioning.

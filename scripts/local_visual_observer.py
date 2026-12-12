@@ -1,5 +1,6 @@
 """Bounded local visual observations, separate from native review authority."""
 import base64
+from datetime import datetime, timezone, timedelta
 from hashlib import sha256
 import json
 import logging
@@ -30,7 +31,7 @@ FORMAT = {"type": "object", "additionalProperties": False,
                          "correction": {"type": "string", "maxLength": 2000}}}
 
 
-def model_preflight(expected_digest, request=local_request, *, model=MODEL, idle=True):
+def model_preflight(expected_digest, request=local_request, *, model=MODEL, idle=True, resident_context=None):
     """Require an explicitly pinned installed model; do not pull or evict models."""
     try:
         if model not in CANDIDATE_MODELS:
@@ -43,10 +44,22 @@ def model_preflight(expected_digest, request=local_request, *, model=MODEL, idle
                 or "vision" not in rows[0].get("capabilities", [])):
             raise ValueError("Approved local vision model is missing or changed")
         resident = request("/api/ps", timeout=15, max_response_bytes=MAX_REPLY_BYTES)
-        if (idle and resident["models"]) or any(
-                row["name"] != model or row.get("digest") != expected_digest
-                for row in resident["models"]):
-            raise ValueError("Resident model present; private trial requires an idle admission window")
+        loaded = resident["models"]
+        if resident_context is not None:
+            # Explicit opt-in only for an already persistent matching runner.
+            # The operator must hold all other inference users: /api/ps is
+            # inventory, not a concurrency lock or active-request detector.
+            if (type(resident_context) is not int or not 8192 <= resident_context <= 262144
+                    or len(loaded) != 1 or loaded[0].get("name") != model
+                    or loaded[0].get("digest") != expected_digest
+                    or loaded[0].get("context_length") != resident_context):
+                raise ValueError("Resident runner identity or context differs")
+            expiry = datetime.fromisoformat(loaded[0]["expires_at"].replace("Z", "+00:00"))
+            if expiry <= datetime.now(timezone.utc) + timedelta(days=3650):
+                raise ValueError("Resident reuse requires an existing long-lived runner")
+        elif (idle and loaded) or any(
+                row["name"] != model or row.get("digest") != expected_digest for row in loaded):
+            raise ValueError("Resident model present; use idle window or explicit matching resident reuse")
         return expected_digest
     except Exception:
         logger.exception("Vision model preflight refused")
@@ -98,16 +111,17 @@ def parse_observation(reply, *, model=MODEL):
         raise
 
 
-def observe(brief, entry, digest, request=local_request, *, model=MODEL):
+def observe(brief, entry, digest, request=local_request, *, model=MODEL, resident_context=None):
     try:
-        model_preflight(digest, request, model=model)
+        model_preflight(digest, request, model=model, resident_context=resident_context)
         images = [image_bytes(item) for item in entry["images"]]
         if not 1 <= len(images) <= 2:
             raise ValueError("Unsupported image count")
         context = {"project": brief["context"],
                    "image_order": [item["role"] for item in entry["images"]]}
         payload = {"model": model, "stream": False, "format": FORMAT,
-                   "keep_alive": 0, "options": {"temperature": 0, "num_ctx": 8192,
+                   "keep_alive": -1 if resident_context is not None else 0,
+                   "options": {"temperature": 0, "num_ctx": resident_context or 8192,
                                                 "num_predict": 4096},
                    "messages": [{"role": "system", "content": brief["instructions"]},
                                 {"role": "user", "content": json.dumps(context,
@@ -115,7 +129,8 @@ def observe(brief, entry, digest, request=local_request, *, model=MODEL):
         response = request("/api/chat", payload, timeout=TIMEOUT,
                            max_response_bytes=MAX_REPLY_BYTES)
         result = parse_observation(response, model=model)
-        model_preflight(digest, request, model=model, idle=False)
+        model_preflight(digest, request, model=model, idle=False,
+                        resident_context=resident_context)
         return result
     except Exception:
         logger.exception("Local visual observation failed; no verdict inferred")
