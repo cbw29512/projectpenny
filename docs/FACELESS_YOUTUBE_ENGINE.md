@@ -493,3 +493,23 @@ physical subtitle qualification are pending; transcript comparison does not
 certify timing accuracy. A failed transcript remains evidence, not a corrected
 pass. Original rendered MP4 is immutable; subsequent subtitle remux is a new
 private revision requiring actual inspection.
+
+### Physical subtitle result and lossless handoff (2026-12-11)
+
+Owner console confirms Faster Whisper 1.1.0 with Systran small.en pinned
+revision 4e49ce629e3fa4c3da596c602b212cb026910443 and model.bin SHA-256
+62b2a45b05ee59acb4a5341b33ee35e041395d378d418a18acfe4c9e768ee37a.
+Local upstream transcription took 1.89 seconds (excluding model load), eight
+raw cues, seven corrected cues, all script words matched the 18.72s recording.
+Audio SHA-256 bc41e4739baf2677c271996df2fce298319a53fb16879bf4012152b5671dbeb1.
+Corrected SRT SHA-256 59bc7ef849e904ead7c88d15f611542414c9b01d30c7fc651c9e85f7c8a07650.
+Timing and readability still require actual review; no native acceptance.
+NAS delivery of original preview independently matched the recorded digest.
+Reuse existing FFmpeg stream copy through scripts.remux_timed_subtitles:
+VIDEO OLD_SRT SPEECH_DIR SCRIPT_JSON TIMED_DIR EXPECTED_VIDEO_SHA NEW_OUTPUT.
+Validate original video, narration and exact transcription/report identities;
+replace only the caption stream; independently decode and compare captions,
+compare encoded audio/video packet hashes and preserve original bytes.
+No new rendering, voice synthesis, model installation or publication.
+Physical remux qualification remains pending. Story-beat edit alignment and
+visual continuity are separate requirements, not implied by subtitle timing.
