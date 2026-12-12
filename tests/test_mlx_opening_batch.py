@@ -50,3 +50,27 @@ class OpeningBatchTests(TestCase):
             render.assert_not_called()
             review.assert_not_called()
             bind.assert_called_once()
+
+
+    def test_temporary_memory_refusal_checkpoints_deferred(self):
+        from scripts.mlx_resident_monitor import AdmissionDeferred
+        batch={"model":"penny:latest","plan_sha256":"p","anchor_sha256":"a",
+               "shots":[{"shot":"01","action":"retain_candidate"},
+                        {"shot":"02","action":"refine_character"},
+                        {"shot":"03","action":"refine_character"},
+                        {"shot":"04","action":"refine_character"}]}
+        with TemporaryDirectory() as tmp, \
+             patch("scripts.run_mlx_opening.compile_repairs",return_value=batch), \
+             patch("scripts.run_mlx_opening.reconcile",
+                   return_value={"shot":"02","action":"retain_candidate"}), \
+             patch("scripts.run_mlx_opening.attempt",
+                   side_effect=AdmissionDeferred("fixture")) as work:
+            result=run("p","o","r","m",tmp,retained_shot="02",
+                       retained_first="first",retained_second="second",apply=True)
+            self.assertTrue(result["deferred"])
+            self.assertEqual(result["shots"][2]["state"],"deferred")
+            self.assertEqual(result["shots"][3]["state"],"pending")
+            self.assertFalse(result["all_candidates_selected"])
+            work.assert_called_once()
+            import json
+            self.assertEqual(json.loads((Path(tmp)/"report.json").read_text()),result)

@@ -49,15 +49,42 @@ def guard(row,baseline):
         raise
 
 
-def supervised(command,*,env,log,record,observe):
+
+class AdmissionDeferred(RuntimeError):
+    """No renderer launched: temporary initial memory shortage."""
+
+
+def wait_for_headroom(observe, *, retries=12, pause=sleep):
+    """Bounded admission polling; never relax the runtime guard."""
+    try:
+        for index in range(retries+1):
+            row=observe()
+            if row["free_percent"]>=25:
+                return row
+            logger.info("MLX admission deferred: free estimate %s%%; check %s/%s",
+                        row["free_percent"],index+1,retries+1)
+            if index<retries:
+                pause(10)
+        raise AdmissionDeferred("Initial memory headroom remains below 25%")
+    except AdmissionDeferred:
+        logger.warning("No MLX render launched; return to scheduler")
+        raise
+    except Exception:
+        logger.exception("MLX admission observation failed")
+        raise
+
+
+def supervised(command,*,env,log,record,observe,prepare=None):
     """Stop only this trial process group on failure; no Ollama mutation."""
     proc=None
     try:
-        baseline=observe()
-        record(baseline)
+        baseline=wait_for_headroom(observe)
         guard(baseline,baseline)
-        if baseline["free_percent"]<25:
-            raise ValueError("Insufficient initial memory headroom")
+        # Stage durable render evidence only after admission. A deferred job
+        # leaves no ambiguous partial-render directory.
+        if prepare is not None:
+            prepare()
+        record(baseline)
         with log.open("xb") as stream:
             proc=subprocess.Popen(command,env=env,stdin=subprocess.DEVNULL,
                 stdout=stream,stderr=subprocess.STDOUT,start_new_session=True)
@@ -74,6 +101,9 @@ def supervised(command,*,env,log,record,observe):
         row=observe()
         record(row)
         guard(row,baseline)
+    except AdmissionDeferred:
+        logger.info("Co-resident render deferred before launch")
+        raise
     except Exception:
         logger.exception("Co-resident render stopped")
         raise

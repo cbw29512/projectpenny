@@ -8,6 +8,8 @@ from scripts.opening_repair_contract import compile_repairs
 from scripts.mlx_opening_evidence import reconcile
 from scripts.trial_mlx_reference_edit import run as render
 from scripts.review_mlx_reference_edit import run as review
+from scripts.mlx_resident_monitor import AdmissionDeferred
+from penny.qc.macbook_admission import MacBookSlotBusy
 
 logger=logging.getLogger(__name__)
 
@@ -30,6 +32,9 @@ def attempt(plan,originals,reviews,batch,model,shot,work,*,prior=None):
             raise ValueError("Partial render exists; explicit recovery required")
         review(plan,originals,reviews,art,qc,fast=True,**options)
         return reconcile(plan,originals,batch,shot,root,prior=prior)
+    except (AdmissionDeferred,MacBookSlotBusy):
+        logger.info("Opening shot deferred before next operation")
+        raise
     except Exception:
         logger.exception("Opening shot stopped; preserve evidence")
         raise
@@ -50,7 +55,7 @@ def run(plan,originals,reviews,model,output,*,retained_shot,retained_first,
         report={"schema":"penny.private-mlx-opening/v1","plan_sha256":batch["plan_sha256"],
                 "anchor_sha256":batch["anchor_sha256"],"steps":28,"precision":"q6",
                 "native_accepted":False,"publication_authorized":False,
-                "review_authenticated":False,"all_candidates_selected":False,"shots":[]}
+                "review_authenticated":False,"all_candidates_selected":False,"deferred":False,"shots":[]}
         def checkpoint():
             tmp=root/"report.tmp"
             tmp.write_text(json.dumps(report,indent=2))
@@ -74,11 +79,18 @@ def run(plan,originals,reviews,model,output,*,retained_shot,retained_first,
             shot=item["shot"]
             first=root/shot/"attempt-1"
             first.parent.mkdir(mode=0o700,exist_ok=True)
-            result=attempt(plan,originals,reviews,batch,model,shot,first)
-            final=first
-            if result["action"]=="refine_character":
-                final=root/shot/"attempt-2"
-                result=attempt(plan,originals,reviews,batch,model,shot,final,prior=first)
+            try:
+                result=attempt(plan,originals,reviews,batch,model,shot,first)
+                final=first
+                if result["action"]=="refine_character":
+                    final=root/shot/"attempt-2"
+                    result=attempt(plan,originals,reviews,batch,model,shot,final,prior=first)
+            except (AdmissionDeferred,MacBookSlotBusy) as exc:
+                item.update(state="deferred",deferred_reason=type(exc).__name__)
+                report["deferred"]=True
+                checkpoint()
+                logger.info("Opening batch deferred; resume existing output root")
+                return report
             item.update(decision=result,artwork=str(final/"result"),
                         state="retained" if result["action"]=="retain_candidate" else "held")
             checkpoint()

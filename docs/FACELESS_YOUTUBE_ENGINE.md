@@ -713,3 +713,20 @@ remaining rejected shots, up to two attempts each, checkpoints decisions,
 revalidates existing completed evidence on restart; refuses ambiguous
 partial render/review and does not regenerate accepted shots. More physical
 samples and owner visual confirmation needed; no autonomous native release.
+
+### Temporary memory admission deferral (2026-12-12)
+
+Owner ran ea706a5 (CI 48949315858): existing bedroom and second phone
+retention reconciled. First hesitation repair refused at 24% initial
+memory estimate (minimum 25%), before renderer launch. Existing staged
+result at penny-opening-production-ea706a5 must be preserved. Resume in a
+fresh root because no additional shots were rendered. New bounded polling
+samples every ten seconds, at most twelve waits, while holding the existing
+worker slot. Admission still requires 25%; runtime guard remains 10% and
+1 GiB incremental swap. Stage new render files only after admission;
+exhausted memory checks or occupied worker slot checkpoint a deferred batch,
+not an accepted result or a consumed visual attempt. On a later authorized
+invocation, reuse the same new root and reconcile completed evidence.
+No new scheduler, no forced eviction, no native scheduling/release claim.
+Owner priority: faceless channel first, reuse existing tools, comics and
+comic books and additional video production when channel caught up.

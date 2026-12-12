@@ -12,7 +12,7 @@ from time import monotonic
 from scripts.opening_repair_contract import compile_repairs
 from scripts.cinematic_shot_graph import load_plan, WIDTH, HEIGHT
 from scripts.selected_shot_artwork import selected
-from scripts.mlx_resident_monitor import sample, supervised
+from scripts.mlx_resident_monitor import sample, supervised, AdmissionDeferred
 from scripts.mlx_reference_models import MODELS, pinned_snapshot
 from scripts.mlx_repair_lineage import repair_source
 from penny.qc.macbook_admission import worker_slot
@@ -54,11 +54,8 @@ def run(plan_path,originals,reviews,model_path,output,*,shot_id,precision="q8",p
         seed=822800+row["next_attempt"]
         shot=next(s for s in plan["shots"] if s["id"]==shot_id)
         root=Path(output).resolve()
-        root.mkdir(mode=0o700,exist_ok=False)
         anchor=root/"anchor.png"
         target=root/"composition.png"
-        anchor.write_bytes(selected(plan_path,originals,plan["anchor_shot"],batch["anchor_sha256"]))
-        target.write_bytes(selected(plan_path,source,shot_id,row["rejected_sha256"]))
         path=root/(shot_id+"-1.png")
         prompt=build_prompt(plan,shot,row)
         import sys
@@ -71,7 +68,11 @@ def run(plan_path,originals,reviews,model_path,output,*,shot_id,precision="q8",p
                  "--guidance","1.5","--seed",str(seed),"--low-ram","--metadata","--output",str(path)]
         env={**os.environ,"HF_HUB_OFFLINE":"1","TRANSFORMERS_OFFLINE":"1",
              "HF_HUB_DISABLE_TELEMETRY":"1"}
-        (root/"trial.json").write_text(json.dumps({"schema":"penny.mlx-reference-trial/v1",
+        def prepare():
+            root.mkdir(mode=0o700,exist_ok=False)
+            anchor.write_bytes(selected(plan_path,originals,plan["anchor_shot"],batch["anchor_sha256"]))
+            target.write_bytes(selected(plan_path,source,shot_id,row["rejected_sha256"]))
+            (root/"trial.json").write_text(json.dumps({"schema":"penny.mlx-reference-trial/v1",
             "model":model_name,"revision":revision,"precision":precision,"mflux":VERSION,"decision":row,
             "anchor_sha256":batch["anchor_sha256"],"command":command,
             "steps":steps,"seed":seed,
@@ -84,7 +85,7 @@ def run(plan_path,originals,reviews,model_path,output,*,shot_id,precision="q8",p
         start=monotonic()
         with worker_slot("penny"):
             supervised(command,env=env,log=root/"renderer.log",record=record,
-                       observe=lambda:sample(batch["model_digest"],CONTEXT))
+                       observe=lambda:sample(batch["model_digest"],CONTEXT),prepare=prepare)
         from PIL import Image
         if path.is_symlink() or not path.is_file() or path.stat().st_size>8*1024*1024:
             raise ValueError("Missing or oversized output")
@@ -103,6 +104,9 @@ def run(plan_path,originals,reviews,model_path,output,*,shot_id,precision="q8",p
                 "elapsed_seconds":round(monotonic()-start,2),"requires_new_visual_review":True}
         (root/"report.json").write_text(json.dumps(report,indent=2))
         return report
+    except AdmissionDeferred:
+        logger.info("MLX trial deferred without staging or launch")
+        raise
     except Exception:
         logger.exception("MLX reference trial failed; no acceptance inferred")
         raise

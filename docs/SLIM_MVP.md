@@ -16,6 +16,26 @@ assignment. Then extend the same architecture across existing product
 families. A model response, Markdown manual, source commit, offline CI pass
 or narrow source acceptance alone does not satisfy this definition.
 
+## Owner-directed content production priority (2026-12-12)
+
+Use already installed and qualified tools first. Penny's first content
+mission is the automated faceless channel: maintain the approved channel
+queue and a stock of original, independently reviewed, publication-ready
+videos. Once its approved content backlog is caught up, use spare production
+capacity for comics, comic books and additional video products. A caught-up
+channel means all currently due approved channel assignments are completed
+or explicitly held, with the owner-defined publishing backlog met; its
+numeric backlog/cadence is not yet specified. Do not invent a cadence.
+Reuse the common story/character/environment/prop/artwork definitions and
+existing render, layout, narration, caption, encoding, evidence and NAS
+tools. The channel is first content priority, not permission to release
+other held cards, publish externally, spend money, or change task authority.
+Existing native Hermes dispatch and independent QC remain controlling.
+The private opening-sequence experiment is a component qualification, not
+the complete automated channel. Next integration must connect whole video
+composition, review, approved queue and native delivery; avoid optimizing
+a single frame at the expense of the business objective.
+
 ## Architecture and state
 
 MacBook: Penny produces and repairs; independent QC orchestrates review.
