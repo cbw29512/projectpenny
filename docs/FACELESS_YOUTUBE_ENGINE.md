@@ -676,3 +676,18 @@ default. Record candidate-bound timing and Ollama token/duration counters
 in timing.jsonl; missing counters remain null. Model support and comparative
 quality/speed require physical qualification. No change to context, native
 receipt authority, production admission or published criteria.
+
+### Second correction from the verified first repair
+
+Owner console repeated the existing attempt-1 QC, not new evidence. Fast QC
+commit ee25ef5 CI 48946290263 passed. Explicit prior artwork + prior review
+paths now permit a bounded second repair using the first corrected candidate
+as composition (not as identity reference). Recompute original repair,
+verify first render lineage, exact saved prior brief and decision, resident
+model identity and candidate bytes. Use only the remaining QC correction;
+retain the original character anchor. Second render has new seed and new
+output directory; no repeated original QC, no overwrite. Explicit 28-step
+trial available to assess throughput, 50 remains default. Second review
+requires same prior paths, uses all eight criteria and optional fast mode.
+No claim of pixel-local masking, guaranteed improvement, or third-attempt
+support. Physical attempt 2 and fast QC remain unqualified.

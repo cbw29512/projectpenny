@@ -14,6 +14,7 @@ from scripts.cinematic_shot_graph import load_plan, WIDTH, HEIGHT
 from scripts.selected_shot_artwork import selected
 from scripts.mlx_resident_monitor import sample, supervised
 from scripts.mlx_reference_models import MODELS, pinned_snapshot
+from scripts.mlx_repair_lineage import repair_source
 from penny.qc.macbook_admission import worker_slot
 
 logger=logging.getLogger(__name__)
@@ -22,6 +23,12 @@ CONTEXT=131072
 
 
 def build_prompt(plan,shot,decision):
+    if decision["next_attempt"]==2:
+        return ("Edit only the first image. Keep its existing framing, character, lighting, "
+                "clothing, art style and all other correct details. The second image is the "
+                "unchanged identity and continuity reference, not a replacement composition. "
+                "Make only these corrections: "+decision["correction"]+
+                ". Preserve the rest of the first image.")
     return ("Edit the first image according to the following instructions. "
         "The second image establishes Maya's character appearance and bedroom continuity. "
         "Preserve the graphic novel style and intended framing, except where correction is required. "
@@ -29,7 +36,8 @@ def build_prompt(plan,shot,decision):
         +shot["prompt"]+". "+decision["correction"]+". "+plan["style"]+". No text or watermarks.")
 
 
-def run(plan_path,originals,reviews,model_path,output,*,shot_id,precision="q8"):
+def run(plan_path,originals,reviews,model_path,output,*,shot_id,precision="q8",prior_artwork=None,
+        prior_review=None,steps=50):
     try:
         if platform.system()!="Darwin" or platform.machine()!="arm64" or version("mflux")!=VERSION:
             raise ValueError("Require the pinned Apple Silicon MFlux environment")
@@ -39,16 +47,18 @@ def run(plan_path,originals,reviews,model_path,output,*,shot_id,precision="q8"):
         if batch["model"]!="penny:latest":
             raise ValueError("Require existing Penny review")
         plan=load_plan(plan_path)
-        row=next(r for r in batch["shots"] if r["shot"]==shot_id)
-        if row["action"]!="refine_character":
-            raise ValueError("Only repair a rejected original shot")
+        row,source=repair_source(plan_path,originals,batch,shot_id,
+                                 prior_artwork=prior_artwork,prior_review=prior_review)
+        if type(steps) is not int or steps not in (28,50):
+            raise ValueError("Only explicit 28- or 50-step trials supported")
+        seed=822800+row["next_attempt"]
         shot=next(s for s in plan["shots"] if s["id"]==shot_id)
         root=Path(output).resolve()
         root.mkdir(mode=0o700,exist_ok=False)
         anchor=root/"anchor.png"
         target=root/"composition.png"
         anchor.write_bytes(selected(plan_path,originals,plan["anchor_shot"],batch["anchor_sha256"]))
-        target.write_bytes(selected(plan_path,originals,shot_id,row["rejected_sha256"]))
+        target.write_bytes(selected(plan_path,source,shot_id,row["rejected_sha256"]))
         path=root/(shot_id+"-1.png")
         prompt=build_prompt(plan,shot,row)
         import sys
@@ -57,13 +67,14 @@ def run(plan_path,originals,reviews,model_path,output,*,shot_id,precision="q8"):
             raise ValueError("Pinned MFlux CLI unavailable")
         command=[str(cli),"--model",str(model),"--base-model","flux2-klein-base-4b",
                  "--image-paths",str(target),str(anchor),"--prompt",prompt,
-                 "--width",str(WIDTH),"--height",str(HEIGHT),"--steps","50",
-                 "--guidance","1.5","--seed","822801","--low-ram","--metadata","--output",str(path)]
+                 "--width",str(WIDTH),"--height",str(HEIGHT),"--steps",str(steps),
+                 "--guidance","1.5","--seed",str(seed),"--low-ram","--metadata","--output",str(path)]
         env={**os.environ,"HF_HUB_OFFLINE":"1","TRANSFORMERS_OFFLINE":"1",
              "HF_HUB_DISABLE_TELEMETRY":"1"}
         (root/"trial.json").write_text(json.dumps({"schema":"penny.mlx-reference-trial/v1",
             "model":model_name,"revision":revision,"precision":precision,"mflux":VERSION,"decision":row,
             "anchor_sha256":batch["anchor_sha256"],"command":command,
+            "steps":steps,"seed":seed,
             "native_accepted":False,"publication_authorized":False},indent=2))
         def record(value):
             with (root/"memory.jsonl").open("a") as out:
@@ -83,7 +94,7 @@ def run(plan_path,originals,reviews,model_path,output,*,shot_id,precision="q8"):
             img.load()
         report={"schema":"penny.opening-artwork/v1","checkpoint":model_name+"@"+revision,
                 "plan_sha256":batch["plan_sha256"],"width":WIDTH,"height":HEIGHT,
-                "candidates":[{"shot":shot_id,"file":path.name,"seed":822801,
+                "candidates":[{"shot":shot_id,"file":path.name,"seed":seed,
                     "sha256":sha256(path.read_bytes()).hexdigest()}],
                 "anchor_sha256":batch["anchor_sha256"],"composition_sha256":row["rejected_sha256"],
                 "direction_sha256":row["direction_sha256"],"repair_attempt":row["next_attempt"],
@@ -102,6 +113,10 @@ if __name__=="__main__":
     for name in ("plan","originals","reviews","model_path","output","shot"):
         parser.add_argument(name)
     parser.add_argument("--precision",choices=sorted(MODELS),default="q8")
+    parser.add_argument("--prior-artwork")
+    parser.add_argument("--prior-review")
+    parser.add_argument("--steps",type=int,choices=(28,50),default=50)
     a=parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    print(json.dumps(run(a.plan,a.originals,a.reviews,a.model_path,a.output,shot_id=a.shot,precision=a.precision),indent=2))
+    print(json.dumps(run(a.plan,a.originals,a.reviews,a.model_path,a.output,shot_id=a.shot,precision=a.precision,
+                         prior_artwork=a.prior_artwork,prior_review=a.prior_review,steps=a.steps),indent=2))
