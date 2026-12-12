@@ -602,3 +602,21 @@ Qwen-Image-Edit-2511 upstream declares Apache-2.0. Verify actual node inventory
 again after installation; FP8/MPS compatibility, memory use and visual quality
 remain unqualified. Do not unload the resident Penny model automatically.
 No paid service, new scheduler, executable dependency or native authorization.
+
+### Co-resident native MLX reference-edit qualification
+
+Owner selected Base Klein 4B Q8 before any downgrade; MFlux 0.24.0 pinned
+from PyPI, publishing source 8a7fd0a486635f670ef90e02efe1c051ed3f133c.
+Snapshot mflux-community/flux-2-klein-base-4b-mflux-q8 at
+eba2ef41e5ac332b91f845f297086b23925e683d. Apache-2.0, approximately
+8.6 GB stored weights. Upstream warns distilled Klein often edits better;
+measure the agreed Base Q8 candidate before changing models. Existing
+private review revalidated and exact rejected composition plus accepted
+anchor passed to upstream multi-image edit CLI. One 1344x768 candidate,
+50 steps, guidance 1.5, low-RAM, native MLX, offline after download. Same
+native worker lock, matching Penny model/digest/context checked repeatedly,
+Comfy queue must remain idle; initial free estimate >=25%, stop below
+10% or swap growth >1 GiB. These are conservative sampled trial thresholds,
+not proof of continuous residency or exact memory headroom. No eviction,
+new service, automatic task release or native acceptance. Actual Apple
+Silicon execution, output and visual review remain outstanding.

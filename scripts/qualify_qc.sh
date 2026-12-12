@@ -91,6 +91,7 @@ patterns = (
     "test_local_visual_observer.py",
     "test_inspect_opening_artwork.py",
     "test_repair_opening_artwork.py",
+    "test_mlx_resident_monitor.py",
     "test_install_reference_models.py",
     "test_qualify_storyteller.py",
     "test_reconcile_opening_artwork.py",
