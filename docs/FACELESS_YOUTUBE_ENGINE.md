@@ -467,3 +467,29 @@ The explicit opening trial stages one original candidate per shot and masters
 the owner-selected Storyteller reference. Whole-clip caption timing only;
 not production subtitle alignment. No animation generation, new dependencies,
 cloud calls, installation, or release. Actual render and editorial review pending.
+
+### Physical MoneyPrinterTurbo landscape result (2026-12-11)
+
+Owner console evidence at 2809db3 / CI 48871443451: actual upstream CLI
+processed all five original 1344x768 images into four-second zoom clips,
+concatenated five clips, and rendered 1920x1080 H.264/AAC with a selectable
+caption stream. Source Storyteller 18.72s, mastered -16.18 LUFS, -1.5 dBTP.
+Actual duration 18720ms, full decode and embedded caption comparison passed.
+Video SHA-256 7c9d720b9bcd75b8210b469c0e560518b0e5c3c14c32f0682b4bdbbf7e1bdf91.
+Caption SHA-256 4a6c997d883f48956049c1238feb6c6e87cb2f1b504a8d2da521c25b72d67fad.
+Upstream logs establish five processed clips, not independent pixel-order
+verification. One whole-clip caption is a placeholder; no perceptual review,
+production acceptance or release. Preserve exact output rather than rerender.
+
+Pinned upstream app/services/subtitle.py already uses faster-whisper 1.1.0
+and supplies sentence segmentation and correction. Reuse those methods
+through scripts/reuse_mpt_subtitles.py with the installed upstream Python,
+explicit complete local Whisper model directory, existing prepared speech
+and script, and new output directory. Force local-only model loading, CPU
+int8, retain raw transcription before correction, require full transcript
+word coverage and multiple valid timed cues. No automatic model downloads,
+no fabricated timing and no video rerender. Actual model inventory and
+physical subtitle qualification are pending; transcript comparison does not
+certify timing accuracy. A failed transcript remains evidence, not a corrected
+pass. Original rendered MP4 is immutable; subsequent subtitle remux is a new
+private revision requiring actual inspection.
