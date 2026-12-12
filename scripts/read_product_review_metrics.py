@@ -11,7 +11,17 @@ import sys
 from time import monotonic, time
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO))
+# The observer invokes this file with -I. Bind native imports BEFORE
+# any Penny module is loaded. Imported library/test callers keep their
+# normal repository namespace; the live CLI never adds the checkout root.
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from review_metrics_runtime import bind, verify_modules
+    bootstrap = argparse.ArgumentParser(add_help=False)
+    bootstrap.add_argument("--hermes-root", type=Path, required=True)
+    native_root = bind(bootstrap.parse_known_args()[0].hermes_root)
+else:
+    sys.path.insert(0, str(REPO))
 from penny.qc.bound_runtime_policy import load_policy
 from penny.qc.common import canonical_sha256, text
 from penny.qc.private_record import open_private_root, read_private_record
@@ -167,8 +177,12 @@ def main():
             raise ValueError("Native source revision differs from qualified base")
         # Owner supplies the existing qualified native environment. This check
         # pins the source base; it is not a new runtime qualification.
-        sys.path.insert(1, str(root))
         from hermes_cli import kanban_db
+        if __name__ == "__main__":
+            from penny.qc import bound_runtime_policy, review_history_metrics, review_metrics_transport
+            from penny.runtime import bound_proposal_policy
+            verify_modules(native_root, (bound_runtime_policy, review_history_metrics,
+                review_metrics_transport, bound_proposal_policy, kanban_db))
         if Path(kanban_db.__file__).resolve() != root/"hermes_cli/kanban_db.py":
             raise ValueError("Unexpected native kernel import")
         task_ids = discover_approved(Path.home()/".penny-native") if args.discover_approved else args.task_id

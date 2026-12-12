@@ -41,6 +41,7 @@ class BlockerTests(unittest.TestCase):
             by_id={r["id"]:r for r in rows}
             self.assertEqual(by_id["t_a"]["route"],"engineering_dependency_reconciliation")
             self.assertEqual(by_id["t_b"]["route"],"engineering_policy_missing")
+            self.assertEqual(by_id["t_b"]["policy_error"],"Protected policy or required input missing")
             self.assertEqual(by_id["t_c"]["route"],"engineering_policy_missing")
             self.assertEqual(by_id["t_c"]["block_kind"],"needs_input")
             self.assertEqual(classify({"id":"t_c","status":"blocked",
@@ -53,6 +54,10 @@ class BlockerTests(unittest.TestCase):
             self.assertEqual(one["latest_run"]["id"],7)
             self.assertEqual(one["event"]["reason"],"Missing parent")
             self.assertEqual(conn.execute("SELECT count(*) FROM tasks").fetchone()[0],5)
+            invalid=inspect(conn,load_product=Mock(side_effect=ValueError("secret detail")),
+                load_proposal=proposal,redact=lambda s:s.replace("secret","[redacted]"),task_id="t_b")[0]
+            self.assertEqual(invalid["policy"],"invalid")
+            self.assertEqual(invalid["policy_error"],"ValueError: [redacted] detail")
 
     def test_unfinished_parent_does_not_create_downstream_repair_work(self):
         row={"id":"t_child","status":"blocked","block_kind":None,

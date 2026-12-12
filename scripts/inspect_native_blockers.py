@@ -65,20 +65,25 @@ def inspect(conn,*,load_product,load_proposal,redact,task_id=None):
             if not isinstance(payload,dict):
                 raise ValueError("Invalid native event payload")
             state="valid"
+            policy_error=None
             try:
                 proposal=load_proposal(row["id"])
                 if proposal is None:
                     load_product(row["id"])
             except FileNotFoundError:
                 state="missing"
-            except Exception:
+                policy_error="Protected policy or required input missing"
+            except Exception as exc:
                 state="invalid"
+                # Owner-only diagnostic, redacted before display. Never include
+                # policy bytes, credentials or raw tracebacks in the LAN feed.
+                policy_error=redact(f"{type(exc).__name__}: {exc}")[:300]
             clean=lambda value,limit: redact(str(value or ""))[:limit]
             item={"id":row["id"],"title":clean(row["title"],160),
                   "status":row["status"],"assignee":row["assignee"],
                   "priority":row["priority"],"block_kind":row["block_kind"],
                   "failures":row["consecutive_failures"],"recurrences":row["block_recurrences"],
-                  "policy":state,"parents":parents,
+                  "policy":state,"policy_error":policy_error,"parents":parents,
                   "route":classify(row,parents,state,payload),
                   "event":None if ev is None else {"id":ev["id"],"kind":ev["kind"],
                       "run_id":ev["run_id"],"reason":clean(payload.get("reason"),600)}}

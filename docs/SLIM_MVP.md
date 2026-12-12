@@ -132,3 +132,22 @@ spending and authority expansion remain separately controlled.
 These are versioned sources, not automatic live prompt includes. Preserve
 historical qualification and original evidence; do not claim physical
 readiness from repository changes.
+
+### Current live dashboard reconciliation (owner console, 2026-12-11)
+
+Active port 8788 API and physical kiosk services running; LIVE feed v4 age
+five seconds, 27/27 native identities/statuses/assignees agree with actual
+Hermes business board (26 blocked, one done, no running). Served and
+installed app.js both contain v4 and v2. Physical pixel readback not proven.
+Product review export reports four protected records, zero validated and null
+verdict/usage. This is not four independently established defects. Inspect
+actual installed validator and native blocker causes before changing policies.
+The calculator had previously been released and is now blocked assigned QC;
+do not repeat producer activation or reset retries. Correct the review exporter
+CLI import precedence: it formerly loaded its historical checkout's Penny
+modules before the installed native source. Bind the canonical pinned live
+runtime before any such import, refuse foreign paths and verify imported
+module identities. Owner-only blocker inspector now includes redacted policy
+exception detail. No live installation, policy mutation, task unblock or
+production authority inferred. Compare corrected export with actual native
+state before updating the existing observer configuration; no new service.
