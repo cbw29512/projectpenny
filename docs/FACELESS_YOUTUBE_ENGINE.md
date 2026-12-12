@@ -528,3 +528,22 @@ caption comparison, duration and frame count; independent visual playback
 and actual host qualification remain necessary. Camera zoom is not character
 animation. Run python -m scripts.render_speech_aligned_opening SOURCE PLAN
 PREPARED TIMED NEW_OUTPUT in the existing MoneyPrinterTurbo environment.
+
+### Physical speech-aligned preview and artwork review gate
+
+Owner console at fc83501 / CI 48920961474 confirms five speech-aligned
+shots, 562 frames at 30fps, 1920x1080, 18733ms vs 18720ms narration,
+seven captions, full decode and exact NAS delivery. Video SHA-256
+5547ecd072bba9dd227abe12dd817ac6fe3c1a302695361db04b6b3de5eb6df3.
+Edit SHA-256 682c4ed03f3f2cff785dd4af674407ced591c65b3093e5357006619352682c73.
+Preserve successful technical evidence; no rerender required. Perceptual
+review, actual character motion and native acceptance remain open.
+The existing local vision inspector now checkpoints each completed candidate
+observation and excludes producer correction text from the review context.
+Use scripts.inspect_opening_artwork PLAN ARTWORK MODEL_DIGEST NEW_OUTPUT
+--model EXPLICIT_INSTALLED_MODEL in an owner-controlled idle admission window.
+Review the original anchor candidates first, then only use a retained anchor
+for other opening shots. No accepted anchor means hold, not fabricated
+comparisons. Reuse existing exact image and structured review contracts;
+no new model download or native task transition. Local semantic findings
+are provisional, requiring independent qualification against actual pixels.

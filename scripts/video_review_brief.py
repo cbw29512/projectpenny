@@ -66,6 +66,10 @@ def image_input(plan_path, directory, shot_id, digest, role):
 def reviewer(plan_path, shot_id, artwork, originals, anchor_sha=None):
     try:
         plan, context = project_context(plan_path, shot_id)
+        # Prior producer corrections can disclose known defects. Keep the
+        # approved original direction and criteria, not the repair answer key.
+        context["shot"] = {key: value for key, value in context["shot"].items()
+                           if key != "correction"}
         root = Path(artwork).resolve(strict=True)
         report_path = root / "report.json"
         report = read_json(report_path)

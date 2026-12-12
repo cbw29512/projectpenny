@@ -23,7 +23,12 @@ def inspect(plan, shot, artwork, originals, anchor, model_digest, output, *, obs
         rows = []
         for entry in brief["requests"]:
             result = observer(brief, entry, model_digest, model=model)
-            rows.append({"sha256": entry["candidate_sha256"], **result})
+            row = {"sha256": entry["candidate_sha256"], **result}
+            # Preserve each completed observation if a later inference fails.
+            # Partial records never constitute a complete review or decision.
+            (root / f"observation-{len(rows)+1:02d}.json").write_text(
+                json.dumps(row, indent=2))
+            rows.append(row)
         # Refuse changes to the plan, references or candidate set during inspection.
         if reviewer(plan, shot, artwork, originals, anchor) != brief:
             raise ValueError("Visual review inputs changed")

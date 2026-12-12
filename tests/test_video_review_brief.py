@@ -27,7 +27,10 @@ class RoleBriefTests(TestCase):
                     reviewer(PLAN, "08-beacon", root, root)
                 qc = reviewer(PLAN, "08-beacon", root, root, candidates[0]["sha256"])
                 penny = producer(PLAN, "08-beacon")
-                self.assertEqual(qc["context"], penny["context"])
+                expected = dict(penny["context"])
+                expected["shot"] = {k:v for k,v in expected["shot"].items() if k!="correction"}
+                self.assertEqual(qc["context"], expected)
+                self.assertNotIn("correction", qc["context"]["shot"])
                 self.assertEqual(tuple(qc["context"]["criteria"]), CRITERIA)
                 self.assertIn("red scarf", qc["context"]["continuity"])
                 self.assertEqual([i["role"] for i in qc["requests"][0]["images"]],
