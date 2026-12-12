@@ -795,3 +795,15 @@ Scene map and complete retained art for remaining scenes still required;
 no visual or native acceptance inferred. Explicit apply only; host render
 and final assembly unqualified. Reuse the existing tools rather than add
 new engines.
+
+### Continuation artwork reuse (2026-12-12)
+
+Episode assembly 7340c52 passed CI 49018468527. Refactor the existing
+MLX repair and review entrypoints to accept internally reconciled per-shot
+batches without requiring a scene-one review aggregate. Keep original
+entrypoints unchanged. Continuation stages exact retained anchor bytes
+from the original review; each later shot uses existing SDXL and fast QC,
+then existing bounded Q6 reference repair or one QC-directed nonreference
+regeneration. No acceptance or publication inferred. Remaining storyboard
+projection and batch orchestration must supply exact scene inputs; actual
+later-scene host qualification pending.

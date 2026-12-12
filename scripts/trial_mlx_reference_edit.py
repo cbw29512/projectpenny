@@ -30,20 +30,22 @@ def build_prompt(plan,shot,decision):
                 "Make only these corrections: "+decision["correction"]+
                 ". Preserve the rest of the first image.")
     return ("Edit the first image according to the following instructions. "
-        "The second image establishes Maya's character appearance and bedroom continuity. "
+        +("The second image establishes Maya's character appearance and bedroom continuity. "
+          if plan["schema"]=="penny.opening-shot-plan/v1" else
+          "The second image establishes the recurring character identity; follow the new scene location and wardrobe. ")
+        +
         "Preserve the graphic novel style and intended framing, except where correction is required. "
         +plan["character"]["description"]+". "+plan["continuity"]+". "
         +shot["prompt"]+". "+decision["correction"]+". "+plan["style"]+". No text or watermarks.")
 
 
-def run(plan_path,originals,reviews,model_path,output,*,shot_id,precision="q8",prior_artwork=None,
+def render_bound(plan_path,originals,batch,model_path,output,*,shot_id,precision="q8",prior_artwork=None,
         prior_review=None,steps=50):
     try:
         if platform.system()!="Darwin" or platform.machine()!="arm64" or version("mflux")!=VERSION:
             raise ValueError("Require the pinned Apple Silicon MFlux environment")
         # Snapshot identity is encoded in the Hugging Face cache directory.
         model,model_name,revision=pinned_snapshot(model_path,precision)
-        batch=compile_repairs(plan_path,originals,reviews)
         if batch["model"]!="penny:latest":
             raise ValueError("Require existing Penny review")
         plan=load_plan(plan_path)
@@ -109,6 +111,15 @@ def run(plan_path,originals,reviews,model_path,output,*,shot_id,precision="q8",p
         raise
     except Exception:
         logger.exception("MLX reference trial failed; no acceptance inferred")
+        raise
+
+
+def run(plan_path,originals,reviews,model_path,output,**options):
+    try:
+        batch=compile_repairs(plan_path,originals,reviews)
+        return render_bound(plan_path,originals,batch,model_path,output,**options)
+    except Exception:
+        logger.exception("Opening repair stopped")
         raise
 
 

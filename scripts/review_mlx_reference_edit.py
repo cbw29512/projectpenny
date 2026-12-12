@@ -15,10 +15,9 @@ logger=logging.getLogger(__name__)
 
 
 
-def run(plan,originals,reviews,artwork,output,*,fast=False,prior_artwork=None,prior_review=None):
+def review_bound(plan,originals,batch,artwork,output,*,fast=False,prior_artwork=None,prior_review=None):
     try:
         root=Path(artwork).resolve(strict=True)
-        batch=compile_repairs(plan,originals,reviews)
         if batch["model"]!="penny:latest":
             raise ValueError("Expected resident Penny reviewer")
         trial=read_json(root/"trial.json")
@@ -32,6 +31,14 @@ def run(plan,originals,reviews,artwork,output,*,fast=False,prior_artwork=None,pr
                            resident_context=131072,fast=fast)
     except Exception:
         logger.exception("MLX repair review stopped; no approval inferred")
+        raise
+
+
+def run(plan,originals,reviews,artwork,output,**options):
+    try:
+        return review_bound(plan,originals,compile_repairs(plan,originals,reviews),artwork,output,**options)
+    except Exception:
+        logger.exception("Opening review stopped")
         raise
 
 

@@ -14,7 +14,7 @@ from penny.qc.macbook_admission import MacBookSlotBusy
 logger=logging.getLogger(__name__)
 
 
-def attempt(plan,originals,reviews,batch,model,shot,work,*,prior=None):
+def attempt(plan,originals,reviews,batch,model,shot,work,*,prior=None,bound=False):
     try:
         root=Path(work)
         root.mkdir(mode=0o700,exist_ok=True)
@@ -26,11 +26,20 @@ def attempt(plan,originals,reviews,batch,model,shot,work,*,prior=None):
         if qc.exists():
             return reconcile(plan,originals,batch,shot,root,prior=prior)
         if not art.exists():
-            render(plan,originals,reviews,model,art,shot_id=shot,
-                   precision="q6",steps=28,**options)
+            if bound:
+                from scripts.trial_mlx_reference_edit import render_bound
+                render_bound(plan,originals,batch,model,art,shot_id=shot,
+                             precision="q6",steps=28,**options)
+            else:
+                render(plan,originals,reviews,model,art,shot_id=shot,
+                       precision="q6",steps=28,**options)
         elif not (art/"report.json").is_file():
             raise ValueError("Partial render exists; explicit recovery required")
-        review(plan,originals,reviews,art,qc,fast=True,**options)
+        if bound:
+            from scripts.review_mlx_reference_edit import review_bound
+            review_bound(plan,originals,batch,art,qc,fast=True,**options)
+        else:
+            review(plan,originals,reviews,art,qc,fast=True,**options)
         return reconcile(plan,originals,batch,shot,root,prior=prior)
     except (AdmissionDeferred,MacBookSlotBusy):
         logger.info("Opening shot deferred before next operation")
