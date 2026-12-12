@@ -513,3 +513,18 @@ compare encoded audio/video packet hashes and preserve original bytes.
 No new rendering, voice synthesis, model installation or publication.
 Physical remux qualification remains pending. Story-beat edit alignment and
 visual continuity are separate requirements, not implied by subtitle timing.
+
+### Story-beat alignment using observed audio
+
+The equal-four-second preview remains immutable. The explicit private
+speech-aligned route maps whole raw Whisper cues to exact ordered scene-one
+beats; rejects mismatched text or cue crossing a beat rather than guessing.
+At 30 fps, round observed cut starts once, round final duration upward.
+Reuse upstream render_image_zoom_video with per-shot ceiling seconds, then
+use existing FFmpeg trim/concat for the fractional durations that the upstream
+uniform-duration CLI cannot represent. Reuse exact prepared voice and timed
+captions. No new inference, model, dependency or scheduler. Verify full decode,
+caption comparison, duration and frame count; independent visual playback
+and actual host qualification remain necessary. Camera zoom is not character
+animation. Run python -m scripts.render_speech_aligned_opening SOURCE PLAN
+PREPARED TIMED NEW_OUTPUT in the existing MoneyPrinterTurbo environment.

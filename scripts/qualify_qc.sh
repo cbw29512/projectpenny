@@ -87,6 +87,7 @@ patterns = (
     "test_prepared_video_contract.py",
     "test_reuse_mpt_subtitles.py",
     "test_remux_timed_subtitles.py",
+    "test_speech_aligned_opening.py",
     "test_local_visual_observer.py",
     "test_qualify_storyteller.py",
     "test_reconcile_opening_artwork.py",
