@@ -730,3 +730,20 @@ invocation, reuse the same new root and reconcile completed evidence.
 No new scheduler, no forced eviction, no native scheduling/release claim.
 Owner priority: faceless channel first, reuse existing tools, comics and
 comic books and additional video production when channel caught up.
+
+### Retained artwork to speech-aligned assembly (2026-12-12)
+
+Owner resumed 16f7c9e after idle ComfyUI /free: before 80% estimate and
+6172044165 bytes swap, after 82% and 4306103173 bytes; already recovered
+before cleanup, so do not attribute all recovery to ComfyUI. Subsequent
+render started 81%, then 71–74% and 3149072957 bytes swap. Not a completed
+shot; no need to interrupt current batch. New retained-opening adapter
+requires complete private batch and exact re-derived original/first/second
+review lineage for every selected image. It refuses incomplete batches,
+reuses already qualified prepared narration and timed subtitles, verifies
+historical edit and exact hashes, and checks unchanged speech-derived frame
+boundaries before existing pinned MoneyPrinterTurbo assembly. No new voice,
+transcription, artwork generation, dependencies or native release. Run
+scripts.prepare_retained_mpt_opening with explicit previous prepared/timed
+and edit paths, then existing render_speech_aligned_opening with new prepared
+root. This is private opening assembly, not full episode or channel readiness.
