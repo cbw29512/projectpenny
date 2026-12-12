@@ -563,3 +563,27 @@ runner reuse must be verified on host; matching options cannot guarantee the
 server never reloads. Operator must exclude concurrent Hermes and ComfyUI
 work: model residency is not proof of idleness or a resource lock. This is a
 private qualification only; no independent native reviewer commissioning.
+
+### Physical artwork inspection and correction handoff (2026-12-11)
+
+Owner console at 37c58af / CI 48921717259: all five original opening shots
+reviewed, ten candidates; retain bedroom variant two, repair phone,
+hesitation, sweater and realization. Anchor SHA-256
+e18ecf4b3957bbce936b049581be09a5982f59ef584969ba1595b0ab0df008ac.
+Original artwork report SHA-256 816e53623b7465fb9ccdd8ee3b7aac2d5a581abe85a018274b2e284d436a88cd.
+Private review /Users/chriswilson/penny-visual-qc.LIEsccYl/review.
+Specific findings include incorrect wardrobe, framing, headphones/laptop,
+wrong drawer composition and missing reaction/continuity. These observations
+match several previously visible defects, not an exhaustive independent exam.
+Same pinned Penny model remained resident at 131072 context, 37030870383
+bytes. No authenticated native receipt or accepted video. Preserve completed
+review; do not repeat unchanged. Reuse existing per-shot repair renderer with
+scripts.repair_opening_artwork PLAN ORIGINALS REVIEWS MODEL COMFY NEW_OUTPUT.
+Validate exact saved briefs, original candidate hashes, recomputed decisions
+and retained anchor; stage repair plan and verify existing native node/model
+choices without generating. Explicit --apply only after owner-controlled
+exclusive image-generation window: require idle ComfyUI, no resident Ollama
+model and existing MacBook worker slot. No automatic unload or download.
+Two correction candidates per rejected shot; hold and re-review separately,
+no acceptance or publication. Backend model installation and physical
+reference-conditioned generation are still unqualified.

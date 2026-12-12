@@ -90,6 +90,7 @@ patterns = (
     "test_speech_aligned_opening.py",
     "test_local_visual_observer.py",
     "test_inspect_opening_artwork.py",
+    "test_repair_opening_artwork.py",
     "test_qualify_storyteller.py",
     "test_reconcile_opening_artwork.py",
     "test_video_project_direction.py",
