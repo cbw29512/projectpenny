@@ -1,0 +1,91 @@
+"""Recurring delivery tests; no SSH, production board or live NAS."""
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock
+
+from penny.qc.common import canonical_bytes
+from scripts.export_accepted_product import export_ready
+from scripts.deliver_accepted_product import deliver
+from scripts.sync_accepted_products import delivery_pass
+
+
+class DeliveryReadinessTests(unittest.TestCase):
+    def setUp(self):
+        self.task = "t_195fa06f"
+        self.other = "t_36b0a252"
+        self.db = Path("/approved/kanban.db")
+        self.kb = Mock()
+        self.loader = Mock(return_value=SimpleNamespace(db=str(self.db)))
+        self.bundle = Mock(return_value={"verified":True})
+
+    def export(self, ready=True):
+        return export_ready(None, self.task, kb=self.kb, load_policy=self.loader,
+                            bundle=self.bundle, db=self.db, if_ready=ready)
+
+    def test_pending_never_loads_or_exports(self):
+        self.kb.get_task.return_value = SimpleNamespace(status="blocked")
+        self.assertEqual(self.export(), {"schema":"penny.owner-good-pending/v1",
+                                         "task_id":self.task})
+        self.loader.assert_not_called()
+        self.bundle.assert_not_called()
+        with self.assertRaises(ValueError):
+            self.export(False)
+
+    def test_missing_or_unverified_completed_is_error_not_pending(self):
+        self.kb.get_task.return_value = None
+        with self.assertRaises(ValueError):
+            self.export()
+        self.kb.get_task.return_value = SimpleNamespace(status="done")
+        self.bundle.side_effect = ValueError("Missing verified receipt")
+        with self.assertRaises(ValueError):
+            self.export()
+        self.bundle.assert_called_once()
+
+    def test_completed_requires_existing_verified_export(self):
+        self.kb.get_task.return_value = SimpleNamespace(status="done")
+        self.assertEqual(self.export(), {"verified":True})
+        self.bundle.assert_called_once_with(None, self.task, self.loader.return_value)
+
+    def test_client_pending_requires_exact_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            identity, pin = root/"identity", root/"known_hosts"
+            for path in (identity, pin):
+                path.touch(mode=0o600)
+            reply = {"schema":"penny.owner-good-pending/v1","task_id":self.task}
+            exchange = Mock(return_value=canonical_bytes(reply))
+            importer = Mock()
+            opts = dict(root=root,python="/approved/python",
+                exporter="/approved/export.py",identity=identity,known_hosts=pin,
+                exchange=exchange,importer=importer)
+            self.assertIsNone(deliver(self.task, **opts, if_ready=True))
+            self.assertEqual(exchange.call_args.args[0][-1], "--if-ready")
+            with self.assertRaises(ValueError):
+                deliver(self.task, **opts)
+            reply["task_id"] = self.other
+            exchange.return_value = canonical_bytes(reply)
+            with self.assertRaises(ValueError):
+                deliver(self.task, **opts, if_ready=True)
+            importer.assert_not_called()
+
+    def test_batch_continues_after_failure_and_keeps_result(self):
+        cfg = {"schema":"penny.accepted-delivery-scope/v1",
+            "tasks":[self.task,self.other,"t_3992166d"],
+            "root":"/approved/good","python":"/approved/python",
+            "exporter":"/approved/export.py","identity":"/approved/key",
+            "known_hosts":"/approved/pin"}
+        sender = Mock(side_effect=[RuntimeError("offline"), None, Path("/good/product")])
+        result = delivery_pass(cfg,sender=sender)
+        self.assertEqual(result["outcomes"],{self.task:"failed",self.other:"pending",
+                                             "t_3992166d":"delivered"})
+        self.assertTrue(all(c.kwargs["if_ready"] for c in sender.call_args_list))
+        sender.reset_mock()
+        with self.assertRaises(ValueError):
+            delivery_pass({**cfg,"tasks":[self.task,self.task]},sender=sender)
+        sender.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

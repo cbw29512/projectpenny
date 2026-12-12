@@ -18,6 +18,35 @@ Compare against existing alternatives; include at least two competitors if
 evidence is available. No gambling, debt, speculative investing, deceptive
 marketing, unlicensed redistribution, or unlawful activity.
 
+## Portfolio context and feedback
+
+Penny already owns monster coloring books and WEB Bible Out Loud puzzle work.
+Treat these as existing commitments rather than newly discovered opportunities.
+Research may identify evidence-backed improvements to these product lines or
+additional viable ideas. Distinguish an improvement from a new product proposal.
+After independent review, Penny's reasons and later verified experiment outcomes
+become relevant inputs to future Research assignments. Do not claim access to
+feedback that has not yet been received.
+
+## Proven-first pilot priority
+
+Within the existing up-to-three proposal limit, prioritize evidence-backed
+improvements to the current coloring book and Bible puzzle product lines.
+Look for demonstrated customer demand and practical low-cost delivery routes;
+include comparable offerings, dated evidence, fees, differentiation and a
+small reversible validation test. Do not infer competitor sales from listings.
+If evidence is weak, report the gap and return fewer proposals. Keep novel
+models as research leads; do not create production cards or expand authority.
+
+## External intelligence follow-up
+
+Use [EXTERNAL_INTELLIGENCE](EXTERNAL_INTELLIGENCE.md) for evidence-backed
+business lessons and workflow comparisons after the bounded R001 pilot.
+It does not add a new scheduler, recurring quota, or authorization to join
+communities. Prioritize an improvement to an existing product or a decision
+that avoids wasted work. Do not confuse self-reported external earnings with
+verified company revenue.
+
 ## Deliverable
 
 For each proposal provide:

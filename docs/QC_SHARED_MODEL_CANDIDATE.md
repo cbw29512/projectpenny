@@ -2,7 +2,9 @@
 
 Status: selected qualification architecture; sequential feasibility demonstrated on 2026-12-05. Production is not commissioned.
 
-**Owner scope decision (2026-12-05):** Penny and QC use the shared MacBook `penny:latest` brain. NucBox AI is outside Project Penny. NucBox may host read-only monitoring and storage; neither local inference nor a NucBox AI reviewer is a prerequisite. Preserve its unrelated services. Historical distributed-inference work is retained but not commissioned. Independent deterministic evidence and reviewer isolation remain required; the execution host is not yet selected or qualified.
+**Current owner-directed target (2026-12-09):** See [department specialization](profiles/SPECIALIZATION.md). Penny and independent QC run on MacBook; Research runs on NucBox. The historical shared-model measurements below inform, but do not qualify, this target. Shared versus separate MacBook model selection requires current evidence. Independent reviewer permissions, checks and exact receipts remain mandatory. No reviewer or migration is commissioned by this document.
+
+**Historical scope decision (2026-12-05):** Penny and QC use the shared MacBook `penny:latest` brain. NucBox AI is outside Project Penny. NucBox may host read-only monitoring and storage; neither local inference nor a NucBox AI reviewer is a prerequisite. Preserve its unrelated services. Historical distributed-inference work is retained but not commissioned. Independent deterministic evidence and reviewer isolation remain required; the execution host is not yet selected or qualified.
 
 
 ## Observed baseline
@@ -72,3 +74,24 @@ model trial can simplify inference networking; it cannot remove the need
 for an authenticated independent check transport and evidence provenance.
 Dashboard signals must report the actual reviewer and check-runner state,
 not generic model residency or the existence of a Hermes profile.
+
+## Native shared MacBook resource admission candidate
+
+The existing Hermes business-board dispatcher reserves one shared slot for
+`penny` and `qc`, including active claims not yet started. Eligible local
+review work reserves the slot ahead of new local production. Native global
+capacity and memory-pressure checks still apply. Research on NucBox is not
+charged to this local slot. A deferred card remains unclaimed, with no
+failure or retry charge. Both roles share one persistent, private flock
+under the existing service-account policy root; the native gateway holds it
+through the complete local worker turn, including retries and review.
+The dispatcher also observes the lock after a card transitions but its worker
+is still executing. The OS releases a lock when its process exits. Do not
+delete or replace the lock inode. Unsafe/missing policy storage fails closed.
+An unexpected after-claim collision refuses the turn; native recovery retains
+authority. This is cooperative native-worker admission, not a general Ollama
+server lease. Unmanaged/manual sessions, independent creative processes and
+server inference surviving client termination are outside this guarantee.
+Do not enable concurrent local inference from these offline checks. The exact
+native patch and target disposable contention probe must pass before held
+installation; measure real memory pressure and recovery before commissioning.

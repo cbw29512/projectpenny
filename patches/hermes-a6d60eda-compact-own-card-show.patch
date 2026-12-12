@@ -1,0 +1,89 @@
+diff --git a/tools/kanban_tools.py b/tools/kanban_tools.py
+--- a/tools/kanban_tools.py
++++ b/tools/kanban_tools.py
+@@ -695,4 +695,23 @@
+         task = _existing_task(kb, conn, tid)
++        # Own-card workers already receive rendered context at dispatch. Keep
++        # current instructions and dependency state, but do not replay the
++        # entire audit trail unless explicitly requested.
++        compact = (not args.get("board") and owned_kanban_task() == tid
++                   and not _parse_bool_arg(args, "include_history"))
++        if compact:
++            return json.dumps({
++                "task": _fields(task, _TASK_FIELDS),
++                "parents": kb.parent_ids(conn, tid),
++                "unsatisfied_parents": [
++                    {"id": pid, "status": status}
++                    for pid, status in kb.unsatisfied_parents(conn, tid)],
++                "children": kb.child_ids(conn, tid),
++                "comments": [_fields(c, _COMMENT_FIELDS)
++                             for c in kb.list_comments(conn, tid)],
++                "history_omitted": True,
++                "hint": "Dispatch already supplied worker context. "
++                        "Use include_history=true only when historical evidence is needed.",
++            })
+         return json.dumps({
+             "task": _fields(task, _TASK_FIELDS),
+             "parents": kb.parent_ids(conn, tid),
+diff --git a/tools/kanban_tools_schemas.py b/tools/kanban_tools_schemas.py
+--- a/tools/kanban_tools_schemas.py
++++ b/tools/kanban_tools_schemas.py
+@@ -53,11 +53,11 @@
+-        "Read a task's full state: body, assignee, parent handoffs, attempts, comments. "
+-        "It also carries the title and recent events. Use this to (re)orient yourself before "
+-        "starting work, especially on retries. The response includes a "
+-        "pre-formatted ``worker_context`` string suitable for inclusion "
+-        "verbatim in your reasoning. Outside a dispatcher-spawned worker "
+-        "there is no default task: a bare call returns a pointer to "
+-        "``kanban_list`` instead of task state."
+-    ),
+-    {
+-        "task_id": _prop("string", _DESC_TASK_ID_DEFAULT),
++        "Read current task state and comments. Dispatcher workers already receive "
++        "their task context at launch; do not call this just to repeat it. "
++        "For your own card, the default omits duplicated history and events. "
++        "Set include_history=true when full runs, events, or parent handoff evidence "
++        "is necessary. Other cards retain the full response. Outside a dispatcher "
++        "worker there is no default task: a bare call points to kanban_list."
++    ),
++    {
++        "task_id": _prop("string", _DESC_TASK_ID_DEFAULT),
++        "include_history": _prop("boolean", "Request full history for your own card."),
+     },
+diff --git a/tests/tools/test_kanban_tools.py b/tests/tools/test_kanban_tools.py
+--- a/tests/tools/test_kanban_tools.py
++++ b/tests/tools/test_kanban_tools.py
+@@ -82,5 +82,31 @@
+     assert d["task"]["status"] == "running"
+-    assert "worker_context" in d
+-    assert "runs" in d
++    assert d["history_omitted"] is True
++    assert "worker_context" not in d
++    assert "runs" not in d
++    assert "events" not in d
++    assert "comments" in d
++    assert "unsatisfied_parents" in d
++
++
++def test_show_full_history_remains_available(worker_env):
++    from tools import kanban_tools as kt
++    compact = json.loads(kt._handle_show({}))
++    full = json.loads(kt._handle_show({"include_history": True}))
++    for key in ("task", "parents", "children", "comments", "unsatisfied_parents"):
++        assert compact[key] == full[key]
++    assert "worker_context" in full
++    assert "runs" in full
++    assert "events" in full
++    assert "history_omitted" not in full
++
++
++def test_show_explicit_task_outside_worker_preserves_full_history(monkeypatch, worker_env):
++    from tools import kanban_tools as kt
++    monkeypatch.delenv("HERMES_KANBAN_TASK")
++    full = json.loads(kt._handle_show({"task_id": worker_env}))
++    assert full["task"]["id"] == worker_env
++    assert "worker_context" in full
++    assert "runs" in full
++    assert "events" in full
+ 
+ 

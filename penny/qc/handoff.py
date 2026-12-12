@@ -1,4 +1,4 @@
-"""Pure MacBook QC handoff planning; no scheduler or filesystem side effects."""
+"""Pure independent QC handoff planning; no scheduler or filesystem side effects."""
 from dataclasses import dataclass
 import json
 import logging
@@ -23,6 +23,9 @@ class ReviewSnapshot:
     corrections_used: int
     correction_limit: int | None
     applied_result: str | None = None
+    # Trusted deployment selection, not a reviewer-supplied claim. Legacy Mac
+    # QC remains the default until the NucBox lane is explicitly qualified.
+    expected_worker_id: str = "qc"
 
 
 @dataclass(frozen=True)
@@ -69,9 +72,12 @@ def plan_handoff(snapshot, result, request, *, evidence):
         result = json.loads(canonical_bytes(result))
         if canonical_sha256(request) != snapshot.request_sha256:
             raise ValueError("Stale or mismatched current submission")
+        if snapshot.expected_worker_id not in ("qc", "nucbox-qc"):
+            raise ValueError("Invalid trusted reviewer selection")
         if type(evidence) is not dict or "expected_worker_id" in evidence:
-            raise ValueError("Invalid MacBook evidence configuration")
-        if verify_review_gate(result, request, expected_worker_id="qc", **evidence) is not True:
+            raise ValueError("Invalid trusted evidence configuration")
+        if verify_review_gate(result, request, expected_worker_id=snapshot.expected_worker_id,
+                              **evidence) is not True:
             raise ValueError("Final evidence gate rejected result")
 
         # An applied receipt is authoritative only after recovery reconciliation.

@@ -1,6 +1,8 @@
 # QC deployment architecture
 
-**Owner scope decision (2026-12-05):** Penny and QC use the shared MacBook `penny:latest` brain. NucBox AI is outside Project Penny. NucBox may host read-only monitoring and storage; neither local inference nor a NucBox AI reviewer is a prerequisite. Preserve its unrelated services. Historical distributed-inference work is retained but not commissioned. Independent deterministic evidence and reviewer isolation remain required; the execution host is not yet selected or qualified.
+**Current owner-directed target (2026-12-09):** See [department specialization](profiles/SPECIALIZATION.md). Penny and independent QC run on MacBook; Research runs on NucBox. The remote QC architecture below is historical, retained for evidence and the existing held P01 policy. It is not the company deployment target. Use the existing local adapter with explicit independently qualified MacBook model configuration and protected reviewer authority. Do not silently migrate the active policy, start remote QC, or release a held task. The P01 deterministic evidence requirements remain unchanged.
+
+**Historical scope decision (2026-12-05):** Penny and QC use the shared MacBook `penny:latest` brain. NucBox AI is outside Project Penny. NucBox may host read-only monitoring and storage; neither local inference nor a NucBox AI reviewer is a prerequisite. Preserve its unrelated services. Historical distributed-inference work is retained but not commissioned. Independent deterministic evidence and reviewer isolation remain required; the execution host is not yet selected or qualified.
 
 
 Status: historical distributed inference design, out of current scope, not commissioned. See [shared MacBook model candidate](QC_SHARED_MODEL_CANDIDATE.md) for the selected architecture under qualification. The contracts and independent evidence requirements apply to both. This document reconciles the worker contract with the existing Hermes and NucBox model constraints. It does not authorize service installation.
@@ -28,6 +30,8 @@ The reviewer profile is independent from Penny by identity, run, workspace polic
 8. The reviewer records a validated pass/fail through the authorized existing `kanban_complete` or `kanban_request_changes` transition; blocked records a limitation without treating it as acceptance or a confirmed defect. Rework returns to Penny on the same task. No parallel queue is created.
 
 ## Tunnel and network boundary
+
+**Target correction (2026-12-08):** MacBook's installed connection-specific SSH policy forbids reverse forwarding. Preserve it. The candidate now uses a MacBook-initiated local forward to a dedicated NucBox forwarding-only account with one allowed loopback destination (18883). The reverse design below is historical, not a deployment instruction. See COMPANY_HANDOFF_PREFLIGHT.md for target evidence.
 
 The NucBox initiates a dedicated reverse SSH tunnel to a MacBook loopback port. The tunnel uses a separate key and account restricted to the single approved remote-forward listen address. It has no PTY, shell, agent forwarding, X11 forwarding, arbitrary command or general port-forwarding permissions. The reviewer connects only to the MacBook loopback endpoint. The proxy itself binds only to NucBox loopback and calls only the local Ollama endpoint.
 

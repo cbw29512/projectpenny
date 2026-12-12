@@ -45,7 +45,10 @@ export function projectProduction(snapshot, now, log = message => { if (typeof c
       const verdict = matched ? t.qc.verdict : null;
       const terminal = ["done","completed"].includes(t.status);
       let lane = terminal ? (verdict === "pass" ? "done" : "unverified") : (map.get(t.status) ?? "unknown");
-      if (terminal || t.status === "review") {
+      // Native correction can return a failed submission to ready. Preserve
+      // the evidenced failure until the next production claim, without
+      // pretending a running correction is still waiting for work.
+      if (terminal || t.status === "review" || t.status === "ready") {
         if (verdict === "fail") lane = "rework";
         if (verdict === "blocked") lane = "blocked";
       }

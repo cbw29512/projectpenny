@@ -1,73 +1,173 @@
-# Project Penny — v2.1-slim implementation scope
+# Project Penny — active slim MVP implementation contract
 
-Status: owner-directed immediate scope, not commissioned. Supersedes the
-clean-runtime Q0–Q9 qualification stack for the first deliverable. Preserve
-the Constitution, owner authority, independent evidence requirements and
-existing history. The longer roadmap remains deferred until P01 is accepted.
+Status: active company integration baseline, 2026-12-10. The historical
+first-deliverable qualification scope remains available in Git history.
+P01 WEB source baseline v2 was independently accepted and exported; it is
+not a finished commercial puzzle pack. Preserve its accepted bytes and do
+not reopen its completed source checks absent material new evidence.
 
-## Objective
+## Objective and definition of done
 
-One real deliverable through Hermes, Penny, independent QC, correction if
-needed, and exact-byte promotion to Good. One board, one dispatcher, one
-task at a time. MacBook Ollama penny:latest, loopback only. NucBox read-only
-display/storage, not a second inference requirement.
+Demonstrate an unattended, authorized, complete commercial-product cycle
+through the existing Hermes board: assignment, evidence-based production,
+independent QC, bounded correction when required, exact accepted promotion
+and verified NAS delivery, followed by native dispatch of the next eligible
+assignment. Then extend the same architecture across existing product
+families. A model response, Markdown manual, source commit, offline CI pass
+or narrow source acceptance alone does not satisfy this definition.
 
-## Data and state
+## Owner-directed content production priority (2026-12-12)
 
-The existing Hermes card owns the task ID, approved workspace and state.
-Every new card specifies an absolute canonical dir workspace. Retain task/run
-identity, source URL and retrieval date, exact edition, owner-supplied reference
-key, approved DoD and check IDs, submitted revision and SHA-256, saved check
-output, independent QC receipt, owner-specified correction limit and accepted
-byte digest. No guessed numbers, no model-generated approval.
+Use already installed and qualified tools first. Penny's first content
+mission is the automated faceless channel: maintain the approved channel
+queue and a stock of original, independently reviewed, publication-ready
+videos. Once its approved content backlog is caught up, use spare production
+capacity for comics, comic books and additional video products. A caught-up
+channel means all currently due approved channel assignments are completed
+or explicitly held, with the owner-defined publishing backlog met; its
+numeric backlog/cadence is not yet specified. Do not invent a cadence.
+Reuse the common story/character/environment/prop/artwork definitions and
+existing render, layout, narration, caption, encoding, evidence and NAS
+tools. The channel is first content priority, not permission to release
+other held cards, publish externally, spend money, or change task authority.
+Existing native Hermes dispatch and independent QC remain controlling.
+The private opening-sequence experiment is a component qualification, not
+the complete automated channel. Next integration must connect whole video
+composition, review, approved queue and native delivery; avoid optimizing
+a single frame at the expense of the business objective.
 
-Approved -> dispatched -> contained producer -> immutable submission ->
-independent review -> pass or bounded rework -> Good -> owner spot check.
-Infrastructure or missing reference evidence blocks acceptance; a failed
-check is an actual defect. Preserve the existing receipt and revision gates.
-Hermes remains sole scheduler. No public release is implied by Good.
+## Architecture and state
 
-## P01 finish line
+MacBook: Penny produces and repairs; independent QC orchestrates review.
+NucBox: Research, Little Brother and the candidate isolated browser executor.
+Hermes is the sole task authority and dispatcher. Existing protected policy,
+manifest, evidence, receipt, correction and recovery schemas remain controlling.
+Reuse sequential shared admission on MacBook; qualify broader contention and
+restart recovery. No duplicate scheduler, database, paid service or silent
+reviewer fallback.
 
-Existing task t_15b3dc44 has an explicit dir workspace, verified on the Mac.
-Exactly 31 verses, numbered in order, no changed words versus the approved
-World English Bible edition. Reconcile the crossword answer key edition before
-acceptance. Run count, numbering, per-verse SHA-256 against Chris's answer key,
-whole-file digest. QC reruns checks itself and rejects hidden changed-word and
-missing-verse cases, naming the affected verse. Penny cannot read hidden cases
-or write Good. Owner checks one verse before MVP completion.
+Approved task -> protected executable contract -> authenticated producer ->
+immutable submission -> independent review -> bounded correction or accepted
+Good revision -> verified NAS export -> next authorized native assignment.
+Missing evidence or capability blocks acceptance; an evidenced violation fails
+review. Retain task/run, contract/version, artifact paths and digests, reviewer
+identity, executed checks, findings, correction budget and receipt provenance.
+Never infer production authorization from transport availability.
 
-## Current narrow repair
+## Current implementation baseline
 
-The actual installed Hermes commit a6d60eda2aa6d0bf59189a79647ca8e35600a141
-passes the claimed workspace to build_policy without cwd_explicit. The
-terminal_uses_host_cwd predicate recognizes local and mounted Docker, not
-Glassbox. This is a source-level explanation consistent with two actual
-worker policies missing the project after a gateway restart; live causality
-still requires proof. The proposed patch is
-patches/hermes-a6d60eda-glassbox-kanban-cwd.patch. It adjusts only the validated
-Glassbox Kanban terminal policy, not remote backends, plugin permissions,
-process-wide environment or generated sandbox files. Native regressions
-exercise saved/restored terminal policy, conflicting cwd, other backends
-and missing workspace refusal. Run them before deployment. Then verify the
-actual dispatched worker policy and audit, including positive project read/write
-and negative protected/Good access. Do not rely on a preview.
+| Component | Source / observed status |
+|---|---|
+| P01 source milestone | Independently accepted and exact owner NAS export observed |
+| Native review lifecycle | Existing submission, evidence gate, finalization and receipt recovery |
+| Same-task QC feedback | Receipt-backed correction context wired into producer prompt; offline CI passed; live correction not demonstrated |
+| Research | Physical authenticated NucBox exchange observed; full commercial native handoff outstanding |
+| Browser QC | NucBox Chrome 159.0.8154.58: original physical replay 20/20, foreign command refused; exact installed host inventory and version-bound authenticated v2 replay at 604fb91 passed 20/20 on owner host (CI 48664472145). Private MacBook evidence penny-browser-commission.BbuZy261. Complete hostile HTML isolation is not established. |
+| Web admission | Commissioned v2 native policy and reviewer route qualified at 53d2990 (CI 48643870495); owner approval and actual role isolation remain mandatory. Calculator workspace repair 743ff6f (CI 48660020596) applied on MacBook: held card narrowed to actual product directory with unchanged artifact SHA-256. Actual installed Glassbox owner preflight passed 20 kernel denials and 40 file-hook denials across ten roots, five workspace controls, external signal and Mach task-port denial. Evidence penny-workspace-repair.yEFibaos. Live dispatched-worker proof and exact policy provisioning remain outstanding. |
+| NAS delivery | Owner observed acceptance-only penny-artifact-sync.timer active/enabled on NucBox at 3bdd7ee, CI 48654085779; real MacBook exporter returned calculator pending, service Result=success and ExecMainStatus=0. Accepted calculator transfer and subsequent timer recurrence remain to be observed. |
+| Knowledge | Existing protected producer references, scoped historical learning; live successor reuse outstanding |
+| Domain instructions | Seven candidate playbooks and registry; automatic role-specific loading and task contracts outstanding |
+| Dashboard | Native queue and physical display previously observed; current live status requires readback |
+| Deployment | Owner observed NucBox browser protocol 604fb91 installed and delivery timer 3bdd7ee activated on 2026-12-10. MacBook exact 3bdd7ee installed-held, 140 files verified (116 unchanged, 6 replaced, 18 added), gateway PID 24631; all three disposable native probes passed. Owner private evidence penny-runtime-transfer.5EaiyEv3. Both updated role identities installed from 3bdd7ee; exact native loader verified for Penny (93f5a459) and QC (a99bcc2b), original identities retained. Fresh-session behavior, live isolation and commissioning outstanding. |
 
-Current installation and clean candidate are preserved. All business cards
-stay blocked pending qualification. The isolated candidate has an unresolved
-dependency environment; defer that rebuild. Separate standard macOS users
-with restricted permissions remain fallback if Glassbox cannot reliably
-provide producer/reviewer/Good separation. No unrestricted shell, policy
-self-edit, spending, external communications or publishing.
+Exact f500163fb1d30b196d524a591c440af9247da74c passed offline CI
+48608578716; playbook revision f8894fed passed 48610651664;
+documentation reconciliation 98a32656 passed 48611935829.
+Policy loader extraction 0e37a79 is a newer candidate pending CI.
+Use the current rollout tracker and exact-head evidence rather than
+repeating older completed diagnostics.
 
-## Remaining release blockers
+## Remaining MVP critical path
 
-- Native patch regression execution, actual worker containment and policy
-  propagation, including settings isolation.
-- Owner-approved edition-reconciled answer key and correction limit.
-- Independent execution and receipt provenance; safe automatic review,
-  correction and exact-byte Good promotion; first owner sample spot check.
+1. Preserve the passing physical browser replay at installed 2ff1b69 (CI 48639856294).
+   Owner evidence: MacBook private replay directory penny-containment-replay-yato2gc4;
+   20/20 cases, unauthorized SSH command refused, service idle after replay.
+   Version-bound physical exchange and host inventory now passed; remaining:
+   independent commissioning evidence binding and live dispatched-worker coverage. Actual calculator native owner
+   sandbox probe now passed all ten protected roots and process controls. Do not remove the web policy hold merely to admit a card.
+2. Actual held card requirements retrieved: preserve index.html, test.js and
+   VERIFICATION.md; run existing Node suite and independent functional/layout
+   checks, audit scoped accessibility and error handling, retain experiment
+   outcome in existing native history. Earlier HTML-only candidate policy is
+   insufficient for the original contract. Do not admit it as full product
+   acceptance. Preserve exact prior artifacts and current authenticated replay.
+   Complete native calculator contract and shared Node executor at b11325a
+   passed CI 48669018928. Owner ran that exact package verifier on MacBook:
+   Node 18/18, authenticated functional and layout checks passed; all three
+   original artifact hashes preserved. Evidence penny-final-package.wUxSJSmu/evidence.
+   This is physical package evidence, not a native review receipt or release.
+   Exact b11325a runtime installed-held on the MacBook: 145 verified files,
+   137 unchanged, 3 replacements, 5 additions; three disposable native probes
+   passed and gateway restarted (PID 51777). Recovery evidence
+   penny-final-runtime.zgQuHFuU/backup. Do not repeat installation or physical
+   product checks without a material change. P01's three-criterion limit caused
+   the calculator staging refusal; corrected calculator-specific bounds at
+   d5678b6 passed CI 48676856676 and physical staging. Owner approved and
+   published exact policy 625fea26bb7c940b8908a4cb7b7337fdb30d03ee8caeb7591794c0f7e8804be7,
+   using activation utility qualified at 76ac4a7 (CI 48675682483). Gateway
+   restarted and native calculator release succeeded. Do not re-release or
+   repeat installation. Await actual native worker, independent receipt,
+   accepted NAS delivery and next eligible dispatch evidence. Scoped physical
+   controls passed; full hostile-content isolation is not established.
+3. Exact 3bdd7ee native runtime and managed role instructions installed on
+   MacBook; native loader passed for both roles. Verify actual fresh-session
+   behavior and producer/reviewer access separation. Do not repeat unchanged
+   disposable qualification or role installation.
+4. Complete the calculator through independent acceptance, correction if
+   required, exact Good and verified NAS delivery. Prove next eligible native
+   dispatch without duplicate assignment. Do not alter original working
+   calculator code absent an evidenced defect.
+5. Connect role-specific project playbook loading using existing protected
+   context boundaries; reconcile task-specific contracts and independently
+   qualify actual required product checks. Exercise live commercial Research,
+   QC and Penny exchange and successor learning.
+6. Qualify unattended resource/restart/recovery behavior, recurring delivery,
+   owner alerts and authoritative business dashboard metrics.
 
-Defer 24-hour tests, public product, payments, new models, new projects,
-market discovery and dashboard polish until P01 is accepted. No retry of an
-unchanged infrastructure failure.
+## Engineering completion standard
+
+Before changing a module inspect the current code, contracts, dependencies
+and tests. Define schema/state first, reuse qualified primitives, validate
+inputs and log meaningful failures without secrets. Split Python modules
+over 150 lines without weakening behavior; preserve public/import contracts
+and update dependent tests and installation inventory. Execute focused
+regressions and exact-head CI; reconcile relevant Markdown, capability
+records and rollout status with actual evidence in the same repair batch.
+Distinguish implemented, integrated, offline tested, deployed, independently
+accepted, release-ready, released and revenue-verified. External release,
+spending and authority expansion remain separately controlled.
+
+## Authoritative references
+
+- [Current rollout tracker](profiles/COMPANY_ROLLOUT_TRACKER.md)
+- [General production](profiles/GENERAL_PRODUCTION.md)
+- [Capability register](profiles/CAPABILITIES.md)
+- [Standards](profiles/STANDARDS.md)
+- [Managed role instructions](profiles/README.md)
+- [Domain playbooks](profiles/playbooks/README.md)
+- [Specialization](profiles/SPECIALIZATION.md)
+- [Native runtime](profiles/BOUND_NATIVE_RUNTIME.md)
+- [Authority](profiles/AUTHORITY.md)
+
+These are versioned sources, not automatic live prompt includes. Preserve
+historical qualification and original evidence; do not claim physical
+readiness from repository changes.
+
+### Current live dashboard reconciliation (owner console, 2026-12-11)
+
+Active port 8788 API and physical kiosk services running; LIVE feed v4 age
+five seconds, 27/27 native identities/statuses/assignees agree with actual
+Hermes business board (26 blocked, one done, no running). Served and
+installed app.js both contain v4 and v2. Physical pixel readback not proven.
+Product review export reports four protected records, zero validated and null
+verdict/usage. This is not four independently established defects. Inspect
+actual installed validator and native blocker causes before changing policies.
+The calculator had previously been released and is now blocked assigned QC;
+do not repeat producer activation or reset retries. Correct the review exporter
+CLI import precedence: it formerly loaded its historical checkout's Penny
+modules before the installed native source. Bind the canonical pinned live
+runtime before any such import, refuse foreign paths and verify imported
+module identities. Owner-only blocker inspector now includes redacted policy
+exception detail. No live installation, policy mutation, task unblock or
+production authority inferred. Compare corrected export with actual native
+state before updating the existing observer configuration; no new service.

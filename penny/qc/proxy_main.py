@@ -25,7 +25,8 @@ def read_bounded(path, limit):
     return raw
 
 
-def build(config_path, credential_path):
+def load_settings(config_path, credential_path, *, inspection_enabled=True):
+    """Validate protected settings without opening a listener or calling Ollama."""
     row = exact_object(strict_json(read_bounded(config_path, 16384)),
         ("adapter", "port", "max_body_bytes", "max_idle_age", "probe_interval", "max_operation_age"),
         "proxy configuration")
@@ -38,10 +39,17 @@ def build(config_path, credential_path):
     if type(row["port"]) is not int or not 1024 <= row["port"] <= 65535:
         raise ValueError("Explicit nonprivileged port required")
     token = read_bounded(credential_path, 257).decode("ascii").rstrip("\n")
-    state = ProxyState(SemanticAdapter(cfg), max_idle_age=row["max_idle_age"],
-                       max_operation_age=row["max_operation_age"])
+    state = ProxyState(SemanticAdapter(cfg, exclusive_residency=True), max_idle_age=row["max_idle_age"],
+                       max_operation_age=row["max_operation_age"],
+                       inspection_enabled=inspection_enabled)
     protocol = ProxyProtocol(state, token=token, max_body_bytes=row["max_body_bytes"])
-    return ProxyServer(row["port"], protocol), interval
+    return row["port"], protocol, interval
+
+
+def build(config_path, credential_path, *, inspection_enabled=True):
+    port, protocol, interval = load_settings(config_path, credential_path,
+                                             inspection_enabled=inspection_enabled)
+    return ProxyServer(port, protocol), interval
 
 
 def serve(server, interval):
@@ -74,12 +82,27 @@ def serve(server, interval):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
+    parser.add_argument("--qualification-only", action="store_true",
+                        help="Probe residency but refuse all inspection requests")
     args = parser.parse_args()
     try:
         directory = os.environ.get("CREDENTIALS_DIRECTORY")
         if not directory:
             raise ValueError("Systemd credential directory required")
-        server, interval = build(args.config, Path(directory) / "qc-token")
+        # Production requires an independent root-provisioned approval and report.
+        # Validate the exact parsed settings before creating a listening socket.
+        raw = read_bounded(args.config, 16384)
+        port, protocol, interval = load_settings(
+            args.config, Path(directory) / "qc-token",
+            inspection_enabled=not args.qualification_only)
+        if read_bounded(args.config, 16384) != raw:
+            raise ValueError("Configuration changed during startup")
+        if not args.qualification_only:
+            from .activation_gate import authorize
+            if port != 18883:
+                raise ValueError("Unexpected production QC port")
+            authorize(raw, protocol.state.adapter.config, directory)
+        server = ProxyServer(port, protocol)
         serve(server, interval)
         return 0
     except Exception as exc:

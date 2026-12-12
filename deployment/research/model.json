@@ -1,0 +1,11 @@
+{
+  "model": "gpt-oss:20b",
+  "model_digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+  "context": 65536,
+  "think": "low",
+  "max_prompt_bytes": 20000,
+  "max_output_tokens": 4096,
+  "max_response_bytes": 2097152,
+  "timeout_seconds": 300,
+  "temperature": 0.0
+}

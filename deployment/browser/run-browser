@@ -1,0 +1,13 @@
+#!/bin/sh
+# Fixed diagnostic command; install root-owned. Never interpret request bytes.
+# A separately qualified isolation launcher is mandatory and not installed here.
+set -eu
+if [ "${SSH_ORIGINAL_COMMAND-}" != penny-browser-exchange-v1 ]; then
+    printf '%s\n' 'Browser command not permitted' >&2
+    exit 126
+fi
+if [ ! -x /opt/penny-browser-link/isolated-browser ]; then
+    printf '%s\n' 'Browser isolation launcher not provisioned' >&2
+    exit 126
+fi
+exec /opt/penny-browser-link/isolated-browser

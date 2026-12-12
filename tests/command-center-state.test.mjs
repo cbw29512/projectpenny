@@ -51,10 +51,13 @@ test("missing artifact and test evidence remain explicitly unknown", () => {
 test("NucBox local model and legacy proxy cannot control either MacBook agent", () => {
   const base = projectCommandCenter(hermes(), brains(), now);
   const legacy = projectCommandCenter(hermes(), brains({ local: null, qc_worker: { status: "running", checked_at: now } }), now);
-  assert.deepEqual(base, legacy);
+  assert.deepEqual(base.indicators, legacy.indicators);
+  assert.equal(base.company.status, legacy.company.status);
+  assert.match(base.company.researchBrain.summary, /qwen3:14b/);
+  assert.equal(legacy.company.researchBrain.state, "unknown");
   assert.equal(base.indicators.qc.label, "UNKNOWN");
   assert.match(find(base, "nucbox").title, /MONITORING/);
-  assert.equal(JSON.stringify(base).includes("qwen3:14b"), false);
+  assert.equal(JSON.stringify(base.indicators).includes("qwen3:14b"), false);
 });
 
 test("runtime activity exposes only approved event metadata", () => {
