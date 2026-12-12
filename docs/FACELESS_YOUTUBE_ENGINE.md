@@ -636,3 +636,22 @@ same composition, anchor, dimensions, seed, steps, prompt, and thresholds.
 Run --precision q6; no automatic retry, eviction, or weaker memory guard.
 Keep original Q8 snapshot. Native model residency after stop and actual Q6
 render and visual review remain unqualified.
+
+### Physical co-resident Q6 render result (2026-12-12)
+
+Owner console at a70e85d / CI 48927817307: pinned Q6 snapshot installed,
+50-step 1344x768 phone repair completed in 2341.04 seconds. Baseline
+swap 5529602621, peak 6073939395, final 6057162179 bytes; ~0.51 GiB
+peak additional swap, free-memory estimate baseline/final 43%, during
+render 35–38%. Guard passed. Final Ollama inventory same Penny digest
+f59c825126ddacf12ae0401b494080c9905982f22715cc887a40dbfb2c87ac70,
+37030870383 bytes, 131072 context; sampled coexistence, not concurrent
+language inference. Preserve exact candidate 02-phone-1.png SHA-256
+b423a5e65f9e9ec1e3020d89294469527929bcfa726d93d3e9cf926eda37883e at
+/Users/chriswilson/penny-mlx-q6-trial.HJfzwYfd/result. Anchor and original
+repair hashes retained in report. No creative/native acceptance. New
+scripts.review_mlx_reference_edit reuses existing original-review
+reconciliation and shot inspector under native QC slot with same resident
+model; refuses changed repair lineage. Do not regenerate this trial before
+visual review. Q6 is a successful physical technical configuration, not
+yet an approved production model. Throughput optimization awaits quality.
