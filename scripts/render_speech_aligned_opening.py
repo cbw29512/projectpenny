@@ -18,7 +18,7 @@ FF="/opt/homebrew/bin/ffmpeg"
 PROBE="/opt/homebrew/bin/ffprobe"
 
 
-def render(source, plan, prepared, timed, output):
+def render(source, plan, prepared, timed, output, *, scene=1):
     try:
         source,prepared,timed=map(lambda p:Path(p).resolve(strict=True),(source,prepared,timed))
         if (subprocess.check_output(["git","-C",str(source),"rev-parse","HEAD"],
@@ -26,7 +26,7 @@ def render(source, plan, prepared, timed, output):
                 or subprocess.check_output(["git","-C",str(source),"status","--porcelain",
                                             "--untracked-files=no"],text=True)):
             raise ValueError("Expected clean pinned MoneyPrinterTurbo")
-        edit=build(plan,prepared,timed)
+        edit=build(plan,prepared,timed,scene=scene)
         root=Path(output).resolve()
         root.mkdir(mode=0o700,exist_ok=False)
         (root/"edit.json").write_text(json.dumps(edit,indent=2))
@@ -80,7 +80,7 @@ def render(source, plan, prepared, timed, output):
         if (int(probe["nb_read_frames"])!=sum(row["frames"] for row in edit["shots"])
                 or probe["avg_frame_rate"]!=f"{FPS}/1"):
             raise ValueError("Rendered frame count differs from speech-aligned edit")
-        if build(plan,prepared,timed)!=edit:
+        if build(plan,prepared,timed,scene=scene)!=edit:
             raise ValueError("Source evidence changed during render")
         result.update(schema="penny.speech-aligned-preview/v1",shots=n,
                       edit_sha256=sha256((root/"edit.json").read_bytes()).hexdigest(),
@@ -99,4 +99,4 @@ if __name__=="__main__":
         parser.add_argument(name)
     args=parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    print(json.dumps(render(args.source,args.plan,args.prepared,args.timed,args.output),indent=2))
+    print(json.dumps(render(args.source,args.plan,args.prepared,args.timed,args.output,scene=args.scene),indent=2))

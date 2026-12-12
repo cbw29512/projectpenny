@@ -777,3 +777,21 @@ remain within measured audio duration. On transcript failure preserve held
 scene evidence, do not rewrite speech text or fabricate captions. No
 new model, package, scheduler or native acceptance. Host qualification and
 full episode art/assembly still outstanding; do not interrupt active render.
+
+### Full episode assembly integration (2026-12-12)
+
+Caption integration 7097be3 passed CI 48954543022. Existing speech-aligned
+renderer now supports explicit scene index while preserving opening output
+schema and defaults. New assemble_private_episode takes an ordered scene
+map (penny.private-episode-scene-map/v1, story_sha256, scenes array with
+scene, plan, prepared, rendered). Reconcile exact episode narration and
+caption checkpoints, scene edit, and technical preview evidence first.
+Reuse encoded scene video; join original PCM with at most one frame of
+silence per scene and offset verified captions on that timeline; encode
+AAC once and mux selectable captions. Verify full decode, count, format,
+caption comparison and duration. Existing 256 MiB long-form digest limit
+and 8–15 minute contract retained. No extra model, renderer or scheduler.
+Scene map and complete retained art for remaining scenes still required;
+no visual or native acceptance inferred. Explicit apply only; host render
+and final assembly unqualified. Reuse the existing tools rather than add
+new engines.

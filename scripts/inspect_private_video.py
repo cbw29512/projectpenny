@@ -43,8 +43,8 @@ def cues(raw, *, max_cues=60):
     return rows
 
 
-def compare(expected, actual, duration_ms):
-    a, b = cues(expected), cues(actual)
+def compare(expected, actual, duration_ms, *, max_cues=60):
+    a, b = cues(expected,max_cues=max_cues), cues(actual,max_cues=max_cues)
     if len(a) != len(b):
         raise ValueError("Embedded caption count differs")
     for left, right in zip(a, b):

@@ -49,11 +49,15 @@ def align(shots, cues, duration_ms):
         raise
 
 
-def build(plan_path, prepared, timed):
+def build(plan_path, prepared, timed, *, scene=1):
     try:
         prepared,timed=Path(prepared),Path(timed)
         plan=load_plan(plan_path)
-        shots=[s for s in plan["shots"] if s["scene"]==1]
+        if type(scene) is not int or scene<1:
+            raise ValueError("Invalid scene index")
+        shots=[s for s in plan["shots"] if s["scene"]==scene]
+        if not shots:
+            raise ValueError("No planned shots for scene")
         script=" ".join(read_segments(prepared/"script.json"))
         if words(" ".join(s["beat"] for s in shots))!=words(script):
             raise ValueError("Story beats differ from exact narration script")
@@ -86,7 +90,7 @@ def build(plan_path, prepared, timed):
                 raise ValueError("Prepared image order differs from shot plan")
             require_digest(checked_bytes(prepared/image["file"],32*1024*1024),image["sha256"])
             row.update(image=image["file"],image_sha256=image["sha256"])
-        return {"schema":"penny.speech-aligned-opening/v1","fps":FPS,"duration_ms":duration,
+        return {**({"scene":scene} if scene!=1 else {}),"schema":"penny.speech-aligned-opening/v1","fps":FPS,"duration_ms":duration,
                 "plan_sha256":sha256(Path(plan_path).read_bytes()).hexdigest(),
                 "prepared_report_sha256":sha256(prep_raw).hexdigest(),
                 "subtitle_report_sha256":sha256(report_raw).hexdigest(),
