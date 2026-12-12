@@ -10,6 +10,7 @@ import re
 from penny.qc.ollama_transport import local_request, strict_json
 from scripts.video_visual_criteria import CRITERIA
 from scripts.video_project_direction import bounded_text
+from scripts.visual_review_budget import review_with_budget
 
 logger = logging.getLogger(__name__)
 MODEL = "qwen3-vl:8b-instruct"
@@ -111,8 +112,11 @@ def parse_observation(reply, *, model=MODEL):
         raise
 
 
-def observe(brief, entry, digest, request=local_request, *, model=MODEL, resident_context=None):
+def observe(brief, entry, digest, request=local_request, *, model=MODEL, resident_context=None,
+            fast=False, record=None):
     try:
+        if type(fast) is not bool or (fast and (model!="penny:latest" or resident_context is None)):
+            raise ValueError("Fast trial requires explicit resident Penny")
         model_preflight(digest, request, model=model, resident_context=resident_context)
         images = [image_bytes(item) for item in entry["images"]]
         if not 1 <= len(images) <= 2:
@@ -126,12 +130,11 @@ def observe(brief, entry, digest, request=local_request, *, model=MODEL, residen
                    "messages": [{"role": "system", "content": brief["instructions"]},
                                 {"role": "user", "content": json.dumps(context,
                                     ensure_ascii=False, allow_nan=False), "images": images}]}
-        response = request("/api/chat", payload, timeout=TIMEOUT,
-                           max_response_bytes=MAX_REPLY_BYTES)
-        result = parse_observation(response, model=model)
-        model_preflight(digest, request, model=model, idle=False,
-                        resident_context=resident_context)
-        return result
+        return review_with_budget(payload,
+            lambda body,timeout: request("/api/chat",body,timeout=timeout,max_response_bytes=MAX_REPLY_BYTES),
+            lambda reply: parse_observation(reply,model=model),
+            lambda: model_preflight(digest,request,model=model,idle=False,resident_context=resident_context),
+            record,fast=fast)
     except Exception:
         logger.exception("Local visual observation failed; no verdict inferred")
         raise

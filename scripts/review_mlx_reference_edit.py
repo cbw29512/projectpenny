@@ -46,7 +46,7 @@ def bind_trial(batch, report, trial):
         raise
 
 
-def run(plan,originals,reviews,artwork,output):
+def run(plan,originals,reviews,artwork,output,*,fast=False):
     try:
         root=Path(artwork).resolve(strict=True)
         batch=compile_repairs(plan,originals,reviews)
@@ -58,7 +58,7 @@ def run(plan,originals,reviews,artwork,output):
         with worker_slot("qc"):
             return inspect(plan,shot,root,originals,batch["anchor_sha256"],
                            batch["model_digest"],output,model=batch["model"],
-                           resident_context=131072)
+                           resident_context=131072,fast=fast)
     except Exception:
         logger.exception("MLX repair review stopped; no approval inferred")
         raise
@@ -68,6 +68,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ("plan","originals","reviews","artwork","output"):
         parser.add_argument(name)
+    parser.add_argument("--fast",action="store_true",help="Experimental resident Penny budget")
     a=parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    print(json.dumps(run(a.plan,a.originals,a.reviews,a.artwork,a.output),indent=2))
+    print(json.dumps(run(a.plan,a.originals,a.reviews,a.artwork,a.output,fast=a.fast),indent=2))

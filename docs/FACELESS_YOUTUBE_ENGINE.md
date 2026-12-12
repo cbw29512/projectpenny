@@ -655,3 +655,24 @@ reconciliation and shot inspector under native QC slot with same resident
 model; refuses changed repair lineage. Do not regenerate this trial before
 visual review. Q6 is a successful physical technical configuration, not
 yet an approved production model. Throughput optimization awaits quality.
+
+### Corrected phone review and routine QC budget (2026-12-12)
+
+Owner console bb3b425 / CI 48945577533: exact Q6 phone candidate
+b423a5e65f9e9ec1e3020d89294469527929bcfa726d93d3e9cf926eda37883e
+reviewed under native QC slot, review SHA-256
+84abf4184ca3132d0c4f649196a9886b82fee5f905d99be58e2622c357a26d56.
+Attempt 1 remains refine_character: remove readable digits, add folded
+sweater on chair. Attempt 2 required; no native or creative acceptance.
+NAS candidate hash verified at /srv/nas/Penny/Videos/klein-q6-trial/02-phone-1.png.
+No measured baseline QC wall time was provided. Preserve original review.
+Opt-in --fast requests no thinking output with 1024 generated tokens and
+90-second transport timeout for resident Penny only. Retain all eight
+criteria and exact image bytes. Escalate a completed but invalid/blocked
+response once to 4096 tokens / 300 seconds with thinking requested. An
+ambiguous transport timeout does NOT retry or infer a verdict. Operator
+must confirm outstanding inference ended. Existing baseline remains
+default. Record candidate-bound timing and Ollama token/duration counters
+in timing.jsonl; missing counters remain null. Model support and comparative
+quality/speed require physical qualification. No change to context, native
+receipt authority, production admission or published criteria.

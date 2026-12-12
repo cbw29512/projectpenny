@@ -12,7 +12,7 @@ from scripts.local_visual_observer import observe, MODEL, CANDIDATE_MODELS
 logger = logging.getLogger(__name__)
 
 
-def inspect(plan, shot, artwork, originals, anchor, model_digest, output, *, observer=observe, model=MODEL, resident_context=None):
+def inspect(plan, shot, artwork, originals, anchor, model_digest, output, *, observer=observe, model=MODEL, resident_context=None, fast=False):
     try:
         # The exact brief is generated locally, never supplied by the producer model.
         brief = reviewer(plan, shot, artwork, originals, anchor)
@@ -25,6 +25,11 @@ def inspect(plan, shot, artwork, originals, anchor, model_digest, output, *, obs
             options = {"model": model}
             if resident_context is not None:
                 options["resident_context"] = resident_context
+            if observer is observe or fast:
+                def record(metric):
+                    with (root / "timing.jsonl").open("a") as stream:
+                        stream.write(json.dumps({"candidate_sha256":entry["candidate_sha256"],**metric})+"\n")
+                options.update(fast=fast,record=record)
             result = observer(brief, entry, model_digest, **options)
             row = {"sha256": entry["candidate_sha256"], **result}
             # Preserve each completed observation if a later inference fails.
@@ -59,8 +64,9 @@ if __name__ == "__main__":
     parser.add_argument("--anchor-sha")
     parser.add_argument("--model", choices=sorted(CANDIDATE_MODELS), default=MODEL)
     parser.add_argument("--reuse-resident-context", type=int)
+    parser.add_argument("--fast",action="store_true",help="Experimental resident Penny budget")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     print(json.dumps(inspect(args.plan, args.shot, args.artwork, args.originals,
                              args.anchor_sha, args.model_digest, args.output, model=args.model,
-                             resident_context=args.reuse_resident_context), indent=2))
+                             resident_context=args.reuse_resident_context,fast=args.fast), indent=2))

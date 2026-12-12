@@ -89,6 +89,7 @@ patterns = (
     "test_remux_timed_subtitles.py",
     "test_speech_aligned_opening.py",
     "test_local_visual_observer.py",
+    "test_visual_review_budget.py",
     "test_inspect_opening_artwork.py",
     "test_repair_opening_artwork.py",
     "test_mlx_resident_monitor.py",
