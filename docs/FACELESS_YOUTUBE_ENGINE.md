@@ -587,3 +587,18 @@ model and existing MacBook worker slot. No automatic unload or download.
 Two correction candidates per rejected shot; hold and re-review separately,
 no acceptance or publication. Backend model installation and physical
 reference-conditioned generation are still unqualified.
+
+### Physical correction preflight and pinned model provisioning
+
+Owner console at 995fa38 / CI 48925640638: exact original review reconciliation
+completed before ComfyUI rejected UNETLoader choice
+qwen_image_edit_2511_fp8mixed.safetensors. No generation submitted.
+Use explicit scripts.install_reference_models COMFY_WORKSPACE to provision
+three public Comfy-Org safetensors from fixed upstream revisions and published
+SHA-256 digests. Total approximately 30.1 GB; 35 GB free-space guard.
+Existing matching files are reused, conflicting files never overwritten,
+partial downloads resumable and checksum-verified before publication.
+Qwen-Image-Edit-2511 upstream declares Apache-2.0. Verify actual node inventory
+again after installation; FP8/MPS compatibility, memory use and visual quality
+remain unqualified. Do not unload the resident Penny model automatically.
+No paid service, new scheduler, executable dependency or native authorization.
