@@ -99,6 +99,7 @@ patterns = (
     "test_install_reference_models.py",
     "test_qualify_storyteller.py",
     "test_episode_narration.py",
+    "test_episode_captions.py",
     "test_reconcile_opening_artwork.py",
     "test_video_project_direction.py",
     "test_video_review_brief.py",

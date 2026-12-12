@@ -763,3 +763,17 @@ only; explicit apply needed. No model downloads or native release. New
 narration is not independently transcript-verified or perceptually accepted;
 connect existing Whisper per-scene review next. Physical co-resident voice
 qualification and full episode visual plan/assembly still outstanding.
+
+### Episode caption integration (2026-12-12)
+
+Episode narration 7887cd1 passed CI 48953957760. Use the already installed
+MPT/Whisper backend, pinned existing model.bin digest, and exact mastered
+scene voice. New run_episode_captions verifies complete narration batch and
+all cached scene bytes first; reuses explicitly supplied matching opening
+caption evidence or completed per-scene transcripts, otherwise invokes the
+existing local subtitle module in an isolated process under the QC slot.
+Original and corrected word coverage must match the script and timestamps
+remain within measured audio duration. On transcript failure preserve held
+scene evidence, do not rewrite speech text or fabricate captions. No
+new model, package, scheduler or native acceptance. Host qualification and
+full episode art/assembly still outstanding; do not interrupt active render.
