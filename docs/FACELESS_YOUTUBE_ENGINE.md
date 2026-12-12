@@ -691,3 +691,25 @@ trial available to assess throughput, 50 remains default. Second review
 requires same prior paths, uses all eight criteria and optional fast mode.
 No claim of pixel-local masking, guaranteed improvement, or third-attempt
 support. Physical attempt 2 and fast QC remain unqualified.
+
+### Measured second repair and routine QC pass (2026-12-12)
+
+Owner physical evidence at 01f99e6 / CI 48946893449: 28-step Q6 repair
+1315.28 seconds (43.8% less wall time than first 50-step render; different
+composition and seed, not a controlled model-quality benchmark). Renderer
+reported 7.48 GB peak MLX memory. Swap baseline 6048773571, peak/final
+6180432773 bytes; sampled free estimate minimum 14%, final 80%. Candidate
+85b2f0f55085f028d51ffd83ffcfa8447d9bb72bc1793cd5431c44ef4da72a3c,
+review 5675bc38c2c84c17a5734f6d2e90b31b13e0ba7b8232a54b5243207cf45cd24f,
+artwork report bdd80c1dc423a7c0a5c971352d463fcc19ad41307aa360dc1faa92b6754a0ac8.
+Routine visual QC retained candidate: 55.184 s wall, 2868 prompt / 374
+output tokens, load 0.072293042 s, prompt 23.798445 s, eval 31.040015 s.
+QC ~4.2% of render wall time; no escalation. Final Penny digest and 131072
+context unchanged. Exact evidence /Users/chriswilson/penny-mlx-second-repair.ojSW4rRI.
+Private retention is not authenticated native acceptance or publication.
+New bounded opening runner reconciles the retained phone and original anchor
+before work, uses existing Q6 28-step renderer and fast QC sequentially for
+remaining rejected shots, up to two attempts each, checkpoints decisions,
+revalidates existing completed evidence on restart; refuses ambiguous
+partial render/review and does not regenerate accepted shots. More physical
+samples and owner visual confirmation needed; no autonomous native release.
