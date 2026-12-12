@@ -11,6 +11,7 @@ node --version
 echo "=== Dashboard deployment script syntax ==="
 bash -n scripts/deploy_mac_agent_monitor.sh
 bash -n scripts/render_private_video.sh
+bash -n scripts/run_truth_day_private.sh
 bash -n scripts/provision_company_qc_link.sh
 bash -n scripts/provision_research_link.sh
 sh -n deployment/research/run-research
@@ -103,6 +104,7 @@ patterns = (
     "test_episode_assembly.py",
     "test_continuation_artwork.py",
     "test_episode_direction.py",
+    "test_private_episode_review.py",
     "test_reconcile_opening_artwork.py",
     "test_video_project_direction.py",
     "test_video_review_brief.py",

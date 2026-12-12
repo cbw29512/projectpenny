@@ -15,7 +15,7 @@ logger=logging.getLogger(__name__)
 FPS=30
 
 
-def align(shots, cues, duration_ms):
+def align(shots, cues, duration_ms, *, final_frames=None):
     try:
         # Whole cues must match the story beat exactly. Never invent a timestamp
         # inside a cue; if a cue spans beats, require finer transcription.
@@ -35,7 +35,7 @@ def align(shots, cues, duration_ms):
             raise ValueError("Unused narration cues")
         boundaries.append(duration_ms)
         frames=[(ms*FPS+500)//1000 for ms in boundaries[:-1]]
-        frames.append((duration_ms*FPS+999)//1000)
+        frames.append((duration_ms*FPS+999)//1000 if final_frames is None else final_frames)
         for i,shot in enumerate(shots):
             count=frames[i+1]-frames[i]
             if not FPS//2<=count<=FPS*30:
@@ -73,14 +73,16 @@ def build(plan_path, prepared, timed, *, scene=1):
         audio=prepared/"speech/narration.wav"
         require_digest(checked_bytes(audio,64*1024*1024),report["audio_sha256"])
         with wave.open(str(audio),"rb") as src:
-            duration=round(src.getnframes()*1000/src.getframerate())
+            samples,rate=src.getnframes(),src.getframerate()
+            duration=round(samples*1000/rate)
         if duration!=report["duration_ms"] or not 1000<=duration<=180000:
             raise ValueError("Narration duration differs")
         raw=checked_bytes(timed/"transcribed.srt",65536)
         final=checked_bytes(timed/"captions.srt",65536)
         require_digest(raw,report["raw_sha256"])
         require_digest(final,report["caption_sha256"])
-        rows=align(shots,validate(raw,script,duration),duration)
+        rows=align(shots,validate(raw,script,duration),duration,
+                   final_frames=(samples*FPS+rate-1)//rate)
         if len(validate(final,script,duration))!=report["cues"]:
             raise ValueError("Corrected caption count differs")
         if len(prep["images"])!=len(rows):

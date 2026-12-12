@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 MAX_VIDEO = 256 * 1024 * 1024
 
 
-def digest(path):
+def digest(path, *, max_bytes=MAX_VIDEO):
     """Bound memory and reject oversized or symlinked media."""
     try:
         if path.is_symlink() or not path.is_file():
@@ -29,7 +29,7 @@ def digest(path):
         with path.open("rb") as src:
             for chunk in iter(lambda: src.read(1024 * 1024), b""):
                 size += len(chunk)
-                if size > MAX_VIDEO:
+                if size > max_bytes:
                     raise ValueError("Video exceeds inspection limit")
                 h.update(chunk)
         if not size:

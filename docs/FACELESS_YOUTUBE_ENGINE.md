@@ -820,3 +820,17 @@ existing MPT renderer and writes ordered complete scene-map evidence.
 Held or deferred scenes prevent final assembly. No new tools or native
 release; camera motion is not full character animation. Physical execution
 and native queue/publishing remain unqualified.
+
+### One-command private episode chain (2026-12-12)
+
+Existing retained opening, narration, captions, all-scene production and
+final assembly now share one owner-host entrypoint run_truth_day_private.sh.
+Every stage requires complete exact evidence before advancing; deferred or
+held results stop without publication. Added sample-derived final frame
+rounding and explicit bounded 1 GiB full-episode streaming digest limit
+(previous preview and other video limits unchanged). Final QC inspects
+one actual rendered midpoint frame per scene against its retained artwork
+using resident vision and existing bounded review. Sample coverage is not
+full audiovisual perceptual acceptance. No scheduler or external upload;
+physical execution, native commissioning, channel backlog and owner release
+policy are still required. Preserve all partial outputs and resume same root.

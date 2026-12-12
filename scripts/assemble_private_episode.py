@@ -16,6 +16,7 @@ from scripts.remux_timed_subtitles import checked_bytes
 logger=logging.getLogger(__name__)
 FF="/opt/homebrew/bin/ffmpeg"
 PROBE="/opt/homebrew/bin/ffprobe"
+MAX_EPISODE_BYTES=1024**3
 
 
 def run_ff(args):
@@ -63,7 +64,7 @@ def assemble(storyboard,narration,captions,model,manifest,output,*,apply=False):
                     "-map","0:v:0","-map","1:a:0","-map","2:s:0",
                     "-c:v","copy","-c:a","aac","-b:a","256k","-c:s","mov_text",
                     "-metadata:s:s:0","language=eng","-movflags","+faststart",str(target)])
-            before=digest(target)
+            before=digest(target,max_bytes=MAX_EPISODE_BYTES)
             info=probe(target)
             streams={s["codec_type"]:s for s in info["streams"]}
             if len(info["streams"])!=3 or set(streams)!={"video","audio","subtitle"}:
@@ -81,7 +82,7 @@ def assemble(storyboard,narration,captions,model,manifest,output,*,apply=False):
                           "-map","0:s:0","-f","srt","-"],timeout=120)
             count=compare(raw,embedded,duration,max_cues=3000)
             run_ff(["-xerror","-i",str(target),"-map","0:v:0","-map","0:a:0","-f","null","-"])
-            if digest(target)!=before or reconcile(storyboard,narration,captions,model,manifest)!=(story_hash,rows):
+            if digest(target,max_bytes=MAX_EPISODE_BYTES)!=before or reconcile(storyboard,narration,captions,model,manifest)!=(story_hash,rows):
                 raise ValueError("Episode source evidence changed")
             result.update(complete=True,video_sha256=before,duration_ms=duration,
                           captions=count,captions_sha256=sha256(raw).hexdigest(),
