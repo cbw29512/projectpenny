@@ -1,4 +1,4 @@
-"""Single private Q8 reference edit using upstream MFlux; no native task mutation."""
+"""Single private pinned reference edit using upstream MFlux; no native task mutation."""
 import argparse
 from hashlib import sha256
 import json
@@ -13,12 +13,11 @@ from scripts.opening_repair_contract import compile_repairs
 from scripts.cinematic_shot_graph import load_plan, WIDTH, HEIGHT
 from scripts.selected_shot_artwork import selected
 from scripts.mlx_resident_monitor import sample, supervised
+from scripts.mlx_reference_models import MODELS, pinned_snapshot
 from penny.qc.macbook_admission import worker_slot
 
 logger=logging.getLogger(__name__)
 VERSION="0.24.0"
-MODEL="mflux-community/flux-2-klein-base-4b-mflux-q8"
-REVISION="eba2ef41e5ac332b91f845f297086b23925e683d"
 CONTEXT=131072
 
 
@@ -30,14 +29,12 @@ def build_prompt(plan,shot,decision):
         +shot["prompt"]+". "+decision["correction"]+". "+plan["style"]+". No text or watermarks.")
 
 
-def run(plan_path,originals,reviews,model_path,output,*,shot_id):
+def run(plan_path,originals,reviews,model_path,output,*,shot_id,precision="q8"):
     try:
         if platform.system()!="Darwin" or platform.machine()!="arm64" or version("mflux")!=VERSION:
             raise ValueError("Require the pinned Apple Silicon MFlux environment")
         # Snapshot identity is encoded in the Hugging Face cache directory.
-        model=Path(model_path).resolve(strict=True)
-        if model.name!=REVISION or model.parent.name!="snapshots" or model.parent.parent.name!="models--"+MODEL.replace("/","--"):
-            raise ValueError("Require the exact downloaded Q8 snapshot")
+        model,model_name,revision=pinned_snapshot(model_path,precision)
         batch=compile_repairs(plan_path,originals,reviews)
         if batch["model"]!="penny:latest":
             raise ValueError("Require existing Penny review")
@@ -65,7 +62,7 @@ def run(plan_path,originals,reviews,model_path,output,*,shot_id):
         env={**os.environ,"HF_HUB_OFFLINE":"1","TRANSFORMERS_OFFLINE":"1",
              "HF_HUB_DISABLE_TELEMETRY":"1"}
         (root/"trial.json").write_text(json.dumps({"schema":"penny.mlx-reference-trial/v1",
-            "model":MODEL,"revision":REVISION,"mflux":VERSION,"decision":row,
+            "model":model_name,"revision":revision,"precision":precision,"mflux":VERSION,"decision":row,
             "anchor_sha256":batch["anchor_sha256"],"command":command,
             "native_accepted":False,"publication_authorized":False},indent=2))
         def record(value):
@@ -84,7 +81,7 @@ def run(plan_path,originals,reviews,model_path,output,*,shot_id):
             if img.format!="PNG" or img.size!=(WIDTH,HEIGHT):
                 raise ValueError("Unexpected rendered image format")
             img.load()
-        report={"schema":"penny.opening-artwork/v1","checkpoint":MODEL+"@"+REVISION,
+        report={"schema":"penny.opening-artwork/v1","checkpoint":model_name+"@"+revision,
                 "plan_sha256":batch["plan_sha256"],"width":WIDTH,"height":HEIGHT,
                 "candidates":[{"shot":shot_id,"file":path.name,"seed":822801,
                     "sha256":sha256(path.read_bytes()).hexdigest()}],
@@ -104,6 +101,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ("plan","originals","reviews","model_path","output","shot"):
         parser.add_argument(name)
+    parser.add_argument("--precision",choices=sorted(MODELS),default="q8")
     a=parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    print(json.dumps(run(a.plan,a.originals,a.reviews,a.model_path,a.output,shot_id=a.shot),indent=2))
+    print(json.dumps(run(a.plan,a.originals,a.reviews,a.model_path,a.output,shot_id=a.shot,precision=a.precision),indent=2))

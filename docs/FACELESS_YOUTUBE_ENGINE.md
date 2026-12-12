@@ -620,3 +620,19 @@ Comfy queue must remain idle; initial free estimate >=25%, stop below
 not proof of continuous residency or exact memory headroom. No eviction,
 new service, automatic task release or native acceptance. Actual Apple
 Silicon execution, output and visual review remain outstanding.
+
+### Physical co-resident Q8 memory result (2026-12-11)
+
+Owner log at 3970338 / CI 48926797965: isolated MFlux 0.24.0 installed,
+MLX 0.32.5, pip check passed, all 14 pinned Q8 snapshot files downloaded.
+Existing admission acquired; memory sample estimates 80%, 80%, 52%, 39%;
+swap bytes 2285371392, 2285371392, 2306217083, 5554768445. Safety guard
+stopped generation on swap growth ~3.04 GiB, above 1 GiB. Penny resident
+at each recorded sample; no completed image or post-stop residency proof.
+Preserve /Users/chriswilson/penny-mlx-trial.wMBo1i3e and inspect renderer.log.
+No conclusion that all Q8 configurations fail. Explicit Q6 fallback pinned
+at 838b7c13c3a54fcabb22602150976300db0b033e (6.59 GB stored weights),
+same composition, anchor, dimensions, seed, steps, prompt, and thresholds.
+Run --precision q6; no automatic retry, eviction, or weaker memory guard.
+Keep original Q8 snapshot. Native model residency after stop and actual Q6
+render and visual review remain unqualified.
