@@ -807,3 +807,16 @@ then existing bounded Q6 reference repair or one QC-directed nonreference
 regeneration. No acceptance or publication inferred. Remaining storyboard
 projection and batch orchestration must supply exact scene inputs; actual
 later-scene host qualification pending.
+
+### Complete scene production wiring (2026-12-12)
+
+Truth Day direction covers all 29 later scenes, two illustrations per
+scene, split at observed Whisper cue boundaries. Reuse exact opening
+retention, existing master anchor, SDXL, Q6 corrections and fast QC.
+Secondary recurring characters use prompt descriptions only; reference
+continuity is not independently qualified for them. Scene runner stages
+retained artwork with verified narration and timed captions, invokes
+existing MPT renderer and writes ordered complete scene-map evidence.
+Held or deferred scenes prevent final assembly. No new tools or native
+release; camera motion is not full character animation. Physical execution
+and native queue/publishing remain unqualified.
