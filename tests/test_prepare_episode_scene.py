@@ -6,7 +6,8 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 import wave
 import textwrap
-from io import BytesIO
+import struct
+import zlib
 
 from scripts.cinematic_shot_graph import load_plan
 from scripts.prepare_episode_scene import prepare
@@ -21,9 +22,20 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
+def fixture_png(index):
+    """Valid RGB PNG using only the standard library in offline CI."""
+    def chunk(kind, data):
+        return (struct.pack(">I",len(data))+kind+data+
+                struct.pack(">I",zlib.crc32(kind+data)))
+    width,height=1344,768
+    pixels=(b"\0"+bytes((20+index,40,60))*width)*height
+    return (b"\x89PNG\r\n\x1a\n"+
+            chunk(b"IHDR",struct.pack(">IIBBBBB",width,height,8,2,0,0,0))+
+            chunk(b"IDAT",zlib.compress(pixels))+chunk(b"IEND",b""))
+
+
 def fixture(root):
     """Exact storyboard words with synthetic timing, audio and artwork."""
-    from PIL import Image
     old=load_plan(ROOT/"truth_day_opening_shots.json")
     data=story(ROOT/"truth_day.json")
     spec=direction(data,ROOT/"truth_day_episode_direction.json")[0]
@@ -51,9 +63,7 @@ def fixture(root):
     plan_hash=digest(plan.read_bytes())
     rows=[]
     for i,shot in enumerate(load_plan(plan)["shots"][1:]):
-        buf=BytesIO()
-        Image.new("RGB",(1344,768),(20+i,40,60)).save(buf,format="PNG")
-        png=buf.getvalue()
+        png=fixture_png(i)
         rows.append((shot["id"],png,{"action":"retain_candidate","shot":shot["id"],
                      "sha256":digest(png),"plan_sha256":plan_hash,"direction_sha256":plan_hash,
                      "native_accepted":False,"review_authenticated":False,
