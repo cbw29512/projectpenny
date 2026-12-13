@@ -19,7 +19,7 @@ class BlockerTests(unittest.TestCase):
                 block_recurrences,consecutive_failures,current_run_id,body);
             CREATE TABLE task_links(parent_id,child_id);
             CREATE TABLE task_events(id,task_id,kind,run_id,payload);
-            CREATE TABLE task_runs(id,task_id,profile,status,outcome,summary);
+            CREATE TABLE task_runs(id,task_id,profile,status,outcome,summary,error);
             """)
             conn.executemany("INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?,?,?)",[
                 ("t_a","Calculator","blocked","penny",200,"needs_input",2,0,None,"Original brief"),
@@ -31,7 +31,7 @@ class BlockerTests(unittest.TestCase):
                 (json.dumps({"requested_kind":"dependency","reason":"Missing parent"}),))
             conn.execute("INSERT INTO task_events VALUES(2,'t_c','blocked',8,?)",
                 (json.dumps({"reason":"Owner decision requested"}),))
-            conn.execute("INSERT INTO task_runs VALUES(7,'t_a','penny','blocked','blocked','Prior attempt')")
+            conn.execute("INSERT INTO task_runs VALUES(7,'t_a','penny','blocked','blocked','Prior attempt','worker secret detail')")
             conn.commit()
             conn.execute("PRAGMA query_only=ON")
             load=Mock(side_effect=FileNotFoundError)
@@ -52,6 +52,10 @@ class BlockerTests(unittest.TestCase):
             one=inspect(conn,load_product=load,load_proposal=proposal,redact=redact,task_id="t_a")[0]
             self.assertEqual(one["assignment"],"Original brief")
             self.assertEqual(one["latest_run"]["id"],7)
+            self.assertEqual(one["latest_run"]["error"],"worker secret detail")
+            scrubbed=inspect(conn,load_product=load,load_proposal=proposal,
+                redact=lambda s:s.replace("secret","[redacted]"),task_id="t_a")[0]
+            self.assertEqual(scrubbed["latest_run"]["error"],"worker [redacted] detail")
             self.assertEqual(one["event"]["reason"],"Missing parent")
             self.assertEqual(conn.execute("SELECT count(*) FROM tasks").fetchone()[0],5)
             invalid=inspect(conn,load_product=Mock(side_effect=ValueError("secret detail")),
@@ -66,3 +70,9 @@ class BlockerTests(unittest.TestCase):
                          "wait_for_parent")
         self.assertEqual(classify(row,[{"status":"done"}],"missing",{}),
                          "engineering_policy_missing")
+
+    def test_owner_inspector_loads_default_email_environment(self):
+        source=(Path(__file__).resolve().parents[1]/"scripts/inspect_native_blockers.py").read_text()
+        self.assertLess(source.index('os.environ["HERMES_HOME"]'),source.index("load_hermes_dotenv("))
+        self.assertLess(source.index("load_hermes_dotenv("),source.index("email=load_gateway_config("))
+        self.assertIn("load_external_secrets=False",source)

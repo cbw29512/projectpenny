@@ -2051,3 +2051,17 @@ owner route, delivery verifier and delivery acknowledgement now explicitly
 load the default Hermes dotenv via its pinned native loader, without external
 secret hydration. Plain pending/export path does not load mail credentials.
 No new service, task release or live install from this source repair.
+
+### Observed physical delivery commissioning and crash triage (2026-12-13)
+
+Exact de88a18 passed CI 49147947610 (1094 tests). Owner observed installed-held
+148 files, gateway PID 51451, 24 passive email subscriptions and route readback.
+Gmail IMAP and SMTP authentication and SMTP test acceptance observed. NAS
+acceptance-only timer installed/enabled at same revision, recurring service
+Result=success and ExecMainStatus=0; calculator pending, no accepted delivery
+or owner event yet. Calculator policy valid, assignee qc, blocked, three
+consecutive failures, gave_up event 714, latest run 27 crashed. NucBox QC proxy
+inactive/disabled; gpt-oss:20b resident at 65536 context (not prior 8192 exam).
+Do not restart or release the card based on policy validity. Include native
+run error in bounded redacted owner-only triage and load default email env
+for its configuration readback. No task or retry mutation.

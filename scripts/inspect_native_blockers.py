@@ -7,6 +7,7 @@ import argparse
 from contextlib import closing
 import json
 import logging
+import os
 from pathlib import Path
 import re
 import sqlite3
@@ -90,11 +91,12 @@ def inspect(conn,*,load_product,load_proposal,redact,task_id=None):
             if task_id is not None:
                 # Local owner only: exact assignment and latest attempt context.
                 item["assignment"]=clean(row["body"],12000)
-                run=conn.execute("SELECT id,profile,status,outcome,summary FROM task_runs "
+                run=conn.execute("SELECT id,profile,status,outcome,summary,error FROM task_runs "
                     "WHERE task_id=? ORDER BY id DESC LIMIT 1",(row["id"],)).fetchone()
                 item["latest_run"]=None if run is None else {
                     **{key:run[key] for key in ("id","profile","status","outcome")},
-                    "summary":clean(run["summary"],1200)}
+                    "summary":clean(run["summary"],1200),
+                    "error":clean(run["error"],2400)}
             result.append(item)
         if task_id is not None and len(result)!=1:
             raise ValueError("Requested held task not found")
@@ -117,6 +119,7 @@ def main():
         db=home/".hermes/kanban/boards/penny-business/kanban.db"
         if db.resolve(strict=True)!=db or root.resolve(strict=True)!=root:
             raise ValueError("Unexpected installed native path")
+        os.environ["HERMES_HOME"] = str(home/".hermes")
         sys.path.insert(0,str(root))
         from penny.qc.bound_runtime_policy import load_policy
         from penny.runtime.bound_proposal_policy import load_proposal_policy
@@ -133,6 +136,9 @@ def main():
         # Configuration is not evidence of an actual delivered notification.
         route="unavailable"
         try:
+            from hermes_cli.env_loader import load_hermes_dotenv
+            load_hermes_dotenv(hermes_home=home/".hermes",project_env=root/".env",
+                               load_external_secrets=False)
             email=load_gateway_config(strict=True).platforms.get(Platform.EMAIL)
             route="configured_unverified" if email and email.enabled and email.home_channel else "not_configured"
         except Exception as exc:
