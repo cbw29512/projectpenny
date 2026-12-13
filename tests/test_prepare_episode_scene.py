@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 import wave
+import textwrap
 from io import BytesIO
 
 from scripts.cinematic_shot_graph import load_plan
@@ -37,7 +38,7 @@ def fixture(root):
         (timed/name).write_bytes(raw)
     voice=root/"voice"
     (voice/"speech").mkdir(parents=True)
-    (voice/"script.json").write_text(json.dumps([text]))
+    (voice/"script.json").write_text(json.dumps(textwrap.wrap(text,width=78,break_long_words=False,break_on_hyphens=False)))
     with wave.open(str(voice/"speech/narration.wav"),"wb") as wav:
         wav.setparams((2,2,48000,0,"NONE","not compressed"))
         wav.writeframes(b"\0"*20*48000*4)
