@@ -1,5 +1,4 @@
 """Resumable private episode narration using existing local Storyteller tools."""
-import argparse
 from hashlib import sha256
 from importlib.metadata import version
 import json
@@ -21,7 +20,6 @@ from scripts.episode_narration_contract import pinned_model,identity,verify_scen
 
 logger=logging.getLogger(__name__)
 FF="/opt/homebrew/bin/ffmpeg"
-
 
 def produce(root,expected,narration,reference,reference_text,model,digest,*,qualification=None):
     try:
@@ -92,7 +90,6 @@ def produce(root,expected,narration,reference,reference_text,model,digest,*,qual
         logger.exception("Narration stopped; preserve partial scene evidence")
         raise
 
-
 def run(storyboard,reference,transcript,model,output,digest,*,apply=False,qualification=None):
     try:
         data=story(storyboard)
@@ -143,8 +140,7 @@ def run(storyboard,reference,transcript,model,output,digest,*,apply=False,qualif
         return report
     except Exception:
         logger.exception("Private episode narration stopped")
-        raise
-
+        raise 
 
 if __name__=="__main__":
     from scripts.episode_narration_cli import main

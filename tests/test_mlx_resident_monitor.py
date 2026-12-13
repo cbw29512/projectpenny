@@ -66,3 +66,41 @@ class MLXAdmissionTests(TestCase):
             wait_for_headroom(observe,retries=2,pause=pause)
         self.assertEqual(observe.call_count,3)
         self.assertEqual(pause.call_count,2)
+
+
+class MLXPostExitTests(TestCase):
+    def test_completed_voice_waits_against_original_baseline(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import Mock,patch
+        from scripts.mlx_resident_monitor import supervised
+        base={"free_percent":50,"swap_used_bytes":0}
+        high={**base,"swap_used_bytes":1024**3+1}
+        child=Mock(returncode=0)
+        child.poll.return_value=0
+        with TemporaryDirectory() as tmp, \
+             patch("scripts.mlx_resident_monitor.subprocess.Popen",return_value=child) as launch, \
+             patch("scripts.mlx_resident_monitor.sleep") as pause:
+            record=Mock()
+            supervised(["fixture"],env={},log=Path(tmp)/"voice.log",record=record,
+                       observe=Mock(side_effect=[base,high,base]),settle_after_exit=True)
+            self.assertEqual(launch.call_count,1)
+            self.assertEqual(record.call_count,3)
+            pause.assert_called_once_with(10)
+
+    def test_completed_voice_does_not_reset_baseline(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import Mock,patch
+        from scripts.mlx_resident_monitor import supervised,MemoryBudgetExceeded
+        base={"free_percent":50,"swap_used_bytes":0}
+        high={**base,"swap_used_bytes":1024**3+1}
+        child=Mock(returncode=0)
+        child.poll.return_value=0
+        with TemporaryDirectory() as tmp, \
+             patch("scripts.mlx_resident_monitor.subprocess.Popen",return_value=child), \
+             patch("scripts.mlx_resident_monitor.sleep") as pause:
+            with self.assertRaises(MemoryBudgetExceeded):
+                supervised(["fixture"],env={},log=Path(tmp)/"voice.log",record=Mock(),
+                           observe=Mock(side_effect=[base]+[high]*13),settle_after_exit=True)
+            self.assertEqual(pause.call_count,12)

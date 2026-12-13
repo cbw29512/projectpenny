@@ -39,3 +39,29 @@ class VoiceRecoveryTests(TestCase):
                 with self.assertRaises(ValueError):
                     trial_sample(root,2,"scene","reference")
                 measure.assert_not_called()
+
+
+    def test_completed_prior_sample_checks_exact_source(self):
+        from hashlib import sha256
+        from scripts.episode_voice_recovery import MODEL,REFERENCE_SHA,DESIGN_REV,REVISION,PACKAGE
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            raw=b"prior voice"
+            metrics={"seconds":17.92,"peak":1000,"rms":400,
+                     "sha256":sha256(raw).hexdigest()}
+            (root/"scene-02.wav").write_bytes(raw)
+            (root/"scene-02.txt").write_text("exact scene")
+            report={"schema":"penny.narrator-consistency/v1","profile":"storyteller",
+                    "reference_sha256":REFERENCE_SHA,"design_revision":DESIGN_REV,
+                    "model":MODEL,"model_revision":REVISION,"mlx_audio":PACKAGE,
+                    "perceptual_approved":False,"native_accepted":False,
+                    "publication_authorized":False,
+                    "samples":[{"scene":2,"file":"scene-02.wav",**metrics}]}
+            (root/"report.json").write_text(json.dumps(report))
+            with patch("scripts.episode_voice_recovery.verify_reference"), \
+                 patch("scripts.episode_voice_recovery.measure",return_value=metrics):
+                audio,source=trial_sample(root,2,"exact scene","reference")
+                self.assertEqual(audio,raw)
+                self.assertEqual(source["raw_sha256"],metrics["sha256"])
+                with self.assertRaises(ValueError):
+                    trial_sample(root,2,"changed scene","reference")
