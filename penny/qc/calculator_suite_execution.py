@@ -16,7 +16,7 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from .calculator_suite import (NODE_RELATIVE, MAX_OUTPUT, verify_suite, classify_output,
-                               child_environment, verify_execution_task)
+                               child_environment, verify_execution_task, installed_review_python)
 from .common import canonical_bytes
 from .ollama_transport import strict_json
 from penny.runtime.research_pipe import exchange_pipe, SAFE_ERRORS
@@ -46,10 +46,10 @@ def execute_suite(artifacts, *, held_probe=False):
             code=("import sys;sys.path[:0]=sys.argv[1:3];"
                   "from penny.qc.calculator_suite_execution import child;"
                   "raise SystemExit(child())")
-            reply=exchange_pipe([sys.executable,"-I","-B","-c",code,str(source),
+            reply=exchange_pipe([installed_review_python(live),"-I","-B","-c",code,str(source),
                 str(live),str(scratch),sha256(html).hexdigest(),
                 "held-probe" if held_probe else "native"],b"run",
-                max_response_bytes=MAX_OUTPUT*3,timeout=100,env=child_environment(home))
+                max_response_bytes=MAX_OUTPUT*3,timeout=100,env=child_environment(home),cwd=live)
             if any((scratch/name).read_bytes()!=raw for name,raw in
                    (("index.html",html),("test.js",tests))):
                 raise ValueError("Regression input changed during execution")
@@ -82,12 +82,15 @@ def child():
             raise ValueError("Disposable HTML identity differs")
         verify_suite((scratch/"test.js").read_bytes())
         os.environ["HERMES_HOME"]=str(home/".hermes/profiles/penny")
-        stage="imports"
+        stage="imports-kernel"
         from hermes_cli import kanban_db as kb
+        stage="imports-config"
         from hermes_cli.config import load_config_readonly
         from hermes_cli.plugins import discover_plugins
+        stage="imports-gateway"
         from gateway.session_kanban import kanban_launch_policy
         from gateway.session_policy import policy_scope
+        stage="imports-tools"
         from tools.file_tools import _get_file_ops
         from tools.terminal_tool import _get_env_config
         stage="task"

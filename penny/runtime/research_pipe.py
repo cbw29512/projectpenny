@@ -22,13 +22,15 @@ SAFE_STAGES = frozenset((
     "Research inference stage result-byte-budget refused",
     "Research inference stage post-inference-residency refused",
     *("Calculator Node stage "+stage+" refused" for stage in (
-        "frame", "input", "imports", "task", "node", "launch", "scope",
+        "frame", "input", "imports", "imports-kernel", "imports-config",
+        "imports-gateway", "imports-tools", "task", "node", "launch", "scope",
         "backend", "confinement", "denial", "suite", "cleanup", "response")),
     "Calculator Node executor stopped",
 ))
 SAFE_ERRORS = frozenset(("ValueError", "RuntimeError", "TimeoutError",
     "BlockingIOError", "HTTPError", "URLError", "KeyError", "TypeError",
-    "OSError", "PermissionError", "FileNotFoundError", "ConnectionRefusedError"))
+    "OSError", "PermissionError", "FileNotFoundError", "ConnectionRefusedError",
+    "ImportError", "ModuleNotFoundError", "AttributeError"))
 
 
 def safe_diagnostics(raw):
@@ -46,7 +48,7 @@ def safe_diagnostics(raw):
 
 
 
-def exchange_pipe(command, raw, *, max_response_bytes, timeout, env=None):
+def exchange_pipe(command, raw, *, max_response_bytes, timeout, env=None, cwd=None):
     """Drain all three pipes concurrently, refuse oversized or incomplete replies."""
     process = None
     try:
@@ -57,7 +59,8 @@ def exchange_pipe(command, raw, *, max_response_bytes, timeout, env=None):
         deadline = monotonic()+timeout
         process = subprocess.Popen(command, stdin=subprocess.PIPE,
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                   bufsize=0, **({"env":env} if env is not None else {}))
+                                   bufsize=0, **({"env":env} if env is not None else {}),
+                                   **({"cwd":cwd} if cwd is not None else {}))
         response = bytearray()
         diagnostics = bytearray()
         diagnostic_tail = bytearray()

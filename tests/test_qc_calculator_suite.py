@@ -2,10 +2,12 @@
 import unittest
 from pathlib import Path
 from unittest.mock import patch, Mock
-from types import SimpleNamespace
+from types import SimpleNamespace, ModuleType
+from tempfile import TemporaryDirectory
+import sys
 from penny.qc.calculator_suite_execution import child_environment
 
-from penny.qc.calculator_suite import CASES, classify_output, verify_suite, verify_execution_task
+from penny.qc.calculator_suite import CASES, classify_output, verify_suite, verify_execution_task, installed_review_python
 
 
 def report(names, failed=(), summary=None):
@@ -25,6 +27,30 @@ class CalculatorSuiteTests(unittest.TestCase):
         self.assertNotIn("HERMES_KANBAN_TASK",env)
         self.assertNotIn("TERMINAL_ENV",env)
         self.assertNotIn("EMAIL_PASSWORD",env)
+
+    def test_committed_python_not_worker_launcher(self):
+        with TemporaryDirectory() as folder:
+            root=Path(folder)
+            env=root/"generation"/"venv"
+            exe=env/"bin/python"
+            exe.parent.mkdir(parents=True)
+            exe.write_text("fixture")
+            exe.chmod(0o700)
+            pm=ModuleType("pm")
+            pm.__path__=[]
+            module=ModuleType("pm.environments")
+            module.own_state_committed_venv=Mock(return_value=env)
+            module.venv_python=Mock(return_value=exe)
+            with patch.dict(sys.modules,{"pm":pm,"pm.environments":module}):
+                self.assertEqual(installed_review_python(root),str(exe))
+                module.own_state_committed_venv.assert_called_once_with(root)
+                module.own_state_committed_venv.return_value=None
+                with self.assertRaises(ValueError):
+                    installed_review_python(root)
+                module.own_state_committed_venv.return_value=env
+                exe.unlink()
+                with self.assertRaises(ValueError):
+                    installed_review_python(root)
 
     def test_held_qc_probe_is_explicit_idle_only(self):
         task=SimpleNamespace(status='blocked',assignee='qc',workspace_path='/product',

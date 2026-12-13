@@ -71,6 +71,17 @@ class ResearchPipeTests(unittest.TestCase):
                 b"run",max_response_bytes=100,timeout=5,env={"PATH":os.defpath})
         self.assertEqual(reply.strip(),b"absent")
 
+    def test_explicit_child_cwd_and_import_category(self):
+        with TemporaryDirectory() as folder:
+            result=exchange_pipe([sys.executable,"-I","-B","-c",
+                "import os,sys; sys.stdin.buffer.read(); print(os.getcwd())"],
+                b"run",max_response_bytes=4096,timeout=5,cwd=folder)
+            self.assertEqual(Path(result.decode().strip()).resolve(),Path(folder).resolve())
+        code=("import sys; sys.stdin.buffer.read(); "
+              "sys.stderr.write(\'Calculator Node stage imports-kernel refused (ModuleNotFoundError)\\n\'); sys.exit(1)")
+        with self.assertRaisesRegex(RuntimeError,"imports-kernel refused .ModuleNotFoundError."):
+            self.run_child(code)
+
     def test_total_deadline(self):
         with self.assertRaises((TimeoutError, subprocess.TimeoutExpired)):
             self.run_child("import sys,time; sys.stdin.buffer.read(); time.sleep(20)", timeout=1)

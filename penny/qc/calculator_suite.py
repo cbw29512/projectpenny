@@ -106,3 +106,25 @@ def verify_execution_task(task, product, mode, conn):
     except Exception as exc:
         logger.warning("Calculator execution task refused (%s)", type(exc).__name__)
         raise
+
+
+def installed_review_python(live):
+    """Use the committed Hermes venv, not the managed worker's bare launcher.
+
+    PM may attach site-packages in-process to a store interpreter. Isolated
+    children do not inherit that sys.path. Resolve the existing selection
+    without provisioning, and preserve the venv executable's symlink.
+    """
+    try:
+        from pm.environments import own_state_committed_venv, venv_python
+        import os
+        environment = own_state_committed_venv(live)
+        if environment is None:
+            raise ValueError("Committed Hermes dependency environment unavailable")
+        python = venv_python(environment)
+        if not python.is_absolute() or not python.is_file() or not os.access(python, os.X_OK):
+            raise ValueError("Committed Hermes interpreter unavailable")
+        return str(python)
+    except Exception as exc:
+        logger.warning("Calculator review interpreter refused (%s)", type(exc).__name__)
+        raise
