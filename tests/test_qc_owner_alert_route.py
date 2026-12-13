@@ -89,3 +89,28 @@ class OwnerAlertTests(unittest.TestCase):
             rows["t_a"][0]["delivery_metadata"]={}
             with self.assertRaises(ValueError):
                 subscription_plan(conn,kb,"owner@example.org")
+
+
+    def test_terminal_qc_failure_notifies_but_first_rejection_does_not(self):
+        self.n.task.assignee="qc"
+        ref="a"*64
+        reason="Approved correction budget exhausted; finding-1: Missing page; QC result sha256:"+ref
+        payload={"reason":reason,"kind":None,"source_status":"review"}
+        self.assertIsNone(self.message("changes_requested",payload))
+        alert=self.message("blocked",payload)
+        self.assertIn("QC correction exhausted",alert)
+        self.assertIn("Missing page",alert)
+        self.assertIn(ref,alert)
+        self.assertIn("No automatic third submission",alert)
+        self.assertIsNone(self.message("blocked",payload,latest=False))
+        self.assertIsNone(self.message("blocked",{**payload,"source_status":"ready"}))
+        self.assertIsNone(self.message("blocked",{**payload,"reason":reason[:-1]+"z"}))
+        self.n.task.assignee="penny"
+        self.assertIsNone(self.message("blocked",payload))
+
+    def test_blocked_review_distinct_from_confirmed_product_failure(self):
+        self.n.task.assignee="qc"
+        alert=self.message("blocked",{"source_status":"review","reason":
+            "Review evidence or dependency unavailable; Missing decoder; QC result sha256:"+"b"*64})
+        self.assertIn("QC review blocked",alert)
+        self.assertNotIn("QC correction exhausted",alert)

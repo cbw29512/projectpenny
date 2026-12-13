@@ -127,3 +127,14 @@ class HandoffTests(unittest.TestCase):
         self.evidence["expected_worker_id"] = "nucbox-qc"
         with self.assertRaisesRegex(ValueError, "evidence configuration"):
             self.plan()
+
+
+    def test_owner_one_correction_limit(self):
+        self.setup_case(fail=True)
+        self.assertEqual(self.plan(correction_limit=1,corrections_used=0).action,"request_changes")
+        second=self.plan(correction_limit=1,corrections_used=1)
+        self.assertEqual(second.action,"block")
+        self.assertEqual(second.reason,"Approved correction budget exhausted")
+        self.assertEqual(second.finding_ids,("finding-1",))
+        self.setup_case()
+        self.assertEqual(self.plan(correction_limit=1,corrections_used=1).action,"prepare_promotion")

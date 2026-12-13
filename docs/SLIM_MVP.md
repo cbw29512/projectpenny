@@ -191,3 +191,19 @@ Do not admit it via a text-only native product policy. Native dispatch must
 bind its existing claim, renew its lease, support bounded deferrals and
 independently qualify actual media bytes before native acceptance/delivery.
 The current runner is not commissioned as a native worker or scheduler.
+
+### Terminal QC escalation repair (2026-12-12)
+
+The current native correction budget already supports one correction; exact
+new regression checks first fail -> correction, second fail -> hold, and
+second pass -> promotion with correction_limit=1. The existing passive owner
+email route previously ignored the native untyped QC terminal block. The
+pinned Hermes block event includes source_status and reason; format a scoped
+alert for current review-origin QC blocks with the finalizer's exact reason
+prefix and SHA-256 result reference. Keep first rejections internal, redact
+and bound text, distinguish evidence blockage from confirmed retry exhaustion,
+and preserve existing recipient and notify-only constraints. Existing v1
+patch is an explicitly recognized installer predecessor. No email is sent
+by repository qualification. Success-after-verified-NAS notification still
+requires integration with actual delivery evidence; do not claim a delivered
+product from a native completion event alone. No policy or live task change.

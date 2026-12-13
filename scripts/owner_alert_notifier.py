@@ -32,7 +32,26 @@ def _penny_owner_alert_message(n, ev):
         if ev.id!=max(e.id for e in n.d["events"]):
             return None
         payload=ev.payload or {}
+        raw_reason=payload.get("reason")
+        # Native review finalizer writes the exact transition reason and
+        # result digest. The pinned kernel carries source_status in block
+        # events. Do not treat ordinary producer blocks as review verdicts.
         if (ev.kind in ("blocked","block_loop_detected")
+                and payload.get("source_status")=="review"
+                and getattr(n.task,"assignee",None)=="qc"
+                and isinstance(raw_reason,str)
+                and raw_reason.startswith(("Approved correction budget exhausted; ",
+                                          "Review evidence or dependency unavailable; ",
+                                          "Approved correction budget missing; "))
+                and "; QC result sha256:" in raw_reason):
+            prefix,ref=raw_reason.rsplit("; QC result sha256:",1)
+            if len(ref)!=64 or any(c not in "0123456789abcdef" for c in ref):
+                return None
+            kind=("QC correction exhausted" if prefix.startswith("Approved correction budget exhausted; ")
+                  else "QC review blocked")
+            reason=(_safe_review_reason(prefix,160)+"\\nQC result sha256:"+ref+
+                    "\\nOwner decision required. No automatic third submission.")
+        elif (ev.kind in ("blocked","block_loop_detected")
                 and payload.get("kind")=="needs_input"
                 and payload.get("requested_kind")!="dependency"
                 and payload.get("reason")):

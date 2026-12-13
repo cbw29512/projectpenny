@@ -15,6 +15,7 @@ import subprocess
 import sys
 
 from owner_alert_notifier import MARKER,VERSION,NATIVE,PIN,patch_notifier
+from owner_alert_notifier_v1 import patch_notifier as patch_previous_notifier
 from active_screen_install import write
 
 logger=logging.getLogger(__name__)
@@ -88,7 +89,8 @@ def main():
         original=subprocess.check_output(["git","-C",str(root),"show",PIN+":"+NATIVE],timeout=5)
         patched=patch_notifier(original.decode()).encode()
         before=target.read_bytes()
-        if before not in (original,patched):
+        previous=patch_previous_notifier(original.decode()).encode()
+        if before not in (original,previous,patched):
             raise ValueError("Unknown native notifier modification")
         sys.path.insert(0,str(root))
         from gateway.config import Platform,load_gateway_config
