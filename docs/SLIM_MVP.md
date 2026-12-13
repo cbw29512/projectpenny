@@ -207,3 +207,17 @@ patch is an explicitly recognized installer predecessor. No email is sent
 by repository qualification. Success-after-verified-NAS notification still
 requires integration with actual delivery evidence; do not claim a delivered
 product from a native completion event alone. No policy or live task change.
+
+### Verified NAS delivery receipt (2026-12-13)
+
+Terminal QC escalation 1489036 passed CI 49065755571. Existing accepted
+transfer verifies imported bytes twice but previously had no durable
+MacBook readback acknowledgement. Add opt-in delivery scope v2; after both
+NAS reads succeed the existing pinned owner SSH exporter receives a compact
+revision/inventory/receipt-bound acknowledgement. Re-derive it from the
+current native accepted export and persist immutably in the existing QC
+receipt root. Identical retries are idempotent; mismatch or failed readback
+must never establish delivery. Legacy v1 remains compatible. No new service,
+new credentials, board mutation or publication authority. The final success
+notification still needs to consume this receipt through the existing owner
+route; live exporter/timer upgrade and physical qualification outstanding.

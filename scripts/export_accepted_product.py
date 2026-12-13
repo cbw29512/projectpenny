@@ -90,6 +90,8 @@ def main():
     parser.add_argument("--task-id",required=True)
     parser.add_argument("--if-ready",action="store_true",
                         help="Return a pending record for unfinished approved work")
+    parser.add_argument("--record-delivery",action="store_true",
+                        help="Record exact verified owner NAS readback")
     args=parser.parse_args()
     try:
         if sys.platform!="darwin" or not re.fullmatch(r"t_[a-f0-9]{8}",args.task_id):
@@ -100,9 +102,19 @@ def main():
         from penny.qc.review_recovery import reconcile_review
         from penny.qc.submission_archive import load_submission
         from penny.qc.workspace_capture import capture_artifacts
+        from penny.qc.nas_delivery_receipt import record
+        from penny.qc.ollama_transport import strict_json
         db=Path.home()/".hermes/kanban/boards/penny-business/kanban.db"
         if db.resolve(strict=True)!=db or not db.is_file():
             raise ValueError("Expected existing native business board")
+        if args.record_delivery and args.if_ready:
+            raise ValueError("Delivery acknowledgement requires accepted terminal state")
+        ack=None
+        if args.record_delivery:
+            raw=sys.stdin.buffer.read(4097)
+            if not 0<len(raw)<=4096:
+                raise ValueError("Invalid bounded delivery acknowledgement")
+            ack=strict_json(raw)
         with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True,timeout=5)) as conn:
             conn.row_factory=sqlite3.Row
             conn.execute("PRAGMA query_only=ON")
@@ -112,6 +124,11 @@ def main():
                     load=load_submission,capture=capture_artifacts,now=int(time()))
             bundle=export_ready(conn,args.task_id,kb=kb,load_policy=load_policy,
                                 bundle=collect,db=db,if_ready=args.if_ready)
+            if args.record_delivery:
+                policy=load_policy(args.task_id)
+                if Path(policy.db)!=db:
+                    raise ValueError("Delivery policy differs")
+                bundle=record(ack,bundle,policy.receipt_root)
         raw=json.dumps(bundle,ensure_ascii=False,allow_nan=False,sort_keys=True).encode()
         if len(raw)+1>MAX_BUNDLE:
             raise ValueError("Export exceeds owner transfer cap")

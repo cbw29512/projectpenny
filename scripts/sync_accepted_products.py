@@ -25,7 +25,8 @@ def delivery_pass(config, *, sender=deliver):
     """Try each explicitly authorized task independently; never lose a failure."""
     try:
         if (type(config) is not dict or set(config) != FIELDS
-                or config["schema"] != "penny.accepted-delivery-scope/v1"):
+                or config["schema"] not in ("penny.accepted-delivery-scope/v1",
+                                            "penny.accepted-delivery-scope/v2")):
             raise ValueError("Invalid owner delivery scope")
         tasks = config["tasks"]
         if (type(tasks) is not list or not 1 <= len(tasks) <= MAX_TASKS
@@ -42,7 +43,10 @@ def delivery_pass(config, *, sender=deliver):
         outcomes = {}
         for task in tasks:
             try:
-                target = sender(task, **opts, if_ready=True)
+                # Existing installed v1 scope remains compatible until the
+                # receipt-capable exporter is explicitly deployed.
+                options={"acknowledge":True} if config["schema"].endswith("/v2") else {}
+                target = sender(task, **opts, if_ready=True, **options)
                 outcomes[task] = "pending" if target is None else "delivered"
             except Exception as exc:
                 logger.warning("Delivery failed for %s (%s)", task, type(exc).__name__)
