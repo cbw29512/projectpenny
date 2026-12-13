@@ -101,6 +101,7 @@ patterns = (
     "test_qualify_storyteller.py",
     "test_episode_narration.py",
     "test_episode_voice_recovery.py",
+    "test_voice_idle_resources.py",
     "test_episode_captions.py",
     "test_episode_assembly.py",
     "test_continuation_artwork.py",

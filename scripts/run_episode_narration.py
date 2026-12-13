@@ -7,15 +7,15 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import textwrap
 
 from penny.qc.macbook_admission import worker_slot,MacBookSlotBusy
 from scripts.animated_story_contract import story
-from scripts.audition_neural_voice import measure,PACKAGE,RATE
+from scripts.audition_neural_voice import PACKAGE,RATE
 from scripts.qualify_storyteller import command,verify_reference
-from scripts.master_opening_voice import master_recording
+from scripts.episode_voice_mastering import finish
 from scripts.mlx_resident_monitor import supervised,sample,AdmissionDeferred,MemoryBudgetExceeded
 from scripts.episode_voice_recovery import trial_sample,archive_memory_failure
+from scripts.voice_idle_resources import reclaim
 from scripts.episode_narration_contract import pinned_model,identity,verify_scene
 
 logger=logging.getLogger(__name__)
@@ -25,14 +25,15 @@ def produce(root,expected,narration,reference,reference_text,model,digest,*,qual
     try:
         if root.exists() and ((root/"report.json").is_file() or qualification is None):
             return verify_scene(root,expected,narration)
-        reuse=None
-        provenance=None
+        reuse=provenance=resources=None
         if qualification is not None and expected["scene"] in (2,3):
             reuse,provenance=trial_sample(qualification,expected["scene"],narration,reference_text)
         def prepare():
             root.mkdir(mode=0o700,exist_ok=False)
             (root/"generated").mkdir()
             (root/"narration.txt").write_text(narration,encoding="utf-8")
+            if resources is not None:
+                (root/"admission.json").write_text(json.dumps(resources,indent=2))
         with worker_slot("penny"):
             if root.exists():
                 if reuse is None:
@@ -53,6 +54,7 @@ def produce(root,expected,narration,reference,reference_text,model,digest,*,qual
                         stream.write(json.dumps(row)+"\n")
                 if root.with_name(root.name+".memory-aborted-2").exists():
                     raise ValueError("Bounded voice retry exhausted")
+                resources=reclaim(digest)
                 try:
                     supervised(cmd,env=env,log=root/"voice.log",record=record,
                                observe=lambda:sample(digest,131072),prepare=prepare,settle_after_exit=True)
@@ -67,22 +69,7 @@ def produce(root,expected,narration,reference,reference_text,model,digest,*,qual
                 subprocess.run([FF,"-nostdin","-v","error","-n","-i",str(wavs[0]),
                                 "-ac","1","-ar",str(RATE),"-c:a","pcm_s16le",
                                 str(root/"raw.wav")],check=True,timeout=30)
-            raw=measure(root/"raw.wav")
-            (root/"speech").mkdir()
-            target=root/"speech/narration.wav"
-            mastered=master_recording(root/"raw.wav",target)
-            lines=textwrap.wrap(" ".join(narration.split()),width=78,
-                                break_long_words=False,break_on_hyphens=False)
-            if not lines or any(len(line)>84 for line in lines):
-                raise ValueError("Unsupported narration caption width")
-            (root/"script.json").write_text(json.dumps(lines),encoding="utf-8")
-            row={**expected,"raw":raw,"mastered":mastered,
-                 "mastered_sha256":sha256(target.read_bytes()).hexdigest(),
-                 "transcript_verified":False,"perceptual_approved":False}
-            if provenance is not None:
-                row["reused_voice"]=provenance
-            (root/"report.json").write_text(json.dumps(row,indent=2))
-            return verify_scene(root,expected,narration)
+            return finish(root,expected,narration,provenance,resources)
     except (AdmissionDeferred,MacBookSlotBusy):
         logger.info("Narration deferred before next scene")
         raise

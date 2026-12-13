@@ -847,3 +847,19 @@ the existing guard. New voice work may wait for post-exit memory reclamation
 against the original baseline; thresholds unchanged. A runtime memory failure
 preserves entire attempt and allows one later retry, then stops. No model
 unload or new spend; no narration or publication approval inferred.
+
+### Physical scene 04 voice admission (2026-12-12)
+
+Owner console at 14dd41d / CI 49052507615: all five opening shots retained;
+scene 02 and 03 prior recordings reused and mastered (17.92s, 18.40s).
+Scene 04 stopped during active inference at 30% free estimate and
+2270565499 bytes swap growth. Prior scene 02 terminal violation was
+4650885448 bytes, 52% free. Preserve both archived attempts. Before new
+voice synthesis, request only idle ComfyUI cache reclamation inside the
+existing worker slot, recheck exact resident Penny and idle queue, require
+three adequate observations with limited swap growth. The original 25%
+admission, 10% runtime and 1 GiB swap-growth guards are unchanged; no
+new retry budget. Stable-window policy is a candidate, not a guarantee
+of co-resident feasibility. No Ollama unloading or new tool. Host retry
+requires qualification; if it fails, stop for owner-directed resource
+allocation instead of repeatedly retrying.
