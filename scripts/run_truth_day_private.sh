@@ -48,7 +48,7 @@ if [[ ! -f "$QUALIFICATION/report.json" ]]; then
     exit 1
 fi
 "$VOICE_PY" -m scripts.run_episode_narration "$STORY" "$REFERENCE" "$TRANSCRIPT" \
-    "$VOICE_MODEL" "$OUT/narration" "$DIGEST" --qualification "$QUALIFICATION" --apply
+    "$VOICE_MODEL" "$OUT/narration" "$DIGEST" --qualification "$QUALIFICATION" --sequential --apply
 gate "$OUT/narration/report.json" complete
 
 echo "=== EPISODE CAPTIONS ==="

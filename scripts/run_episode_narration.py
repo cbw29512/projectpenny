@@ -1,4 +1,5 @@
 """Resumable private episode narration using existing local Storyteller tools."""
+from contextlib import nullcontext
 from hashlib import sha256
 from importlib.metadata import version
 import json
@@ -16,12 +17,13 @@ from scripts.episode_voice_mastering import finish
 from scripts.mlx_resident_monitor import supervised,sample,AdmissionDeferred,MemoryBudgetExceeded
 from scripts.episode_voice_recovery import trial_sample,archive_memory_failure
 from scripts.voice_idle_resources import reclaim
+from scripts.voice_exclusive_phase import voice_phase,exclusive_sample
 from scripts.episode_narration_contract import pinned_model,identity,verify_scene
 
 logger=logging.getLogger(__name__)
 FF="/opt/homebrew/bin/ffmpeg"
 
-def produce(root,expected,narration,reference,reference_text,model,digest,*,qualification=None):
+def produce(root,expected,narration,reference,reference_text,model,digest,*,qualification=None,exclusive=None):
     try:
         if root.exists() and ((root/"report.json").is_file() or qualification is None):
             return verify_scene(root,expected,narration)
@@ -34,7 +36,7 @@ def produce(root,expected,narration,reference,reference_text,model,digest,*,qual
             (root/"narration.txt").write_text(narration,encoding="utf-8")
             if resources is not None:
                 (root/"admission.json").write_text(json.dumps(resources,indent=2))
-        with worker_slot("penny"):
+        with (worker_slot("penny") if exclusive is None else nullcontext()):
             if root.exists():
                 if reuse is None:
                     raise ValueError("Partial scene requires explicit recovery")
@@ -54,10 +56,11 @@ def produce(root,expected,narration,reference,reference_text,model,digest,*,qual
                         stream.write(json.dumps(row)+"\n")
                 if root.with_name(root.name+".memory-aborted-2").exists():
                     raise ValueError("Bounded voice retry exhausted")
-                resources=reclaim(digest)
+                resources=reclaim(digest) if exclusive is None else exclusive
+                observe=sample if exclusive is None else exclusive_sample
                 try:
                     supervised(cmd,env=env,log=root/"voice.log",record=record,
-                               observe=lambda:sample(digest,131072),prepare=prepare,settle_after_exit=True)
+                               observe=lambda:observe(digest,131072),prepare=prepare,settle_after_exit=True)
                 except MemoryBudgetExceeded:
                     attempt=archive_memory_failure(root,narration)
                     if attempt==1:
@@ -77,7 +80,7 @@ def produce(root,expected,narration,reference,reference_text,model,digest,*,qual
         logger.exception("Narration stopped; preserve partial scene evidence")
         raise
 
-def run(storyboard,reference,transcript,model,output,digest,*,apply=False,qualification=None):
+def _run(storyboard,reference,transcript,model,output,digest,*,apply=False,qualification=None,exclusive=None):
     try:
         data=story(storyboard)
         story_hash=sha256(Path(storyboard).read_bytes()).hexdigest()
@@ -108,7 +111,7 @@ def run(storyboard,reference,transcript,model,output,digest,*,apply=False,qualif
                 if folder.exists() and (folder/"report.json").is_file():
                     row=verify_scene(folder,expected,text)
                 elif apply:
-                    row=produce(folder,expected,text,reference,original,model,digest,qualification=qualification)
+                    row=produce(folder,expected,text,reference,original,model,digest,qualification=qualification,exclusive=exclusive)
                 elif folder.exists():
                     raise ValueError("Partial scene requires apply and exact recovery evidence")
                 else:
@@ -128,6 +131,17 @@ def run(storyboard,reference,transcript,model,output,digest,*,apply=False,qualif
     except Exception:
         logger.exception("Private episode narration stopped")
         raise 
+
+def run(storyboard,reference,transcript,model,output,digest,*,sequential=False,**options):
+    try:
+        args=(storyboard,reference,transcript,model,output,digest)
+        if sequential and options.get("apply"):
+            with voice_phase(output,digest) as resources:
+                return _run(*args,exclusive=resources,**options)
+        return _run(*args,**options)
+    except Exception:
+        logger.exception("Episode narration orchestration stopped")
+        raise
 
 if __name__=="__main__":
     from scripts.episode_narration_cli import main

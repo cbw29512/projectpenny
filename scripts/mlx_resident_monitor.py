@@ -29,6 +29,15 @@ def parse_memory(pressure,swap):
 def sample(digest,context):
     try:
         model_preflight(digest,model="penny:latest",resident_context=context)
+        return memory_sample()
+    except Exception:
+        logger.exception("Co-resident resource check failed")
+        raise
+
+
+def memory_sample():
+    """Shared physical resource probe; caller verifies model allocation."""
+    try:
         queue=request("/queue")
         if queue["queue_running"] or queue["queue_pending"]:
             raise ValueError("Competing ComfyUI workload")
@@ -36,7 +45,7 @@ def sample(digest,context):
         swap=subprocess.check_output(["/usr/sbin/sysctl","-n","vm.swapusage"],text=True,timeout=5)
         return {"sampled_at":time(),**parse_memory(pressure,swap)}
     except Exception:
-        logger.exception("Co-resident resource check failed")
+        logger.exception("Physical resource check failed")
         raise
 
 

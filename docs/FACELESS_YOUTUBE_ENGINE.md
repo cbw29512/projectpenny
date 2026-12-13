@@ -863,3 +863,20 @@ new retry budget. Stable-window policy is a candidate, not a guarantee
 of co-resident feasibility. No Ollama unloading or new tool. Host retry
 requires qualification; if it fails, stop for owner-directed resource
 allocation instead of repeatedly retrying.
+
+### Owner-authorized sequential model allocation (2026-12-12)
+
+Owner explicitly authorized changing residency to make production work.
+2387f90 CI 49053346091 passed; no physical retry of that commit observed.
+Private full-episode chain now uses --sequential for narration only. Hold
+existing shared MacBook worker slot across the voice batch, verify exact
+installed/resident Penny, write restoration marker before unloading via
+Ollama empty chat keep_alive=0, require empty Ollama inventory and idle
+ComfyUI, reclaim caches, then reuse existing voice guards. Reload with
+keep_alive=-1 and num_ctx=131072, verify exact digest/context/persistence
+before returning even after ordinary failures. Hard interruption requires
+next invocation to recover marker. Noncooperative clients must stay idle;
+no native dispatch authority changes, no new service, no new model or
+retry budget. Cached scene 1–3 and five opening shots remain unchanged.
+Host qualification still required. API behavior verified against official
+Ollama local FAQ (https://docs.ollama.com/faq).
