@@ -171,3 +171,12 @@ module identities. Owner-only blocker inspector now includes redacted policy
 exception detail. No live installation, policy mutation, task unblock or
 production authority inferred. Compare corrected export with actual native
 state before updating the existing observer configuration; no new service.
+
+### Channel execution boundary (2026-12-12)
+
+The next episode uses a fixed task-bound private execution candidate with
+storyboard/direction inputs and a separate owner-approved host profile.
+Do not admit it via a text-only native product policy. Native dispatch must
+bind its existing claim, renew its lease, support bounded deferrals and
+independently qualify actual media bytes before native acceptance/delivery.
+The current runner is not commissioned as a native worker or scheduler.

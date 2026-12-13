@@ -108,6 +108,7 @@ patterns = (
     "test_continuation_artwork.py",
     "test_episode_direction.py",
     "test_prepare_episode_scene.py",
+    "test_episode_assignment.py",
     "test_private_episode_review.py",
     "test_reconcile_opening_artwork.py",
     "test_video_project_direction.py",

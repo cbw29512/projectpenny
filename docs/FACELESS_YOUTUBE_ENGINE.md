@@ -949,3 +949,20 @@ fiction episodes within the existing one-character/style and storyboard
 contract, not new casts or unrestricted genres. No native policy admission,
 publication or tool permissions changed. Native media review adapter and
 trusted dispatch still required; host successor qualification outstanding.
+
+### Task-bound successor execution candidate (2026-12-12)
+
+A trusted caller supplies existing task ID, canonical producer workspace,
+separately approved host profile path and SHA-256, and private runtime root.
+Producer supplies only storyboard.json and direction.json (v2). Fixed stage
+commands derive from the approved profile; no model-selected interpreter,
+shell command, reference, output path or authority. Snapshot exact revision,
+refuse reuse across different story/direction/profile identities, hold a
+per-output execution lock, use existing narration, caption, scene, assembly
+and review tools, and emit machine-readable private candidate/deferred/held
+state. --apply is explicitly required. This is an execution candidate for
+existing Hermes, not a second queue or authenticated gateway dispatch. Native
+claim/lease supervision, protected media review policy and exact-byte delivery
+remain uncommissioned. Native archive currently captures entire artifact
+bytes; qualify memory limits and independent binary audiovisual checks before
+admitting long videos. No text-policy bypass, publishing or external spend.
