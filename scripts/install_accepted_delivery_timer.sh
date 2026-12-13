@@ -56,6 +56,11 @@ SSH=(/usr/bin/ssh -T -F /dev/null -i "$KEY" -o BatchMode=yes
     -o ClearAllForwardings=yes -o ForwardAgent=no -o ForwardX11=no
     -o UpdateHostKeys=no -o PermitLocalCommand=no -o ConnectTimeout=5
     -o ConnectionAttempts=1 chriswilson@192.168.50.59)
+# A pending card cannot exercise the receipt import. Verify the exact
+# installed receipt module before enabling a v2 timer, even when pending.
+# The existing held-runtime installer owns changes to the MacBook package.
+RECEIPT_HASH="$(sha256sum "$APP/penny/qc/nas_delivery_receipt.py" | cut -d ' ' -f 1)"
+"${SSH[@]}" "set -eu; test -x '$PY'; test \"\$(/usr/bin/shasum -a 256 \$HOME/.hermes/hermes-agent/penny/qc/nas_delivery_receipt.py | cut -d ' ' -f 1)\" = '$RECEIPT_HASH'; '$PY' -I -B -c 'import sys; from pathlib import Path; sys.path.insert(0,str(Path.home()/\".hermes/hermes-agent\")); from penny.qc.nas_delivery_receipt import record'"
 HASH="$(sha256sum "$APP/scripts/export_accepted_product.py" | cut -d ' ' -f 1)"
 "${SSH[@]}" "set -eu; umask 077; test -x '$PY'; mkdir -p '$REMOTE_BASE'; test ! -L '$REMOTE_BASE'; mkdir '$REMOTE_BASE/$REV'; cat > '$REMOTE'; test \"\$(/usr/bin/shasum -a 256 '$REMOTE' | cut -d ' ' -f 1)\" = '$HASH'; chmod 600 '$REMOTE'; '$PY' -I -B -m py_compile '$REMOTE'" < "$APP/scripts/export_accepted_product.py"
 /usr/bin/python3 -I -B - "$APP" "$NAS" "$PY" "$REMOTE" "$KEY" "$PIN" <<'PY'
@@ -63,7 +68,7 @@ import json
 from pathlib import Path
 import sys
 app, root, python, exporter, key, pin = sys.argv[1:]
-config = {"schema":"penny.accepted-delivery-scope/v1","tasks":["t_195fa06f"],
+config = {"schema":"penny.accepted-delivery-scope/v2","tasks":["t_195fa06f"],
           "root":root,"python":python,"exporter":exporter,
           "identity":key,"known_hosts":pin}
 path = Path(app) / "delivery.json"

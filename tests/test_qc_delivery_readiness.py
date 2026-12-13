@@ -1,5 +1,8 @@
 """Recurring delivery tests; no SSH, production board or live NAS."""
 from pathlib import Path
+import json
+import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -85,6 +88,39 @@ class DeliveryReadinessTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             delivery_pass({**cfg,"tasks":[self.task,self.task]},sender=sender)
         sender.assert_not_called()
+
+
+    def test_installer_generated_scope_requires_receipt(self):
+        # Execute the installer's actual configuration generator in isolation;
+        # do not run the host checks, SSH commands or systemd activation.
+        installer = (Path(__file__).resolve().parents[1] /
+                     "scripts/install_accepted_delivery_timer.sh").read_text()
+        start = "<<'PY'\n"
+        self.assertEqual(installer.count(start), 1)
+        code = installer.split(start, 1)[1].split("\nPY\n", 1)[0]
+        with tempfile.TemporaryDirectory() as directory:
+            app = Path(directory).resolve()
+            subprocess.run([sys.executable, "-I", "-B", "-", str(app),
+                            "/approved/good", "/approved/python",
+                            "/approved/export.py", "/approved/key",
+                            "/approved/pin"], input=code, text=True,
+                           check=True, timeout=10)
+            cfg = json.loads((app / "delivery.json").read_text())
+            self.assertEqual(cfg["schema"], "penny.accepted-delivery-scope/v2")
+            self.assertEqual(cfg["tasks"], [self.task])
+            sender = Mock(return_value=Path("/good/product"))
+            self.assertEqual(delivery_pass(cfg, sender=sender)["outcomes"],
+                             {self.task: "delivered"})
+            self.assertIs(sender.call_args.kwargs["acknowledge"], True)
+            # A receipt failure must not look like a successful delivery.
+            sender.side_effect = ValueError("Remote delivery receipt differs")
+            self.assertEqual(delivery_pass(cfg, sender=sender)["outcomes"],
+                             {self.task: "failed"})
+            # Preserve compatibility for already installed v1 configurations.
+            sender.reset_mock(side_effect=True)
+            delivery_pass({**cfg, "schema": "penny.accepted-delivery-scope/v1"},
+                          sender=sender)
+            self.assertNotIn("acknowledge", sender.call_args.kwargs)
 
 
 if __name__ == "__main__":
