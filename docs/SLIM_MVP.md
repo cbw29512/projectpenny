@@ -241,3 +241,19 @@ and the exact notifier before upgrading the timer; verify actual adapter
 send and native ping checkpoint separately. Native transport retains its
 existing bounded retry semantics (not exactly-once external email).
 Offline qualification does not establish live delivery or email receipt.
+
+### Delivery commissioning preflight (2026-12-13)
+
+Delivery event integration b807fa22 passed CI 49138200439 (1084 Python
+regressions). The timer previously could activate for a pending task even
+if the MacBook still had an old notifier or missing owner subscription.
+Before first delivery pass, verify exact installed receipt/event module
+hashes and reconstruct the exact notifier from pinned Hermes source;
+validate the passive configured owner route on the actual task with a
+read-only board snapshot. The same inspection reports awaiting acceptance,
+awaiting delivery event, queued, claimed/consumed without an exact send
+checkpoint, checkpointed adapter send, or superseded checkpoint. Only an
+exact native last-ping event is evidence of adapter send; it is not proof of
+inbox receipt. No new scheduler, task changes, or automatic resend.
+Unconfirmed/consumed checkpoints refuse commissioning. Actual gateway
+restart/load, live network, independent QC and inbox receipt remain to prove.

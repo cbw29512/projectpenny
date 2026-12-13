@@ -45,7 +45,7 @@ mkdir -p -m 700 "$BASE" "$UNITS"
 [[ "$(realpath -e "$BASE")" = "$BASE" ]]
 [[ ! -e "$APP" && ! -L "$APP" ]]
 mkdir -m 700 "$APP"
-git -C "$ROOT" archive "$REV" penny scripts/export_accepted_product.py scripts/import_accepted_product.py scripts/deliver_accepted_product.py scripts/sync_accepted_products.py | tar -x -C "$APP"
+git -C "$ROOT" archive "$REV" penny scripts/export_accepted_product.py scripts/import_accepted_product.py scripts/deliver_accepted_product.py scripts/sync_accepted_products.py scripts/owner_alert_notifier.py scripts/verify_delivery_commissioning.py | tar -x -C "$APP"
 test -z "$(find "$APP" ! -type d ! -type f -print)"
 /usr/bin/python3 -I -B -m py_compile "$APP/scripts/sync_accepted_products.py" "$APP/scripts/deliver_accepted_product.py"
 # Reuse the already authorized pinned owner connection. The remote file is
@@ -63,6 +63,14 @@ RECEIPT_HASH="$(sha256sum "$APP/penny/qc/nas_delivery_receipt.py" | cut -d ' ' -
 "${SSH[@]}" "set -eu; test -x '$PY'; test \"\$(/usr/bin/shasum -a 256 \$HOME/.hermes/hermes-agent/penny/qc/nas_delivery_receipt.py | cut -d ' ' -f 1)\" = '$RECEIPT_HASH'; '$PY' -I -B -c 'import sys; from pathlib import Path; sys.path.insert(0,str(Path.home()/\".hermes/hermes-agent\")); from penny.qc.nas_delivery_event import publish'"
 HASH="$(sha256sum "$APP/scripts/export_accepted_product.py" | cut -d ' ' -f 1)"
 "${SSH[@]}" "set -eu; umask 077; test -x '$PY'; mkdir -p '$REMOTE_BASE'; test ! -L '$REMOTE_BASE'; mkdir '$REMOTE_BASE/$REV'; cat > '$REMOTE'; test \"\$(/usr/bin/shasum -a 256 '$REMOTE' | cut -d ' ' -f 1)\" = '$HASH'; chmod 600 '$REMOTE'; '$PY' -I -B -m py_compile '$REMOTE'" < "$APP/scripts/export_accepted_product.py"
+# A pending export cannot demonstrate owner-route readiness.
+EVENT_HASH="$(sha256sum "$APP/penny/qc/nas_delivery_event.py" | cut -d ' ' -f 1)"
+for name in owner_alert_notifier.py verify_delivery_commissioning.py; do
+    helper_hash="$(sha256sum "$APP/scripts/$name" | cut -d ' ' -f 1)"
+    remote_helper="$REMOTE_BASE/$REV/$name"
+    "${SSH[@]}" "set -eu; umask 077; test ! -e '$remote_helper'; test ! -L '$remote_helper'; cat > '$remote_helper'; test \"\$(/usr/bin/shasum -a 256 '$remote_helper' | cut -d ' ' -f 1)\" = '$helper_hash'; chmod 600 '$remote_helper'" < "$APP/scripts/$name"
+done
+"${SSH[@]}" "'$PY' -I -B '$REMOTE_BASE/$REV/verify_delivery_commissioning.py' --task-id t_195fa06f --receipt-sha256 '$RECEIPT_HASH' --event-sha256 '$EVENT_HASH'" | tee "$WORK/owner-route-preflight.json"
 /usr/bin/python3 -I -B - "$APP" "$NAS" "$PY" "$REMOTE" "$KEY" "$PIN" <<'PY'
 import json
 from pathlib import Path
