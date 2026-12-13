@@ -73,7 +73,7 @@ class AcceptedDeliveryTests(unittest.TestCase):
         def exchange(cmd,raw,**kwargs):
             if "--record-delivery" in cmd:
                 self.assertEqual(self.importer.call_count,2)
-                self.assertEqual(raw,canonical_bytes(ack)+b"\\n")
+                self.assertEqual(raw,canonical_bytes(ack)+b"\n")
                 return canonical_bytes(reply)
             return canonical_bytes(row)
         self.exchange.side_effect=exchange
