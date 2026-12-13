@@ -2034,3 +2034,11 @@ release, timer upgrade or live email inferred from source qualification.
 private attempt directories after a corrected failed preflight; prior
 evidence is preserved. Owner can specify up to four explicit tasks with
 individual route preflight. No new scheduler or live change.
+
+### MacBook commissioning entry point (2026-12-13)
+
+bae1d92c passed CI 49141014703. Reuse existing native held installer and
+restricted owner-alert route in one gateway maintenance window. Plan-only
+is default; explicit apply still requires exact existing owner route and
+held cards. No task release. Physical execution and NucBox timer upgrade
+remain outstanding.

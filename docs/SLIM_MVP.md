@@ -271,3 +271,17 @@ owner route before activating the existing timer. The service timeout
 covers four bounded pull/readback exchanges. No automatic task selection,
 new service, or task release. Existing timer must still be deliberately
 stopped/disabled for maintenance. Live installation remains outstanding.
+
+### Single-window MacBook delivery commissioning (2026-12-13)
+
+Exact bae1d92c passed CI 49141014703 (1090 Python tests). New owner-side
+entry point commission_slim_delivery_mac.sh REV OWNER_EMAIL [--plan|--apply]
+reuses disposable native qualification, held staging, existing backup and
+native owner-route installer. Default is plan only. Explicit apply uses the
+existing gateway stop, installs qualified source and restricted notifier in
+one held maintenance window, then restarts and checks source/route readback.
+If route apply may have partially changed subscriptions, keep gateway stopped
+and retain runtime rather than rolling back its required modules separately.
+No task release, retry reset, external send test or new scheduler. Existing
+owner email home must be supplied explicitly, and board must already be held.
+The installer does not qualify actual independent reviewer execution.

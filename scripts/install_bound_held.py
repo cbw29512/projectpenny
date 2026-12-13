@@ -67,7 +67,7 @@ def check_boards(home, worker_alive):
                     raise ValueError("Existing worker has not exited")
 
 
-def lifecycle(live, home, cli, repo, probe, bundle, backup, revision):
+def lifecycle(live, home, cli, repo, probe, bundle, backup, revision, *, owner_alert=None):
     # Import only pinned installed native helpers, not a second scheduler.
     sys.path.insert(0, str(live))
     from hermes_cli.gateway import find_gateway_pids
@@ -88,7 +88,10 @@ def lifecycle(live, home, cli, repo, probe, bundle, backup, revision):
     rows = verified_rows(repo, probe, bundle, live, revision)
     plan = plan_files(live, bundle, rows)
     check_boards(home, _worker_alive)
-    if all(current == desired for _, current, desired, _ in plan):
+    if owner_alert is not None:
+        # Read-only plan before stopping the existing gateway.
+        owner_alert(False)
+    if owner_alert is None and all(current == desired for _, current, desired, _ in plan):
         print(json.dumps({"status":"already-installed","commissioned":False}))
         return
     if len(pids()) != 1:
@@ -96,7 +99,7 @@ def lifecycle(live, home, cli, repo, probe, bundle, backup, revision):
     backup.mkdir(mode=0o700)  # Existing backup means reconcile earlier attempt.
     write_atomic(backup / "manifest.json", read_path(bundle, "manifest.json"), 0o600)
     print("Recovery directory:", backup, flush=True)
-    stopped = start_attempted = False
+    stopped = start_attempted = alert_attempted = False
     changed = []
     try:
         service("stop")  # Native live-session refusal; no --force/--interrupt.
@@ -106,6 +109,12 @@ def lifecycle(live, home, cli, repo, probe, bundle, backup, revision):
         plan = plan_files(live, bundle, rows)
         changed = install_files(live, plan, backup)
         write_atomic(backup / "installed", b"source bytes verified\n", 0o600)
+        if owner_alert is not None:
+            # A new interpreter loads the exact newly installed source.
+            # Once notifier/subscriptions may have changed, do not roll back
+            # runtime modules independently of the restricted notifier.
+            alert_attempted = True
+            owner_alert(True)
         # Never import partially updated modules into this old process.
         start_attempted = True
         service("start")
@@ -114,12 +123,14 @@ def lifecycle(live, home, cli, repo, probe, bundle, backup, revision):
                           "gateway_pids":sorted(found),"commissioned":False}))
     except Exception:
         logger.exception("Held maintenance failed")
-        if stopped and not start_attempted and not pids():
+        if stopped and not start_attempted and not alert_attempted and not pids():
             # install_files restores its own partial failures. Only a returned
             # changed list may need restoration after a later failure.
             restore_files(live, changed)
             # Do not auto-restart after an uncertain rollback or source error.
             logger.error("Gateway held stopped; original source recovery required/retained")
+        elif alert_attempted and not start_attempted and not pids():
+            logger.error("Gateway held stopped; reconcile owner route and retained runtime together")
         else:
             logger.error("Service outcome uncertain; do not repeat installation")
         raise
@@ -132,6 +143,8 @@ if __name__ == "__main__":
     for name in ("repo","probe","bundle","backup"):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--revision", required=True)
+    parser.add_argument("--owner-alert-recipient", help="Explicit existing owner email home")
+    parser.add_argument("--owner-alert-task", help="Explicit task, including an already-done card")
     args = parser.parse_args()
     try:
         if sys.platform != "darwin":
@@ -141,9 +154,15 @@ if __name__ == "__main__":
         cli = Path.home() / ".local/bin/hermes"
         if not cli.is_file() or live.resolve(strict=True) != live:
             raise ValueError("Expected existing runtime paths")
+        if bool(args.owner_alert_recipient) != bool(args.owner_alert_task):
+            raise ValueError("Both owner alert recipient and task are required")
+        from bound_owner_alert_step import make_step
+        alert = (make_step(args.repo.resolve(strict=True), args.backup.absolute(),
+                           args.owner_alert_recipient, args.owner_alert_task)
+                 if args.owner_alert_recipient else None)
         lifecycle(live, home, cli, args.repo.resolve(strict=True),
                   args.probe.resolve(strict=True), args.bundle.resolve(strict=True),
-                  args.backup.absolute(), args.revision)
+                  args.backup.absolute(), args.revision, owner_alert=alert)
     except Exception:
         logger.exception("Installation stopped; no task releases authorized")
         sys.exit(1)
