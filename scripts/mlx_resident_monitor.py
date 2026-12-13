@@ -40,10 +40,15 @@ def sample(digest,context):
         raise
 
 
+class MemoryBudgetExceeded(ValueError):
+    """Observed resource limit, not an inference or transport error."""
+
+
 def guard(row,baseline):
     try:
         if row["free_percent"]<10 or row["swap_used_bytes"]-baseline["swap_used_bytes"]>1024**3:
-            raise ValueError("Trial memory safety threshold exceeded")
+            raise MemoryBudgetExceeded("Trial memory safety threshold exceeded: "
+                f"free={row['free_percent']}%, swap_delta={row['swap_used_bytes']-baseline['swap_used_bytes']} bytes")
     except Exception:
         logger.exception("Stop image trial, preserve resident Penny")
         raise
@@ -74,7 +79,7 @@ def wait_for_headroom(observe, *, retries=12, pause=sleep):
         raise
 
 
-def supervised(command,*,env,log,record,observe,prepare=None):
+def supervised(command,*,env,log,record,observe,prepare=None,settle_after_exit=False):
     """Stop only this trial process group on failure; no Ollama mutation."""
     proc=None
     try:
@@ -98,9 +103,19 @@ def supervised(command,*,env,log,record,observe,prepare=None):
                 sleep(5)
             if proc.returncode!=0:
                 raise RuntimeError("MLX renderer failed; inspect renderer.log")
-        row=observe()
-        record(row)
-        guard(row,baseline)
+        # Child already exited successfully. Allow OS reclamation without
+        # changing the original baseline or any safety threshold.
+        for index in range(13 if settle_after_exit else 1):
+            row=observe()
+            record(row)
+            try:
+                guard(row,baseline)
+                break
+            except MemoryBudgetExceeded:
+                if not settle_after_exit or index==12:
+                    raise
+                logger.warning("Completed subprocess: waiting for memory to settle")
+                sleep(10)
     except AdmissionDeferred:
         logger.info("Co-resident render deferred before launch")
         raise

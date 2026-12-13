@@ -42,8 +42,13 @@ echo "=== RETAINED OPENING ==="
 gate "$OPENING_BATCH/report.json" all_candidates_selected
 
 echo "=== EPISODE NARRATION ==="
+QUALIFICATION="$HOME/.local/share/penny-voice-engine/storyteller-qualification-20261211-103647/output"
+if [[ ! -f "$QUALIFICATION/report.json" ]]; then
+    echo "Existing Storyteller trial evidence missing: $QUALIFICATION" >&2
+    exit 1
+fi
 "$VOICE_PY" -m scripts.run_episode_narration "$STORY" "$REFERENCE" "$TRANSCRIPT" \
-    "$VOICE_MODEL" "$OUT/narration" "$DIGEST" --apply
+    "$VOICE_MODEL" "$OUT/narration" "$DIGEST" --qualification "$QUALIFICATION" --apply
 gate "$OUT/narration/report.json" complete
 
 echo "=== EPISODE CAPTIONS ==="

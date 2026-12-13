@@ -15,23 +15,35 @@ from scripts.animated_story_contract import story
 from scripts.audition_neural_voice import measure,PACKAGE,RATE
 from scripts.qualify_storyteller import command,verify_reference
 from scripts.master_opening_voice import master_recording
-from scripts.mlx_resident_monitor import supervised,sample,AdmissionDeferred
+from scripts.mlx_resident_monitor import supervised,sample,AdmissionDeferred,MemoryBudgetExceeded
+from scripts.episode_voice_recovery import trial_sample,archive_memory_failure
 from scripts.episode_narration_contract import pinned_model,identity,verify_scene
 
 logger=logging.getLogger(__name__)
 FF="/opt/homebrew/bin/ffmpeg"
 
 
-def produce(root,expected,narration,reference,reference_text,model,digest):
+def produce(root,expected,narration,reference,reference_text,model,digest,*,qualification=None):
     try:
-        if root.exists():
+        if root.exists() and ((root/"report.json").is_file() or qualification is None):
             return verify_scene(root,expected,narration)
+        reuse=None
+        provenance=None
+        if qualification is not None and expected["scene"] in (2,3):
+            reuse,provenance=trial_sample(qualification,expected["scene"],narration,reference_text)
         def prepare():
             root.mkdir(mode=0o700,exist_ok=False)
             (root/"generated").mkdir()
             (root/"narration.txt").write_text(narration,encoding="utf-8")
         with worker_slot("penny"):
-            if expected["scene"]==1:
+            if root.exists():
+                if reuse is None:
+                    raise ValueError("Partial scene requires explicit recovery")
+                archive_memory_failure(root,narration)
+            if reuse is not None:
+                prepare()
+                (root/"raw.wav").write_bytes(reuse)
+            elif expected["scene"]==1:
                 prepare()
                 (root/"raw.wav").write_bytes(reference.read_bytes())
             else:
@@ -41,8 +53,16 @@ def produce(root,expected,narration,reference,reference_text,model,digest):
                 def record(row):
                     with (root/"memory.jsonl").open("a") as stream:
                         stream.write(json.dumps(row)+"\n")
-                supervised(cmd,env=env,log=root/"voice.log",record=record,
-                           observe=lambda:sample(digest,131072),prepare=prepare)
+                if root.with_name(root.name+".memory-aborted-2").exists():
+                    raise ValueError("Bounded voice retry exhausted")
+                try:
+                    supervised(cmd,env=env,log=root/"voice.log",record=record,
+                               observe=lambda:sample(digest,131072),prepare=prepare,settle_after_exit=True)
+                except MemoryBudgetExceeded:
+                    attempt=archive_memory_failure(root,narration)
+                    if attempt==1:
+                        raise AdmissionDeferred("Voice memory violation; resume once after recovery")
+                    raise
                 wavs=sorted((root/"generated").glob("*.wav"))
                 if len(wavs)!=1 or wavs[0].is_symlink():
                     raise ValueError("Expected one local scene voice")
@@ -61,6 +81,8 @@ def produce(root,expected,narration,reference,reference_text,model,digest):
             row={**expected,"raw":raw,"mastered":mastered,
                  "mastered_sha256":sha256(target.read_bytes()).hexdigest(),
                  "transcript_verified":False,"perceptual_approved":False}
+            if provenance is not None:
+                row["reused_voice"]=provenance
             (root/"report.json").write_text(json.dumps(row,indent=2))
             return verify_scene(root,expected,narration)
     except (AdmissionDeferred,MacBookSlotBusy):
@@ -71,7 +93,7 @@ def produce(root,expected,narration,reference,reference_text,model,digest):
         raise
 
 
-def run(storyboard,reference,transcript,model,output,digest,*,apply=False):
+def run(storyboard,reference,transcript,model,output,digest,*,apply=False,qualification=None):
     try:
         data=story(storyboard)
         story_hash=sha256(Path(storyboard).read_bytes()).hexdigest()
@@ -99,10 +121,12 @@ def run(storyboard,reference,transcript,model,output,digest,*,apply=False):
             expected=identity(story_hash,index,text)
             folder=root/f"scene-{index:02d}"
             try:
-                if folder.exists():
+                if folder.exists() and (folder/"report.json").is_file():
                     row=verify_scene(folder,expected,text)
                 elif apply:
-                    row=produce(folder,expected,text,reference,original,model,digest)
+                    row=produce(folder,expected,text,reference,original,model,digest,qualification=qualification)
+                elif folder.exists():
+                    raise ValueError("Partial scene requires apply and exact recovery evidence")
                 else:
                     row={**expected,"state":"pending"}
             except (AdmissionDeferred,MacBookSlotBusy):
@@ -123,11 +147,5 @@ def run(storyboard,reference,transcript,model,output,digest,*,apply=False):
 
 
 if __name__=="__main__":
-    parser=argparse.ArgumentParser(description=__doc__)
-    for name in ("storyboard","reference","transcript","model","output","digest"):
-        parser.add_argument(name)
-    parser.add_argument("--apply",action="store_true")
-    a=parser.parse_args()
-    logging.basicConfig(level=logging.INFO)
-    print(json.dumps(run(a.storyboard,a.reference,a.transcript,a.model,a.output,a.digest,
-                         apply=a.apply),indent=2))
+    from scripts.episode_narration_cli import main
+    main()

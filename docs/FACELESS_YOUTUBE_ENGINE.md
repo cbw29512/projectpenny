@@ -834,3 +834,16 @@ using resident vision and existing bounded review. Sample coverage is not
 full audiovisual perceptual acceptance. No scheduler or external upload;
 physical execution, native commissioning, channel backlog and owner release
 policy are still required. Preserve all partial outputs and resume same root.
+
+### Physical opening completion and voice recovery (2026-12-12)
+
+Owner console at 841d612 / CI 49019343316 confirms all five opening shots
+retained, no deferral; narration scene two failed the final co-resident
+memory check after successful subprocess exit. Exact memory samples remain
+on host. Reuse previously measured Storyteller scene 02/03 WAVs only with
+exact reference, model revision, transcript and digest verification. Preserve
+legacy incomplete scene only if its actual terminal memory sample violates
+the existing guard. New voice work may wait for post-exit memory reclamation
+against the original baseline; thresholds unchanged. A runtime memory failure
+preserves entire attempt and allows one later retry, then stops. No model
+unload or new spend; no narration or publication approval inferred.
