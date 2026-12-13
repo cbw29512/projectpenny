@@ -257,3 +257,17 @@ exact native last-ping event is evidence of adapter send; it is not proof of
 inbox receipt. No new scheduler, task changes, or automatic resend.
 Unconfirmed/consumed checkpoints refuse commissioning. Actual gateway
 restart/load, live network, independent QC and inbox receipt remain to prove.
+
+### Repeatable delivery installation and explicit owner scope (2026-12-13)
+
+Exact 34101f89 passed CI 49138563525 (1089 Python tests). The timer installer
+previously hard-coded one calculator task and reused one directory per
+revision: a failed preflight could prevent a corrected retry. Allocate
+new private attempt directories under existing delivery roots; preserve
+prior evidence and refuse overwrite. Accept one to four explicit owner
+task IDs, retaining calculator-only invocation compatibility; reject
+duplicates, malformed IDs and maintenance probes. Check each selected
+owner route before activating the existing timer. The service timeout
+covers four bounded pull/readback exchanges. No automatic task selection,
+new service, or task release. Existing timer must still be deliberately
+stopped/disabled for maintenance. Live installation remains outstanding.

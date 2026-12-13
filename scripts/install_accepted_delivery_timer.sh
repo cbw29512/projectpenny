@@ -3,14 +3,23 @@
 # Hermes remains the sole task scheduler. No producer assignments are released.
 set -Eeuo pipefail
 umask 077
-[[ $# = 1 && $1 =~ ^[0-9a-f]{40}$ ]]
+[[ $# -ge 1 && $# -le 5 && $1 =~ ^[0-9a-f]{40}$ ]]
 REV="$1"
+shift
+# Preserve the original calculator-only invocation; all additional IDs
+# must come from the owner, never automatic model-selected work.
+if [[ $# = 0 ]]; then set -- t_195fa06f; fi
+TASKS=("$@")
+for task in "${TASKS[@]}"; do
+    [[ "$task" =~ ^t_[a-f0-9]{8}$ ]]
+    [[ "$task" != t_7ebe22d4 && "$task" != t_c25152fe ]]
+done
+[[ "$(printf '%s\n' "${TASKS[@]}" | sort -u | wc -l)" -eq "${#TASKS[@]}" ]]
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 [[ "$(uname -s)" = Linux && "$(id -un)" = spare ]]
 [[ "$(git -C "$ROOT" rev-parse HEAD)" = "$REV" ]]
 git -C "$ROOT" diff --quiet HEAD --
 BASE="$HOME/.local/share/penny-accepted-delivery"
-APP="$BASE/$REV"
 UNITS="$HOME/.config/systemd/user"
 NAS=/srv/nas/Penny/Good
 SERVICE=penny-artifact-sync.service
@@ -18,9 +27,14 @@ TIMER=penny-artifact-sync.timer
 KEY="$HOME/.ssh/penny_macbook_ed25519"
 PIN="$HOME/.ssh/known_hosts"
 REMOTE_BASE=/Users/chriswilson/.local/share/penny-accepted-delivery
-REMOTE="$REMOTE_BASE/$REV/export_accepted_product.py"
 PY=/Users/chriswilson/.hermes/installs/8678263d2fed4b64/environments/dfcc2aed460c447cb7bf83f457d158f0/venv/bin/python
 WORK="$(mktemp -d "$HOME/penny-delivery-install.XXXXXXXX")"
+# Fresh immutable attempt; preserve earlier failed or successful evidence.
+ATTEMPT="${WORK##*.}"
+[[ "$ATTEMPT" =~ ^[A-Za-z0-9]{8}$ ]]
+APP="$BASE/$REV-$ATTEMPT"
+REMOTE_DIR="$REMOTE_BASE/$REV-$ATTEMPT"
+REMOTE="$REMOTE_DIR/export_accepted_product.py"
 echo "Private installation evidence: $WORK"
 trap 'echo "Delivery installation stopped at line $LINENO; evidence: $WORK" >&2' ERR
 [[ -d "$NAS" && "$(realpath -e "$NAS")" = "$NAS" && -w "$NAS" ]]
@@ -62,21 +76,29 @@ SSH=(/usr/bin/ssh -T -F /dev/null -i "$KEY" -o BatchMode=yes
 RECEIPT_HASH="$(sha256sum "$APP/penny/qc/nas_delivery_receipt.py" | cut -d ' ' -f 1)"
 "${SSH[@]}" "set -eu; test -x '$PY'; test \"\$(/usr/bin/shasum -a 256 \$HOME/.hermes/hermes-agent/penny/qc/nas_delivery_receipt.py | cut -d ' ' -f 1)\" = '$RECEIPT_HASH'; '$PY' -I -B -c 'import sys; from pathlib import Path; sys.path.insert(0,str(Path.home()/\".hermes/hermes-agent\")); from penny.qc.nas_delivery_event import publish'"
 HASH="$(sha256sum "$APP/scripts/export_accepted_product.py" | cut -d ' ' -f 1)"
-"${SSH[@]}" "set -eu; umask 077; test -x '$PY'; mkdir -p '$REMOTE_BASE'; test ! -L '$REMOTE_BASE'; mkdir '$REMOTE_BASE/$REV'; cat > '$REMOTE'; test \"\$(/usr/bin/shasum -a 256 '$REMOTE' | cut -d ' ' -f 1)\" = '$HASH'; chmod 600 '$REMOTE'; '$PY' -I -B -m py_compile '$REMOTE'" < "$APP/scripts/export_accepted_product.py"
+"${SSH[@]}" "set -eu; umask 077; test -x '$PY'; mkdir -p '$REMOTE_BASE'; test ! -L '$REMOTE_BASE'; mkdir '$REMOTE_DIR'; cat > '$REMOTE'; test \"\$(/usr/bin/shasum -a 256 '$REMOTE' | cut -d ' ' -f 1)\" = '$HASH'; chmod 600 '$REMOTE'; '$PY' -I -B -m py_compile '$REMOTE'" < "$APP/scripts/export_accepted_product.py"
 # A pending export cannot demonstrate owner-route readiness.
 EVENT_HASH="$(sha256sum "$APP/penny/qc/nas_delivery_event.py" | cut -d ' ' -f 1)"
 for name in owner_alert_notifier.py verify_delivery_commissioning.py; do
     helper_hash="$(sha256sum "$APP/scripts/$name" | cut -d ' ' -f 1)"
-    remote_helper="$REMOTE_BASE/$REV/$name"
+    remote_helper="$REMOTE_DIR/$name"
     "${SSH[@]}" "set -eu; umask 077; test ! -e '$remote_helper'; test ! -L '$remote_helper'; cat > '$remote_helper'; test \"\$(/usr/bin/shasum -a 256 '$remote_helper' | cut -d ' ' -f 1)\" = '$helper_hash'; chmod 600 '$remote_helper'" < "$APP/scripts/$name"
 done
-"${SSH[@]}" "'$PY' -I -B '$REMOTE_BASE/$REV/verify_delivery_commissioning.py' --task-id t_195fa06f --receipt-sha256 '$RECEIPT_HASH' --event-sha256 '$EVENT_HASH'" | tee "$WORK/owner-route-preflight.json"
-/usr/bin/python3 -I -B - "$APP" "$NAS" "$PY" "$REMOTE" "$KEY" "$PIN" <<'PY'
+for task in "${TASKS[@]}"; do
+    "${SSH[@]}" "'$PY' -I -B '$REMOTE_DIR/verify_delivery_commissioning.py' --task-id '$task' --receipt-sha256 '$RECEIPT_HASH' --event-sha256 '$EVENT_HASH'" | tee "$WORK/owner-route-preflight-$task.json"
+done
+/usr/bin/python3 -I -B - "$APP" "$NAS" "$PY" "$REMOTE" "$KEY" "$PIN" "${TASKS[@]}" <<'PY'
 import json
 from pathlib import Path
+import re
 import sys
-app, root, python, exporter, key, pin = sys.argv[1:]
-config = {"schema":"penny.accepted-delivery-scope/v2","tasks":["t_195fa06f"],
+app, root, python, exporter, key, pin, *tasks = sys.argv[1:]
+# Recheck exact owner scope before persisting the private configuration.
+if (not 1 <= len(tasks) <= 4 or len(set(tasks)) != len(tasks)
+        or any(not re.fullmatch(r"t_[a-f0-9]{8}", task)
+               or task in ("t_7ebe22d4", "t_c25152fe") for task in tasks)):
+    raise ValueError("Invalid explicit delivery task scope")
+config = {"schema":"penny.accepted-delivery-scope/v2","tasks":tasks,
           "root":root,"python":python,"exporter":exporter,
           "identity":key,"known_hosts":pin}
 path = Path(app) / "delivery.json"
@@ -94,7 +116,7 @@ Description=Penny independently accepted artifact transfer
 Type=oneshot
 UMask=0077
 NoNewPrivileges=yes
-TimeoutStartSec=300
+TimeoutStartSec=600
 ExecStart=/usr/bin/python3 -I -B $APP/scripts/sync_accepted_products.py --config $APP/delivery.json
 EOF
 cat > "$WORK/$TIMER" <<'EOF'

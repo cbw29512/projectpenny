@@ -90,3 +90,7 @@ class CommissioningTests(unittest.TestCase):
                 "scripts/install_accepted_delivery_timer.sh").read_text()
         self.assertIn("verify_delivery_commissioning.py",source)
         self.assertLess(source.index("--receipt-sha256"),source.index("# First pass"))
+        self.assertIn("--task-id '$task'",source)
+        self.assertIn('REMOTE_DIR="$REMOTE_BASE/$REV-$ATTEMPT"',source)
+        self.assertIn('APP="$BASE/$REV-$ATTEMPT"',source)
+        self.assertIn("TimeoutStartSec=600",source)

@@ -2027,3 +2027,10 @@ read-only timer commissioning preflight checks exact installed notifier,
 receipt and event module sources plus the actual configured passive task
 subscription; reports native event/send checkpoint separately. No task
 release, timer upgrade or live email inferred from source qualification.
+
+### Delivery installer retry and scope repair (2026-12-13)
+
+34101f89 passed CI 49138563525. Same-revision commissioning can use fresh
+private attempt directories after a corrected failed preflight; prior
+evidence is preserved. Owner can specify up to four explicit tasks with
+individual route preflight. No new scheduler or live change.

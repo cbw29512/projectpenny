@@ -103,7 +103,7 @@ class DeliveryReadinessTests(unittest.TestCase):
             subprocess.run([sys.executable, "-I", "-B", "-", str(app),
                             "/approved/good", "/approved/python",
                             "/approved/export.py", "/approved/key",
-                            "/approved/pin"], input=code, text=True,
+                            "/approved/pin", self.task], input=code, text=True,
                            check=True, timeout=10)
             cfg = json.loads((app / "delivery.json").read_text())
             self.assertEqual(cfg["schema"], "penny.accepted-delivery-scope/v2")
@@ -121,6 +121,22 @@ class DeliveryReadinessTests(unittest.TestCase):
             delivery_pass({**cfg, "schema": "penny.accepted-delivery-scope/v1"},
                           sender=sender)
             self.assertNotIn("acknowledge", sender.call_args.kwargs)
+
+    def test_installer_can_stage_second_explicit_assignment(self):
+        source=(Path(__file__).resolve().parents[1]/
+                "scripts/install_accepted_delivery_timer.sh").read_text()
+        code=source.split("<<'PY'\n",1)[1].split("\nPY\n",1)[0]
+        with tempfile.TemporaryDirectory() as folder:
+            app=Path(folder).resolve()
+            args=[sys.executable,"-I","-B","-",str(app),"/good","/python",
+                  "/export.py","/key","/pin"]
+            for invalid in ([self.task,self.task],["t_7ebe22d4"],["not-a-task"],[]):
+                failed=subprocess.run(args+invalid,input=code,text=True,capture_output=True)
+                self.assertNotEqual(failed.returncode,0)
+                self.assertFalse((app/"delivery.json").exists())
+            subprocess.run(args+[self.task,self.other],input=code,text=True,check=True)
+            self.assertEqual(json.loads((app/"delivery.json").read_text())["tasks"],
+                             [self.task,self.other])
 
 
 if __name__ == "__main__":
