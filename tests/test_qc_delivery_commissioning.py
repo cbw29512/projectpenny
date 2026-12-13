@@ -94,3 +94,19 @@ class CommissioningTests(unittest.TestCase):
         self.assertIn('REMOTE_DIR="$REMOTE_BASE/$REV-$ATTEMPT"',source)
         self.assertIn('APP="$BASE/$REV-$ATTEMPT"',source)
         self.assertIn("TimeoutStartSec=600",source)
+
+    def test_direct_owner_tools_bootstrap_default_home_before_gateway_config(self):
+        root=Path(__file__).resolve().parents[1]/"scripts"
+        for name in ("install_owner_alert_route.py","verify_delivery_commissioning.py",
+                     "export_accepted_product.py"):
+            with self.subTest(name=name):
+                source=(root/name).read_text()
+                self.assertLess(source.index('os.environ["HERMES_HOME"]'),
+                                source.index("load_hermes_dotenv("))
+                self.assertLess(source.index("load_hermes_dotenv("),
+                                source.index("from gateway.config"))
+                self.assertIn("load_external_secrets=False",source)
+                if name=="export_accepted_product.py":
+                    self.assertIn("if args.record_delivery:\n            from hermes_cli.env_loader",source)
+                    self.assertLess(source.index("load_hermes_dotenv("),
+                                    source.index('conn.execute("BEGIN IMMEDIATE"'))

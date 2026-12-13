@@ -4,6 +4,7 @@ from contextlib import closing
 from hashlib import sha256
 import json
 import logging
+import os
 from pathlib import Path
 import re
 import sqlite3
@@ -99,7 +100,12 @@ def main():
         for name, expected in (("nas_delivery_receipt",args.receipt_sha256),
                                ("nas_delivery_event",args.event_sha256)):
             check_source(live,"penny/qc/"+name+".py",expected)
+        home = Path.home()/".hermes"
+        os.environ["HERMES_HOME"] = str(home)
         sys.path.insert(0,str(live))
+        from hermes_cli.env_loader import load_hermes_dotenv
+        load_hermes_dotenv(hermes_home=home, project_env=live/".env",
+                           load_external_secrets=False)
         from gateway.config import Platform, load_gateway_config
         from hermes_cli import kanban_db as kb, kanban_db_notify as notify
         from penny.qc.bound_runtime_policy import load_policy

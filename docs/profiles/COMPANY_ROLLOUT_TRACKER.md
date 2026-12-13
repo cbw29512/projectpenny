@@ -2042,3 +2042,12 @@ restricted owner-alert route in one gateway maintenance window. Plan-only
 is default; explicit apply still requires exact existing owner route and
 held cards. No task release. Physical execution and NucBox timer upgrade
 remain outstanding.
+
+### Default email environment bootstrap (2026-12-13)
+
+Owner observed configured Gmail settings persisted and read back on MacBook;
+SMTP/IMAP authentication and gateway activation not yet verified. Direct SSH
+owner route, delivery verifier and delivery acknowledgement now explicitly
+load the default Hermes dotenv via its pinned native loader, without external
+secret hydration. Plain pending/export path does not load mail credentials.
+No new service, task release or live install from this source repair.

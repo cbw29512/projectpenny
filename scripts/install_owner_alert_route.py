@@ -100,7 +100,12 @@ def main():
         terminal=patch_terminal_notifier(original.decode()).encode()
         if before not in (original,previous,terminal,patched):
             raise ValueError("Unknown native notifier modification")
+        os.environ["HERMES_HOME"] = str(home/".hermes")
         sys.path.insert(0,str(root))
+        # Direct SSH Python does not run the gateway CLI dotenv bootstrap.
+        from hermes_cli.env_loader import load_hermes_dotenv
+        load_hermes_dotenv(hermes_home=home/".hermes", project_env=root/".env",
+                           load_external_secrets=False)
         from gateway.config import Platform,load_gateway_config
         from hermes_cli import kanban_db_notify as kb
         from hermes_cli.gateway import find_gateway_pids

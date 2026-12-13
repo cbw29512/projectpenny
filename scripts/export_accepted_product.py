@@ -10,6 +10,7 @@ from contextlib import closing
 from hashlib import sha256
 import json
 import logging
+import os
 from pathlib import Path
 import re
 import sqlite3
@@ -97,7 +98,16 @@ def main():
     try:
         if sys.platform!="darwin" or not re.fullmatch(r"t_[a-f0-9]{8}",args.task_id):
             raise ValueError("MacBook owner task export only")
-        sys.path.insert(0,str(Path.home()/".hermes/hermes-agent"))
+        home = Path.home()/".hermes"
+        live = home/"hermes-agent"
+        os.environ["HERMES_HOME"] = str(home)
+        sys.path.insert(0,str(live))
+        # Only acknowledgement needs the default owner mail configuration.
+        # Load before opening the native write transaction, never for plain export.
+        if args.record_delivery:
+            from hermes_cli.env_loader import load_hermes_dotenv
+            load_hermes_dotenv(hermes_home=home, project_env=live/".env",
+                               load_external_secrets=False)
         from hermes_cli import kanban_db as kb
         from penny.qc.bound_runtime_policy import load_policy
         from penny.qc.review_recovery import reconcile_review
