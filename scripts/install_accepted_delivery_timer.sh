@@ -60,7 +60,7 @@ SSH=(/usr/bin/ssh -T -F /dev/null -i "$KEY" -o BatchMode=yes
 # installed receipt module before enabling a v2 timer, even when pending.
 # The existing held-runtime installer owns changes to the MacBook package.
 RECEIPT_HASH="$(sha256sum "$APP/penny/qc/nas_delivery_receipt.py" | cut -d ' ' -f 1)"
-"${SSH[@]}" "set -eu; test -x '$PY'; test \"\$(/usr/bin/shasum -a 256 \$HOME/.hermes/hermes-agent/penny/qc/nas_delivery_receipt.py | cut -d ' ' -f 1)\" = '$RECEIPT_HASH'; '$PY' -I -B -c 'import sys; from pathlib import Path; sys.path.insert(0,str(Path.home()/\".hermes/hermes-agent\")); from penny.qc.nas_delivery_receipt import record'"
+"${SSH[@]}" "set -eu; test -x '$PY'; test \"\$(/usr/bin/shasum -a 256 \$HOME/.hermes/hermes-agent/penny/qc/nas_delivery_receipt.py | cut -d ' ' -f 1)\" = '$RECEIPT_HASH'; '$PY' -I -B -c 'import sys; from pathlib import Path; sys.path.insert(0,str(Path.home()/\".hermes/hermes-agent\")); from penny.qc.nas_delivery_event import publish'"
 HASH="$(sha256sum "$APP/scripts/export_accepted_product.py" | cut -d ' ' -f 1)"
 "${SSH[@]}" "set -eu; umask 077; test -x '$PY'; mkdir -p '$REMOTE_BASE'; test ! -L '$REMOTE_BASE'; mkdir '$REMOTE_BASE/$REV'; cat > '$REMOTE'; test \"\$(/usr/bin/shasum -a 256 '$REMOTE' | cut -d ' ' -f 1)\" = '$HASH'; chmod 600 '$REMOTE'; '$PY' -I -B -m py_compile '$REMOTE'" < "$APP/scripts/export_accepted_product.py"
 /usr/bin/python3 -I -B - "$APP" "$NAS" "$PY" "$REMOTE" "$KEY" "$PIN" <<'PY'

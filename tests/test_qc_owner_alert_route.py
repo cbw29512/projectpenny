@@ -50,7 +50,9 @@ class OwnerAlertTests(unittest.TestCase):
         self.assertIsNone(self.message("gave_up",{}))
 
     def test_patch_anchors_and_normal_path(self):
-        fixture='''class _KanbanNotification:
+        fixture='''def claim(sub,slug):
+    return native_claim(kinds=TERMINAL_KINDS,)
+class _KanbanNotification:
     def __init__(self,sub):
         mode = sub.get("delivery_mode") or "notify"
     def format_event(self,ev):
@@ -63,6 +65,7 @@ class OwnerAlertTests(unittest.TestCase):
         result=patch_notifier(fixture)
         self.assertIn('mode = "notify" if self.penny_owner_alert',result)
         self.assertIn("and not self.penny_owner_alert",result)
+        self.assertIn('kinds=TERMINAL_KINDS + (("penny_nas_delivered",)',result)
         self.assertIn("formatter = _EVENT_FORMATTERS.get(ev.kind)",result)
         with self.assertRaises(ValueError):
             patch_notifier(result)

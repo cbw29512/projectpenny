@@ -1,6 +1,7 @@
 """Owner-only readback of exact independently accepted Good artifacts.
 
-No scheduler mutations, credentials, protected logs, or producer workspace reads.
+No task state mutations, credentials, protected logs, or producer workspace reads.
+Only an explicit verified delivery acknowledgement can append a notification event.
 Only the actual latest completed independent product review is eligible.
 """
 import argparse
@@ -102,7 +103,9 @@ def main():
         from penny.qc.review_recovery import reconcile_review
         from penny.qc.submission_archive import load_submission
         from penny.qc.workspace_capture import capture_artifacts
-        from penny.qc.nas_delivery_receipt import record
+        from penny.qc.nas_delivery_event import publish
+        from hermes_cli import kanban_db_notify as notify
+        from gateway.config import Platform, load_gateway_config
         from penny.qc.ollama_transport import strict_json
         db=Path.home()/".hermes/kanban/boards/penny-business/kanban.db"
         if db.resolve(strict=True)!=db or not db.is_file():
@@ -115,10 +118,14 @@ def main():
             if not 0<len(raw)<=4096:
                 raise ValueError("Invalid bounded delivery acknowledgement")
             ack=strict_json(raw)
-        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True,timeout=5)) as conn:
+        mode="rw" if args.record_delivery else "ro"
+        with closing(sqlite3.connect(db.as_uri()+"?mode="+mode,uri=True,timeout=5)) as conn:
             conn.row_factory=sqlite3.Row
-            conn.execute("PRAGMA query_only=ON")
-            conn.execute("BEGIN")
+            if not args.record_delivery:
+                conn.execute("PRAGMA query_only=ON")
+            # Serialize acceptance readback and the notification event. A plain
+            # export remains read-only; a failed acknowledgement rolls back.
+            conn.execute("BEGIN IMMEDIATE" if args.record_delivery else "BEGIN")
             def collect(conn, task_id, policy):
                 return accepted_bundle(conn,task_id,policy,kb,reconcile=reconcile_review,
                     load=load_submission,capture=capture_artifacts,now=int(time()))
@@ -128,7 +135,11 @@ def main():
                 policy=load_policy(args.task_id)
                 if Path(policy.db)!=db:
                     raise ValueError("Delivery policy differs")
-                bundle=record(ack,bundle,policy.receipt_root)
+                cfg=load_gateway_config(strict=True).platforms.get(Platform.EMAIL)
+                recipient=(cfg.home_channel.chat_id if cfg and cfg.enabled and cfg.home_channel else None)
+                bundle=publish(conn,ack,bundle,policy.receipt_root,kb=kb,
+                               subscriptions=notify.list_notify_subs,recipient=recipient)
+                conn.commit()
         raw=json.dumps(bundle,ensure_ascii=False,allow_nan=False,sort_keys=True).encode()
         if len(raw)+1>MAX_BUNDLE:
             raise ValueError("Export exceeds owner transfer cap")

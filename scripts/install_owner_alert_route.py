@@ -16,16 +16,20 @@ import sys
 
 from owner_alert_notifier import MARKER,VERSION,NATIVE,PIN,patch_notifier
 from owner_alert_notifier_v1 import patch_notifier as patch_previous_notifier
+from owner_alert_notifier_v2 import patch_notifier as patch_terminal_notifier
 from active_screen_install import write
 
 logger=logging.getLogger(__name__)
 MAINTENANCE=frozenset(("t_7ebe22d4","t_c25152fe"))
 
 
-def subscription_plan(conn,kb,recipient):
+def subscription_plan(conn,kb,recipient,include_done=None):
     try:
         rows=conn.execute("SELECT id FROM tasks WHERE status NOT IN ('done','archived') "
-                          "ORDER BY id LIMIT 201").fetchall()
+                          "OR (status='done' AND id=?) ORDER BY id LIMIT 201",
+                          (include_done,)).fetchall()
+        if include_done is not None and not any(row["id"]==include_done for row in rows):
+            raise ValueError("Explicit alert task missing or archived")
         if len(rows)>200:
             raise ValueError("Board exceeds approved subscription bound")
         plan=[]
@@ -50,16 +54,16 @@ def subscription_plan(conn,kb,recipient):
         raise
 
 
-def configure(conn,kb,recipient,plan):
+def configure(conn,kb,recipient,plan,include_done=None):
     try:
-        if subscription_plan(conn,kb,recipient)!=plan:
+        if subscription_plan(conn,kb,recipient,include_done)!=plan:
             raise ValueError("Subscription state changed before apply")
         for tid,needed in plan:
             if needed:
                 kb.add_notify_sub(conn,task_id=tid,platform="email",chat_id=recipient,
                     chat_type="dm",notifier_profile="default",delivery_mode="notify",
                     delivery_metadata={MARKER:VERSION})
-        verified=subscription_plan(conn,kb,recipient)
+        verified=subscription_plan(conn,kb,recipient,include_done)
         if any(needed for _,needed in verified) or [x[0] for x in verified]!=[x[0] for x in plan]:
             raise RuntimeError("Native alert subscription readback differs")
         return len(verified)
@@ -72,11 +76,14 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--recipient",required=True)
     parser.add_argument("--apply",action="store_true")
+    parser.add_argument("--include-done-task",help="Explicit task awaiting verified delivery alert")
     parser.add_argument("--backup",type=Path)
     args=parser.parse_args()
     try:
         if sys.platform!="darwin" or not re.fullmatch(r"[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+",args.recipient):
             raise ValueError("MacBook owner and explicit email address required")
+        if args.include_done_task and not re.fullmatch(r"t_[a-f0-9]{8}",args.include_done_task):
+            raise ValueError("Invalid explicit alert task")
         home=Path.home()
         root=home/".hermes/hermes-agent"
         db=home/".hermes/kanban/boards/penny-business/kanban.db"
@@ -90,7 +97,8 @@ def main():
         patched=patch_notifier(original.decode()).encode()
         before=target.read_bytes()
         previous=patch_previous_notifier(original.decode()).encode()
-        if before not in (original,previous,patched):
+        terminal=patch_terminal_notifier(original.decode()).encode()
+        if before not in (original,previous,terminal,patched):
             raise ValueError("Unknown native notifier modification")
         sys.path.insert(0,str(root))
         from gateway.config import Platform,load_gateway_config
@@ -108,7 +116,7 @@ def main():
             conn.row_factory=sqlite3.Row
             if not args.apply:
                 conn.execute("PRAGMA query_only=ON")
-            plan=subscription_plan(conn,kb,args.recipient)
+            plan=subscription_plan(conn,kb,args.recipient,args.include_done_task)
             if args.apply:
                 if args.backup is None or not args.backup.is_absolute():
                     raise ValueError("New absolute private backup directory required")
@@ -124,7 +132,7 @@ def main():
                     raise RuntimeError("Native notifier readback differs")
                 # Leave the restrictive filter installed on any partial
                 # subscription error. Unpatched Hermes could send attachments.
-                count=configure(conn,kb,args.recipient,plan)
+                count=configure(conn,kb,args.recipient,plan,args.include_done_task)
             else:
                 count=len(plan)
         print(json.dumps({"status":"installed" if args.apply else "plan_valid",

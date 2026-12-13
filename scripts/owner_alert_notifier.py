@@ -10,7 +10,7 @@ PIN="a6d60eda2aa6d0bf59189a79647ca8e35600a141"
 # Embedded in the pinned native notifier, without a new runtime import.
 HELPER='''
 def _penny_owner_alert_message(n, ev):
-    """Only current terminal escalations, never deliverables or wake turns."""
+    """Current escalations or verified NAS delivery; never attachments or wake turns."""
     try:
         meta=n.sub.get("delivery_metadata") or {}
         if (meta.get("penny_owner_alerts")!="v1"
@@ -20,7 +20,7 @@ def _penny_owner_alert_message(n, ev):
                 or n.sub.get("notifier_profile")!="default"
                 or n.sub.get("thread_id")
                 or n.task_id in ("t_7ebe22d4","t_c25152fe")
-                or not n.task or n.task.status not in ("blocked","triage")
+                or not n.task
                 or n.task_id!=n.sub["task_id"]):
             return None
         # A changed owner home must not silently keep emailing the old route.
@@ -32,6 +32,14 @@ def _penny_owner_alert_message(n, ev):
         if ev.id!=max(e.id for e in n.d["events"]):
             return None
         payload=ev.payload or {}
+        if ev.kind=="penny_nas_delivered":
+            if n.task.status!="done" or getattr(n.task,"current_run_id",None) is not None:
+                return None
+            from penny.qc.bound_runtime_policy import load_policy
+            from penny.qc.nas_delivery_event import delivery_message
+            return delivery_message(n.task_id,getattr(ev,"run_id",None),payload,load_policy=load_policy)
+        if n.task.status not in ("blocked","triage"):
+            return None
         raw_reason=payload.get("reason")
         # Native review finalizer writes the exact transition reason and
         # result digest. The pinned kernel carries source_status in block
@@ -91,6 +99,12 @@ def patch_notifier(source):
             "        if self.penny_owner_alert:\n"
             "            return _penny_owner_alert_message(self,ev)\n"
             "        formatter = _EVENT_FORMATTERS.get(ev.kind)")
+        # Only tagged owner subscriptions claim the separate delivery event.
+        # Ordinary completion notifications and wake kinds remain unchanged.
+        source=replace_one(source,"kinds=TERMINAL_KINDS,",
+            'kinds=TERMINAL_KINDS + (("penny_nas_delivered",) if '
+            '(sub.get("delivery_metadata") or {}).get("penny_owner_alerts")=="v1" '
+            'and slug=="penny-business" else ()),')
         # Owner opt-in to this specific terminal-alert channel is distinct
         # from ordinary suppressed diagnostic progress notifications.
         source=replace_one(source,"diagnostic=diagnostic_event(ev)):",

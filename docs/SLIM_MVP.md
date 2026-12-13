@@ -221,3 +221,23 @@ must never establish delivery. Legacy v1 remains compatible. No new service,
 new credentials, board mutation or publication authority. The final success
 notification still needs to consume this receipt through the existing owner
 route; live exporter/timer upgrade and physical qualification outstanding.
+
+### Delivery-triggered owner notification candidate (2026-12-13)
+
+Exact af648c45 passed CI 49125899450. Native completion can precede NAS
+readback; the owner notifier must not use completion as a delivery signal.
+After an exact current acceptance and authenticated readback, the exporter
+persists the existing receipt and appends one scoped native
+`penny_nas_delivered` event in an immediate board transaction. No task state,
+assignment, retry or scheduling mutation. Exact acknowledgement replay
+recovers a missing event and cannot append a duplicate for the same review
+run. A missing approved passive owner subscription is a reported error,
+not a notification success. The tagged native notifier checks protected
+receipt bytes and current terminal state; ordinary subscriptions, wake
+kinds and artifact attachment delivery remain unchanged. The existing
+route installer accepts the prior terminal-alert patch and can explicitly
+enroll an already-done task awaiting delivery. Deploy held native modules
+and the exact notifier before upgrading the timer; verify actual adapter
+send and native ping checkpoint separately. Native transport retains its
+existing bounded retry semantics (not exactly-once external email).
+Offline qualification does not establish live delivery or email receipt.
