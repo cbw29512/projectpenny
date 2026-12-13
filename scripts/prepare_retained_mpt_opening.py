@@ -7,6 +7,7 @@ from pathlib import Path
 
 from scripts.mlx_retained_opening import retained
 from scripts.speech_aligned_opening import build
+from scripts.prepared_asset_staging import staged_directory
 from scripts.remux_timed_subtitles import checked_bytes,require_digest
 
 logger=logging.getLogger(__name__)
@@ -33,37 +34,37 @@ def prepare(plan,originals,reviews,batch,previous_prepared,timed,previous_edit,o
         require_digest(audio,old_edit["audio_sha256"])
         if [r[0] for r in rows]!=[r["shot"] for r in old_edit["shots"]]:
             raise ValueError("Retained artwork does not match speech beats")
-        root=Path(output).resolve()
-        root.mkdir(mode=0o700,exist_ok=False)
-        (root/"speech").mkdir()
-        (root/"speech/narration.wav").write_bytes(audio)
-        (root/"script.json").write_bytes(script)
-        images=[]
-        for index,(shot,raw,decision) in enumerate(rows,1):
-            name=f"{index:02d}-{shot}-1.png"
-            require_digest(raw,decision["sha256"])
-            (root/name).write_bytes(raw)
-            images.append({"file":name,"sha256":decision["sha256"]})
-        result={**prep,"images":images,"artwork_accepted":False,
-                "native_accepted":False,"publication_authorized":False,
-                "private_visual_retained":True,"review_authenticated":False,
-                "source_edit_sha256":sha256(edit_raw).hexdigest(),
-                "source_batch_sha256":sha256(checked_bytes(Path(batch)/"report.json",262144)).hexdigest(),
-                "retained_decisions":[r[2] for r in rows]}
-        (root/"report.json").write_text(json.dumps(result,indent=2))
-        new_edit=build(plan,root,timed)
-        if any(new_edit[k]!=old_edit[k] for k in
-               ("fps","duration_ms","plan_sha256","audio_sha256",
-                "caption_sha256","subtitle_report_sha256")):
-            raise ValueError("Speech or caption evidence changed")
-        def timing(edit):
-            return [{k:v for k,v in r.items() if k not in ("image","image_sha256")}
-                    for r in edit["shots"]]
-        if timing(new_edit)!=timing(old_edit):
-            raise ValueError("Speech-derived cut timing changed")
-        if retained(plan,originals,reviews,batch,**options)!=rows:
-            raise ValueError("Retained artwork changed during staging")
-        (root/"verified-edit.json").write_text(json.dumps(new_edit,indent=2))
+        root=Path(output)
+        with staged_directory(root) as stage:
+            (stage/"speech").mkdir()
+            (stage/"speech/narration.wav").write_bytes(audio)
+            (stage/"script.json").write_bytes(script)
+            images=[]
+            for index,(shot,raw,decision) in enumerate(rows,1):
+                name=f"{index:02d}-{shot}-1.png"
+                require_digest(raw,decision["sha256"])
+                (stage/name).write_bytes(raw)
+                images.append({"file":name,"sha256":decision["sha256"]})
+            result={**prep,"images":images,"artwork_accepted":False,
+                    "native_accepted":False,"publication_authorized":False,
+                    "private_visual_retained":True,"review_authenticated":False,
+                    "source_edit_sha256":sha256(edit_raw).hexdigest(),
+                    "source_batch_sha256":sha256(checked_bytes(Path(batch)/"report.json",262144)).hexdigest(),
+                    "retained_decisions":[r[2] for r in rows]}
+            (stage/"report.json").write_text(json.dumps(result,indent=2))
+            new_edit=build(plan,stage,timed)
+            if any(new_edit[k]!=old_edit[k] for k in
+                   ("fps","duration_ms","plan_sha256","audio_sha256",
+                    "caption_sha256","subtitle_report_sha256")):
+                raise ValueError("Speech or caption evidence changed")
+            def timing(edit):
+                return [{k:v for k,v in r.items() if k not in ("image","image_sha256")}
+                        for r in edit["shots"]]
+            if timing(new_edit)!=timing(old_edit):
+                raise ValueError("Speech-derived cut timing changed")
+            if retained(plan,originals,reviews,batch,**options)!=rows:
+                raise ValueError("Retained artwork changed during staging")
+            (stage/"verified-edit.json").write_text(json.dumps(new_edit,indent=2))
         return result
     except Exception:
         logger.exception("Retained opening staging stopped")

@@ -920,3 +920,15 @@ help and real continuation-plan loading. Check exact opening beat alignment
 before artwork production and require complete, non-held private scene map
 before episode assembly. No regeneration or new model, no change to caption
 or artistic acceptance. Physical qualification still outstanding.
+
+### Atomic prepared-scene handoff (2026-12-12)
+
+39ef3de CI 49061005147 passed. Both scene preparation adapters formerly
+published report.json before checking the resulting edit. Stage on the same
+filesystem and rename only after all checks; preserve failed stages as
+separate diagnostic directories. Require exact ordered scene decisions and
+plan/direction digests, no native/publication authority. Real offline fixture
+uses actual Truth Day scene two words, synthetic WAV, PNG and SRT; test exact
+scene timing, verified restart, wrong-plan rejection and failure isolation.
+No regeneration, new engine or dependencies. Physical caption and complete
+scene execution remain unverified.
