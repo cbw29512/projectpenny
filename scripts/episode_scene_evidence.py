@@ -40,6 +40,9 @@ def reconcile(storyboard,narration,captions,model,manifest):
         if (subtitles["model_sha256"]!=MODEL_SHA
                 or choices["schema"]!="penny.private-episode-scene-map/v1"
                 or choices["story_sha256"]!=digest
+                or choices["complete"] is not True or choices["deferred"] is not False
+                or choices["held"]!=[] or choices["native_accepted"] is not False
+                or choices["publication_authorized"] is not False
                 or [row["scene"] for row in choices["scenes"]]!=list(range(1,count+1))):
             raise ValueError("Episode scene map differs from storyboard")
         model=model_identity(model)

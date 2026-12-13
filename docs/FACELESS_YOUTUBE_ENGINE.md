@@ -908,3 +908,15 @@ transcription demonstrates a repairable zero cue and matches exact script.
 Do fresh transcription against the verified audio, no narration generation.
 Unrelated overlap, reversed intervals, distant/oversize joins, missing words
 and invalid reports remain held. Physical validation still required.
+
+### Episode renderer CLI and preflight repair (2026-12-12)
+
+Caption normalization a46f64f passed CI 49060724937; no owner-host execution
+of that revision observed yet. Found actual downstream CLI mismatch: the
+scene runner passed --scene, while render_speech_aligned_opening referenced
+args.scene without registering it. Register the positive scene option and
+preserve the legacy scene-one default. Exercise actual CLI dispatch, module
+help and real continuation-plan loading. Check exact opening beat alignment
+before artwork production and require complete, non-held private scene map
+before episode assembly. No regeneration or new model, no change to caption
+or artistic acceptance. Physical qualification still outstanding.

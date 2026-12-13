@@ -14,6 +14,9 @@ from scripts.episode_scene_evidence import read
 from scripts.continuation_artwork_contract import anchor_source,stage_anchor
 from scripts.continuation_shot_art import shot_art
 from scripts.episode_direction import direction,project
+from scripts.speech_aligned_opening import align
+from scripts.reuse_mpt_subtitles import validate
+from scripts.remux_timed_subtitles import checked_bytes
 from scripts.prepare_episode_scene import prepare
 from scripts.mlx_retained_opening import retained
 from scripts.mlx_resident_monitor import AdmissionDeferred
@@ -53,8 +56,14 @@ def run(storyboard,directions,opening,originals,reviews,batch,first,second,
             timed=Path(cap["directory"])
             if voice!=voices["scenes"][index-1] or verify_captions(folder,voice,timed,model)!=cap:
                 raise ValueError("Episode speech checkpoint differs")
-            plan=None if index==1 else project(old,index,specs[index-2],timed,
-                                                scene["narration"],cap["duration_ms"])
+            if index==1:
+                observed=validate(checked_bytes(timed/"transcribed.srt",65536),
+                                  scene["narration"],cap["duration_ms"])
+                align([s for s in old["shots"] if s["scene"]==1],observed,cap["duration_ms"],
+                      final_frames=(voice["mastered"]["samples"]+1599)//1600)
+                plan=None
+            else:
+                plan=project(old,index,specs[index-2],timed,scene["narration"],cap["duration_ms"])
             inputs.append((index,folder,voice,timed,plan))
         result={"schema":"penny.private-episode-scene-map/v1","story_sha256":story_hash,
                 "scenes":[],"held":[],"complete":False,"deferred":False,

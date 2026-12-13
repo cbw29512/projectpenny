@@ -93,10 +93,23 @@ def render(source, plan, prepared, timed, output, *, scene=1):
         raise
 
 
+def main(argv=None):
+    try:
+        parser=argparse.ArgumentParser(description=__doc__)
+        for name in ("source","plan","prepared","timed","output"):
+            parser.add_argument(name)
+        parser.add_argument("--scene",type=int,default=1,
+                            help="Storyboard scene number; default preserves opening behavior")
+        args=parser.parse_args(argv)
+        if args.scene<1:
+            parser.error("--scene must be positive")
+        logging.basicConfig(level=logging.INFO)
+        result=render(args.source,args.plan,args.prepared,args.timed,args.output,scene=args.scene)
+        print(json.dumps(result,indent=2))
+    except Exception:
+        logger.exception("Scene renderer command failed")
+        raise
+
+
 if __name__=="__main__":
-    parser=argparse.ArgumentParser(description=__doc__)
-    for name in ("source","plan","prepared","timed","output"):
-        parser.add_argument(name)
-    args=parser.parse_args()
-    logging.basicConfig(level=logging.INFO)
-    print(json.dumps(render(args.source,args.plan,args.prepared,args.timed,args.output,scene=args.scene),indent=2))
+    main()

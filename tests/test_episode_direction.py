@@ -22,3 +22,30 @@ class EpisodeDirectionTests(TestCase):
                  (0,1000,"First"),(1100,2000,"Second"),(2400,3000,"Third")]):
             result=project(old,2,spec,"timed","First Second Third",3200)
         self.assertEqual([s["beat"] for s in result["shots"][1:]],["First","Second Third"])
+
+
+    def test_actual_continuation_plan_loads_in_existing_renderer(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from scripts.cinematic_shot_graph import load_plan,workflow
+        old=load_plan(ROOT/"truth_day_opening_shots.json")
+        data=story(ROOT/"truth_day.json")
+        spec=direction(data,ROOT/"truth_day_episode_direction.json")[0]
+        text=spec["narration"]
+        # Synthetic cue timing only: preserve the entire actual scene script.
+        words=text.split()
+        midpoint=len(words)//2
+        with patch("scripts.episode_direction.checked_bytes",return_value=b"fixture"), \
+             patch("scripts.episode_direction.validate",return_value=[
+                 (0,9000," ".join(words[:midpoint])),
+                 (10000,19000," ".join(words[midpoint:]))]):
+            projected=project(old,2,spec,"timed",text,20000)
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"plan.json"
+            path.write_text(json.dumps(projected))
+            loaded=load_plan(path)
+            self.assertEqual([s["id"] for s in loaded["shots"][1:]],
+                             ["02-view-1","02-view-2"])
+            graph=workflow(loaded,loaded["shots"][1],"sd_xl_base_1.0.safetensors",1,"test")
+            self.assertIn(spec["wide"],graph["2"]["inputs"]["text"])
+            self.assertNotIn(loaded["character"]["description"],graph["2"]["inputs"]["text"])
