@@ -932,3 +932,20 @@ uses actual Truth Day scene two words, synthetic WAV, PNG and SRT; test exact
 scene timing, verified restart, wrong-plan rejection and failure isolation.
 No regeneration, new engine or dependencies. Physical caption and complete
 scene execution remain unverified.
+
+### Reusable episode inputs for successor assignments (2026-12-12)
+
+Owner confirmed Hermes must run the continuing channel rather than stop at
+one episode. Keep existing native authority. Separate the exact immutable
+Storyteller reference transcript from each new storyboard. Reuse the raw
+pilot recording only for identical first-scene words; new openings invoke
+the existing voice clone. Reject pilot scene-02/03 trial reuse for a new
+opening. Add explicit successor direction v2, covering scenes 1 through N,
+with the verified existing Maya/style master reference kept in a reference-
+only shot (scene 51, outside the 50-scene story limit). --successor renders
+scene one like every other new scene rather than replaying Truth Day art.
+Original pilot mode and cached reports retained. This supports successor
+fiction episodes within the existing one-character/style and storyboard
+contract, not new casts or unrestricted genres. No native policy admission,
+publication or tool permissions changed. Native media review adapter and
+trusted dispatch still required; host successor qualification outstanding.

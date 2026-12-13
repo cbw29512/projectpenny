@@ -12,7 +12,7 @@ import sys
 from penny.qc.macbook_admission import worker_slot,MacBookSlotBusy
 from scripts.animated_story_contract import story
 from scripts.audition_neural_voice import PACKAGE,RATE
-from scripts.qualify_storyteller import command,verify_reference
+from scripts.qualify_storyteller import command,verify_reference,REFERENCE_TEXT
 from scripts.episode_voice_mastering import finish
 from scripts.mlx_resident_monitor import supervised,sample,AdmissionDeferred,MemoryBudgetExceeded
 from scripts.episode_voice_recovery import trial_sample,archive_memory_failure
@@ -44,7 +44,7 @@ def produce(root,expected,narration,reference,reference_text,model,digest,*,qual
             if reuse is not None:
                 prepare()
                 (root/"raw.wav").write_bytes(reuse)
-            elif expected["scene"]==1:
+            elif expected["scene"]==1 and narration==reference_text:
                 prepare()
                 (root/"raw.wav").write_bytes(reference.read_bytes())
             else:
@@ -85,7 +85,9 @@ def _run(storyboard,reference,transcript,model,output,digest,*,apply=False,quali
         data=story(storyboard)
         story_hash=sha256(Path(storyboard).read_bytes()).hexdigest()
         reference,transcript=Path(reference),Path(transcript)
-        original=data["scenes"][0]["narration"]
+        original=REFERENCE_TEXT
+        if qualification is not None and data["scenes"][0]["narration"]!=original:
+            raise ValueError("Pilot voice trials cannot be reused for a different opening")
         verify_reference(reference,transcript,original)
         model=pinned_model(model)
         if apply and (sys.platform!="darwin" or os.uname().machine!="arm64"

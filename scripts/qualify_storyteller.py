@@ -20,6 +20,10 @@ logger = logging.getLogger(__name__)
 MODEL = "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit"
 REFERENCE_SHA = "d03cfbffff4af6bb2fbb4ccc6d612a2e39f0f1c2321fa9b95823f499e975239d"
 DESIGN_REV = "5c390979e4b93af5f2932f90742ca99c7dd04687"
+# Immutable transcript of the owner-selected reference recording, not a new story.
+REFERENCE_TEXT = ("Maya wakes up to a message from her brother. He asks if she liked his birthday gift. "
+                  "She types the usual polite reply, but her fingers stop. Instead, she writes that "
+                  "the sweater is itchy and she has already put it in a drawer. Something is very wrong.")
 
 
 def verify_reference(reference, transcript, expected):

@@ -5,7 +5,7 @@ import logging
 from pathlib import Path
 
 from scripts.audition_neural_voice import measure,PACKAGE
-from scripts.qualify_storyteller import MODEL,REFERENCE_SHA
+from scripts.qualify_storyteller import MODEL,REFERENCE_SHA,REFERENCE_TEXT
 from scripts.master_opening_voice import validate_output
 from scripts.remux_timed_subtitles import checked_bytes,require_digest
 
@@ -42,6 +42,8 @@ def verify_scene(root,expected,narration):
             raise ValueError("Cached scene text differs")
         raw=checked_bytes(root/"raw.wav",8*1024*1024)
         require_digest(raw,row["raw"]["sha256"])
+        if expected["scene"]==1 and narration==REFERENCE_TEXT:
+            require_digest(raw,REFERENCE_SHA)
         if measure(root/"raw.wav")!=row["raw"]:
             raise ValueError("Cached raw voice measurement differs")
         mastered=checked_bytes(root/"speech/narration.wav",32*1024*1024)

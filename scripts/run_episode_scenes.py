@@ -1,5 +1,4 @@
 """Wire complete episode scene production through existing renderers and QC."""
-import argparse
 from hashlib import sha256
 import json
 import logging
@@ -26,13 +25,13 @@ logger=logging.getLogger(__name__)
 
 
 def run(storyboard,directions,opening,originals,reviews,batch,first,second,
-        narration,captions,whisper,mlx,checkpoint,mpt,mpt_python,output,*,apply=False):
+        narration,captions,whisper,mlx,checkpoint,mpt,mpt_python,output,*,apply=False,successor=False):
     try:
         data=story(storyboard)
         story_hash=sha256(Path(storyboard).read_bytes()).hexdigest()
-        specs=direction(data,directions)
+        specs=direction(data,directions,successor=successor)
         old,anchor_batch,anchor_raw=anchor_source(opening,originals,reviews)
-        opening_rows=retained(opening,originals,reviews,batch,retained_shot="02-phone",
+        opening_rows=None if successor else retained(opening,originals,reviews,batch,retained_shot="02-phone",
                               retained_first=first,retained_second=second)
         narration,captions=Path(narration),Path(captions)
         voices,caps=read(narration/"report.json"),read(captions/"report.json")
@@ -56,14 +55,16 @@ def run(storyboard,directions,opening,originals,reviews,batch,first,second,
             timed=Path(cap["directory"])
             if voice!=voices["scenes"][index-1] or verify_captions(folder,voice,timed,model)!=cap:
                 raise ValueError("Episode speech checkpoint differs")
-            if index==1:
+            if index==1 and not successor:
                 observed=validate(checked_bytes(timed/"transcribed.srt",65536),
                                   scene["narration"],cap["duration_ms"])
                 align([s for s in old["shots"] if s["scene"]==1],observed,cap["duration_ms"],
                       final_frames=(voice["mastered"]["samples"]+1599)//1600)
                 plan=None
             else:
-                plan=project(old,index,specs[index-2],timed,scene["narration"],cap["duration_ms"])
+                plan=project(old,index,specs[index-1 if successor else index-2],timed,
+                             scene["narration"],cap["duration_ms"],
+                             successor_title=data["title"] if successor else None)
             inputs.append((index,folder,voice,timed,plan))
         result={"schema":"penny.private-episode-scene-map/v1","story_sha256":story_hash,
                 "scenes":[],"held":[],"complete":False,"deferred":False,
@@ -79,7 +80,7 @@ def run(storyboard,directions,opening,originals,reviews,batch,first,second,
         for index,voice_root,voice,timed,plan_data in inputs:
             scene_root=root/f"scene-{index:02d}"
             scene_root.mkdir(mode=0o700,exist_ok=True)
-            if index==1:
+            if index==1 and not successor:
                 plan=Path(opening).resolve()
                 rows=opening_rows
             else:
@@ -134,11 +135,5 @@ def run(storyboard,directions,opening,originals,reviews,batch,first,second,
 
 
 if __name__=="__main__":
-    parser=argparse.ArgumentParser(description=__doc__)
-    for name in ("storyboard","directions","opening","originals","reviews","batch","first","second",
-                 "narration","captions","whisper","mlx","checkpoint","mpt","mpt_python","output"):
-        parser.add_argument(name)
-    parser.add_argument("--apply",action="store_true")
-    a=parser.parse_args()
-    logging.basicConfig(level=logging.INFO)
-    print(json.dumps(run(**vars(a)),indent=2))
+    from scripts.episode_scenes_cli import main
+    main()
