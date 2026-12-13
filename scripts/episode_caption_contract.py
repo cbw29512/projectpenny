@@ -8,6 +8,7 @@ import wave
 from scripts.local_narration_captions import read_segments
 from scripts.remux_timed_subtitles import checked_bytes,require_digest
 from scripts.reuse_mpt_subtitles import validate,REV
+from scripts.caption_timing import normalize
 
 logger=logging.getLogger(__name__)
 MODEL_SHA="62b2a45b05ee59acb4a5341b33ee35e041395d378d418a18acfe4c9e768ee37a"
@@ -55,6 +56,14 @@ def verify_captions(scene,voice,timed,model):
         corrected=checked_bytes(timed/"captions.srt",65536)
         require_digest(raw,report["raw_sha256"])
         require_digest(corrected,report["caption_sha256"])
+        if "timing_normalization" in report:
+            evidence=report["timing_normalization"]
+            if evidence["schema"]!="penny.zero-cue-join/v1":
+                raise ValueError("Unknown caption timing normalization")
+            observed=checked_bytes(timed/"observed.srt",65536)
+            require_digest(observed,evidence["observed_sha256"])
+            if normalize(observed)!=raw or observed==raw:
+                raise ValueError("Normalized caption timing differs from observed evidence")
         validate(raw,text,duration)
         if len(validate(corrected,text,duration))!=report["cues"]:
             raise ValueError("Corrected cue count differs")

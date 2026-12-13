@@ -17,9 +17,11 @@ import wave
 
 if __package__:
     from .inspect_private_video import cues
+    from .caption_timing import normalize
     from .local_narration_captions import read_segments
 else:
     from inspect_private_video import cues
+    from scripts.caption_timing import normalize
     from local_narration_captions import read_segments
 
 logger = logging.getLogger(__name__)
@@ -84,8 +86,12 @@ def generate(source, speech, script_path, model_path, output):
                                     local_files_only=True)
         raw=root/"transcribed.srt"
         subtitle.create(str(audio),str(raw),word_level=False)
-        raw_bytes=raw.read_bytes()
+        observed=raw.read_bytes()
+        raw_bytes=normalize(observed)
         validate(raw_bytes,script,round(seconds*1000))
+        if raw_bytes!=observed:
+            (root/"observed.srt").write_bytes(observed)
+            raw.write_bytes(raw_bytes)
         corrected=root/"captions.srt"
         shutil.copyfile(raw,corrected)
         subtitle.correct(str(corrected),script)
@@ -101,6 +107,9 @@ def generate(source, speech, script_path, model_path, output):
                 "cues":len(rows),"duration_ms":round(seconds*1000),
                 "perceptual_review":"not_run","native_accepted":False,
                 "publication_authorized":False}
+        if raw_bytes!=observed:
+            result["timing_normalization"]={"schema":"penny.zero-cue-join/v1",
+                   "observed_sha256":sha256(observed).hexdigest()}
         (root/"report.json").write_text(json.dumps(result,indent=2))
         return result
     except Exception:

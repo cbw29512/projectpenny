@@ -12,7 +12,8 @@ from scripts.animated_story_contract import story
 from scripts.episode_narration_contract import identity,verify_scene
 from scripts.episode_caption_contract import model_identity,verify_captions,MODEL_SHA
 from scripts.remux_timed_subtitles import checked_bytes
-from scripts.caption_recovery import archive_incomplete
+from scripts.caption_recovery import archive_incomplete,archive_timing_failure
+from scripts.local_narration_captions import read_segments
 
 logger=logging.getLogger(__name__)
 
@@ -74,7 +75,12 @@ def run(storyboard,narration,source,model,output,*,opening_timed=None,apply=Fals
                             row=verify_captions(folder,voice,target,model)
                         else:
                             if target.exists() or target.is_symlink():
-                                archive_incomplete(target)
+                                archived=target.with_name(target.name+".incomplete-1")
+                                if archived.exists() or archived.is_symlink():
+                                    archive_timing_failure(target," ".join(read_segments(folder/"script.json")),
+                                                           round(voice["mastered"]["samples"]/48))
+                                else:
+                                    archive_incomplete(target)
                             # Reuse the same installed backend and model.
                             subprocess.run([sys.executable,"-m","scripts.reuse_mpt_subtitles",
                                             str(source),str(folder/"speech"),str(folder/"script.json"),

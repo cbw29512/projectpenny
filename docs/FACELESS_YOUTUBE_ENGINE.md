@@ -894,3 +894,17 @@ against exact verified narration. Never overwrite existing report, symlink
 or a prior archived attempt; retain failure evidence. Complete narration is
 reverified without an unnecessary model allocation cycle on resume. No
 threshold or transcript acceptance changes, new dependencies or publication.
+
+### Physical caption timing defect (2026-12-12)
+
+8afa6a4 CI 49055209817 passed. Owner console confirms complete narration
+reused; scene 03 caption recovery repeated the upstream zero-duration
+'Normally' cue (4100–4100 ms), followed by 'she would say fine' (4220–5040).
+Use a deterministic adjacent-interval merge, not invented transcript words
+or relaxed final SRT validation. Preserve observed.srt and its digest;
+replay normalization when verifying new reports. Permit one specific
+recovery after a prior generic archive only if the current failed raw
+transcription demonstrates a repairable zero cue and matches exact script.
+Do fresh transcription against the verified audio, no narration generation.
+Unrelated overlap, reversed intervals, distant/oversize joins, missing words
+and invalid reports remain held. Physical validation still required.
