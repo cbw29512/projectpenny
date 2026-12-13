@@ -2065,3 +2065,15 @@ inactive/disabled; gpt-oss:20b resident at 65536 context (not prior 8192 exam).
 Do not restart or release the card based on policy validity. Include native
 run error in bounded redacted owner-only triage and load default email env
 for its configuration readback. No task or retry mutation.
+
+### Calculator native Node child boundary (2026-12-13)
+
+Owner supplied managed-worker traces for runs 25–27: all entered native
+web review and failed in calculator_suite_execution.exchange_pipe before
+browser evaluation. The old child inherited the managed QC environment
+and its fixed error marker was discarded by the research transport. Isolate
+child bootstrap to the existing Penny profile and system path, retain all
+Glassbox checks, and expose only finite stage/error categories. Add explicit
+idle held probe mode for owner-only physical tests (not native acceptance).
+Actual underlying child exception not retained; live repair still requires
+physical proof. Do not infer product failure or reset counters.

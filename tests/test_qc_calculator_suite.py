@@ -1,5 +1,8 @@
 """Known calculator suite output cannot be replaced by an aggregate claim."""
 import unittest
+from pathlib import Path
+from unittest.mock import patch
+from penny.qc.calculator_suite_execution import child_environment
 
 from penny.qc.calculator_suite import CASES, classify_output, verify_suite
 
@@ -11,6 +14,17 @@ def report(names, failed=(), summary=None):
 
 
 class CalculatorSuiteTests(unittest.TestCase):
+    def test_child_environment_does_not_inherit_managed_worker_or_credentials(self):
+        with patch.dict("os.environ",{"HERMES_KANBAN_TASK":"t_foreign",
+                "HERMES_HOME":"/foreign","HERMES_PROFILE":"qc",
+                "TERMINAL_ENV":"local","EMAIL_PASSWORD":"secret"},clear=True):
+            env=child_environment(Path("/owner"))
+        self.assertEqual(env["HERMES_HOME"],"/owner/.hermes/profiles/penny")
+        self.assertEqual(env["HERMES_PROFILE"],"penny")
+        self.assertNotIn("HERMES_KANBAN_TASK",env)
+        self.assertNotIn("TERMINAL_ENV",env)
+        self.assertNotIn("EMAIL_PASSWORD",env)
+
     def test_exact_existing_suite_and_distinct_product_failure(self):
         result=classify_output(report(CASES),0)
         self.assertEqual((result["status"],result["passed"],result["failed"]),("passed",18,0))

@@ -50,6 +50,20 @@ class ResearchPipeTests(unittest.TestCase):
             self.run_child(code)
         self.assertNotIn("private-data", str(err.exception))
 
+    def test_calculator_stage_is_exposed_without_raw_diagnostics(self):
+        code=("import sys; sys.stdin.buffer.read(); "
+              "sys.stderr.write(\'private-data\\nCalculator Node stage confinement refused (ValueError)\\n\'); sys.exit(1)")
+        with self.assertRaisesRegex(RuntimeError,"Calculator Node stage confinement refused") as err:
+            self.run_child(code)
+        self.assertNotIn("private-data",str(err.exception))
+
+    def test_explicit_child_environment_does_not_inherit_parent(self):
+        with patch.dict(os.environ,{"PENNY_PRIVATE_MARKER":"secret"}):
+            reply=exchange_pipe([sys.executable,"-I","-B","-c",
+                "import os,sys; sys.stdin.buffer.read(); print(os.getenv(\'PENNY_PRIVATE_MARKER\',\'absent\'))"],
+                b"run",max_response_bytes=100,timeout=5,env={"PATH":os.defpath})
+        self.assertEqual(reply.strip(),b"absent")
+
     def test_total_deadline(self):
         with self.assertRaises((TimeoutError, subprocess.TimeoutExpired)):
             self.run_child("import sys,time; sys.stdin.buffer.read(); time.sleep(20)", timeout=1)
