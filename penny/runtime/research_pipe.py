@@ -60,6 +60,7 @@ def exchange_pipe(command, raw, *, max_response_bytes, timeout, env=None):
                                    bufsize=0, **({"env":env} if env is not None else {}))
         response = bytearray()
         diagnostics = bytearray()
+        diagnostic_tail = bytearray()
         offset = 0
         with selectors.DefaultSelector() as selector:
             for stream, event in ((process.stdin, selectors.EVENT_WRITE),
@@ -101,6 +102,8 @@ def exchange_pipe(command, raw, *, max_response_bytes, timeout, env=None):
                             # Continue draining after the retention cap; never
                             # let a noisy child deadlock the response pipe.
                             diagnostics.extend(chunk[:max(0, STDERR_LIMIT-len(diagnostics))])
+                            diagnostic_tail.extend(chunk)
+                            del diagnostic_tail[:-STDERR_LIMIT]
                         else:
                             response.extend(chunk)
                             if len(response) > max_response_bytes:
@@ -111,7 +114,7 @@ def exchange_pipe(command, raw, *, max_response_bytes, timeout, env=None):
         status = process.wait(timeout=remaining)
         if status != 0:
             raise RuntimeError(f"Research target returned failure: exit={status}; "
-                               + safe_diagnostics(bytes(diagnostics)))
+                               + safe_diagnostics(bytes(diagnostics)+b"\n"+bytes(diagnostic_tail)))
         if offset != len(raw) or not response:
             raise RuntimeError("Incomplete Research stream exchange")
         return bytes(response)

@@ -1,10 +1,11 @@
 """Known calculator suite output cannot be replaced by an aggregate claim."""
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import patch, Mock
+from types import SimpleNamespace
 from penny.qc.calculator_suite_execution import child_environment
 
-from penny.qc.calculator_suite import CASES, classify_output, verify_suite
+from penny.qc.calculator_suite import CASES, classify_output, verify_suite, verify_execution_task
 
 
 def report(names, failed=(), summary=None):
@@ -24,6 +25,20 @@ class CalculatorSuiteTests(unittest.TestCase):
         self.assertNotIn("HERMES_KANBAN_TASK",env)
         self.assertNotIn("TERMINAL_ENV",env)
         self.assertNotIn("EMAIL_PASSWORD",env)
+
+    def test_held_qc_probe_is_explicit_idle_only(self):
+        task=SimpleNamespace(status='blocked',assignee='qc',workspace_path='/product',
+                             current_run_id=None,claim_lock=None)
+        conn=Mock()
+        conn.execute.return_value.fetchone.return_value=None
+        verify_execution_task(task,Path('/product'),'held-probe',conn)
+        with self.assertRaises(ValueError):
+            verify_execution_task(task,Path('/product'),'native',conn)
+        for active in (True,False):
+            task.current_run_id=None if active else 9
+            conn.execute.return_value.fetchone.return_value=(1,) if active else None
+            with self.assertRaises(ValueError):
+                verify_execution_task(task,Path('/product'),'held-probe',conn)
 
     def test_exact_existing_suite_and_distinct_product_failure(self):
         result=classify_output(report(CASES),0)

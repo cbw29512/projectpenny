@@ -6,7 +6,6 @@ live product directory. No model call, package install or scheduler mutation.
 """
 from contextlib import closing
 from hashlib import sha256
-import json
 import logging
 import os
 from pathlib import Path
@@ -16,7 +15,8 @@ import sys
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from .calculator_suite import NODE_RELATIVE, MAX_OUTPUT, verify_suite, classify_output
+from .calculator_suite import (NODE_RELATIVE, MAX_OUTPUT, verify_suite, classify_output,
+                               child_environment, verify_execution_task)
 from .common import canonical_bytes
 from .ollama_transport import strict_json
 from penny.runtime.research_pipe import exchange_pipe, SAFE_ERRORS
@@ -25,13 +25,6 @@ logger = logging.getLogger(__name__)
 TASK = "t_195fa06f"
 MAX_HTML = 256*1024
 SIGNAL_RULES = "(deny signal)\n(allow signal (target self))\n(allow signal (target children))"
-
-
-def child_environment(home):
-    """Fresh local profile bootstrap, not the live managed worker environment."""
-    return {"HOME":str(home), "PATH":"/usr/bin:/bin:/usr/sbin:/sbin",
-            "HERMES_HOME":str(home/".hermes/profiles/penny"),
-            "HERMES_PROFILE":"penny", "LANG":"en_US.UTF-8"}
 
 
 def execute_suite(artifacts, *, held_probe=False):
@@ -103,16 +96,7 @@ def child():
         with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
             conn.row_factory=sqlite3.Row
             task=kb.get_task(conn,TASK)
-            if task is None or task.workspace_path!=str(product):
-                raise ValueError("Unexpected calculator workspace")
-            state=(task.status,task.assignee)
-            if mode=="held-probe":
-                if (state not in (("blocked","penny"),("blocked","qc"))
-                        or task.current_run_id is not None or task.claim_lock
-                        or conn.execute("SELECT 1 FROM tasks WHERE status IN (\'ready\',\'review\',\'running\') LIMIT 1").fetchone()):
-                    raise ValueError("Expected idle held calculator for probe")
-            elif state not in (("blocked","penny"),("running","qc")):
-                raise ValueError("Calculator is not held or in independent review")
+            verify_execution_task(task, product, mode, conn)
         stage="node"
         node=home/NODE_RELATIVE
         if not node.is_file() or not os.access(node,os.X_OK):

@@ -81,3 +81,28 @@ def classify_output(output, exit_code):
     except Exception as exc:
         logger.warning("Calculator regression output refused (%s)",type(exc).__name__)
         raise
+
+
+def child_environment(home):
+    """Fresh local profile bootstrap, not the live managed worker environment."""
+    return {"HOME":str(home), "PATH":"/usr/bin:/bin:/usr/sbin:/sbin",
+            "HERMES_HOME":str(home/".hermes/profiles/penny"),
+            "HERMES_PROFILE":"penny", "LANG":"en_US.UTF-8"}
+
+
+def verify_execution_task(task, product, mode, conn):
+    """Allow an explicit held diagnostic without authorizing acceptance."""
+    try:
+        if task is None or task.workspace_path != str(product):
+            raise ValueError("Unexpected calculator workspace")
+        state = (task.status, task.assignee)
+        if mode == "held-probe":
+            if (state not in (("blocked", "penny"), ("blocked", "qc"))
+                    or task.current_run_id is not None or task.claim_lock
+                    or conn.execute("SELECT 1 FROM tasks WHERE status IN ('ready','review','running') LIMIT 1").fetchone()):
+                raise ValueError("Expected idle held calculator for probe")
+        elif mode != "native" or state not in (("blocked", "penny"), ("running", "qc")):
+            raise ValueError("Calculator is not held or in independent review")
+    except Exception as exc:
+        logger.warning("Calculator execution task refused (%s)", type(exc).__name__)
+        raise

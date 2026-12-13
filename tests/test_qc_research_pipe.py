@@ -57,6 +57,13 @@ class ResearchPipeTests(unittest.TestCase):
             self.run_child(code)
         self.assertNotIn("private-data",str(err.exception))
 
+    def test_late_calculator_stage_survives_noisy_child(self):
+        code=("import sys; sys.stdin.buffer.read(); "
+              "sys.stderr.buffer.write(b\'private-noise\\n\'*20000+b\'Calculator Node stage suite refused (ValueError)\\n\'); sys.exit(1)")
+        with self.assertRaisesRegex(RuntimeError,"Calculator Node stage suite refused") as err:
+            self.run_child(code)
+        self.assertNotIn("private-noise",str(err.exception))
+
     def test_explicit_child_environment_does_not_inherit_parent(self):
         with patch.dict(os.environ,{"PENNY_PRIVATE_MARKER":"secret"}):
             reply=exchange_pipe([sys.executable,"-I","-B","-c",
