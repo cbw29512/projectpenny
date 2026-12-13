@@ -6,53 +6,65 @@ P01 WEB source baseline v2 was independently accepted and exported; it is
 not a finished commercial puzzle pack. Preserve its accepted bytes and do
 not reopen its completed source checks absent material new evidence.
 
-## Objective and definition of done
+## Active owner-directed operating model (2026-12-12)
 
-Demonstrate an unattended, authorized, complete commercial-product cycle
-through the existing Hermes board: assignment, evidence-based production,
-independent QC, bounded correction when required, exact accepted promotion
-and verified NAS delivery, followed by native dispatch of the next eligible
-assignment. Then extend the same architecture across existing product
-families. A model response, Markdown manual, source commit, offline CI pass
-or narrow source acceptance alone does not satisfy this definition.
+Chris and ChatGPT define projects and assignments, including deliverables,
+data/schema when applicable, acceptance criteria and definition of done.
+Chris retains business, spending and external-release authority. ChatGPT
+helps prepare assignments and resolve escalated failures; it is not a
+required runtime dependency or a second scheduler.
 
-## Owner-directed content production priority (2026-12-12)
+Only two active production roles are required:
+- Penny: execute the assigned work using existing authorized tools, do
+  necessary research within the assignment, test and submit actual artifacts.
+- Independent QC: verify the exact submitted product against the approved
+  contract; return precise defects or accept the verified revision.
 
-Use already installed and qualified tools first. Penny's first content
-mission is the automated faceless channel: maintain the approved channel
-queue and a stock of original, independently reviewed, publication-ready
-videos. Once its approved content backlog is caught up, use spare production
-capacity for comics, comic books and additional video products. A caught-up
-channel means all currently due approved channel assignments are completed
-or explicitly held, with the owner-defined publishing backlog met; its
-numeric backlog/cadence is not yet specified. Do not invent a cadence.
-Reuse the common story/character/environment/prop/artwork definitions and
-existing render, layout, narration, caption, encoding, evidence and NAS
-tools. The channel is first content priority, not permission to release
-other held cards, publish externally, spend money, or change task authority.
-Existing native Hermes dispatch and independent QC remain controlling.
-The private opening-sequence experiment is a component qualification, not
-the complete automated channel. Next integration must connect whole video
-composition, review, approved queue and native delivery; avoid optimizing
-a single frame at the expense of the business objective.
+Suspend autonomous business selection and dedicated Research/CEO
+coordination as active MVP requirements. Preserve their existing code,
+records, and service configuration until separately reconciled. Do not
+delete historical evidence or automatically release held assignments.
+The owner chooses the next assignment, including any channel work.
+No invented publishing cadence, new infrastructure, or additional spend.
 
-## Architecture and state
+## Definition of done and native lifecycle
 
-MacBook: Penny produces and repairs; independent QC orchestrates review.
-NucBox: Research, Little Brother and the candidate isolated browser executor.
-Hermes is the sole task authority and dispatcher. Existing protected policy,
-manifest, evidence, receipt, correction and recovery schemas remain controlling.
-Reuse sequential shared admission on MacBook; qualify broader contention and
-restart recovery. No duplicate scheduler, database, paid service or silent
-reviewer fallback.
+Owner-approved assignment -> Penny builds/tests -> immutable submission 1
+-> independent QC. On pass, promote exact accepted bytes, verify NAS
+delivery and notify the owner. On evidenced failure, Hermes returns the
+same task with exact findings; Penny gets one correction and submits
+revision 2 -> independent QC again. On second pass, deliver and notify.
+On second confirmed product failure, hold the task and notify the owner
+with both revisions, unresolved findings and evidence; no third submission
+without a new explicit owner decision. Missing capability or infrastructure
+failure is not a product verdict; use existing bounded native recovery,
+then notify on unresolved blockage. Never reset or bypass retry counters.
 
-Approved task -> protected executable contract -> authenticated producer ->
-immutable submission -> independent review -> bounded correction or accepted
-Good revision -> verified NAS export -> next authorized native assignment.
-Missing evidence or capability blocks acceptance; an evidenced violation fails
-review. Retain task/run, contract/version, artifact paths and digests, reviewer
-identity, executed checks, findings, correction budget and receipt provenance.
-Never infer production authorization from transport availability.
+Use the existing Hermes native correction_limit=1 for new production
+contracts. Owner notification must report task, outcome, exact artifact
+or evidence reference, verified delivery when applicable, and action
+needed on a held task. Reuse existing authorized notification route;
+record actual delivery or a notification failure. Do not invent a
+successful notification or rely on ChatGPT being continuously available.
+
+Completion means an actual end-to-end unattended assignment, verified
+independent result, bounded correction behavior and owner notification.
+A CI pass, partial asset, source milestone or private candidate is not
+completion. No external publication without existing owner authorization.
+
+## Architecture and deployment constraints
+
+Target: Penny on MacBook; QC on NucBox. The existing live QC orchestration
+uses the MacBook and qualified NucBox routes where available. Moving
+review execution requires actual protected-route and role-isolation
+qualification; do not claim the target is already commissioned. Hermes
+remains the sole scheduler and native authority. Preserve protected
+policies, immutable manifests, receipts, exact-byte promotion and NAS
+delivery. No duplicate queue or reviewer fallback.
+
+Current priority: finish the first owner-assigned production cycle using
+existing tools, then demonstrate a second assignment using the same
+workflow. Do not broaden platform scope while this path is incomplete.
 
 ## Current implementation baseline
 
@@ -77,7 +89,7 @@ Policy loader extraction 0e37a79 is a newer candidate pending CI.
 Use the current rollout tracker and exact-head evidence rather than
 repeating older completed diagnostics.
 
-## Remaining MVP critical path
+## Historical commissioning record and unresolved dependencies
 
 1. Preserve the passing physical browser replay at installed 2ff1b69 (CI 48639856294).
    Owner evidence: MacBook private replay directory penny-containment-replay-yato2gc4;
@@ -117,10 +129,9 @@ repeating older completed diagnostics.
    required, exact Good and verified NAS delivery. Prove next eligible native
    dispatch without duplicate assignment. Do not alter original working
    calculator code absent an evidenced defect.
-5. Connect role-specific project playbook loading using existing protected
-   context boundaries; reconcile task-specific contracts and independently
-   qualify actual required product checks. Exercise live commercial Research,
-   QC and Penny exchange and successor learning.
+5. Reuse protected project context and qualify the required independent
+   product checks for owner-assigned tasks. Separate Research/CEO exchange
+   is not an active MVP requirement.
 6. Qualify unattended resource/restart/recovery behavior, recurring delivery,
    owner alerts and authoritative business dashboard metrics.
 

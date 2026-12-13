@@ -6,6 +6,16 @@ manifest, evidence gate, correction/recovery path and company learning archive.
 D&D one-shots, stories, comics, cartoons, 2D animation, coloring books and WEB
 puzzles are initial examples, not a hardcoded product registry.
 
+## Active two-role operating scope (2026-12-12)
+
+Chris and ChatGPT define assignments and acceptance criteria. Penny builds;
+independent QC verifies and returns findings. One initial submission and one
+correction maximum; verified delivery or terminal failure is reported to the
+owner. Dedicated Research and autonomous CEO selection are suspended as MVP
+requirements. Preserve historical capabilities without adding coordination.
+See the active [slim MVP](../SLIM_MVP.md). Existing permissions and native
+review gates remain controlling.
+
 ## Starter assignments are practical experience
 
 Owner clarification 2026-12-10: the initial business backlog is an
