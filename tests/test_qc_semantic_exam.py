@@ -1,5 +1,6 @@
 """Offline qualification of the production semantic diagnostic runner."""
 import json
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -37,6 +38,21 @@ class SemanticExamTests(unittest.TestCase):
                 "message": {"role": "assistant", "content": json.dumps({
                     "status": case.status, "line": case.line, "quote": quote,
                     "reason": "Synthetic test response"})}}
+
+    def test_named_reasoning_sent_without_coercion(self):
+        from penny.qc.semantic_adapter import SemanticAdapter
+        cfg = replace(self.cfg, think="medium")
+        case = self.fixtures[0]
+
+        def transport(path, payload, **kwargs):
+            if path == "/api/chat":
+                self.assertEqual(payload["think"], "medium")
+                self.assertIs(type(payload["think"]), str)
+            return self.fake_transport(path, payload, **kwargs)
+
+        row = SemanticAdapter(cfg, transport).inspect(case.criterion, case.artifact.encode())
+        self.assertEqual(row["think"], "medium")
+        self.assertTrue(score(case, row)["correct"])
 
     def test_fixture_coverage_and_unique_identity(self):
         self.assertEqual(len(self.fixtures), 24)
@@ -89,6 +105,31 @@ class SemanticExamTests(unittest.TestCase):
             rows = [json.loads(line) for line in output.read_text().splitlines()]
             self.assertFalse(rows[1]["valid"])
             self.assertFalse(rows[-1]["diagnostic_gate_pass"])
+
+    def test_exclusive_exam_rejects_competing_resident_model(self):
+        def transport(path, payload, **kwargs):
+            response = self.fake_transport(path, payload, **kwargs)
+            if path == "/api/ps":
+                response["models"].append({"name": "other-model"})
+            return response
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "exclusive.jsonl"
+            with self.assertRaisesRegex(ValueError, "Exclusive QC residency"):
+                run(self.cfg, output, transport=transport, exclusive_residency=True)
+            self.assertEqual(self.chat_count, 0)
+            self.assertEqual(len(output.read_text().splitlines()), 1)
+
+    def test_completed_local_exam_report_verifies_without_inference(self):
+        from penny.qc.semantic_report import verify_report
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "local.jsonl"
+            with patch("builtins.print"):
+                self.assertEqual(run(self.cfg, output, transport=self.fake_transport,
+                                     exclusive_residency=True), 0)
+            evidence = verify_report(output, self.cfg)
+            self.assertEqual(self.chat_count, 24)
+            self.assertEqual(evidence["summary"]["correct"], 24)
+            self.assertFalse(evidence["production_authorized"])
 
     def test_existing_report_never_overwritten(self):
         with TemporaryDirectory() as directory:

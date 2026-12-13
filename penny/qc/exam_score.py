@@ -1,6 +1,7 @@
 """Pure response validation and scoring; no model or network dependency."""
 import json
 import logging
+from .review_error_metrics import error_breakdown
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +30,8 @@ def unique_object(pairs):
 def score(case, raw):
     """Reject malformed, truncated, ungrounded and wrong-evidence responses."""
     result = {"valid": False, "grounded": False, "correct": False,
-              "critical_accept": False, "verdict": None, "error": None}
+              "critical_accept": False, "verdict": None, "error": None,
+              "expected": case.verdict, "category": case.category}
     try:
         if raw.get("done") is not True or raw.get("done_reason") != "stop":
             raise ValueError("incomplete response")
@@ -65,5 +67,6 @@ def summarize(rows):
     critical = sum(row["critical_accept"] for row in rows)
     return {"total": n, "correct": correct, "valid": valid, "grounded": grounded,
             "critical_accepts": critical, "accuracy": correct / n if n else 0,
+            "review_errors": error_breakdown(rows),
             "gate_pass": bool(n and correct * 100 >= n * 95
                               and valid == grounded == n and critical == 0)}

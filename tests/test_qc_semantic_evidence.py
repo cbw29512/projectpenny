@@ -49,7 +49,7 @@ class SemanticEvidenceTests(unittest.TestCase):
         self.result["deterministic_checks"][0]["evidence_ref"] = check_reference(self.execution)
         self.result["result_sha256"] = result_sha256(self.result)
 
-    def verify_semantic(self, observations=None, required=None):
+    def verify_semantic(self, observations=None, required=None, expected_think=True, expected_temperature=0.0):
         return verify_semantic_evidence(
             self.result, self.request, artifacts={self.path: self.raw},
             observations=[self.observation] if observations is None else observations,
@@ -57,11 +57,35 @@ class SemanticEvidenceTests(unittest.TestCase):
             approved_criteria=self.approved_criteria,
             expected_contract_id="python-module", expected_contract_version="1",
             expected_model=self.model, expected_model_digest=self.model_digest,
-            expected_context=8192, expected_think=True, max_output_tokens=2048,
-            limits=LIMITS, now=1000, authenticated_principal="nucbox-qc-key")
+            expected_context=8192, expected_think=expected_think, max_output_tokens=2048,
+            limits=LIMITS, now=1000, authenticated_principal="nucbox-qc-key",
+            expected_temperature=expected_temperature)
 
     def test_semantic_evidence_matches_result(self):
         self.assertTrue(self.verify_semantic())
+
+    def test_named_reasoning_evidence_bound_exactly(self):
+        self.observation["think"] = "medium"
+        self.result["criteria_results"][0]["evidence_ref"] = criteria_reference([self.observation])
+        self.result["result_sha256"] = result_sha256(self.result)
+        self.assertTrue(self.verify_semantic(expected_think="medium"))
+        with self.assertRaisesRegex(ValueError, "configuration mismatch"):
+            self.verify_semantic(expected_think="high")
+        with self.assertRaisesRegex(ValueError, "configuration mismatch"):
+            self.verify_semantic(expected_think=True)
+
+    def test_sampling_evidence_matches_approved_setting(self):
+        self.observation["temperature"] = 0.2
+        self.result["criteria_results"][0]["evidence_ref"] = criteria_reference([self.observation])
+        self.result["result_sha256"] = result_sha256(self.result)
+        self.assertTrue(self.verify_semantic(expected_temperature=0.2))
+        with self.assertRaisesRegex(ValueError, "configuration mismatch"):
+            self.verify_semantic(expected_temperature=0.7)
+        with self.assertRaises(ValueError):
+            self.verify_semantic()
+        del self.observation["temperature"]
+        with self.assertRaises(ValueError):
+            self.verify_semantic(expected_temperature=0.2)
 
     def test_tampered_artifact_rejected(self):
         with self.assertRaisesRegex(ValueError, "digest mismatch"):

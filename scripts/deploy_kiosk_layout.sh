@@ -4,7 +4,9 @@ set -Eeuo pipefail
 umask 077
 test "$(uname -s)" = Linux
 test "$(whoami)" = spare
-REV=c5bb0798a48d65249a1c860808d5e2fbb6366c98
+# Require an explicit exact-head CI-qualified revision, not a floating branch.
+[[ $# = 1 && "$1" =~ ^[0-9a-f]{40}$ ]] || { echo "Usage: $0 CI_QUALIFIED_COMMIT_SHA" >&2; exit 2; }
+REV="$1"
 APP=$(systemctl show penny-kiosk.service -p WorkingDirectory --value)
 case "$APP" in /opt/penny/kiosk-command-center-*/app) ;; *) echo "Unexpected app directory"; exit 1;; esac
 ASSETS=(command-center.html command-center.css command-center-state.mjs command-center-view.mjs command-center-monitor.mjs)
@@ -33,6 +35,16 @@ git -C "$WORK" init -q
 git -C "$WORK" fetch --depth 1 https://github.com/cbw29512/projectpenny.git "$REV"
 test "$(git -C "$WORK" rev-parse FETCH_HEAD)" = "$REV"
 git -C "$WORK" checkout --detach FETCH_HEAD
+# Refuse an older layout that does not contain the company UI.
+grep -q 'id="research-ai-indicator"' "$WORK/kiosk/command-center.html"
+grep -q 'id="company-owner-card"' "$WORK/kiosk/command-center.html"
+# Existing imported modules must match the candidate: do not silently mix revisions.
+for file in production-state.mjs production-board.css; do
+    curl -fsS --max-time 4 "http://127.0.0.1:18787/$file" > "$WORK/live-$file"
+    cmp -s "$WORK/live-$file" "$WORK/kiosk/$file" || {
+        echo "Dependency mismatch: $file; refusing mixed deployment" >&2; exit 1;
+    }
+done
 echo "=== Verify and back up current assets ==="
 BACKUP=$(sudo mktemp -d /var/backups/penny-kiosk-layout.XXXXXX)
 for file in "${ASSETS[@]}"; do
@@ -67,15 +79,17 @@ import json,sys
 with open(sys.argv[1]) as stream:
     row=json.load(stream)
 assert row["connection"]=="connected"
-assert set(row["agent_gateways"])=={"penny","qc"}
-print("Both agent telemetry channels present")
+assert {"penny","qc"} <= set(row["agent_gateways"]) <= {"penny","qc","research"}
+print("Existing Penny and QC telemetry channels preserved")
+print("Research gateway channel:", "present" if "research" in row["agent_gateways"] else "unavailable")
 PY
 echo "=== Reload fullscreen Chromium kiosk ==="
 RELOADED=1
 sudo systemctl restart hermes-kiosk-ui.service
 systemctl is-active --quiet hermes-kiosk-ui.service
 SUCCESS=1
-echo "KIOSK LAYOUT VERIFIED — check the physical display"
+echo "STATIC ASSETS VERIFIED — inspect physical display; company feeds are not commissioned"
+echo "Installed revision: $REV"
 echo "Backup: $BACKUP"
 echo "=== Existing kiosk recovery configuration (read-only) ==="
 systemctl show hermes-kiosk-ui.service -p ActiveState -p SubState -p UnitFileState -p Restart -p RestartUSec

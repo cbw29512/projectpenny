@@ -2,6 +2,7 @@
 import json
 import logging
 
+from .adapter_config import valid_thinking, sampling_evidence
 from .bundle import verify_artifact_bytes
 from .common import canonical_bytes, canonical_sha256, digest, exact_object, integer, relative_path, text
 from .result import validate_review_result
@@ -31,7 +32,8 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
                              expected_contract_id, expected_contract_version, expected_model,
                              expected_model_digest, expected_context, expected_think,
                              max_output_tokens, limits, now, authenticated_principal,
-                             execution_criterion_ids=frozenset(), expected_worker_id="nucbox-qc"):
+                             execution_criterion_ids=frozenset(), expected_worker_id="nucbox-qc",
+                             expected_temperature=0.0):
     """Verify semantic criteria; execution criteria are checked by the final gate."""
     try:
         request = json.loads(canonical_bytes(request))
@@ -52,7 +54,7 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
             raise ValueError("Semantic observations exceed payload limit")
         if (type(expected_context) is not int or expected_context <= 0
                 or type(max_output_tokens) is not int or not 0 < max_output_tokens < expected_context
-                or (expected_think is not None and type(expected_think) is not bool)):
+                or not valid_thinking(expected_think)):
             raise ValueError("Invalid approved model settings")
         if type(required) is not dict or type(observations) is not list:
             raise ValueError("Invalid semantic evidence inputs")
@@ -87,8 +89,9 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
         descriptors = {row["relative_path"]: row for row in request["artifacts"]}
         grouped = {}
         seen = set()
+        sampling = sampling_evidence(expected_temperature)
         for record in observations:
-            exact_object(record, RECORD_KEYS, "semantic observation")
+            exact_object(record, RECORD_KEYS + tuple(sampling), "semantic observation")
             expected_identity = {
                 "review_id": request["review_id"],
                 "task_id": request["task"]["task_id"],
@@ -100,6 +103,7 @@ def verify_semantic_evidence(result, request, *, artifacts, observations,
                 "model": expected_model, "model_digest": expected_model_digest,
                 "context": expected_context, "think": expected_think,
                 "max_output_tokens": max_output_tokens,
+                **sampling,
             }
             if any(type(record[key]) is not type(value) or record[key] != value
                    for key, value in expected_identity.items()):

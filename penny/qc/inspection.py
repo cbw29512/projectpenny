@@ -36,20 +36,20 @@ def inspect_submission(request, artifacts, *, criterion_id, artifact_path,
             raise ValueError("Artifact is not in the verified submission")
         if type(criterion_id) is not str or criterion_id not in approved_criteria:
             raise ValueError("Criterion is not in the approved contract")
-        if isinstance(adapter, RemoteClient):
-            approved_map = json.loads(canonical_bytes(required_artifacts_by_criterion))
-            execution_map = json.loads(canonical_bytes(
-                {} if required_checks_by_criterion is None else required_checks_by_criterion))
-            validate_criterion_partition(approved_criteria, approved_map, execution_map, limits=limits)
-            if criterion_id not in approved_map:
-                raise ValueError("Execution criterion cannot be inspected by the model")
-            for paths in approved_map.values():
-                if (type(paths) is not list or not 1 <= len(paths) <= limits.max_artifacts
-                        or any(relative_path(p, limits) not in verified for p in paths)
-                        or len(set(paths)) != len(paths)):
-                    raise ValueError("Invalid owner-approved artifact mapping")
-            if path not in approved_map[criterion_id]:
-                raise ValueError("Artifact is not approved for this criterion")
+        # Both transports must honor the same trusted criterion partition.
+        approved_map = json.loads(canonical_bytes(required_artifacts_by_criterion))
+        execution_map = json.loads(canonical_bytes(
+            {} if required_checks_by_criterion is None else required_checks_by_criterion))
+        validate_criterion_partition(approved_criteria, approved_map, execution_map, limits=limits)
+        if criterion_id not in approved_map:
+            raise ValueError("Execution criterion cannot be inspected by the model")
+        for paths in approved_map.values():
+            if (type(paths) is not list or not 1 <= len(paths) <= limits.max_artifacts
+                    or any(relative_path(p, limits) not in verified for p in paths)
+                    or len(set(paths)) != len(paths)):
+                raise ValueError("Invalid owner-approved artifact mapping")
+        if path not in approved_map[criterion_id]:
+            raise ValueError("Artifact is not approved for this criterion")
         artifact = next(row for row in request["artifacts"] if row["relative_path"] == path)
         identity = {"review_id": request["review_id"],
                     "task_id": request["task"]["task_id"],

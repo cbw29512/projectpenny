@@ -1,0 +1,173 @@
+{
+  "schema": "penny.visual-story/v1",
+  "id": "little-lighthouse",
+  "title": "The Little Lighthouse Keeper",
+  "audience": "Family-friendly original fictional adventure",
+  "characters": [
+    {
+      "id": "keeper",
+      "description": "Small brass robot, one circular blue eye, red scarf",
+      "continuity": "Same brass chassis, circular blue eye and red scarf throughout."
+    }
+  ],
+  "environments": [
+    {
+      "id": "tower",
+      "description": "Round stone lighthouse with a tall arched window and brass beacon lever."
+    }
+  ],
+  "props": [
+    {
+      "id": "lever",
+      "description": "Single brass beacon lever"
+    }
+  ],
+  "beats": [
+    {
+      "id": "storm",
+      "story": "The keeper notices an approaching storm."
+    },
+    {
+      "id": "beacon",
+      "story": "The keeper lights the beacon."
+    }
+  ],
+  "assets": [
+    {
+      "id": "storm-color",
+      "beat": "storm",
+      "characters": [
+        "keeper"
+      ],
+      "environment": "tower",
+      "props": [],
+      "prompt": "Robot keeper beside the window watching storm clouds",
+      "style": "color_comic"
+    },
+    {
+      "id": "beacon-color",
+      "beat": "beacon",
+      "characters": [
+        "keeper"
+      ],
+      "environment": "tower",
+      "props": [
+        "lever"
+      ],
+      "prompt": "Robot pulls beacon lever, hopeful expression",
+      "style": "color_comic"
+    },
+    {
+      "id": "storm-line",
+      "beat": "storm",
+      "characters": [
+        "keeper"
+      ],
+      "environment": "tower",
+      "props": [],
+      "prompt": "Robot keeper and storm clouds, bold clean closed outlines, white background",
+      "style": "line_art"
+    },
+    {
+      "id": "beacon-line",
+      "beat": "beacon",
+      "characters": [
+        "keeper"
+      ],
+      "environment": "tower",
+      "props": [
+        "lever"
+      ],
+      "prompt": "Robot and beacon lever, large fillable spaces, white background",
+      "style": "line_art"
+    }
+  ],
+  "outputs": {
+    "coloring_book": {
+      "style": "Clean black outlines on white, no grayscale shading",
+      "trim_width_mils": 8500,
+      "trim_height_mils": 11000,
+      "margin_mils": 500,
+      "pages": [
+        {
+          "panels": [
+            {
+              "asset": "storm-line",
+              "rect": [
+                0,
+                0,
+                1000,
+                1000
+              ],
+              "caption": ""
+            }
+          ]
+        },
+        {
+          "panels": [
+            {
+              "asset": "beacon-line",
+              "rect": [
+                0,
+                0,
+                1000,
+                1000
+              ],
+              "caption": ""
+            }
+          ]
+        }
+      ]
+    },
+    "comic_book": {
+      "style": "Original painterly science fiction, blue and silver",
+      "trim_width_mils": 6625,
+      "trim_height_mils": 10250,
+      "margin_mils": 375,
+      "pages": [
+        {
+          "panels": [
+            {
+              "asset": "storm-color",
+              "rect": [
+                0,
+                0,
+                1000,
+                480
+              ],
+              "caption": "A storm approaches."
+            },
+            {
+              "asset": "beacon-color",
+              "rect": [
+                0,
+                520,
+                1000,
+                480
+              ],
+              "caption": "The keeper lights the way."
+            }
+          ]
+        }
+      ]
+    },
+    "comic_video": {
+      "style": "Original painterly science fiction, blue and silver",
+      "anchor_asset": "storm-color",
+      "shots": [
+        {
+          "asset": "storm-color",
+          "narration": "The keeper notices an approaching storm.",
+          "camera": "slow push-in",
+          "subject_motion": "The robot turns toward the window."
+        },
+        {
+          "asset": "beacon-color",
+          "narration": "The keeper lights the beacon.",
+          "camera": "locked camera",
+          "subject_motion": "The robot pulls the lever."
+        }
+      ]
+    }
+  }
+}

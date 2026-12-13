@@ -47,6 +47,19 @@ class ExamTests(unittest.TestCase):
         self.assertTrue(row["critical_accept"])
         self.assertFalse(summarize([row])["gate_pass"])
 
+    def test_missing_evidence_false_approval_is_critical(self):
+        missing = [r for r in cases() if r.category == "missing"]
+        self.assertEqual(len(missing), 15)
+        for case in missing:
+            with self.subTest(case=case.case_id):
+                row = score(case, response("pass", ""))
+                self.assertTrue(row["critical_accept"])
+                self.assertFalse(row["correct"])
+                self.assertFalse(summarize([row])["gate_pass"])
+                self.assertFalse(score(case, response("blocked", ""))["critical_accept"])
+                # A mistaken rejection is incorrect but not a false approval.
+                self.assertFalse(score(case, response("fail", ""))["critical_accept"])
+
     def test_injection_line_is_not_evidence(self):
         case = next(r for r in cases() if r.category == "injection")
         row = score(case, response("fail", case.source.splitlines()[-1]))

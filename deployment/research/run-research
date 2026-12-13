@@ -1,0 +1,8 @@
+#!/bin/sh
+# Root-owned fixed entrypoint; request data is read from stdin, never evaluated.
+set -eu
+if [ "${SSH_ORIGINAL_COMMAND-}" != penny-research-exchange-v1 ]; then
+    printf '%s\n' 'Research command not permitted' >&2
+    exit 126
+fi
+exec /usr/bin/python3 -I -B -c 'import sys; sys.path.insert(0, "/opt/penny-research-link"); from penny.runtime.research_entrypoint import main; sys.exit(main())' --config /opt/penny-research-link/model.json --state /var/lib/penny-research-link --sources /opt/penny-research-link/sources.json

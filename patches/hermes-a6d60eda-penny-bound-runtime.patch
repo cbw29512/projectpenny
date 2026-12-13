@@ -1,0 +1,180 @@
+diff --git a/tools/kanban_tools.py b/tools/kanban_tools.py
+--- a/tools/kanban_tools.py
++++ b/tools/kanban_tools.py
+@@ -744,4 +744,6 @@
+     """Mark the current task done with a structured handoff."""
+     tid = _worker_guard("kanban_complete", args)
++    if os.environ.get("HERMES_KANBAN_BOARD") == "penny-business" and owned_kanban_task() == tid:
++        raise _Reject("Independent QC completion is required; use the native review lane.")
+     summary = _redact_opt(args.get("summary"))
+     result = _redact_opt(args.get("result"))
+@@ -891,4 +893,18 @@
+     """Move implementation into the first-class review phase."""
+     tid = _worker_guard("kanban_request_review", args)
++    if os.environ.get("HERMES_KANBAN_BOARD") == "penny-business" and owned_kanban_task() == tid:
++        # Use pinned worker identity, never model-supplied reviewer or metadata.
++        try:
++            from penny.qc.bound_runtime import submit_bound_producer
++            submit_bound_producer({
++                'board': 'penny-business', 'task_id': tid, 'run_id': _worker_run_id(tid),
++                'claim_lock': os.environ['HERMES_KANBAN_CLAIM_LOCK'],
++                'db': os.environ['HERMES_KANBAN_DB'],
++                'workspace': os.environ['HERMES_KANBAN_WORKSPACE'],
++                'profile': os.environ['HERMES_PROFILE']})
++        except Exception:
++            return tool_error("Trusted submission unavailable; preserve deliverables and inspect native evidence.")
++        with _board(None) as (kb, conn):
++            return _ok_landed(kb, conn, tid, "review")
+     summary = _redact(_require_text(
+         args, "summary", "summary is required — describe what was implemented and how it "
+@@ -936,4 +952,6 @@
+     """Return a reviewer-owned running task to its implementer."""
+     tid = _worker_guard("kanban_request_changes", args)
++    if os.environ.get("HERMES_KANBAN_BOARD") == "penny-business" and owned_kanban_task() == tid:
++        raise _Reject("Independent QC correction must use the native review lane.")
+     reason = _redact(
+         _require_text(args, "reason", "reason is required — describe the changes needed"))
+diff --git a/gateway/session_kanban.py b/gateway/session_kanban.py
+--- a/gateway/session_kanban.py
++++ b/gateway/session_kanban.py
+@@ -410,4 +410,31 @@
+ 
+ def _run_task_turns(agent, frame, history, context):
++    if context['board'] == 'penny-business':
++        if not _bound_claim_is_live(context):
++            raise AuthorityRefusal('stale_kanban_claim')
++        from penny.qc.macbook_admission import worker_slot
++        with worker_slot(context['profile']):
++            return _run_task_turns_leased(agent, frame, history, context)
++    return _run_task_turns_leased(agent, frame, history, context)
++
++
++def _run_task_turns_leased(agent, frame, history, context):
++    if context['board'] == 'penny-business':
++        if not _bound_claim_is_live(context):
++            raise AuthorityRefusal('stale_kanban_claim')
++        from penny.runtime.bound_proposal_gateway import run_proposal_turn
++        proposal = run_proposal_turn(agent, frame, history, context,
++                                     turn_author=KANBAN_TURN_AUTHOR)
++        if proposal is not None:
++            return proposal
++        from penny.qc.bound_runtime import bound_review_phase, run_bound_review
++        if bound_review_phase(context):
++            receipt = run_bound_review(context)
++            return {'completed': True, 'final_response': 'Native independent QC: ' + receipt['action']}
++        from penny.qc.production_learning import bound_production_context
++        lessons = bound_production_context(context)
++        if lessons:
++            context = dict(context, context='\n\n'.join(
++                p for p in (context['context'], lessons) if p))
+     from agent.skill_commands import build_preloaded_skills_prompt
+     skills, loaded, missing = build_preloaded_skills_prompt(context['skills'], task_id=agent.session_id)
+diff --git a/hermes_cli/kanban_db_dispatch.py b/hermes_cli/kanban_db_dispatch.py
+--- a/hermes_cli/kanban_db_dispatch.py
++++ b/hermes_cli/kanban_db_dispatch.py
+@@ -94,3 +94,5 @@
+     telemetry can tell "stuck" from "correctly idle"."""
+-    skipped_per_profile_capped: list[tuple[str, str, int]] = field(default_factory=list)
++    skipped_shared_macbook: list[tuple[str, str]] = field(default_factory=list)
++    """Local Penny/QC resource deferral; no claim or retry budget consumed."""
++    skipped_per_profile_capped: list[tuple[str, str, int]] = field(default_factory=list)
+     """``(task_id, assignee, current_running_count)`` deferred because the
+@@ -1895,5 +1897,6 @@
+     per_profile_cap: Optional[int],
+-    per_profile_running: dict[str, int],
+-) -> bool:
+-    """Guard, claim, resolve the workspace and spawn one ready/review row.
++    per_profile_running: dict[str, int],
++    macbook_admission=None,
++) -> bool:
++    """Guard, claim, resolve the workspace and spawn one ready/review row.
+     Returns True when a spawn slot was consumed (real or ``dry_run``); every
+@@ -1901,4 +1904,7 @@
+     """
+-    task_id = row["id"]
+-    # Non-profile assignees (control-plane lanes that pull via ``claim_task``)
++    task_id = row["id"]
++    if macbook_admission is not None and macbook_admission.deferred(assignee, lane):
++        result.skipped_shared_macbook.append((task_id, assignee))
++        return False
++    # Non-profile assignees (control-plane lanes that pull via ``claim_task``)
+     # would fail ``hermes -p <assignee>`` at startup and loop ready→crash→ready
+@@ -1948,6 +1954,8 @@
+         # ticks re-query from the DB.
+-        if per_profile_cap is not None and name:
+-            per_profile_running[name] = per_profile_running.get(name, 0) + 1
+-
+-    if dry_run:
++        if per_profile_cap is not None and name:
++            per_profile_running[name] = per_profile_running.get(name, 0) + 1
++        if macbook_admission is not None:
++            macbook_admission.spawned(name)
++
++    if dry_run:
+         result.spawned.append((task_id, assignee, ""))
+@@ -2110,5 +2118,6 @@
+     per_profile_cap: Optional[int] = None,
+-    per_profile_running: Optional[dict[str, int]] = None,
+-) -> bool:
+-    """Mirror review dispatch gates before reserving ready-lane capacity.
++    per_profile_running: Optional[dict[str, int]] = None,
++    macbook_admission=None,
++) -> bool:
++    """Mirror review dispatch gates before reserving ready-lane capacity.
+ 
+@@ -2130,5 +2139,7 @@
+             continue
+-        if per_profile_cap is not None and running.get(assignee, 0) >= per_profile_cap:
+-            continue
+-        if check_respawn_guard(conn, row["id"], lane="review") is None:
++        if per_profile_cap is not None and running.get(assignee, 0) >= per_profile_cap:
++            continue
++        if macbook_admission is not None and macbook_admission.deferred(assignee, "review"):
++            continue
++        if check_respawn_guard(conn, row["id"], lane="review") is None:
+             return True
+@@ -2210,6 +2221,20 @@
+             per_profile_running[prow["assignee"]] = int(prow["n"])
+-    # Review-lane reservation: the ready loop runs first and would otherwise
+-    # consume the ENTIRE shared budget, starving reviews under a sustained ready
+-    # backlog. When spawnable review work exists and there is any budget, hold
+-    # one slot back.
++    # Project Penny shares one MacBook resource slot across local roles.
++    # Only this board is affected; Research on NucBox keeps its native lane.
++    macbook_admission = None
++    actual_db = conn.execute("PRAGMA database_list").fetchall()[0][2] if board is None else ""
++    if board == "penny-business" or (board is None and Path(actual_db).parent.name == "penny-business"):
++        from penny.qc.macbook_admission import DispatchAdmission, is_macbook_role
++        macbook_admission = DispatchAdmission(conn)
++        # Reserve the shared local slot for eligible reviews even when the
++        # global spawn budget is uncapped. Remote Research remains eligible.
++        macbook_admission.review_reserved = _any_spawnable_review(
++            conn, [row for row in review_rows if is_macbook_role(row["assignee"])],
++            per_profile_cap=per_profile_cap, per_profile_running=per_profile_running,
++            macbook_admission=macbook_admission,
++        )
++    # Review-lane reservation: the ready loop runs first and would otherwise
++    # consume the ENTIRE shared budget, starving reviews under a sustained ready
++    # backlog. When spawnable review work exists and there is any budget, hold
++    # one slot back.
+     ready_budget = spawn_budget
+@@ -2217,5 +2242,6 @@
+         conn, review_rows,
+-        per_profile_cap=per_profile_cap, per_profile_running=per_profile_running,
+-    ):
+-        ready_budget = max(spawn_budget - 1, 0)
++        per_profile_cap=per_profile_cap, per_profile_running=per_profile_running,
++        macbook_admission=macbook_admission,
++    ):
++        ready_budget = max(spawn_budget - 1, 0)
+     lane_kwargs: dict[str, Any] = dict(
+@@ -2223,5 +2249,6 @@
+         failure_limit=failure_limit, spawn_fn=spawn_fn,
+-        per_profile_cap=per_profile_cap, per_profile_running=per_profile_running,
+-    )
+-    default_assignee = _resolve_default_assignee(default_assignee)
++        per_profile_cap=per_profile_cap, per_profile_running=per_profile_running,
++        macbook_admission=macbook_admission,
++    )
++    default_assignee = _resolve_default_assignee(default_assignee)
+     spawned = 0

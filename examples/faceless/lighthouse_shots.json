@@ -1,0 +1,44 @@
+{
+  "schema": "penny.video-shot-plan/v2",
+  "status": "candidate",
+  "episode": "lighthouse_example",
+  "style": "Original painterly science fiction, blue and silver",
+  "character": {
+    "id": "keeper",
+    "description": "A fictional brass robot with one circular blue eye and a red scarf"
+  },
+  "anchor_shot": "07-keeper",
+  "continuity": "Same brass chassis, circular blue eye and red scarf; lighthouse architecture remains consistent.",
+  "shots": [
+    {
+      "id": "07-keeper",
+      "scene": 1,
+      "beat": "The keeper notices the storm.",
+      "prompt": "Robot lighthouse keeper beside a window",
+      "motion": "slow push-in",
+      "character_visible": true,
+      "subject_motion": "The robot turns its head toward the storm.",
+      "correction": ""
+    },
+    {
+      "id": "08-beacon",
+      "scene": 2,
+      "beat": "The keeper lights the beacon.",
+      "prompt": "Robot keeper beside the beacon control",
+      "motion": "locked camera",
+      "character_visible": true,
+      "subject_motion": "The robot raises its arm to pull the lever.",
+      "correction": "Keep the lever clearly visible and remove extra arms."
+    },
+    {
+      "id": "09-ocean",
+      "scene": 2,
+      "beat": "The beam sweeps across the ocean.",
+      "prompt": "Wide stormy ocean and lighthouse beam",
+      "motion": "slow pan",
+      "character_visible": false,
+      "subject_motion": "Waves roll and the beam sweeps across the water.",
+      "correction": ""
+    }
+  ]
+}

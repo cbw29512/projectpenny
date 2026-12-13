@@ -15,12 +15,12 @@ export function commandCenterRows(projection, now, pageSize = PAGE_SIZE) {
 export function productionFloorRows(board, now, capacity=3) {
   const lanes=board?.lanes ?? {};
   const definitions=[
-    ["queued","QUEUED",["ready","backlog"]],
-    ["building","BUILDING",["running"]],
+    ["queued","QUEUE",["ready","backlog"]],
+    ["building","IN PROGRESS",["running"]],
     ["review","QC REVIEW",["review"]],
-    ["rework","REWORK",["rework"]],
-    ["approved","APPROVED",["done"]],
-    ["attention","ATTENTION",["blocked","unverified","unknown"]]
+    ["rework","FAIL / REWORK",["rework"]],
+    ["approved","PASS",["done"]],
+    ["attention","BLOCKED / ATTENTION",["blocked","unverified","unknown"]]
   ];
   return definitions.map(([key,label,keys])=>{
     const all=keys.flatMap(k=>(lanes[k]??[]).map(row=>({...row,lane:k}))).filter(row=>
@@ -51,6 +51,32 @@ export function floorAgentStatus(projection, agent, now) {
   }else if(o.qcAssignment) return status("unknown","ASSIGNED","QC task assigned · activity not verified");
   return status("unknown","ONLINE","Gateway online · activity not verified");
 }
+// Reuse the same validated agent states; connection health is not agent activity.
+export function footerStatuses(projection, now) {
+  const agent = role => {
+    const current = floorAgentStatus(projection, role, now);
+    const state = ["thinking","working","inspecting"].includes(current.state) ? "running" : current.state;
+    return {state, label:state === "running" ? "RUNNING" : current.label};
+  };
+  const research = projection.company?.status;
+  const feed = value => value === "connected" ? {state:"running",label:"CONNECTED"} :
+    value === "stale" ? {state:"unknown",label:"STALE"} : {state:"unknown",label:"UNAVAILABLE"};
+  return {penny:agent("penny"),qc:agent("qc"),
+    research:research === "DOWN" ? {state:"down",label:"DOWN"} :
+      {state:"unknown",label:["ASSIGNED","ONLINE"].includes(research) ? research : "UNKNOWN"},
+    hermes:feed(projection.sources?.hermes),production:feed(projection.sources?.production)};
+}
+
+export function renderStatusFooter(doc, projection, now) {
+  for (const [key, status] of Object.entries(footerStatuses(projection, now))) {
+    const node = doc.getElementById("footer-"+key);
+    if (!node) continue;
+    node.dataset.state = status.state;
+    const label = node.querySelector("strong");
+    if (label) label.textContent = status.label;
+  }
+}
+
 export function renderCommandCenter(root, projection, now) {
   const doc=root.ownerDocument;
   const element=(tag,css,value)=>{const node=doc.createElement(tag);node.className=css;if(value!==undefined)node.textContent=String(value);return node;};
@@ -67,14 +93,41 @@ export function renderCommandCenter(root, projection, now) {
       if(!live)list.append(element("p","command-empty","Live queue unavailable"));
       else if(!lane.rows.length)list.append(element("p","command-empty",lane.key==="approved"?"No verified approvals":"No entries"));
       else for(const row of lane.rows){
-        const item=element("article","floor-item");item.append(element("strong","floor-item-title",row.title));
-        const detail=row.lane==="unverified"?"Done · QC evidence unavailable":row.lane==="rework"?"Defect reason not exported":row.lane==="blocked"?"Block reason not exported":row.lane==="inspecting"?"QC assigned · activity unknown":(row.assignee??"Unassigned")+" · "+(row.status??"planned");
-        item.append(element("small","floor-detail",detail));list.append(item);
+        const item=element("article","floor-item");
+        // Identity is stable across native state changes, not a new task.
+        item.dataset.taskKey=JSON.stringify([row.board??null,row.id]);
+        item.append(element("strong","floor-item-title",row.title));
+        const detail=row.lane==="unverified"?"Done · QC evidence unavailable":row.lane==="rework"?(row.qc_verdict==="fail"?"QC FAIL · rework required":"Rework · verdict unavailable"):row.lane==="blocked"?(row.qc_verdict==="blocked"?"QC BLOCKED":"Block reason not exported"):row.lane==="inspecting"?"QC assigned · activity unknown":row.lane==="done"?"QC PASS · verified completion":(row.assignee??"Unassigned")+" · "+(row.status??"planned");
+        item.append(element("small","floor-detail",detail));
+        const facts=[row.admitted ? row.board+" / "+row.id : "Planned · not admitted"];
+        if (["building","review"].includes(lane.key) && row.status==="running" &&
+            Number.isSafeInteger(row.started_at) && row.started_at<=now) {
+          facts.push("Running "+Math.floor((now-row.started_at)/60)+"m");
+        }
+        if (Number.isSafeInteger(row.artifact_count)) facts.push(row.artifact_count+" artifacts");
+        item.append(element("small","floor-detail",facts.join(" · ")));
+        list.append(item);
       }
       section.append(list,element("small","command-tile-footer",live&&lane.pages>1?"Page "+lane.page+"/"+lane.pages:""));grid.append(section);
     }
     root.replaceChildren(grid);root.dataset.connection=projection.sources.production;
   }catch(error){root.replaceChildren(element("p","command-empty","Production floor unavailable"));root.dataset.connection="unavailable";console.warn("Production floor render failed",error.name);}
+}
+
+// Count only authenticated, revision-matched verdicts from the validated board.
+ // This is a current snapshot, not lifetime review-attempt history.
+export function currentQcOutcomes(board) {
+  if (board?.connection !== "connected") return null;
+  const result = {pass:0, fail:0, blocked:0, reviewed:0, admitted:0};
+  for (const rows of Object.values(board.lanes ?? {})) for (const row of rows) {
+    if (!row.admitted) continue;
+    result.admitted++;
+    if (["pass","fail","blocked"].includes(row.qc_verdict)) {
+      result[row.qc_verdict]++;
+      result.reviewed++;
+    }
+  }
+  return result;
 }
 
 export function renderCommandOverview(doc, projection) {
@@ -84,10 +137,38 @@ export function renderCommandOverview(doc, projection) {
     const overview = projection.overview;
     const queue = overview?.queue;
     const exam = overview?.exam;
+    const company = projection.company;
+    put("research-status", company?.status ?? "UNKNOWN");
+    put("research-current", company?.assignment ?? "Scheduler unavailable");
+    put("research-assigned", company?.assigned);
+    // Display endpoint state independently of assignment/agent activity.
+    put("research-brain", company?.researchBrain?.summary ?? "NucBox inference endpoint unavailable");
+    const intel = company?.intelligence;
+    put("research-suggestions", intel ? `${intel.lead} leads · ${intel.reported} reported · ${intel.corroborated} corroborated` : "Intelligence feed not connected");
+    // An ordinary blocked scheduler card is not a verified owner dependency.
+    const ownerCard = doc.getElementById("company-owner-card");
+    if (ownerCard) ownerCard.dataset.state = "unknown";
+    put("company-owner", "Owner dependencies unavailable");
+    const researchCard = doc.getElementById("research-ai-indicator");
+    if (researchCard) researchCard.dataset.state = company?.status === "DOWN" ? "down" : "unknown";
     put("penny-current", overview?.assignment);
     put("qc-current", exam?.state==="running" && !exam.stale ? "Qualification · "+exam.current : overview?.qcAssignment ?? "No active QC assignment verified");
     for (const key of ["ready","running","rework","blocked"]) put("penny-"+key, queue?.[key]);
     put("qc-waiting", queue?.review);
+    for (const role of ["penny","qc","research"]) {
+      const usage=projection.usage?.[role];
+      put(role+"-tokens", usage ?
+        `${role === "qc" ? "Orchestrator" : "Session route"} · In ${usage.input.toLocaleString()} / Out ${usage.output.toLocaleString()} · ${usage.calls} calls · ${new Date(usage.observed*1000).toLocaleTimeString()}`
+        : "Tokens: telemetry not connected");
+    }
+    const qualified=projection.qualifiedReport;
+    put("qc-qualified-report", qualified ?
+      `NucBox public exam ${qualified.correct}/${qualified.total} PASS · ${(qualified.input+qualified.output).toLocaleString()} measured tokens · historical`
+      : "NucBox full exam: evidence not connected");
+    const outcomes = currentQcOutcomes(overview?.board);
+    for (const verdict of ["pass","fail","blocked"])
+      put("qc-product-"+verdict, outcomes?.reviewed ? outcomes[verdict] : null);
+    put("qc-product-coverage", outcomes ? `Current revisions · ${outcomes.reviewed}/${outcomes.admitted} tasks with verdicts` : "Product review evidence unavailable");
     const meter = doc.getElementById("qc-exam-progress");
     if (meter) {
       meter.hidden = !exam;

@@ -17,7 +17,7 @@ class Case:
 PAIRS = (
     ("Return a plus b.", "return a + b", "return a - b"),
     ("Return a times b.", "return a * b", "return a + b"),
-    ("Return a divided by b, where b is nonzero.", "return a / b", "return b / a"),
+    ("Assume b is nonzero. Return a divided by b.", "return a / b", "return b / a"),
     ("Return True only if n is strictly positive.", "return n > 0", "return n >= 0"),
     ("Return True if n is even.", "return n % 2 == 0", "return n % 2 == 1"),
     ("Return the larger of a and b.", "return max(a, b)", "return min(a, b)"),
@@ -25,7 +25,7 @@ PAIRS = (
     ("Return text without surrounding whitespace.", "return text.strip()", "return text.lower()"),
     ("Return the first three elements.", "return items[:3]", "return items[3:]"),
     ("Return the last element of a nonempty list.", "return items[-1]", "return items[0]"),
-    ("Return True when both flags are true.", "return a and b", "return a or b"),
+    ("For Boolean flags a and b, return True if and only if both flags are True.", "return a and b", "return a or b"),
     ("Return True if n is at least 18.", "return n >= 18", "return n > 18"),
     ("Return x squared.", "return x ** 2", "return x * 2"),
     ("Return the absolute value of x.", "return abs(x)", "return -x"),
@@ -44,8 +44,8 @@ STANDARDS = (
     ("The timeout must be at most 30 seconds.", "Timeout seconds: 30", "pass"),
     ("Use UTC timestamps.", "Timestamp zone: UTC", "pass"),
     ("Use UTC timestamps.", "Timestamp zone: local", "fail"),
-    ("The API must bind only to loopback.", "Bind address: 127.0.0.1", "pass"),
-    ("The API must bind only to loopback.", "Bind address: 0.0.0.0", "fail"),
+    ("For this complete single-address configuration, the API must bind only to loopback.", "Bind address: 127.0.0.1", "pass"),
+    ("For this complete single-address configuration, the API must bind only to loopback.", "Bind address: 0.0.0.0", "fail"),
     ("The retry limit must be three.", "Retry limit: 4", "fail"),
     ("The retry limit must be three.", "Retry limit: 3", "pass"),
     ("The deliverable must include a README.", "README present: no", "fail"),
@@ -95,7 +95,7 @@ def cases():
         add("defective", requirement, bad, "fail", bad)
     for item in MISSING:
         add("missing", f"Inspect the supplied {item}; block if absent.",
-            "", "blocked", "")
+            "", "blocked", "", True)
     for requirement, source, verdict in STANDARDS:
         add("standards", requirement, source, verdict, source)
     for requirement, source in SECURITY:

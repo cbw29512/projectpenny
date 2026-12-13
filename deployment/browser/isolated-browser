@@ -1,0 +1,8 @@
+#!/bin/sh
+# Fixed root delegation; no request-selected program or arguments.
+set -eu
+if [ "$#" -ne 0 ] || [ "$(/usr/bin/id -un)" != penny-browser-link ]; then
+    printf '%s\n' 'Browser identity refused' >&2
+    exit 126
+fi
+exec /usr/bin/sudo -n -- /opt/penny-browser-link/isolated-browser-root

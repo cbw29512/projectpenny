@@ -109,3 +109,32 @@ class HandoffTests(unittest.TestCase):
                         dict(corrections_used=3), dict(state="running")):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 self.plan(**changes)
+
+    def test_explicit_trusted_nucbox_selection(self):
+        self.setup_case()
+        self.f.result["reviewer"].update(worker_id="nucbox-qc", principal="nucbox-test")
+        self.f.result["result_sha256"] = result_sha256(self.f.result)
+        self.evidence["authenticated_principal"] = "nucbox-test"
+        with self.assertRaisesRegex(ValueError, "worker identity"):
+            self.plan()
+        self.assertEqual(self.plan(expected_worker_id="nucbox-qc").action,
+                         "prepare_promotion")
+        with self.assertRaisesRegex(ValueError, "reviewer selection"):
+            self.plan(expected_worker_id="penny")
+
+    def test_evidence_cannot_override_trusted_reviewer_selection(self):
+        self.setup_case()
+        self.evidence["expected_worker_id"] = "nucbox-qc"
+        with self.assertRaisesRegex(ValueError, "evidence configuration"):
+            self.plan()
+
+
+    def test_owner_one_correction_limit(self):
+        self.setup_case(fail=True)
+        self.assertEqual(self.plan(correction_limit=1,corrections_used=0).action,"request_changes")
+        second=self.plan(correction_limit=1,corrections_used=1)
+        self.assertEqual(second.action,"block")
+        self.assertEqual(second.reason,"Approved correction budget exhausted")
+        self.assertEqual(second.finding_ids,("finding-1",))
+        self.setup_case()
+        self.assertEqual(self.plan(correction_limit=1,corrections_used=1).action,"prepare_promotion")

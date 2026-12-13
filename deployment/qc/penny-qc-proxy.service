@@ -1,4 +1,4 @@
-# Development template only; do not install before qualification.
+# Held deployment template: dependency probes only; inspections are disabled.
 [Unit]
 Description=Penny restricted QC inference proxy
 After=network.target
@@ -9,7 +9,7 @@ StartLimitBurst=5
 Type=simple
 DynamicUser=yes
 WorkingDirectory=/opt/penny/qc/app
-ExecStart=/opt/penny/qc/venv/bin/python -B -m penny.qc.proxy_main --config /etc/penny-qc/proxy.json
+ExecStart=/opt/penny/qc/venv/bin/python -B -m penny.qc.proxy_main --config /etc/penny-qc/proxy.json --qualification-only
 LoadCredential=qc-token:/etc/penny-qc/token
 Environment=PYTHONUNBUFFERED=1
 Restart=on-failure

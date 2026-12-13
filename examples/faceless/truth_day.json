@@ -1,0 +1,187 @@
+{
+  "schema": "penny.animated-story/v1",
+  "title": "What If Nobody Could Lie for 24 Hours?",
+  "fiction": true,
+  "scenes": [
+    {
+      "location": "home",
+      "action": "wake",
+      "title": "07:00 • THE FIRST QUESTION",
+      "narration": "Maya wakes up to a message from her brother. He asks if she liked his birthday gift. She types the usual polite reply, but her fingers stop. Instead, she writes that the sweater is itchy and she has already put it in a drawer. Something is very wrong."
+    },
+    {
+      "location": "street",
+      "action": "walk",
+      "title": "07:15 • THE RULE",
+      "narration": "Across the city, the same strange thing is happening. Nobody can knowingly say or write a false statement. They can still remain silent, make mistakes, or express opinions. Nobody knows why it started, or how long it will last. For this story, imagine the rule lasts exactly one day."
+    },
+    {
+      "location": "cafe",
+      "action": "talk",
+      "title": "07:40 • COFFEE",
+      "narration": "At the coffee shop, Leo asks the barista how she is doing. Normally she would say fine. Today she admits she slept badly, dislikes the morning playlist, and desperately wants a different job. Leo is startled. Then he admits he has been ordering this coffee because he likes the barista, not the coffee."
+    },
+    {
+      "location": "cafe",
+      "action": "react",
+      "title": "07:45 • A BETTER ANSWER",
+      "narration": "The barista laughs. She is not interested in dating him, but she appreciates his honesty. Leo changes his order. The first lesson arrives before breakfast. Truth can sting, but it can also end months of confusion in a single conversation. Not every uncomfortable answer needs to become a disaster."
+    },
+    {
+      "location": "office",
+      "action": "walk",
+      "title": "08:30 • THE OFFICE",
+      "narration": "Maya arrives at work. Her manager asks whether everyone is excited about the new project. A dozen people look at the floor. One admits the schedule is impossible. Another says the previous deadline was missed because nobody understood the instructions. For once, the manager hears the real problems instead of reassuring noises."
+    },
+    {
+      "location": "office",
+      "action": "talk",
+      "title": "08:45 • THE MEETING",
+      "narration": "The manager tries to defend the plan, then stops. He knows he promised the deadline without asking the engineers. He admits that he wanted to impress his boss. The room goes quiet. It is an embarrassing confession, but now the team has a chance to make a plan that actually works."
+    },
+    {
+      "location": "office",
+      "action": "react",
+      "title": "09:10 • WHO GETS CREDIT?",
+      "narration": "A second surprise follows. Someone asks who created the original presentation. A colleague who has been taking credit for Maya's work cannot repeat the story. Maya finally receives an acknowledgment. But she also has to admit that another colleague helped her with the hardest part. Credit becomes more complicated, and more accurate."
+    },
+    {
+      "location": "shop",
+      "action": "talk",
+      "title": "09:45 • THE SALES PITCH",
+      "narration": "At a nearby electronics store, Leo is considering a new phone. The salesperson says the premium model is excellent, then admits the cheaper model would suit Leo just as well. An expensive upgrade disappears from the shopping basket. The store may lose a sale today, but it could gain a customer who trusts it tomorrow."
+    },
+    {
+      "location": "shop",
+      "action": "react",
+      "title": "10:00 • THE FINE PRINT",
+      "narration": "Not every seller becomes generous. A clever salesperson can still describe the good features and leave the bad ones unmentioned. He can answer only the question he was asked. Truth without completeness can still mislead. Leo learns to ask about the battery, repair costs, and warranty instead of accepting a polished speech."
+    },
+    {
+      "location": "street",
+      "action": "phone",
+      "title": "10:30 • THE INTERNET",
+      "narration": "Online, people begin testing the strange rule. A creator admits that a spectacular story was invented. Another explains that a glowing review was sponsored. But someone else sincerely believes a rumor that is completely wrong. The rule cannot turn belief into knowledge. Fact checking is still necessary, even in a world without deliberate lies."
+    },
+    {
+      "location": "street",
+      "action": "react",
+      "title": "11:00 • THE VIRAL CLIP",
+      "narration": "A video of a brutally honest argument becomes popular. People assume the most confident speaker must be right. They forget that honest people can misunderstand events, remember details incorrectly, or draw bad conclusions. The internet has lost one kind of deception, not its appetite for drama. The loudest voice is still not necessarily the wisest."
+    },
+    {
+      "location": "office",
+      "action": "phone",
+      "title": "11:30 • A DIFFICULT CALL",
+      "narration": "Back at the office, Maya receives a call from a customer. He asks whether the product will be ready on Friday. She cannot promise a date she knows is unrealistic. She explains what is finished and what is uncertain. The customer is disappointed, but he can finally make a decision based on reality."
+    },
+    {
+      "location": "cafe",
+      "action": "talk",
+      "title": "12:00 • LUNCH",
+      "narration": "Maya meets her brother for lunch. He is still upset about the sweater. She explains that she appreciated the thought, even though she disliked the gift. He admits he chose it in a hurry. Both statements are true. Honesty does not require cruelty. It is possible to tell the truth and still care about someone."
+    },
+    {
+      "location": "cafe",
+      "action": "react",
+      "title": "12:30 • THE MISSING SKILL",
+      "narration": "They watch another table erupt into an argument. One person has decided that being unable to lie is permission to share every negative opinion. Maya realizes that silence is not dishonesty. Neither is kindness. A person can choose when to speak, how to phrase a difficult truth, and whether the information is theirs to reveal."
+    },
+    {
+      "location": "court",
+      "action": "talk",
+      "title": "13:00 • THE HEARING",
+      "narration": "In a courtroom, a witness is questioned about a traffic accident. Everyone expects the strange day to make the case simple. Instead, the witness honestly admits she cannot remember the color of the light. Another witness remembers it differently. Their memories conflict, even though neither is lying. Evidence remains essential."
+    },
+    {
+      "location": "court",
+      "action": "react",
+      "title": "13:30 • THE LIMIT",
+      "narration": "The judge cannot treat silence as a confession or uncertainty as guilt. A fair hearing still requires procedures, documents, and the chance to challenge a claim. Imagine how dangerous this day could become if people assumed that every confident statement was true. A ban on lying is not a replacement for justice."
+    },
+    {
+      "location": "news",
+      "action": "talk",
+      "title": "14:00 • THE PRESS ROOM",
+      "narration": "At a press conference, a reporter asks an official whether a proposed plan will succeed. He cannot honestly guarantee the result. He describes the assumptions instead. Another reporter asks whether a mistake was hidden. The official admits what he knows, then declines to discuss a confidential matter. The audience demands more answers."
+    },
+    {
+      "location": "news",
+      "action": "react",
+      "title": "14:30 • PRIVACY",
+      "narration": "There is a difference between accountability and unlimited access to someone's private life. A government should answer legitimate questions about public decisions. A stranger does not automatically deserve your medical history or family secrets. Even in this fictional world, boundaries matter. Removing deception does not remove the need for privacy."
+    },
+    {
+      "location": "shop",
+      "action": "walk",
+      "title": "15:00 • THE MARKET",
+      "narration": "Businesses start changing their advertisements. Claims become narrower, and some slogans vanish altogether. But a company can still sell a terrible product using accurate descriptions. The customer needs to decide whether the product solves a problem. An honest advertisement is useful information, not proof that a purchase is worthwhile."
+    },
+    {
+      "location": "office",
+      "action": "talk",
+      "title": "15:30 • THE NEW PLAN",
+      "narration": "Maya's team gathers again. Instead of competing to sound optimistic, they list what they can finish, what they cannot, and which assumptions need testing. The meeting is shorter. Nobody has to defend an invented success. They identify a smaller deliverable and contact the customer. For the first time today, progress feels possible."
+    },
+    {
+      "location": "office",
+      "action": "react",
+      "title": "16:00 • THE COST",
+      "narration": "Yet not everyone welcomes the change. One colleague worries that admitting uncertainty will hurt his career. Another has spent years learning to say whatever powerful people want to hear. The strange rule exposes a problem that existed yesterday. Honesty is easier when an organization does not punish people for bringing bad news."
+    },
+    {
+      "location": "street",
+      "action": "walk",
+      "title": "16:30 • THE COMMUTE",
+      "narration": "Leo walks past a crowd gathered around a street performer. The performer claims to be the best magician in town, then laughs because he cannot know that. His tricks still work. Fiction, jokes, and performances can be enjoyed when everyone understands the agreement. A made up story is not a lie if it is clearly presented as fiction."
+    },
+    {
+      "location": "home",
+      "action": "talk",
+      "title": "17:30 • THE FAMILY TABLE",
+      "narration": "At home, Maya's family asks how the day went. She admits she has been struggling to keep up with work. Her brother admits that he sometimes avoids calling because he feels awkward. Instead of exchanging accusations, they try asking questions. The conversation is uncomfortable, but it reveals something more important than the sweater."
+    },
+    {
+      "location": "home",
+      "action": "react",
+      "title": "18:00 • A SECOND CHANCE",
+      "narration": "Maya realizes that being honest is only half of a conversation. Someone must also be willing to listen. If every difficult admission leads to punishment, people will choose silence. Trust is built when people can acknowledge mistakes, accept responsibility, and repair the damage. Truth creates an opportunity, not an automatic happy ending."
+    },
+    {
+      "location": "news",
+      "action": "phone",
+      "title": "19:00 • THE WORLD WATCHES",
+      "narration": "News programs debate whether the rule should last forever. Some celebrate the exposed scandals. Others worry that people are being pressured to reveal private information. Researchers in our imagined story caution against sweeping conclusions from one unusual day. A society is more complicated than a simple switch between truth and deception."
+    },
+    {
+      "location": "street",
+      "action": "phone",
+      "title": "20:00 • THE CHOICE",
+      "narration": "A rumor spreads that the strange effect will end at midnight. People begin making promises about how they will behave tomorrow. But nobody knows what they will actually do when lying becomes possible again. Sincere intentions can change. The real test is not what people promise under a magical rule, but what they choose when it disappears."
+    },
+    {
+      "location": "cafe",
+      "action": "talk",
+      "title": "21:00 • THE LAST COFFEE",
+      "narration": "Leo returns to the coffee shop. He apologizes for making assumptions about the barista. She thanks him and tells him about a course she hopes to take. They have a pleasant conversation without pretending to be anything they are not. The relationship is smaller than Leo imagined, but it is real."
+    },
+    {
+      "location": "home",
+      "action": "phone",
+      "title": "23:55 • FIVE MINUTES LEFT",
+      "narration": "Maya writes a note to herself. Ask better questions. Admit uncertainty. Give credit. Do not confuse kindness with pretending. Do not confuse honesty with saying everything. She cannot control whether everyone else follows those principles tomorrow. She can control whether she follows them herself, even when an easy lie would be convenient."
+    },
+    {
+      "location": "home",
+      "action": "wake",
+      "title": "00:00 • THE RESET",
+      "narration": "Midnight arrives. Nothing flashes. Nobody hears an announcement. Maya tests the rule by typing a harmless false statement about the color of her socks. The words go through. The world is back to normal. She deletes the message. For a moment, she feels relieved. Then she remembers how much the difficult conversations actually accomplished."
+    },
+    {
+      "location": "street",
+      "action": "walk",
+      "title": "THE NEXT MORNING",
+      "narration": "The next morning, the coffee shop opens, the office fills, and the city continues. Some people return to old habits. Others make a different choice. Our fictional day did not prove that truth would solve every problem. It showed why honesty, evidence, empathy, and boundaries need each other. Which conversation would you change if nobody could lie for twenty four hours?"
+    }
+  ]
+}

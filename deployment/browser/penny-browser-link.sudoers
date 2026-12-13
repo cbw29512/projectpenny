@@ -1,0 +1,5 @@
+# Install as root:root mode 0440 only after visudo validation.
+# Empty argument string is intentional: no command arguments permitted.
+# No general shell, systemd-run, package manager or environment delegation.
+Defaults:penny-browser-link env_reset, !setenv
+penny-browser-link ALL=(root) NOPASSWD: /opt/penny-browser-link/isolated-browser-root ""

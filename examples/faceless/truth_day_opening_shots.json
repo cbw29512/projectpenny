@@ -1,0 +1,55 @@
+{
+  "schema": "penny.opening-shot-plan/v1",
+  "status": "candidate",
+  "episode": "truth_day",
+  "style": "Original cinematic graphic novel, expressive human characters, detailed painted backgrounds, restrained film grain, warm amber and cool teal lighting, 16:9, no text or watermarks",
+  "character": {
+    "id": "maya",
+    "description": "Adult woman, warm brown skin, shoulder-length dark curly hair, teal sleep shirt, expressive dark eyes; maintain facial features, hairstyle and wardrobe throughout bedroom shots"
+  },
+  "shots": [
+    {
+      "id": "01-bedroom",
+      "scene": 1,
+      "beat": "Maya wakes up to a message from her brother.",
+      "prompt": "Wide establishing shot of Maya's modest bedroom at dawn, amber light through curtains, Maya seated on the bed with a glowing phone, quiet domestic atmosphere.",
+      "motion": "slow push-in"
+    },
+    {
+      "id": "02-phone",
+      "scene": 1,
+      "beat": "He asks if she liked his birthday gift.",
+      "prompt": "Over-the-shoulder close-up of Maya holding a smartphone, unreadable abstract message shapes, folded sweater visible on bedside chair, shallow depth of field.",
+      "motion": "subtle rack focus"
+    },
+    {
+      "id": "03-hesitation",
+      "scene": 1,
+      "beat": "She types the usual polite reply, but her fingers stop.",
+      "prompt": "Medium close-up of Maya, brows drawn, thumb hovering above smartphone keyboard, surprised expression, cool phone light and warm dawn light.",
+      "motion": "held reaction with gentle push-in"
+    },
+    {
+      "id": "04-sweater",
+      "scene": 1,
+      "beat": "Instead, she writes that the sweater is itchy and she has already put it in a drawer.",
+      "prompt": "Close-up of a folded textured sweater in a half-open wooden drawer, Maya's hand at the handle, soft morning light, natural perspective.",
+      "motion": "slow lateral move"
+    },
+    {
+      "id": "05-realization",
+      "scene": 1,
+      "beat": "Something is very wrong.",
+      "prompt": "Tight portrait of Maya looking up from her phone, alarm and realization, soft blurred bedroom behind her, cinematic shadows.",
+      "motion": "slow dramatic push-in"
+    },
+    {
+      "id": "06-city",
+      "scene": 2,
+      "beat": "Across the city, the same strange thing is happening.",
+      "prompt": "Wide contemporary city street at morning rush hour, diverse commuters looking confused at their phones, cinematic urban illustration, dramatic depth.",
+      "motion": "slow establishing pan"
+    }
+  ],
+  "notes": "Candidate shot descriptions only. Generate and inspect images locally; use a consistent character reference before generating remaining shots. Camera motion is not full character animation. No publication authority."
+}

@@ -3,7 +3,7 @@ from hashlib import sha256
 import logging
 from time import time
 
-from .adapter_config import AdapterConfig
+from .adapter_config import AdapterConfig, sampling_evidence
 from .common import exact_object, uuid_text
 from .heartbeat import validate_heartbeat
 from .remote_transport import ProxyTransport
@@ -21,9 +21,11 @@ class RemoteClient:
         self.limits, self.max_health_age, self.clock = limits, max_health_age, clock
 
     def health(self):
+        # Sample the receiver clock after the response. A legitimate heartbeat
+        # may be generated in the next second while the request is in flight.
+        payload = self.transport.request("/v1/health")
         now = int(self.clock())
-        row = validate_heartbeat(self.transport.request("/v1/health"),
-                                 limits=self.limits, now=now)
+        row = validate_heartbeat(payload, limits=self.limits, now=now)
         if now - row["checked_at"] > self.max_health_age:
             raise RuntimeError("QC heartbeat is stale")
         if (row["status"] != "failed" and
@@ -46,13 +48,14 @@ class RemoteClient:
             raw = self.transport.request("/v1/inspect", {
                 "schema": "penny-qc-inspect/v1", "review_id": review_id,
                 "criterion": criterion, "artifact": decoded, "artifact_sha256": source_hash})
+            sampling = sampling_evidence(cfg.temperature)
             row = exact_object(raw, ("schema", "review_id", "artifact_sha256", "criterion_sha256",
                 "observation", "model", "model_digest", "context", "think", "max_output_tokens",
-                "prompt_eval_count", "eval_count"), "remote observation")
+                "prompt_eval_count", "eval_count") + tuple(sampling), "remote observation")
             expected = {"schema": "penny-qc-observation/v1", "review_id": review_id,
                 "artifact_sha256": source_hash, "criterion_sha256": criterion_hash,
                 "model": cfg.model, "model_digest": cfg.model_digest, "context": cfg.context,
-                "think": cfg.think, "max_output_tokens": cfg.max_output_tokens}
+                "think": cfg.think, "max_output_tokens": cfg.max_output_tokens, **sampling}
             if any(type(row[k]) is not type(v) or row[k] != v for k, v in expected.items()):
                 raise ValueError("Remote observation identity or model mismatch")
             p, o = row["prompt_eval_count"], row["eval_count"]
@@ -74,7 +77,7 @@ class RemoteClient:
                     or not obs["quote"].strip() or lines[number - 1] != obs["quote"]):
                 raise ValueError("Remote observation source line mismatch")
             return {k: row[k] for k in ("observation", "model", "model_digest", "context",
-                "think", "max_output_tokens", "prompt_eval_count", "eval_count")}
+                "think", "max_output_tokens", "prompt_eval_count", "eval_count") + tuple(sampling)}
         except Exception as exc:
             logger.warning("QC remote observation rejected (%s)", type(exc).__name__)
             raise

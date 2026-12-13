@@ -1,0 +1,39 @@
+# Production candidate: NOT installed by staging. Requires owner-approved evidence.
+[Unit]
+Description=Penny restricted QC inference proxy
+After=network.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/penny/qc/app
+ExecStart=/opt/penny/qc/venv/bin/python -B -m penny.qc.proxy_main --config /etc/penny-qc/proxy.json
+LoadCredential=qc-token:/etc/penny-qc/token
+LoadCredential=qc-activation:/etc/penny-qc/activation.json
+LoadCredential=qc-report:/etc/penny-qc/semantic-report.jsonl
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+CapabilityBoundingSet=
+TasksMax=24
+MemoryMax=256M
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

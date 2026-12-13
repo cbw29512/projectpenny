@@ -1,0 +1,9 @@
+
+/* Add one bounded metrics row; preserve the existing service footer and media view. */
+main{grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto minmax(0,.55fr)}
+#company-measurements{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4vw;min-width:0;overflow:hidden}
+.company-measure{min-width:0;border:1px solid var(--line);border-radius:.35rem;padding:.3vh .45vw;background:var(--panel)}
+.company-measure b,.company-measure span,.company-measure small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.company-measure b{font-size:.75rem;color:var(--muted)}
+.company-measure span{font-size:.9rem;font-variant-numeric:tabular-nums}
+.company-measure small{font-size:.69rem;color:var(--muted)}

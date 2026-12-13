@@ -1,0 +1,8 @@
+/* Give the large held queue half the floor; keep every other lane visible. */
+.penny-flex-grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.penny-flex-lane[data-lane=queue]{grid-column:1/span 3;grid-row:1/span 2}
+.penny-live-queue-list{display:grid;grid-auto-rows:40px;gap:4px;align-content:start;flex:1;min-height:0;min-width:0;overflow:hidden}
+.penny-live-queue-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:.2rem;padding:2px 4px;box-sizing:border-box}
+.penny-live-queue-card strong{font-size:clamp(.65rem,.8vw,.9rem);line-height:1.1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.penny-live-queue-card small{display:block;font-size:.55rem;color:var(--muted);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.penny-flex-lane[data-lane=queue] .penny-flex-page{flex:none}
