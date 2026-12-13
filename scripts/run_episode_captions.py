@@ -12,6 +12,7 @@ from scripts.animated_story_contract import story
 from scripts.episode_narration_contract import identity,verify_scene
 from scripts.episode_caption_contract import model_identity,verify_captions,MODEL_SHA
 from scripts.remux_timed_subtitles import checked_bytes
+from scripts.caption_recovery import archive_incomplete
 
 logger=logging.getLogger(__name__)
 
@@ -55,32 +56,39 @@ def run(storyboard,narration,source,model,output,*,opening_timed=None,apply=Fals
         for folder,voice in voices:
             index=voice["scene"]
             target=root/f"scene-{index:02d}"
-            if index==1 and opening_timed is not None:
-                # Explicit reuse only. A mismatched old voice must never be
-                # treated as equivalent to the newly mastered recording.
-                row=verify_captions(folder,voice,opening_timed,model)
-            elif target.exists():
-                row=verify_captions(folder,voice,target,model)
-            elif not apply:
-                row={"scene":index,"state":"pending"}
-            else:
-                try:
-                    with worker_slot("qc"):
-                        # Fresh process isolates upstream config/model globals
-                        # without adding any dependency or new caption backend.
-                        subprocess.run([sys.executable,"-m","scripts.reuse_mpt_subtitles",
-                                        str(source),str(folder/"speech"),str(folder/"script.json"),
-                                        str(model),str(target)],check=True,timeout=600)
+            try:
+                if index==1 and opening_timed is not None:
+                    # Exact reuse only; no approximate waveform matching.
+                    row=verify_captions(folder,voice,opening_timed,model)
+                elif target.is_symlink():
+                    raise ValueError("Unsafe caption directory")
+                elif (target/"report.json").exists() or (target/"report.json").is_symlink():
                     row=verify_captions(folder,voice,target,model)
-                except MacBookSlotBusy:
-                    result["deferred"]=True
-                    checkpoint()
-                    return result
-                except Exception:
-                    result["scenes"].append({"scene":index,"state":"held",
-                                             "reason":"caption_verification_failed"})
-                    checkpoint()
-                    raise
+                elif not apply:
+                    row={"scene":index,"state":"pending" if not target.exists() else "incomplete"}
+                else:
+                    with worker_slot("qc"):
+                        # Recheck after admission; another cooperative worker
+                        # might have completed the output before this lock.
+                        if (target/"report.json").exists() or (target/"report.json").is_symlink():
+                            row=verify_captions(folder,voice,target,model)
+                        else:
+                            if target.exists() or target.is_symlink():
+                                archive_incomplete(target)
+                            # Reuse the same installed backend and model.
+                            subprocess.run([sys.executable,"-m","scripts.reuse_mpt_subtitles",
+                                            str(source),str(folder/"speech"),str(folder/"script.json"),
+                                            str(model),str(target)],check=True,timeout=600)
+                            row=verify_captions(folder,voice,target,model)
+            except MacBookSlotBusy:
+                result["deferred"]=True
+                checkpoint()
+                return result
+            except Exception:
+                result["scenes"].append({"scene":index,"state":"held",
+                                         "reason":"caption_verification_failed"})
+                checkpoint()
+                raise
             result["scenes"].append(row)
             checkpoint()
         result["complete"]=all(r.get("transcript_verified") is True for r in result["scenes"])

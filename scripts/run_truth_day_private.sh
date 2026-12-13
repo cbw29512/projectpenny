@@ -47,8 +47,16 @@ if [[ ! -f "$QUALIFICATION/report.json" ]]; then
     echo "Existing Storyteller trial evidence missing: $QUALIFICATION" >&2
     exit 1
 fi
-"$VOICE_PY" -m scripts.run_episode_narration "$STORY" "$REFERENCE" "$TRANSCRIPT" \
-    "$VOICE_MODEL" "$OUT/narration" "$DIGEST" --qualification "$QUALIFICATION" --sequential --apply
+# A complete narration still gets all of its original identity checks, but
+# do not unload/reload Penny merely to verify an already finished batch.
+if [[ -f "$OUT/narration/report.json" && ! -e "$OUT/narration/penny-restore-required.json" && ! -L "$OUT/narration/penny-restore-required.json" ]] \
+    && gate "$OUT/narration/report.json" complete; then
+    "$VOICE_PY" -m scripts.run_episode_narration "$STORY" "$REFERENCE" "$TRANSCRIPT" \
+        "$VOICE_MODEL" "$OUT/narration" "$DIGEST" --qualification "$QUALIFICATION"
+else
+    "$VOICE_PY" -m scripts.run_episode_narration "$STORY" "$REFERENCE" "$TRANSCRIPT" \
+        "$VOICE_MODEL" "$OUT/narration" "$DIGEST" --qualification "$QUALIFICATION" --sequential --apply
+fi
 gate "$OUT/narration/report.json" complete
 
 echo "=== EPISODE CAPTIONS ==="

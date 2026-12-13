@@ -880,3 +880,17 @@ no native dispatch authority changes, no new service, no new model or
 retry budget. Cached scene 1–3 and five opening shots remain unchanged.
 Host qualification still required. API behavior verified against official
 Ollama local FAQ (https://docs.ollama.com/faq).
+
+### Physical narration completion and caption recovery (2026-12-12)
+
+Owner console at 26001cd / CI 49053597524 confirms exact Penny unload/restore,
+all 30 mastered narration scenes (612.96 seconds, -16.35 to -15.82 LUFS),
+96% stable admission estimate and no narration deferral. Transcript and
+perceptual acceptance remain separate. Caption batch then refused an
+existing scene directory with missing/unsafe report. Root cause of missing
+report is not established. Preserve a report-less ordinary scene directory
+once under the existing QC lock and invoke the same pinned Whisper backend
+against exact verified narration. Never overwrite existing report, symlink
+or a prior archived attempt; retain failure evidence. Complete narration is
+reverified without an unnecessary model allocation cycle on resume. No
+threshold or transcript acceptance changes, new dependencies or publication.
