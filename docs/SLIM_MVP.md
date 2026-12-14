@@ -1,5 +1,11 @@
 # Project Penny — active slim MVP implementation contract
 
+**Superseded active scope (2026-12-14):** [Owner-led MacBook production](OWNER_LED_PRODUCTION.md) is now the controlling production contract. Chris is sole QC and approval authority. Penny works locally on the MacBook, tests, delivers and revises until approved. Independent AI QC, NucBox/NAS dependencies, automatic acceptance and the one-retry gate below are historical, not active MVP requirements. Preserve all existing evidence and held records; no automatic legacy task release.
+
+---
+
+# Historical company integration baseline
+
 Status: active company integration baseline, 2026-12-10. The historical
 first-deliverable qualification scope remains available in Git history.
 P01 WEB source baseline v2 was independently accepted and exported; it is
