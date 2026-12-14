@@ -5,17 +5,18 @@
 Penny is an AI character and a human-operated business project pursuing $1 million in legitimate commercial earnings. Her secret hustle is disclosed entertainment, not concealment of real activity. Community input influences her decisions, and supporters receive bounded priority access.
 
 ## Status
-Private local company runtime and native board installed. Latest owner evidence: 27 cards, one independently accepted scripture-source milestone exported to NAS, and a working live NucBox queue display. Unattended production, commercial Research handoff, automatic recovery, notification delivery and public release are not commissioned. See the [current rollout status](docs/profiles/COMPANY_ROLLOUT_TRACKER.md) before selecting further work.
+Current target: [owner-led MacBook production](docs/OWNER_LED_PRODUCTION.md). Chris defines and approves assignments; Penny builds, tests, delivers and revises locally. No independent AI QC or NucBox dependency. The local production cycle remains to be demonstrated; earlier company integration evidence is historical.
 
 ## Contracts
-- [MVP and Definition of Done](docs/MVP.md)
+- [Active production contract and first acceptance assignment](docs/OWNER_LED_PRODUCTION.md)
+- [Historical slim MVP and qualification record](docs/SLIM_MVP.md)
+- [Original public business MVP](docs/MVP.md)
 - [Logical data schema](docs/DATA_SCHEMA.md)
 - [Scheduler contract](docs/SCHEDULER.md)
 - [Constitution](docs/CONSTITUTION.md)
-- [Producer and reviewer instruction candidates](docs/profiles/README.md)
 
 ## Development
-Penny and independent QC use the MacBook shared inference resource sequentially; NucBox hosts Research and Little Brother monitoring. Use the [current department contract](docs/profiles/SPECIALIZATION.md), native Hermes lifecycle and exact protected QC policies. Starter projects build reusable experience; use existing references, tools and verified lessons before inventing replacements. Repair actual missing capabilities and continue eligible work. Preserve historical qualification evidence without repeating unchanged exams. Keep modules small and test each change. No private data, credentials, model weights or actual financial records in Git.
+Use existing Hermes and local tools; preserve historical branches, records and artifacts. Keep modules small and test each change. No private data, credentials, model weights or actual financial records in Git. No external release or new spending without owner authorization.
 
 ## License and branding
 
