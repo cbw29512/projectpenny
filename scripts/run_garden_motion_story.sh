@@ -58,14 +58,22 @@ for ASSET in plant-line bloom-line; do
         "$VOICE" -B -c 'from pathlib import Path; import sys; from scripts.export_motion_previews import verified_narrated,verified; import json; p=Path(sys.argv[1]); verified_narrated(p); _,r,_=verified(Path(sys.argv[2])); assert json.loads((p/"final/plan.json").read_text())["video_sha256"]==r["video_sha256"]' "$SCENE" "$MOTION"
         continue
     fi
-    if [ -e "$SCENE" ]; then
-        echo "Incomplete narrated scene retained: $SCENE"
+    if [ -L "$SCENE" ] || [ -e "$SCENE/final" ]; then
+        echo "Unsafe or incomplete assembly retained: $SCENE"
         exit 1
     fi
-    mkdir -m 700 "$SCENE"
-    echo "=== STORYTELLER: $ASSET ==="
-    "$VOICE" -B -m scripts.prepare_short_storyteller \
-        "$MOTION" "$MODEL" "$REF/storyteller.wav" "$REF/script.txt" "$SCENE/voice" --asset "$ASSET"
+    mkdir -p -m 700 "$SCENE"
+    if [ -f "$SCENE/voice/result.json" ]; then
+        echo "=== REUSE VERIFIED STORYTELLER: $ASSET ==="
+        "$VOICE" -B -m scripts.reuse_short_storyteller "$SCENE/voice" "$MOTION" "$ASSET"
+    elif [ -e "$SCENE/voice" ]; then
+        echo "Partial voice take retained: $SCENE/voice"
+        exit 1
+    else
+        echo "=== STORYTELLER: $ASSET ==="
+        "$VOICE" -B -m scripts.prepare_short_storyteller \
+            "$MOTION" "$MODEL" "$REF/storyteller.wav" "$REF/script.txt" "$SCENE/voice" --asset "$ASSET"
+    fi
     SPEECH="$SCENE/voice/speech"
     "$VOICE" -B -m scripts.assemble_motion_narration \
         "$MOTION" "$SPEECH/script.json" "$SPEECH" "$SCENE/final" > "$SCENE/assembly-plan.json"
