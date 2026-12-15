@@ -14,11 +14,43 @@ from scripts.local_comfy_client import request, render
 logger = logging.getLogger(__name__)
 
 
+def checkpoint_report(root, report):
+    # Each completed image has a durable receipt. Never overwrite a prior run.
+    temp = root / "report.tmp"
+    with temp.open("x", encoding="utf-8") as target:
+        json.dump(report, target, indent=2)
+    temp.replace(root / "report.json")
+
+
+def render_candidate(job, asset, panel, checkpoint, index, variant, root, run):
+    """One deterministic original or alternate; reuse the existing SDXL graph."""
+    try:
+        from PIL import Image
+        name = asset["id"] + f"-{variant}"
+        seed = 722001 + 2 * index + variant
+        graph, dimensions = print_graph(job, asset, panel, checkpoint, seed,
+                                        f"penny/print/{run}/{name}")
+        with (root / (name + ".workflow.json")).open("x", encoding="utf-8") as out:
+            json.dump(graph, out, indent=2)
+        prompt_id, raw = render(graph)
+        with Image.open(BytesIO(raw)) as image:
+            if image.format != "PNG" or image.size != dimensions or image.mode not in ("RGB", "L"):
+                raise ValueError("Unexpected print candidate format")
+            image.load()
+        with (root / (name + ".png")).open("xb") as out:
+            out.write(raw)
+        return {"asset": asset["id"], "file": name + ".png",
+                "sha256": sha256(raw).hexdigest(), "width": dimensions[0],
+                "height": dimensions[1], "seed": seed, "prompt_id": prompt_id}
+    except Exception:
+        logger.exception("Single print candidate stopped; preserve workflow evidence")
+        raise
+
+
 def generate(jobs, kind, checkpoint, output, *, variants=2):
     try:
         if type(variants) is not int or variants not in (1, 2):
             raise ValueError("Require one or two explicit candidates per asset")
-        from PIL import Image
         job, digest = load_job(jobs, kind)
         info = request("/object_info/CheckpointLoaderSimple")
         models = info["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
@@ -34,23 +66,10 @@ def generate(jobs, kind, checkpoint, output, *, variants=2):
         run = uuid4().hex
         for index, asset in enumerate(job["assets"]):
             for variant in range(1, variants + 1):
-                name = asset["id"] + f"-{variant}"
-                seed = 722001 + 2 * index + variant
-                graph, dimensions = print_graph(job, asset, panels[asset["id"]],
-                                                checkpoint, seed, f"penny/print/{run}/{name}")
-                (root / (name + ".workflow.json")).write_text(json.dumps(graph, indent=2))
-                prompt_id, raw = render(graph)
-                with Image.open(BytesIO(raw)) as image:
-                    if image.format != "PNG" or image.size != dimensions:
-                        raise ValueError("Unexpected print candidate format")
-                    image.load()
-                (root / (name + ".png")).write_bytes(raw)
-                report["candidates"].append({"asset": asset["id"], "file": name + ".png",
-                    "sha256": sha256(raw).hexdigest(), "width": dimensions[0],
-                    "height": dimensions[1], "seed": seed, "prompt_id": prompt_id})
-                temp = root / "report.tmp"
-                temp.write_text(json.dumps(report, indent=2))
-                temp.replace(root / "report.json")
+                row = render_candidate(job, asset, panels[asset["id"]],
+                                       checkpoint, index, variant, root, run)
+                report["candidates"].append(row)
+                checkpoint_report(root, report)
         return report
     except Exception:
         logger.exception("Print generation stopped; preserve completed candidates")
