@@ -10,6 +10,8 @@ from unittest.mock import patch
 import wave
 
 from scripts.motion_story_contract import build
+from scripts.export_motion_previews import export
+from scripts.sync_motion_previews import publish
 from scripts.assemble_motion_story import execute
 from scripts.episode_audio_join import combine
 from scripts.inspect_private_video import cues
@@ -87,7 +89,7 @@ class MotionStoryTests(TestCase):
             a = fixture(root,"red","First.",real=True)
             b = fixture(root,"blue","Second.",real=True)
             plan = build([a,b])
-            out = root/"output"
+            out = root/"garden-motion-story-01"
             with patch("scripts.assemble_motion_story.worker_slot",return_value=nullcontext()):
                 result = execute(plan,fingerprint(plan),out,binary_dir=BIN)
             self.assertEqual(result["frames"],48)
@@ -101,3 +103,17 @@ class MotionStoryTests(TestCase):
             first,second = pixel(0.25),pixel(1.25)
             self.assertGreater(first[0],first[2]+100)
             self.assertGreater(second[2],second[0]+100)
+
+            dest = root/"nas"
+            dest.mkdir()
+            batch = export(root,[])
+            self.assertEqual(len(batch["previews"]),1)
+            digest = result["technical_inspection"]["video_sha256"]
+            self.assertEqual(publish(dest,batch)["delivered"],["LTX-"+digest+".mp4"])
+            self.assertEqual(export(root,[digest])["previews"],[])
+            # Change a sample in joined PCM while preserving the WAV structure.
+            audio = out/"narration.wav"
+            raw = bytearray(audio.read_bytes())
+            raw[-1] ^= 1
+            audio.write_bytes(raw)
+            self.assertEqual(export(root,[])["refused"],[out.name])
