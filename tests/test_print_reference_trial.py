@@ -8,6 +8,8 @@ from unittest.mock import patch
 
 from scripts.print_reference_fixture import SIZE, draw_fixture
 from scripts.trial_print_reference import command_for, prompt_for, observe_idle
+from scripts.print_scene_layout import build_layout, OFFSET, SPOUT_X, SPROUT_Y
+from scripts.trial_print_anchor_only import run
 
 
 class PrintReferenceTests(TestCase):
@@ -55,3 +57,31 @@ class PrintReferenceTests(TestCase):
                 self.assertEqual(set(image.convert("L").getdata()), {0, 255})
             with self.assertRaises(FileExistsError):
                 draw_fixture(a)
+
+    def test_conflicting_layout_flags_refused(self):
+        with self.assertRaises(ValueError):
+            run("baseline", "model", "output", spatial=True, layout=True)
+
+    @skipUnless(find_spec("PIL"), "Existing Pillow environment required")
+    def test_layout_preserves_master_ink_and_adds_target(self):
+        from PIL import Image
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            anchor, a, b = (root/name for name in ("anchor.png", "a.png", "b.png"))
+            draw_fixture(anchor)
+            original_hash = sha256(anchor.read_bytes()).hexdigest()
+            build_layout(anchor, a)
+            build_layout(anchor, b)
+            self.assertEqual(a.read_bytes(), b.read_bytes())
+            self.assertEqual(sha256(anchor.read_bytes()).hexdigest(), original_hash)
+            with Image.open(anchor) as master, Image.open(a) as guide:
+                self.assertEqual(guide.size, SIZE)
+                self.assertEqual(set(guide.convert("L").getdata()), {0, 255})
+                # Every original black contour must remain present after translation.
+                for y in range(SIZE[1]):
+                    for x in range(SIZE[0]-OFFSET):
+                        if master.getpixel((x,y)) == (0,0,0):
+                            self.assertEqual(guide.getpixel((x+OFFSET,y)), (0,0,0))
+                self.assertEqual(guide.getpixel((SPOUT_X, SPROUT_Y)), (0,0,0))
+            with self.assertRaises(FileExistsError):
+                build_layout(anchor, a)
