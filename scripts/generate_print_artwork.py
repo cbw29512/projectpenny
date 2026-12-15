@@ -14,8 +14,10 @@ from scripts.local_comfy_client import request, render
 logger = logging.getLogger(__name__)
 
 
-def generate(jobs, kind, checkpoint, output):
+def generate(jobs, kind, checkpoint, output, *, variants=2):
     try:
+        if type(variants) is not int or variants not in (1, 2):
+            raise ValueError("Require one or two explicit candidates per asset")
         from PIL import Image
         job, digest = load_job(jobs, kind)
         info = request("/object_info/CheckpointLoaderSimple")
@@ -26,12 +28,12 @@ def generate(jobs, kind, checkpoint, output):
         root = Path(output)
         root.mkdir(mode=0o700, exist_ok=False)
         report = {"schema": "penny.story-print-artwork/v1", "job_sha256": digest,
-                  "checkpoint": checkpoint, "candidates": [],
+                  "checkpoint": checkpoint, "variants_per_asset": variants, "candidates": [],
                   "creative_approved": False, "native_accepted": False,
                   "publication_authorized": False}
         run = uuid4().hex
         for index, asset in enumerate(job["assets"]):
-            for variant in (1, 2):
+            for variant in range(1, variants + 1):
                 name = asset["id"] + f"-{variant}"
                 seed = 722001 + 2 * index + variant
                 graph, dimensions = print_graph(job, asset, panels[asset["id"]],
@@ -59,6 +61,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("jobs", "kind", "checkpoint", "output"):
         parser.add_argument(name)
+    parser.add_argument("--variants", type=int, choices=(1, 2), default=2)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    print(json.dumps(generate(args.jobs, args.kind, args.checkpoint, args.output), indent=2))
+    print(json.dumps(generate(args.jobs, args.kind, args.checkpoint, args.output, variants=args.variants), indent=2))
