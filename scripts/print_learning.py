@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 import logging
 
-from scripts.print_feedback import load_run, read_feedback
+from scripts.print_feedback import load_run, read_feedback, pdf_identity
 
 logger = logging.getLogger(__name__)
 MAX_PREDECESSORS = 4
@@ -39,6 +39,8 @@ def collect(predecessors, current_scope, current_job_hash):
                     or any(metrics.get(k) != current_scope[k]
                            for k in ("kind", "checkpoint", "model_digest", "tools"))):
                 raise ValueError("Historical outcome identity differs")
+            if result["state"] == "awaiting_owner":
+                pdf_identity(root, result)
             feedback = read_feedback(root, result, digest)
             lessons.append({
                 "result_sha256": digest, "technical_outcome": result["state"],
