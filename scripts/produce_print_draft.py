@@ -41,7 +41,7 @@ def preflight(model_digest, binary_dir):
         raise
 
 
-def produce(jobs, kind, checkpoint, output, *, model_digest, binary_dir=None, learn_from=()):
+def produce(jobs, kind, checkpoint, output, *, model_digest, binary_dir=None, learn_from=(), expected_history=None):
     """Generate, choose, correct once if necessary, and export a candidate PDF."""
     try:
         root = Path(output)
@@ -49,10 +49,12 @@ def produce(jobs, kind, checkpoint, output, *, model_digest, binary_dir=None, le
         versions = preflight(model_digest, binary_dir)
         learning_scope = scope(job, kind, checkpoint, model_digest, versions)
         history = collect(learn_from, learning_scope, job_hash)
+        if expected_history is not None and history != expected_history:
+            raise ValueError("Historical context changed after planning")
         root.mkdir(mode=0o700, exist_ok=False)
         record(root / "assignment.json", {
             "schema": "penny.print-production/v1", "job_sha256": job_hash,
-            "kind": kind, "checkpoint": checkpoint, "model": MODEL,
+            "kind": kind, "project_id": job.get("project"), "checkpoint": checkpoint, "model": MODEL,
             "model_digest": model_digest, "tools": versions,
             "page_count": len(job["layout"]["pages"]), "learning_scope": learning_scope,
             "historical_outcomes": history,
