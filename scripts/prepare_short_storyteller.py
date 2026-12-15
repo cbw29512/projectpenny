@@ -31,6 +31,9 @@ from scripts.remux_timed_subtitles import checked_bytes
 logger = logging.getLogger(__name__)
 TEXT = "Little by little, the garden comes alive."
 RATE = 48000
+LINES = {"water-line": TEXT,
+         "plant-line": "Our little robot plants a seed with care.",
+         "bloom-line": "Soon, bright flowers fill the little garden."}
 
 
 def pad_speech(mastered, output, frames, fps, text):
@@ -66,14 +69,18 @@ def pad_speech(mastered, output, frames, fps, text):
         raise
 
 
-def run(source, model, reference, transcript, output):
+def run(source, model, reference, transcript, output, *, asset="water-line"):
     try:
         if (platform.system(), platform.machine(), version("mlx-audio")) != ("Darwin","arm64",PACKAGE):
             raise ValueError("Require existing qualified Apple Silicon voice environment")
         model = pinned_model(model)
         reference, transcript = map(Path, (reference, transcript))
         verify_reference(reference, transcript, REFERENCE_TEXT)
-        _, motion, _ = verified(Path(source))
+        trial, motion, _ = verified(Path(source))
+        from scripts.trial_ltx_motion import PROMPTS
+        if trial["command"][trial["command"].index("--prompt")+1] != PROMPTS[asset]:
+            raise ValueError("Narration asset differs from motion prompt")
+        text = LINES[asset]
         if (motion["frames"], motion["fps"]) != (97,24):
             raise ValueError("This pilot is scoped to the existing four-second clip")
         root = Path(output).absolute()
@@ -87,14 +94,14 @@ def run(source, model, reference, transcript, output):
             verify_reference(root/"reference.wav",root/"reference.txt",REFERENCE_TEXT)
             write(root/"trial.json", {"schema":"penny.short-storyteller-trial/v1",
                   "source_video_sha256":motion["video_sha256"],"reference_sha256":REFERENCE_SHA,
-                  "model_revision":REVISION,"mlx_audio":PACKAGE,"text":TEXT,
+                  "model_revision":REVISION,"mlx_audio":PACKAGE,"text":text,
                   "owner_approved":False,"publication_authorized":False})
         def record(row):
             with (root/"memory.jsonl").open("a",encoding="utf-8") as stream:
                 stream.write(json.dumps(row)+"\n")
         with worker_slot("penny"):
             require_idle()
-            supervised(command(model,root/"reference.wav",REFERENCE_TEXT,TEXT,root/"generated"),
+            supervised(command(model,root/"reference.wav",REFERENCE_TEXT,text,root/"generated"),
                        env=env,log=root/"renderer.log",record=record,observe=observe_idle,
                        prepare=prepare,settle_after_exit=True)
             wavs = sorted((root/"generated").glob("*.wav"))
@@ -106,7 +113,7 @@ def run(source, model, reference, transcript, output):
                 check=True,timeout=30)
             stats = measure(raw)
             mastered = master_recording(raw,root/"mastered.wav")
-            details = pad_speech(root/"mastered.wav",root/"speech",97,24,TEXT)
+            details = pad_speech(root/"mastered.wav",root/"speech",97,24,text)
             result = {"schema":"penny.short-storyteller-result/v1","source_video_sha256":motion["video_sha256"],
                       "trial_sha256":sha256((root/"trial.json").read_bytes()).hexdigest(),
                       "raw":stats,"mastered":mastered,"timing":details,
@@ -125,6 +132,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source","model","reference","transcript","output"):
         parser.add_argument(name)
+    parser.add_argument("--asset", choices=tuple(LINES), default="water-line")
     os.umask(0o077)
     logging.basicConfig(level=logging.INFO)
     print(json.dumps(run(**vars(parser.parse_args())),indent=2))
