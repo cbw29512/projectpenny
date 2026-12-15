@@ -75,3 +75,30 @@ class VisionDraftRunnerTests(TestCase):
             self.assertEqual(choices["report_sha256"], "report")
             self.assertEqual(choices["choices"], [
                 {"asset": r["asset"], "sha256": r["sha256"]} for r in evidence["candidates"]])
+
+            # Simulate a repaired revision: A is unchanged, B has an alternate.
+            revised = Path(tmp) / "repaired"
+            revised.mkdir()
+            for row in evidence["candidates"]:
+                (revised / row["file"]).write_bytes((source / row["file"]).read_bytes())
+            (revised / "b-2.png").write_bytes(b"alternate")
+            parent = json.dumps({"source_report_sha256": "report"}).encode()
+            (revised / "report.json").write_bytes(parent)
+            updated = {**evidence, "report_sha256": sha256(parent).hexdigest(),
+                       "candidates": [*evidence["candidates"],
+                                      {"asset": "b", "file": "b-2.png",
+                                       "sha256": sha256(b"alternate").hexdigest()}]}
+            with patch("scripts.review_print_draft.load_job", return_value=(job, "job")), \
+                    patch("scripts.review_print_draft.verify", return_value=updated), \
+                    patch("scripts.review_print_draft.worker_slot", return_value=nullcontext()), \
+                    patch("scripts.review_print_draft.require_idle"), \
+                    patch("scripts.review_print_draft.memory_sample", return_value=MEMORY):
+                repaired = review("jobs", "coloring_book", revised, Path(tmp) / "review-2",
+                                  model_digest=DIGEST, transport=transport, prior_review=output)
+            self.assertEqual(repaired["reviewed_assets"], 1)
+            self.assertEqual(repaired["reused_assets"], 1)
+            self.assertEqual(len(sent), 3)
+            self.assertEqual(sent[-1]["keep_alive"], 0)
+            self.assertEqual([base64.b64decode(i) for i in sent[-1]["messages"][1]["images"]],
+                             [b"b", b"alternate"])
+            self.assertEqual(repaired["choices_file"], "choices.json")
