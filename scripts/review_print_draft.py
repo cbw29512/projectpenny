@@ -10,7 +10,8 @@ from penny.qc.macbook_admission import worker_slot
 from penny.qc.ollama_transport import local_request
 from scripts.local_visual_observer import image_bytes, model_preflight
 from scripts.mlx_resident_monitor import memory_sample, guard
-from scripts.print_story_contract import load_job
+from scripts.print_story_contract import load_job, read_record
+from scripts.reuse_print_choices import reusable
 from scripts.verify_print_candidates import verify
 from scripts.run_print_draft import require_idle
 from scripts.print_choice_contract import MODEL, CONTEXT, OUTPUT_TOKENS, FORMAT, parse_reply, reconcile
@@ -34,7 +35,7 @@ def write(path, row):
         json.dump(row, target, indent=2, ensure_ascii=False, allow_nan=False)
 
 
-def review(jobs, kind, artwork, output, *, model_digest, transport=local_request):
+def review(jobs, kind, artwork, output, *, model_digest, transport=local_request, prior_review=None):
     """One vision batch, short context, no rendering or new model installs."""
     try:
         job, digest = load_job(jobs, kind)
@@ -48,6 +49,16 @@ def review(jobs, kind, artwork, output, *, model_digest, transport=local_request
         assets = {r["id"]: r for r in job["assets"]}
         root = Path(output)
         source = Path(artwork).resolve(strict=True)
+        reused = {}
+        if prior_review is not None:
+            report, report_hash = read_record(source / "report.json")
+            if report_hash != evidence["report_sha256"]:
+                raise ValueError("Repaired report changed")
+            reused = reusable(prior_review, report.get("source_report_sha256"),
+                              digest, model_digest, INSTRUCTIONS, groups)
+        pending = [key for key in groups if key not in reused]
+        if not pending:
+            raise ValueError("No changed or rejected candidate requires this repair review")
         with worker_slot("penny"):
             require_idle()
             model_preflight(model_digest, transport, model=MODEL)
@@ -61,7 +72,13 @@ def review(jobs, kind, artwork, output, *, model_digest, transport=local_request
                   "instructions": INSTRUCTIONS, "owner_approved": False})
             observations = []
             for index, (key, candidates) in enumerate(groups.items()):
-                model_preflight(model_digest, transport, model=MODEL, idle=index == 0)
+                if key in reused:
+                    row, raw = reused[key]
+                    write(root / f"{index+1:03d}-response.json", raw)
+                    write(root / f"{index+1:03d}-observation.json", row)
+                    observations.append(row)
+                    continue
+                model_preflight(model_digest, transport, model=MODEL, idle=key == pending[0])
                 guard(memory_sample(), baseline)
                 resident = transport("/api/ps", timeout=15, max_response_bytes=256 * 1024)["models"]
                 if any(r.get("name") != MODEL or r.get("digest") != model_digest
@@ -74,7 +91,7 @@ def review(jobs, kind, artwork, output, *, model_digest, transport=local_request
                            "scene": asset["prompt"], "characters": [cast[c] for c in asset["characters"]],
                            "candidate_count": len(images)}
                 payload = {"model": MODEL, "stream": False, "think": False, "format": FORMAT,
-                           "keep_alive": 0 if index == len(groups)-1 else "5m",
+                           "keep_alive": 0 if key == pending[-1] else "5m",
                            "options": {"temperature": 0, "num_ctx": CONTEXT,
                                        "num_predict": OUTPUT_TOKENS},
                            "messages": [{"role": "system", "content": INSTRUCTIONS},
@@ -103,7 +120,7 @@ def review(jobs, kind, artwork, output, *, model_digest, transport=local_request
                 write(root / "choices.json", choices)
             result.update(schema="penny.print-choice-result/v1", job_sha256=digest,
                           report_sha256=evidence["report_sha256"], model=MODEL,
-                          digest=model_digest, choices_file="choices.json" if choices else None,
+                          digest=model_digest, reviewed_assets=len(pending), reused_assets=len(reused), choices_file="choices.json" if choices else None,
                           owner_approved=False, publication_authorized=False)
             write(root / "result.json", result)
         return result
@@ -117,6 +134,7 @@ def main():
     for name in ("jobs", "kind", "artwork", "output"):
         parser.add_argument(name)
     parser.add_argument("--model-digest", required=True)
+    parser.add_argument("--prior-review")
     try:
         os.umask(0o077)
         print(json.dumps(review(**vars(parser.parse_args())), indent=2))
