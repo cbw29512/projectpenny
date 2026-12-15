@@ -49,3 +49,4 @@ jobs:
           python3 -m unittest discover -s tests -p test_benchmark_garden_steps.py -v
           python3 -m unittest discover -s tests -p test_short_voice_recovery.py -v
           python3 -m unittest discover -s tests -p test_benchmark_garden_composition.py -v
+          python3 -m unittest discover -s tests -p test_garden_pose.py -v
