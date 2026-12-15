@@ -53,11 +53,15 @@ def execute(plan, water, artwork, model_path, output, *, renderer=render):
                                 "state": "deferred", "next_asset": key, "completed": rows,
                                 "plan_sha256": fingerprint(plan), "owner_approved": False}
                     result = completed(destination, plan, scene)
+            source = Path(water).absolute() if scene["method"] == "reuse_trial" else destination
             rows.append({"asset": key, "page": scene["page"], "method": scene["method"],
+                         "candidate_path": str(source/"candidate.png"),
                          "candidate_sha256": result["candidate_sha256"],
                          "trial_sha256": result["trial_sha256"],
                          "elapsed_seconds": result["elapsed_seconds"],
                          "mid_gray_percent": result["mid_gray_percent"]})
+        if len({row["candidate_sha256"] for row in rows}) != len(rows):
+            raise ValueError("Different scenes must not reuse identical image bytes")
         report = {"schema": "penny.garden-continuity-result/v1", "state": "awaiting_owner",
                   "plan_sha256": fingerprint(plan), "scenes": rows, "owner_approved": False,
                   "publication_authorized": False, "visual_continuity_verified": False}
