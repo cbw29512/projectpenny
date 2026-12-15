@@ -31,8 +31,19 @@ PROMPT = ("The same friendly black-and-white line-art garden robot gently nods "
           "camera, smooth gentle subject motion, crisp simple outlines.")
 
 
-def command_for(cli, root):
-    return [str(cli), "generate", "--model", MODEL, "--prompt", PROMPT,
+PROMPTS = {
+    "water-line": PROMPT,
+    "plant-line": ("The same friendly black-and-white garden robot gently lowers its round hand "
+                   "toward the planting bed, then looks at the seed. Preserve its twin antennae, "
+                   "watering-can attachment, outlines and garden composition. Stationary camera."),
+    "bloom-line": ("The same friendly black-and-white garden robot smiles and nods at the "
+                   "blooming flowers as their petals sway gently. Preserve the robot's original "
+                   "design, watering-can arm and outlines. Stationary camera."),
+}
+
+
+def command_for(cli, root, *, asset="water-line"):
+    return [str(cli), "generate", "--model", MODEL, "--prompt", PROMPTS[asset],
             "--image", str(root/"source.png"), "--distilled", "--low-ram",
             "--no-audio", "--width", str(WIDTH), "--height", str(HEIGHT),
             "--frames", str(FRAMES), "--frame-rate", str(FPS), "--seed", "42001",
@@ -71,12 +82,12 @@ def run(source, cache, output):
             raise ValueError("Existing LTX CLI unavailable")
         help_text = subprocess.check_output([str(cli), "generate", "--help"], text=True, timeout=30)
         root = Path(output).absolute()
-        command = command_for(cli, root)
+        trial, prior = inspect(source)
+        command = command_for(cli, root, asset=trial['asset'])
         if any(flag not in help_text for flag in command if flag.startswith("--")):
             raise ValueError("Installed CLI does not support trial flags")
         cache = Path(cache).resolve(strict=True)
         revision = cached_model(cache)
-        _, prior = inspect(source)
         raw = (Path(source)/"candidate.png").read_bytes()
         if sha256(raw).hexdigest() != prior["candidate_sha256"]:
             raise ValueError("FLUX source changed")
