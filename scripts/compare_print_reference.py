@@ -43,6 +43,9 @@ def inspect(root):
             expected = trial[key] if key in trial else result[key]
             if digest(root / name) != expected:
                 raise ValueError(f"Evidence changed: {name}")
+        if trial.get("reference_mode") == "scene_layout":
+            if digest(root/"layout.png") != trial["layout_sha256"]:
+                raise ValueError("Scene layout evidence changed")
         for name in ("elapsed_seconds", "mid_gray_percent"):
             value = result[name]
             if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
@@ -61,7 +64,8 @@ def compare(baseline, candidate):
         a, x = inspect(baseline)
         b, y = inspect(candidate)
         if (any(a[key] != b[key] for key in INPUTS)
-                or a.get("reference_mode", "dual") != b.get("reference_mode", "dual")):
+                or a.get("reference_mode", "dual") != b.get("reference_mode", "dual")
+                or a.get("layout_sha256") != b.get("layout_sha256")):
             raise ValueError("Different reference trial input")
         def settings(row):
             command = row["command"]
