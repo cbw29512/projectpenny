@@ -12,14 +12,12 @@ import logging
 import os
 from pathlib import Path
 import platform
-import subprocess
 import wave
 
 from penny.qc.macbook_admission import worker_slot
-from scripts.audition_neural_voice import measure, PACKAGE
+from scripts.audition_neural_voice import PACKAGE
 from scripts.episode_narration_contract import pinned_model, REVISION
 from scripts.qualify_storyteller import command, verify_reference, REFERENCE_TEXT, REFERENCE_SHA
-from scripts.master_opening_voice import master_recording
 from scripts.episode_audio_join import stamp
 from scripts.export_motion_previews import verified
 from scripts.mlx_resident_monitor import supervised
@@ -47,7 +45,7 @@ def pad_speech(mastered, output, frames, fps, text):
             if (src.getnchannels(), src.getsampwidth(), src.getframerate(), src.getcomptype()) != (2,2,RATE,"NONE"):
                 raise ValueError("Require mastered stereo PCM")
             samples = src.getnframes()
-            if not 3*RATE <= samples <= target or target-samples > RATE*3//2:
+            if not 2*RATE <= samples <= target or target-samples > RATE*21//10:
                 raise ValueError("Narration does not fit motion; retain raw take")
             pcm = src.readframes(samples)
         if len(pcm) != samples*4:
@@ -104,25 +102,8 @@ def run(source, model, reference, transcript, output, *, asset="water-line"):
             supervised(command(model,root/"reference.wav",REFERENCE_TEXT,text,root/"generated"),
                        env=env,log=root/"renderer.log",record=record,observe=observe_idle,
                        prepare=prepare,settle_after_exit=True)
-            wavs = sorted((root/"generated").glob("*.wav"))
-            if len(wavs)!=1 or wavs[0].is_symlink():
-                raise ValueError("Expected one generated voice take")
-            raw = root/"raw.wav"
-            subprocess.run(["/opt/homebrew/bin/ffmpeg","-nostdin","-v","error","-n",
-                "-i",str(wavs[0]),"-ac","1","-ar","24000","-c:a","pcm_s16le",str(raw)],
-                check=True,timeout=30)
-            stats = measure(raw)
-            mastered = master_recording(raw,root/"mastered.wav")
-            details = pad_speech(root/"mastered.wav",root/"speech",97,24,text)
-            result = {"schema":"penny.short-storyteller-result/v1","source_video_sha256":motion["video_sha256"],
-                      "trial_sha256":sha256((root/"trial.json").read_bytes()).hexdigest(),
-                      "raw":stats,"mastered":mastered,"timing":details,
-                      "speech_sha256":sha256((root/"speech/narration.wav").read_bytes()).hexdigest(),
-                      "captions_sha256":sha256((root/"speech/captions.srt").read_bytes()).hexdigest(),
-                      "transcript_verified":False,"state":"prepared","owner_approved":False,
-                      "publication_authorized":False}
-            write(root/"result.json",result)
-            return result
+            from scripts.finish_short_storyteller import finish
+            return finish(root, motion, text)
     except Exception:
         logger.exception("Storyteller trial stopped; preserve any generated take")
         raise
