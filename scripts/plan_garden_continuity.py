@@ -42,6 +42,8 @@ def plan_from(job, job_hash, evidence, trial, result):
             key = asset["id"]
             original = next(row for row in evidence["candidates"]
                             if row["file"] == key+"-1.png")
+            if key == "water-line" and original["sha256"] != trial["composition_sha256"]:
+                raise ValueError("Watering trial source differs from original job")
             scenes.append({"asset": key, "page": index+1,
                            "method": "reuse_trial" if key == "water-line" else "anchor_only",
                            "prompt": IDENTITY + asset["prompt"] + STYLE,
