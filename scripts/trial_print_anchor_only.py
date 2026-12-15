@@ -1,4 +1,4 @@
-"""Run one anchor-only FLUX experiment from an exact retained dual-reference trial."""
+"""Run one anchor-only FLUX experiment from exact retained trial evidence."""
 import argparse
 from hashlib import sha256
 from importlib.metadata import version
@@ -28,18 +28,34 @@ PROMPT = ("Draw the exact same friendly robot shown in the reference, standing b
           "White background, no gray shading or hatching.")
 
 
-def inputs(baseline, model_name, revision):
+SPATIAL_PROMPT = ("Keep the exact front-facing robot from the reference. Do not mirror it. "
+    "On the LEFT side of the picture, keep the original watering-can attachment "
+    "on the robot's right arm, with its spout pointing down toward a small sprout "
+    "directly below it. Draw three outlined water droplets falling onto the sprout. "
+    "On the RIGHT side of the picture, keep the original round empty left hand. "
+    "Preserve both antennas, smiling face, chest panel, legs and feet. "
+    "Draw a few large outlined flowers and a low picket fence behind the robot. "
+    "Simple black contour coloring page for ages 6 to 9, white interiors, "
+    "including the leaves and soil; no large solid black areas or gray shading.")
+
+
+def inputs(baseline, model_name, revision, *, spatial=False):
     """Retain exact earlier bytes; only the anchor enters the renderer."""
     trial, result = inspect(baseline)
     if (trial["asset"] != "water-line" or trial["anchor_status"] != "synthetic_test_fixture"
             or trial["steps"] != 28 or trial["seed"] != 822801
             or trial["model"] != model_name or trial["revision"] != revision
-            or trial["mflux"] != VERSION or trial.get("reference_mode", "dual") != "dual"):
+            or trial["mflux"] != VERSION
+            or trial.get("reference_mode", "dual") != ("anchor_only" if spatial else "dual")):
         raise ValueError("Require the original pinned watering baseline")
+    if spatial:
+        command = trial["command"]
+        if command[command.index("--prompt")+1] != PROMPT:
+            raise ValueError("Require original single-reference prompt baseline")
     return trial, result
 
 
-def run(baseline, model_path, output):
+def run(baseline, model_path, output, *, spatial=False):
     try:
         if platform.system() != "Darwin" or platform.machine() != "arm64" or version("mflux") != VERSION:
             raise ValueError("Require installed Apple Silicon MFlux 0.24.0")
@@ -48,9 +64,9 @@ def run(baseline, model_path, output):
         if not cli.is_file() or not os.access(cli, os.X_OK):
             raise ValueError("Missing installed MFlux edit executable")
         baseline = Path(baseline)
-        prior, result = inputs(baseline, model_name, revision)
+        prior, result = inputs(baseline, model_name, revision, spatial=spatial)
         root = Path(output).absolute()
-        command = command_for(cli, model, root, PROMPT, steps=28, seed=822801, anchor_only=True)
+        command = command_for(cli, model, root, SPATIAL_PROMPT if spatial else PROMPT, steps=28, seed=822801, anchor_only=True)
         raw = {name: (baseline / name).read_bytes() for name in ("anchor.png", "composition.png")}
         for name, key in (("anchor.png", "anchor_sha256"), ("composition.png", "composition_sha256")):
             if sha256(raw[name]).hexdigest() != prior[key]:
@@ -60,7 +76,7 @@ def run(baseline, model_path, output):
                  "composition_used_for_inference": False, "command": command,
                  "baseline_candidate_sha256": result["candidate_sha256"],
                  "baseline_trial_sha256": result["trial_sha256"],
-                 "experiment": "remove_composition_and_simplify_prompt"}
+                 "experiment": "spatial_prompt_only" if spatial else "remove_composition_and_simplify_prompt"}
         env = {**os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
                "HF_HUB_DISABLE_TELEMETRY": "1"}
         def prepare():
@@ -108,6 +124,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("baseline", "model_path", "output"):
         parser.add_argument(name)
+    parser.add_argument("--spatial", action="store_true")
     os.umask(0o077)
     logging.basicConfig(level=logging.INFO)
     try:
