@@ -14,6 +14,29 @@ from scripts.local_comfy_client import request, render
 logger = logging.getLogger(__name__)
 
 
+def installed_checkpoints(transport=request):
+    """Read the existing loader inventory without submitting a render."""
+    try:
+        info = transport("/object_info/CheckpointLoaderSimple")
+        models = info["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
+        if type(models) is not list or any(type(name) is not str or not name for name in models):
+            raise ValueError("Invalid ComfyUI checkpoint inventory")
+        return models
+    except Exception:
+        logger.exception("Checkpoint inventory unavailable")
+        raise
+
+
+def require_checkpoint(checkpoint, transport=request):
+    try:
+        if type(checkpoint) is not str or not checkpoint or checkpoint not in installed_checkpoints(transport):
+            raise ValueError("Requested SDXL checkpoint not installed")
+        return checkpoint
+    except Exception:
+        logger.exception("Print checkpoint preflight refused")
+        raise
+
+
 def checkpoint_report(root, report):
     # Each completed image has a durable receipt. Never overwrite a prior run.
     temp = root / "report.tmp"
@@ -52,10 +75,7 @@ def generate(jobs, kind, checkpoint, output, *, variants=2):
         if type(variants) is not int or variants not in (1, 2):
             raise ValueError("Require one or two explicit candidates per asset")
         job, digest = load_job(jobs, kind)
-        info = request("/object_info/CheckpointLoaderSimple")
-        models = info["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
-        if checkpoint not in models:
-            raise ValueError("Requested SDXL checkpoint not installed")
+        require_checkpoint(checkpoint, request)
         panels = {p["asset"]: p for page in job["layout"]["pages"] for p in page["panels"]}
         root = Path(output)
         root.mkdir(mode=0o700, exist_ok=False)
