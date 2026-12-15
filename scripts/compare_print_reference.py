@@ -60,7 +60,8 @@ def compare(baseline, candidate):
     try:
         a, x = inspect(baseline)
         b, y = inspect(candidate)
-        if any(a[key] != b[key] for key in INPUTS):
+        if (any(a[key] != b[key] for key in INPUTS)
+                or a.get("reference_mode", "dual") != b.get("reference_mode", "dual")):
             raise ValueError("Different reference trial input")
         def settings(row):
             command = row["command"]
