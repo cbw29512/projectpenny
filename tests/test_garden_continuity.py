@@ -45,6 +45,9 @@ def fake_render(plan, scene, water, artwork, model, root):
     path = root/"result.json"
     result = json.loads(path.read_bytes())
     result["asset"] = scene["asset"]
+    candidate = scene["asset"].encode()
+    (root/"candidate.png").write_bytes(candidate)
+    result["candidate_sha256"] = sha256(candidate).hexdigest()
     result["trial_sha256"] = sha256((root/"trial.json").read_bytes()).hexdigest()
     path.write_text(json.dumps(result))
 
