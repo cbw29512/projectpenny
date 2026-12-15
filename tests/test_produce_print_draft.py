@@ -17,7 +17,8 @@ class PrintProductionTests(TestCase):
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
         fixtures = {
-            "load_job": ({"layout": {"pages": [{}]}}, "job"),
+            "load_job": ({"layout": {"pages": [{}], "style": "line art", "trim_width_mils": 8500,
+                                      "trim_height_mils": 11000, "margin_mils": 500}}, "job"),
             "preflight": {"pillow": "fixture", "reportlab": "fixture"},
             "prepare": {"report_sha256": "r1", "candidates": [{"asset": "a"}]},
             "review": self.decision("r1"),
