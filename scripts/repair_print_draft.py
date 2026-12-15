@@ -12,6 +12,7 @@ from scripts.generate_print_artwork import render_candidate, checkpoint_report, 
 from scripts.local_comfy_client import request
 from scripts.print_story_contract import load_job, read_record
 from scripts.run_print_draft import require_idle
+from scripts.print_correction import correction_plan
 from scripts.verify_print_candidates import verify, expected_candidates
 
 logger = logging.getLogger(__name__)
@@ -57,7 +58,7 @@ def copy_candidate(source, destination, row):
         raise
 
 
-def repair(jobs, kind, artwork, output, assets, *, source_sha256):
+def repair(jobs, kind, artwork, output, assets, *, source_sha256, review_dir=None, model_digest=None):
     """One alternate per requested asset; retain original candidates and evidence."""
     try:
         source = Path(artwork).resolve(strict=True)
@@ -69,6 +70,8 @@ def repair(jobs, kind, artwork, output, assets, *, source_sha256):
             raise ValueError("Stale source revision")
         combined, scheduled = repair_plan(job, report, assets)
         checkpoint = report["checkpoint"]
+        corrections = (correction_plan(review_dir, evidence, model_digest, assets)
+                       if review_dir is not None else {})
         with worker_slot("penny"):
             require_idle()
             require_checkpoint(checkpoint, request)
@@ -79,6 +82,8 @@ def repair(jobs, kind, artwork, output, assets, *, source_sha256):
                       "publication_authorized": False}
             if result["job_sha256"] != digest:
                 raise ValueError("Job identity changed")
+            if corrections:
+                result["corrections"] = {**report.get("corrections", {}), **corrections}
             rows = {}
             for row in report["candidates"]:
                 copy_candidate(source, root, row)
@@ -94,8 +99,9 @@ def repair(jobs, kind, artwork, output, assets, *, source_sha256):
 
             save()
             for index, key in scheduled:
+                options = {"correction": corrections[key]} if key in corrections else {}
                 row = render_candidate(job, job["assets"][index], panels[key],
-                                       checkpoint, index, 2, root, run)
+                                       checkpoint, index, 2, root, run, **options)
                 rows[row["file"]] = row
                 save()
             if read_record(source / "report.json")[1] != report_hash:
@@ -114,6 +120,8 @@ def main():
         parser.add_argument(name)
     parser.add_argument("--asset", action="append", required=True, dest="assets")
     parser.add_argument("--source-sha256", required=True)
+    parser.add_argument("--review-dir")
+    parser.add_argument("--model-digest")
     try:
         os.umask(0o077)
         print(json.dumps(repair(**vars(parser.parse_args())), indent=2))
