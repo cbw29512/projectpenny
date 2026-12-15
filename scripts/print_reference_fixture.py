@@ -60,9 +60,9 @@ def preview(root):
         sheet = Image.new("RGB", (1500, 680), "white")
         draw = ImageDraw.Draw(sheet)
         font = ImageFont.load_default(size=23)
+        guide = ("layout.png", "Controlled scene guide") if (root/"layout.png").is_file() else ("composition.png", "Original SDXL scene")
         for index, (name, label) in enumerate((
-                ("anchor.png", "Fixed test character"),
-                ("composition.png", "Original SDXL scene"),
+                ("anchor.png", "Fixed test character"), guide,
                 ("candidate.png", "FLUX reference edit"))):
             with Image.open(root / name) as source:
                 image = source.convert("RGB")
