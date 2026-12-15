@@ -117,6 +117,40 @@ has one additional slot; an exhausted slot or interrupted run requires
 explicit reconciliation, not another automatic render. No new model or
 dependency is required.
 
+## Penny's visual draft choices
+
+After the current model comparison completes and in an idle maintenance
+window, the provisional Gemma primary can make its own draft choices using
+the existing vision-capable Ollama model and exact installed model digest:
+
+```bash
+python -m scripts.review_print_draft JOBS coloring_book ARTWORK NEW_REVIEW \
+    --model-digest INSTALLED_GEMMA_DIGEST
+```
+
+This sends the actual hash-verified candidate image bytes, scene instructions
+and character description to Gemma. It uses one local vision batch, an
+8192-token context and a 1024-token response budget. The runner retains the
+model for intermediate requests and requests release after the final request.
+No extra model, agent, cloud service or Python environment is needed.
+The local metadata preflight uses the existing loopback transport, falling back
+to the documented read-only model details endpoint if the tags response omits
+vision capabilities. No model pull or deletion route is enabled.
+
+A complete set of valid selections produces choices.json for the existing
+finish stage. Rejected single candidates produce repair_assets in result.json
+for the selective repair command. A rejected two-candidate set or uncertain
+visual observation produces blocked_assets; it never silently picks an image.
+Raw responses, candidate hashes and elapsed/memory observations are retained.
+After a repair, run selection on the new report revision. This version reviews
+every asset again; reuse of unchanged visual decisions is a future optimization.
+
+These are producer draft choices, not a second QC agent or owner approval.
+Comparisons are limited to the supplied candidates and character descriptions;
+cross-page visual continuity is not yet independently established. The live
+Gemma vision call still requires MacBook qualification. Offline test doubles
+do not prove actual image understanding, context sufficiency or throughput.
+
 ## Acceptance ladder
 
 First complete a small owner-approved coloring book, then a comic with
