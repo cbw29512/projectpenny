@@ -8,7 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from penny.qc.macbook_admission import worker_slot
-from scripts.generate_print_artwork import render_candidate, checkpoint_report
+from scripts.generate_print_artwork import render_candidate, checkpoint_report, require_checkpoint
 from scripts.local_comfy_client import request
 from scripts.print_story_contract import load_job, read_record
 from scripts.run_print_draft import require_idle
@@ -71,9 +71,7 @@ def repair(jobs, kind, artwork, output, assets, *, source_sha256):
         checkpoint = report["checkpoint"]
         with worker_slot("penny"):
             require_idle()
-            info = request("/object_info/CheckpointLoaderSimple")
-            if checkpoint not in info["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]:
-                raise ValueError("Original checkpoint unavailable")
+            require_checkpoint(checkpoint, request)
             root.mkdir(mode=0o700, exist_ok=False)
             result = {**report, "alternate_assets": combined,
                       "source_report_sha256": report_hash, "candidates": [],
