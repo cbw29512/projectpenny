@@ -186,6 +186,50 @@ command never overwrites an existing output. Cover generation, effective
 300 DPI, live vision/render qualification and subjective owner acceptance
 remain separate gates.
 
+## Learning from completed print assignments
+
+Production results retain first-pass selections, rework, timing and tool
+identity in their existing private run directory. New assignments include
+a learning scope (format, layout fingerprint, checkpoint, model digest and
+publishing-tool versions). Keep these records private.
+
+After inspecting the exact delivered PDF, the owner can enter local feedback:
+
+```bash
+python -m scripts.print_feedback PREVIOUS_RUN \
+    --pdf-sha256 PDF_SHA256 --decision changes_requested \
+    --note "Use larger open coloring regions."
+```
+
+Use accepted instead of changes_requested when appropriate. The command
+binds the feedback to the exact PDF and production result hashes, using
+existing private-record storage in the run directory. It refuses duplicate
+or stale entries. This is owner-entered learning evidence, not authenticated
+Hermes approval; the native authority boundary remains to be deployed.
+Feedback never changes print_ready or publication authorization.
+
+For a new comparable assignment, pass the relevant existing run paths:
+
+```bash
+python -m scripts.produce_print_draft JOBS coloring_book CHECKPOINT NEW_OUTPUT \
+    --model-digest GEMMA_DIGEST --learn-from PREVIOUS_RUN
+```
+
+Repeat the flag for up to four runs. Retrieval is explicit and bounded to
+4000 UTF-8 bytes; mismatched scopes, same-job records and changed PDFs are
+refused. The prior outcomes enter Gemma's visual review as historical data,
+not replacement assignment criteria. Both review passes use the same context;
+a different history invalidates reuse of prior visual selections. Missing
+owner feedback remains unknown. No model weight updates, automatic approval,
+global filesystem scan or new database is needed.
+
+The print planning prompt is not yet automatically adapted by these lessons;
+the compiled job stays unchanged. Hermes automatic prior-run selection,
+owner authentication and lessons for video are separate integration work.
+Actual learning improvement requires comparable future productions and
+human-reviewed outcomes. No live inference or production success is implied
+by the offline tests.
+
 ## Acceptance ladder
 
 First complete a small owner-approved coloring book, then a comic with
