@@ -35,3 +35,4 @@ jobs:
           python3 -m unittest discover -s tests -p test_compare_print_reference.py -v
           python3 -m unittest discover -s tests -p test_sync_reference_previews.py -v
           python3 -m unittest discover -s tests -p test_print_reference_feedback.py -v
+          python3 -m unittest discover -s tests -p test_garden_continuity.py -v
