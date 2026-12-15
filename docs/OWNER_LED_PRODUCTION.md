@@ -55,6 +55,17 @@ Compare leading candidates on identical creative briefs, using the same availabl
 
 No claim of production readiness from a repository change, a benchmark score, a standalone image or video smoke test, or a successful installation alone.
 
+## Lean production and resource budget
+
+The production installation is a minimal, measured capability set, not a model collection. The provisional primary is the installed Gemma 4 31B Q8 (`gemma4:31b-it-q8_0`), with one fallback selected after the current creative comparison. Preserve the currently running comparison and its evidence; do not expand the cohort or repeat the completed general accuracy examination without an observed regression.
+
+- Reuse the existing Hermes/Ollama, ComfyUI/SDXL, MFLUX/FLUX Klein, LTX MLX, MLX Audio/Qwen TTS, Pillow/ReportLab and FFmpeg environments. Installation is not qualification. An optional tool (including an alternative renderer, editor, upscaler or video assembler) earns production use only by addressing a measured blocker or outperforming the existing path on an actual assignment.
+- Default to sequential heavy inference on the shared 64 GiB MacBook. Reuse the existing resource admission lock, record elapsed time and memory pressure/swap growth, and retain artifacts so stages can resume without re-rendering accepted work. Do not force-unload active workloads or change context/precision silently. Select the smallest tested context, resolution, precision and step budget that meets the assignment and owner quality threshold.
+- Do not add new agents, orchestration frameworks, dashboards, databases, services, schedulers, LLMs or duplicate Python environments merely for experimentation. No new spending. Use existing tool entrypoints and manifests. Resolve a demonstrated missing capability with the smallest compatible change.
+- After the current planning comparison, qualify the provisional primary on real local tool execution and small finished artifacts. Compare a fallback only where needed to establish reliability or resolve a demonstrated weakness. Scale output size after small end-to-end acceptance; avoid exhaustive cross-product rendering of every candidate.
+- Retire unselected general LLMs and obsolete environments only after owner selection, dependency checks (including active profiles, launch agents and production scripts), and preserving configuration/model identity and examination evidence. Use supported model removal commands, not raw blob deletion. Keep current rollback dependencies until the replacement has passed relevant live tests. Do not remove creative model weights as part of general LLM cleanup.
+- Report measured performance and owner-reviewed quality separately. Success is reliable delivery of the requested comic, coloring book or video with minimal intervention, not the number of installed tools or benchmarks passed.
+
 ## Historical contract
 
 The pre-creative owner-led contract is preserved in Git history (blob af180d9575a27dc0a708f5a5e66e72aa6aa7a07a); the earlier calculator acceptance is not the creative production commissioning target. Existing legacy queues, independent-QC records and earlier company evidence remain untouched.
