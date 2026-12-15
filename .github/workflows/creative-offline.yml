@@ -32,3 +32,4 @@ jobs:
           python3 -m unittest discover -s tests -p test_discover_print_history.py -v
           python3 -m unittest discover -s tests -p test_print_correction.py -v
           python3 -m unittest discover -s tests -p test_print_reference_trial.py -v
+          python3 -m unittest discover -s tests -p test_compare_print_reference.py -v
