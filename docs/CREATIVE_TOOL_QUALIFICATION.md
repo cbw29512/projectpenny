@@ -223,12 +223,50 @@ a different history invalidates reuse of prior visual selections. Missing
 owner feedback remains unknown. No model weight updates, automatic approval,
 global filesystem scan or new database is needed.
 
-The print planning prompt is not yet automatically adapted by these lessons;
-the compiled job stays unchanged. Hermes automatic prior-run selection,
+The standalone compiled-job route preserves its job. The brief-driven route
+below now retrieves history before generating a plan. Native Hermes dispatch,
 owner authentication and lessons for video are separate integration work.
 Actual learning improvement requires comparable future productions and
 human-reviewed outcomes. No live inference or production success is implied
 by the offline tests.
+
+## Brief-to-product assignment with automatic learning
+
+Use the existing owner-controlled private production workspace (mode 0700,
+canonical absolute path). No new service or archive. Each unique brief ID
+gets an isolated assignment directory. The sample brief is
+examples/visual_story/garden-print-brief.json; it requests an original
+three-page coloring interior. The first pilot supports one to six pages,
+at most twelve illustrations and exactly one requested print format.
+
+```bash
+python -m scripts.run_print_assignment BRIEF_JSON PRIVATE_WORKSPACE CHECKPOINT \
+    --model-digest INSTALLED_GEMMA_DIGEST
+```
+
+Use the existing book-engine environment and an idle MacBook, after model
+examinations. Optional --binary-dir enables existing Poppler inspection.
+The command validates the owner brief, retrieves up to four recent compatible
+completed runs from immediate workspace children (or their production
+subdirectory), generates a new project with Gemma, verifies its exact scope,
+compiles real jobs and invokes the existing print production workflow. The
+same prior outcomes are pinned for planning and visual selection; changed
+history or mismatched scope stops production. The search examines at most
+256 immediate entries, skips unrelated/partial runs and never follows
+directory symlinks. Notes are bounded to 4000 UTF-8 bytes collectively; only
+whole notes are retained. No benchmark prompts or fixtures are changed.
+
+A finished draft is under ASSIGNMENT_ID/production/draft/export/interior.pdf.
+Enter owner feedback using scripts.print_feedback on
+ASSIGNMENT_ID/production; subsequent comparable assignments discover it
+automatically. The current implementation does not derive a reusable method
+from a planning failure or interrupted run, and does not authenticate
+human feedback against the native Hermes worker. Owner-entered feedback
+is learning evidence only. Cross-page visual continuity, covers,
+print-ready DPI, video and native Hermes dispatch remain separate gates.
+The local planning and production commands must not be called while the
+same native worker slot is already held. No live MacBook result is inferred
+from offline tests.
 
 ## Acceptance ladder
 
