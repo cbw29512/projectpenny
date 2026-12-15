@@ -56,7 +56,7 @@ def inputs(baseline, model_name, revision, *, spatial=False, layout=False):
     return trial, result
 
 
-def run(baseline, model_path, output, *, spatial=False):
+def run(baseline, model_path, output, *, spatial=False, layout=False):
     try:
         if spatial and layout:
             raise ValueError("Choose one experimental mode")
