@@ -7,6 +7,7 @@ from unittest import TestCase
 
 from scripts.compare_print_reference import compare, inspect
 from scripts.trial_print_reference import command_for, STEPS
+from scripts.trial_print_anchor_only import inputs, PROMPT
 
 
 def fixture(root, steps, elapsed, *, anchor=b"same anchor", prompt="same prompt"):
@@ -59,6 +60,37 @@ class ComparisonTests(TestCase):
             for other in (b, c):
                 with self.assertRaises(ValueError):
                     compare(a, other)
+
+    def test_anchor_only_command_and_prior_identity(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)/"prior"
+            fixture(root, 28, 1400)
+            trial, result = inputs(root, "same model", "same revision")
+            self.assertEqual(trial["anchor_sha256"], sha256(b"same anchor").hexdigest())
+            self.assertFalse(result["owner_approved"])
+            cmd = command_for("cli", "model", Path(temp)/"next", PROMPT,
+                              steps=28, seed=822801, anchor_only=True)
+            self.assertEqual(cmd[cmd.index("--image-paths")+1:cmd.index("--prompt")],
+                             [str(Path(temp)/"next"/"anchor.png")])
+            self.assertIn("right-hand watering can", PROMPT)
+            with self.assertRaises(ValueError):
+                inputs(root, "different model", "same revision")
+
+    def test_mixed_reference_modes_not_step_comparable(self):
+        with TemporaryDirectory() as temp:
+            a, b = Path(temp)/"a", Path(temp)/"b"
+            fixture(a, 28, 1400)
+            fixture(b, 12, 600)
+            trial_path = b/"trial.json"
+            trial = json.loads(trial_path.read_bytes())
+            trial["reference_mode"] = "anchor_only"
+            trial_path.write_text(json.dumps(trial))
+            result_path = b/"result.json"
+            result = json.loads(result_path.read_bytes())
+            result["trial_sha256"] = sha256(trial_path.read_bytes()).hexdigest()
+            result_path.write_text(json.dumps(result))
+            with self.assertRaises(ValueError):
+                compare(a, b)
 
     def test_tampered_preview_refused(self):
         with TemporaryDirectory() as temp:
