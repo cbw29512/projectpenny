@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from scripts.plan_print_assignment import example, generate_plan, MODEL
 from scripts.print_brief_contract import check_plan, validate_brief
-from scripts.run_print_assignment import run
+from scripts.run_print_assignment import run, inspect_assignment
 from scripts.visual_story_compile import compile_project
 
 
@@ -113,3 +113,18 @@ class PrintAssignmentTests(TestCase):
                 run(brief, Path(temp).resolve(), "absent", model_digest="a"*64)
             plan.assert_not_called()
             self.assertFalse((Path(temp) / brief["id"]).exists())
+
+    def test_preflight_is_read_only(self):
+        brief, _ = fixture()
+        with TemporaryDirectory() as temp, \
+                patch("scripts.run_print_assignment.preflight", return_value={"pillow": "v1"}), \
+                patch("scripts.run_print_assignment.require_checkpoint"), \
+                patch("scripts.run_print_assignment.discover", return_value=([], [])), \
+                patch("scripts.run_print_assignment.generate_plan") as plan:
+            root, versions, profile, prior, history = inspect_assignment(
+                brief, Path(temp).resolve(), "sdxl", model_digest="a"*64)
+            self.assertFalse(root.exists())
+            self.assertEqual(versions, {"pillow": "v1"})
+            self.assertEqual(prior, [])
+            self.assertEqual(history, [])
+            plan.assert_not_called()
