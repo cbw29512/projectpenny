@@ -3,9 +3,8 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-from unittest.mock import patch
 
-from scripts.assemble_garden_continuity import verified_rows, assemble
+from scripts.assemble_garden_continuity import verified_rows
 from scripts.plan_garden_continuity import plan_from
 from scripts.run_garden_continuity import execute
 from test_garden_continuity import inputs, fake_render
