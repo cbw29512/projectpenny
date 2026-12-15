@@ -8,8 +8,8 @@ import re
 import sys
 
 logger = logging.getLogger(__name__)
-NAME = re.compile(r"ltx-garden-motion-(?:01|[0-9]{8}T[0-9]{6}Z)")
-NARRATED = re.compile(r"garden-narrated-motion-(?:01|[0-9]{8}T[0-9]{6}Z)")
+NAME = re.compile(r"ltx-garden-motion-(?:01|plant-line|bloom-line|[0-9]{8}T[0-9]{6}Z)")
+NARRATED = re.compile(r"garden-narrated-motion-(?:01|plant-line|bloom-line|[0-9]{8}T[0-9]{6}Z)")
 HASH = re.compile(r"[0-9a-f]{64}")
 MAX_CLIP = 8*1024**2
 MAX_BATCH = 2
