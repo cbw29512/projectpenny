@@ -41,3 +41,4 @@ jobs:
           python3 -m unittest discover -s tests -p test_owner_short_video.py -v
           python3 -m unittest discover -s tests -p test_ltx_motion_trial.py -v
           python3 -m unittest discover -s tests -p test_motion_preview_sync.py -v
+          python3 -m unittest discover -s tests -p test_motion_narration.py -v
