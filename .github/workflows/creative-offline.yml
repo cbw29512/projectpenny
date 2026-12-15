@@ -46,3 +46,4 @@ jobs:
           python3 -m unittest discover -s tests -p test_motion_story.py -v
           python3 -m unittest discover -s tests -p test_voice_checkpoint_reuse.py -v
           bash -n scripts/run_garden_motion_story.sh
+          python3 -m unittest discover -s tests -p test_benchmark_garden_steps.py -v
