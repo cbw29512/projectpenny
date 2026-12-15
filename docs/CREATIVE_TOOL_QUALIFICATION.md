@@ -97,6 +97,26 @@ Actual time savings and quality must be measured on the MacBook. This route
 does not yet automate visual candidate judgment, partial-render recovery,
 cover generation or Hermes task dispatch.
 
+## Selective illustration correction
+
+If Penny rejects a first-pass candidate, create a new artwork revision and
+render only that asset's alternate, using the exact verified report hash:
+
+```bash
+python -m scripts.repair_print_draft JOBS coloring_book ARTWORK NEW_ARTWORK \
+    --asset ASSET_ID --source-sha256 REPORT_SHA256
+```
+
+Repeat the asset flag for multiple rejected pages. The command preserves
+every prior candidate, validates the source hash, schedules only unused
+alternate slots in compiler order, and verifies the resulting mixed candidate
+set. Select again using the new report hash, then export a new draft. Original
+PDFs and source artwork are unchanged. This is an alternate SDXL seed, not
+a prompt edit or a character-consistency correction. Each asset currently
+has one additional slot; an exhausted slot or interrupted run requires
+explicit reconciliation, not another automatic render. No new model or
+dependency is required.
+
 ## Acceptance ladder
 
 First complete a small owner-approved coloring book, then a comic with
