@@ -18,8 +18,8 @@ from scripts.produce_print_draft import preflight, produce
 logger = logging.getLogger(__name__)
 
 
-def run(brief, workspace, checkpoint, *, model_digest, binary_dir=None):
-    """Use one private workspace; preserve every stage and never overwrite a run."""
+def inspect_assignment(brief, workspace, checkpoint, *, model_digest, binary_dir=None):
+    """Read-only admission checks; inference stages still acquire their own lock."""
     try:
         validate_brief(brief)
         directory = Path(workspace).absolute()
@@ -30,9 +30,20 @@ def run(brief, workspace, checkpoint, *, model_digest, binary_dir=None):
             raise FileExistsError("Existing assignment; use explicit revision reconciliation")
         versions = preflight(model_digest, binary_dir)
         require_checkpoint(checkpoint)
-        started = monotonic()
         profile = scope({"layout": brief}, brief["kind"], checkpoint, model_digest, versions)
         prior, history = discover(directory, profile, brief["id"])
+        return root, versions, profile, prior, history
+    except Exception:
+        logger.exception("Assignment preflight refused")
+        raise
+
+
+def run(brief, workspace, checkpoint, *, model_digest, binary_dir=None):
+    """Use one private workspace; preserve every stage and never overwrite a run."""
+    try:
+        started = monotonic()
+        root, versions, profile, prior, history = inspect_assignment(
+            brief, workspace, checkpoint, model_digest=model_digest, binary_dir=binary_dir)
         root.mkdir(mode=0o700, exist_ok=False)
         write(root / "assignment.json", {"schema": "penny.print-assignment/v1",
               "brief": brief, "learning_scope": profile, "prior_runs": prior,
@@ -70,10 +81,17 @@ def main():
         parser.add_argument(name)
     parser.add_argument("--model-digest", required=True)
     parser.add_argument("--binary-dir")
+    parser.add_argument("--check-only", action="store_true")
     args = vars(parser.parse_args())
     try:
         os.umask(0o077)
         args["brief"], _ = read_record(args["brief"])
+        if args.pop("check_only"):
+            root, versions, _, prior, _ = inspect_assignment(**args)
+            print(json.dumps({"state": "preflight_passed", "assignment": root.name,
+                              "tools": versions, "prior_outcomes_available": len(prior),
+                              "inference_started": False}, indent=2))
+            return 0
         result = run(**args)
         print(json.dumps(result, indent=2))
         return 0 if result["state"] == "awaiting_owner" else 1
