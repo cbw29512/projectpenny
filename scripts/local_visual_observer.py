@@ -15,7 +15,7 @@ from scripts.visual_review_budget import review_with_budget
 logger = logging.getLogger(__name__)
 MODEL = "qwen3-vl:8b-instruct"
 # Explicit private trial candidates; no automatic selection or cloud fallback.
-CANDIDATE_MODELS = frozenset((MODEL, "penny:latest", "qwen4:35b-a3b"))
+CANDIDATE_MODELS = frozenset((MODEL, "penny:latest", "qwen4:35b-a3b", "gemma4:31b-it-q8_0"))
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_REPLY_BYTES = 256 * 1024
 TIMEOUT = 300
