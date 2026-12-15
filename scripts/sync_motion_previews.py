@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.export_motion_previews import NAME, NARRATED, HASH, MAX_CLIP, MAX_BATCH, read
+from scripts.export_motion_previews import NAME, NARRATED, STORY, HASH, MAX_CLIP, MAX_BATCH, read
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ def publish(root, batch):
         rows, seen = [], set()
         for row in batch["previews"]:
             name, digest, encoded = row["trial"], row["sha256"], row["data"]
-            if (not (NAME.fullmatch(name) or NARRATED.fullmatch(name)) or not HASH.fullmatch(digest) or digest in seen
+            if (not (NAME.fullmatch(name) or NARRATED.fullmatch(name) or STORY.fullmatch(name)) or not HASH.fullmatch(digest) or digest in seen
                     or len(encoded) > 4*((MAX_CLIP+2)//3)):
                 raise ValueError("Invalid motion entry")
             seen.add(digest)
@@ -85,7 +85,8 @@ def transfer(root, *, transport=subprocess.run):
                    "chriswilson@192.168.50.59",
                    "/Users/chriswilson/.local/share/penny-mflux-0.24.0/bin/python -I -B - "
                    + shlex.quote(json.dumps(sorted(existing)))]
-        source = Path(__file__).with_name("export_motion_previews.py").read_bytes()
+        source = (Path(__file__).with_name("verify_story_preview.py").read_bytes() + b"\n" +
+                  Path(__file__).with_name("export_motion_previews.py").read_bytes())
         response = transport(command, input=source, stdout=subprocess.PIPE,
                              stderr=None, timeout=60, check=True)
         if len(response.stdout) > MAX_BATCH*4*((MAX_CLIP+2)//3)+65536:
