@@ -1,0 +1,21 @@
+name: Creative offline qualification
+on:
+  pull_request:
+    branches: [owner-led/macbook-production]
+  push:
+    branches: [docs/creative-production-mission]
+permissions:
+  contents: read
+jobs:
+  draft-selection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out exact revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test draft selection and story compiler
+        run: |
+          python3 -m unittest discover -s tests -p test_select_print_draft.py -v
+          python3 -m unittest discover -s tests -p test_visual_story_compile.py -v
