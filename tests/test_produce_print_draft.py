@@ -59,7 +59,7 @@ class PrintProductionTests(TestCase):
         self.assertEqual(result["alternate_renders"], 1)
         self.mocks["repair"].assert_called_once_with(
             "jobs", "coloring_book", self.root / "artwork-1", self.root / "artwork-2",
-            ["a"], source_sha256="r1")
+            ["a"], source_sha256="r1", review_dir=self.root / "review-1", model_digest="a"*64)
         self.assertEqual(self.mocks["review"].call_args.kwargs["prior_review"], self.root / "review-1")
         self.assertEqual(self.mocks["finish"].call_args.args[2], self.root / "artwork-2")
 
