@@ -38,11 +38,12 @@ def prompt_for(job, asset):
             "hatching, solid black backgrounds, text or page borders.")
 
 
-def command_for(cli, model, root, prompt, *, steps, seed):
+def command_for(cli, model, root, prompt, *, steps, seed, anchor_only=False):
     if steps not in STEPS or type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("Invalid controlled trial settings")
+    references = [str(root/"anchor.png")] if anchor_only else [str(root/"composition.png"), str(root/"anchor.png")]
     return [str(cli), "--model", str(model), "--base-model", "flux2-klein-base-4b",
-            "--image-paths", str(root/"composition.png"), str(root/"anchor.png"),
+            "--image-paths", *references,
             "--prompt", prompt, "--width", str(SIZE[0]), "--height", str(SIZE[1]),
             "--steps", str(steps), "--guidance", "1.5", "--seed", str(seed),
             "--low-ram", "--metadata", "--output", str(root/"candidate.png")]
