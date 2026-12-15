@@ -89,6 +89,19 @@ def produce(jobs, kind, checkpoint, output, *, model_digest, binary_dir=None):
                           resolution_gate_pass=delivery["resolution_gate_pass"],
                           independent_inspection=delivery["independent_inspection"],
                           geometry_and_render_pass=delivery["geometry_and_render_pass"])
+        # Capture learning inputs in the existing result, not another archive.
+        # A valid export records technical progress, never creative acceptance.
+        result["learning"] = {
+            "kind": kind, "model": MODEL, "model_digest": model_digest,
+            "checkpoint": checkpoint, "tools": versions,
+            "initial_rejected_assets": first["repair_assets"],
+            "initial_uncertain_assets": first["blocked_assets"],
+            "first_pass_selected_assets": first.get("reviewed_assets") - len(first["repair_assets"]) - len(first["blocked_assets"])
+                if type(first.get("reviewed_assets")) is int else None,
+            "repeat_review_calls_avoided": final.get("reused_assets"),
+            "technical_outcome": result["state"],
+            "owner_quality_outcome": "unknown",
+        }
         result["elapsed_seconds"] = round(monotonic() - started, 2)
         record(root / "result.json", result)
         return result
