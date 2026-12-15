@@ -28,3 +28,5 @@ jobs:
           python3 -m unittest discover -s tests -p test_produce_print_draft.py -v
           python3 -m unittest discover -s tests -p test_reuse_print_choices.py -v
           python3 -m unittest discover -s tests -p test_print_learning.py -v
+          python3 -m unittest discover -s tests -p test_print_assignment.py -v
+          python3 -m unittest discover -s tests -p test_discover_print_history.py -v
