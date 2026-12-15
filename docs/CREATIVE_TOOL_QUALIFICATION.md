@@ -61,6 +61,42 @@ overwrite an existing selection. It never sets owner approval. No independent
 AI review is required for this draft route. Legacy review code is preserved
 but must not be reactivated.
 
+## Lean print draft entrypoint
+
+Once the current examination is finished and the MacBook is idle, use the
+existing Python environments and the same compiled job. For a first draft:
+
+```bash
+python -m scripts.run_print_draft prepare JOBS coloring_book sd_xl_base_1.0.safetensors ARTWORK
+```
+
+This submits one candidate per asset instead of two, keeps the original seed
+sequence, verifies the actual image bytes and returns the integrity record.
+Run with `--variants 2` only when comparison is needed. Legacy two-candidate
+reports remain valid. An existing complete exact candidate set is reused;
+partial or mismatched directories are refused rather than blindly re-rendered.
+The render stage uses the shared MacBook worker slot and initial idle/memory
+checks. No model is unloaded; no active exam is interrupted.
+
+Penny inspects candidate images, then records explicit draft choices using
+the choice schema above. Export without any new inference:
+
+```bash
+python -m scripts.run_print_draft finish JOBS coloring_book ARTWORK CHOICES NEW_DRAFT
+```
+
+Use the existing book-engine environment for finish (Pillow and ReportLab).
+The optional `--binary-dir /absolute/poppler/bin` enables the existing PDF
+inspection. If Poppler is unavailable, the result is a draft with independent
+inspection marked not_run, never a print-ready product. The delivery record
+binds the PDF hash, pages and resolution results. Separate output directories
+preserve previous drafts. Do not set owner approval from a technical check.
+
+The lean first pass cuts planned SDXL candidate submissions from 2N to N.
+Actual time savings and quality must be measured on the MacBook. This route
+does not yet automate visual candidate judgment, partial-render recovery,
+cover generation or Hermes task dispatch.
+
 ## Acceptance ladder
 
 First complete a small owner-approved coloring book, then a comic with
