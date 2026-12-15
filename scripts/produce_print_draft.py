@@ -69,7 +69,8 @@ def produce(jobs, kind, checkpoint, output, *, model_digest, binary_dir=None, le
         if first["repair_assets"] and not first["blocked_assets"]:
             revised, second_review = root / "artwork-2", root / "review-2"
             updated = repair(jobs, kind, artwork, revised, first["repair_assets"],
-                             source_sha256=first["report_sha256"])
+                             source_sha256=first["report_sha256"], review_dir=observation,
+                             model_digest=model_digest)
             repaired = updated["rendered_alternates"]
             final = review(jobs, kind, revised, second_review,
                            model_digest=model_digest, prior_review=observation, history=history)
