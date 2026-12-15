@@ -22,3 +22,6 @@ jobs:
           python3 -m unittest discover -s tests -p test_creative_exam_contract.py -v
           python3 -m unittest discover -s tests -p test_lean_print_draft.py -v
           python3 -m unittest discover -s tests -p test_targeted_print_repair.py -v
+          python3 -m unittest discover -s tests -p test_print_choice_contract.py -v
+          python3 -m unittest discover -s tests -p test_review_print_draft.py -v
+          python3 -m unittest discover -s tests -p test_local_visual_observer.py -v
