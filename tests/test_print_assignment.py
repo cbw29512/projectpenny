@@ -78,6 +78,7 @@ class PrintAssignmentTests(TestCase):
             manifest = compile_project(output / "project.json", output / "jobs")
             return {"compiled": True, "jobs": manifest["jobs"]}
         with TemporaryDirectory() as temp, \
+                patch("scripts.run_print_assignment.require_checkpoint"), \
                 patch("scripts.run_print_assignment.preflight", return_value={"pillow": "v1"}), \
                 patch("scripts.run_print_assignment.discover", return_value=(["prior"], history)), \
                 patch("scripts.run_print_assignment.generate_plan", side_effect=plan), \
@@ -93,6 +94,7 @@ class PrintAssignmentTests(TestCase):
     def test_failed_planning_never_renders(self):
         brief, _ = fixture()
         with TemporaryDirectory() as temp, \
+                patch("scripts.run_print_assignment.require_checkpoint"), \
                 patch("scripts.run_print_assignment.preflight", return_value={}), \
                 patch("scripts.run_print_assignment.discover", return_value=([], [])), \
                 patch("scripts.run_print_assignment.generate_plan", return_value={"compiled": False}), \
@@ -100,3 +102,14 @@ class PrintAssignmentTests(TestCase):
             result = run(brief, Path(temp).resolve(), "sdxl", model_digest="a"*64)
             self.assertEqual(result["state"], "blocked")
             produce.assert_not_called()
+
+    def test_missing_checkpoint_never_starts_planning(self):
+        brief, _ = fixture()
+        with TemporaryDirectory() as temp, \
+                patch("scripts.run_print_assignment.preflight", return_value={}), \
+                patch("scripts.run_print_assignment.require_checkpoint", side_effect=ValueError("missing")), \
+                patch("scripts.run_print_assignment.generate_plan") as plan:
+            with self.assertRaises(ValueError):
+                run(brief, Path(temp).resolve(), "absent", model_digest="a"*64)
+            plan.assert_not_called()
+            self.assertFalse((Path(temp) / brief["id"]).exists())
