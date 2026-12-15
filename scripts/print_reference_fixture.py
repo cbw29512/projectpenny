@@ -8,11 +8,11 @@ logger = logging.getLogger(__name__)
 SIZE = (896, 1152)
 
 
-def draw_fixture(path):
-    """Draw exact identifying features once; use the same bytes in each test."""
+def fixture_image(*, round_arm=None, background="white"):
+    """Master geometry; optional pose callback changes only the round arm."""
     try:
         from PIL import Image, ImageDraw
-        image = Image.new("RGB", SIZE, "white")
+        image = Image.new("RGBA", SIZE, background)
         d = ImageDraw.Draw(image)
         black, white, width = "black", "white", 8
         def box(bounds, radius=22):
@@ -30,9 +30,13 @@ def draw_fixture(path):
         box((270, 891, 410, 967), 25)
         box((486, 891, 626, 967), 25)
         box((196, 485, 318, 568))
-        box((578, 485, 700, 568))
-        box((636, 532, 708, 691))
-        ellipse((626, 665, 718, 745))
+        if round_arm is None:
+            box((578, 485, 700, 568))
+            box((636, 532, 708, 691))
+            ellipse((626, 665, 718, 745))
+        else:
+            round_arm(d)
+
         box((188, 531, 260, 651))
         # Integrated right-hand watering can, handle/spout, no separate hand.
         box((103, 632, 274, 767), 30)
@@ -46,10 +50,19 @@ def draw_fixture(path):
         ellipse((349, 313, 397, 361), black)
         ellipse((499, 313, 547, 361), black)
         d.arc((405, 338, 491, 393), start=10, end=170, fill=black, width=width)
-        with open(path, "xb") as stream:
-            image.save(stream, format="PNG")
+        return image
     except Exception:
         logger.exception("Reference fixture generation failed")
+        raise
+
+
+def draw_fixture(path):
+    """Keep the original RGB reference encoding and default pose."""
+    try:
+        with open(path, "xb") as stream:
+            fixture_image().convert("RGB").save(stream, format="PNG")
+    except Exception:
+        logger.exception("Reference fixture export failed")
         raise
 
 
