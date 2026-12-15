@@ -1,0 +1,75 @@
+# Creative production tool qualification
+
+Scope: MacBookAI only. Owner-led contract is authoritative. Chris is the sole
+human QC. Penny's technical checks and draft choices never constitute approval.
+No new spend, service restart, model unloading, unattended package installation,
+cloud fallback, or external publication. Do not interrupt the model examinations.
+
+## Reuse first
+
+Existing visual-story compiler, local ComfyUI client, SDXL print graph, print
+candidate verifier, interior exporter, Poppler inspector, reference graphs,
+MLX shot renderers, narration/caption and episode assembly scripts are the
+baseline. Do not replace these just because another GitHub project exists.
+
+## Research register (2026-12-14)
+
+| Candidate / evidence | Use | Decision |
+| --- | --- | --- |
+| https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/comfyui/SKILL.md | Official Hermes ComfyUI skill | Inspect against installed Hermes version; stage locally before enabling; reuse existing local ComfyUI transport. No cloud jobs. |
+| https://github.com/Comfy-Org/docs/blob/main/development/comfyui-server/comms_routes.mdx | Documented API | Read-only inventory via system_stats, object_info, queue; no POST until admission. |
+| https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0 | Existing still image baseline | Use installed exact digest, retain model terms. |
+| https://huggingface.co/black-forest-labs/FLUX.2-klein-4B | Reference/edit candidate | 4B Apache-2.0 per model card; 9B non-commercial, not eligible for commercial pipeline without separate rights. Verify exact variant and all dependencies. |
+| https://github.com/drawthingsai/draw-things-community | Alternate native still image runtime | Compare isolated CLI/API only if baseline insufficient. Review GPL obligations before code reuse. |
+| https://github.com/dgrauet/ltx-2-mlx | Local video candidate | Compare against existing working LTX path, same still, prompt, clip length, peak memory, quality. M1 Max results not established here. |
+| https://github.com/tanis2000/comfyui-ltx2-mlx | MLX ComfyUI integration | Candidate only; inspect dependencies, version and code before installation. |
+| https://github.com/McMuff86/ComicMaster | Comic orchestration reference | Compare reference sheets, layout and lettering against existing implementation. No unreviewed code import. |
+| https://github.com/HarisUmer/artikon-comic-genai | Reference-conditioning architecture | Evaluate existing character graphs before adding new tools. |
+| https://github.com/ml-explore/mlx-lm | LLM inference alternative | Benchmark only after current exams; no migration on external performance claims. |
+| https://www.reddit.com/r/StableDiffusion/comments/1uhp0jw/looking_for_tools_for_comic_creation/ | Community reference-based comic workflows | Hypothesis: reference poses plus deterministic editing can improve panel continuity. |
+| https://www.reddit.com/r/MacLocalLLM/comments/1xoyauk/m5_pro_local_video_generation_experience/ | Community hardware experience | One M1 Max 64 GB user reports 10–15 minutes for five seconds of 468p at eight steps; unverified on Penny. Start with short drafts. |
+
+Research claims are leads, not installed or qualified capabilities. Before any
+candidate installation, record exact revision, model license, source hashes,
+dependency changes, rollback plan, actual disk/memory requirements and owner
+authorization where required. Benchmark one change at a time on this MacBook.
+Do not treat newer M5 performance as evidence of M1 performance.
+
+## Owner-led print draft workflow
+
+Use the existing compiler, renderer and verifier. Commands below are repository
+module invocations, not authorization to run GPU work during exams.
+
+1. Validate project and compile via scripts.visual_story_compile.
+2. Generate candidates via scripts.generate_print_artwork.
+3. Run scripts.verify_print_candidates and retain the returned exact integrity record.
+4. Penny views candidate PNGs and records explicit draft choices, one per asset.
+   The choice schema is penny.print-draft-choices/v1 with job_sha256,
+   report_sha256 and choices (array of asset, sha256 records).
+5. Run:
+   python -m scripts.select_print_draft JOBS KIND ARTWORK CHOICES NEW_SELECTION
+6. Reuse scripts.export_story_interior and scripts.inspect_story_interior.
+   If actual resolution is insufficient, qualify existing enhancement path;
+   don't claim that increasing metadata or pixels creates native detail.
+7. Deliver candidate PDF, source artwork, provenance and technical evidence
+   to Chris. Cover, actual artistic quality, readable lettering, print-ready
+   status and character continuity still require the applicable assignment gates.
+
+The selection adapter re-verifies all original candidates, rejects stale,
+incomplete or cross-asset choices, preserves layout order and refuses to
+overwrite an existing selection. It never sets owner approval. No independent
+AI review is required for this draft route. Legacy review code is preserved
+but must not be reactivated.
+
+## Acceptance ladder
+
+First complete a small owner-approved coloring book, then a comic with
+recurring characters, then a short video with narration and captions.
+For every run retain source brief, tool/model versions and digest, stage
+outputs, timings, measured memory if available, failures, exact artifact
+hashes and owner feedback. A synthetic print qualification already exists;
+the missing test is real production artwork and human review.
+
+State: planned -> candidate generated -> technical checks -> awaiting_owner.
+Only Chris may approve the finished product. Current GitHub changes are not
+a live MacBook deployment.
