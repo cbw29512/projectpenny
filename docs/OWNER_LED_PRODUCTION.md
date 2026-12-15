@@ -39,6 +39,14 @@ States: assigned -> building -> testing -> awaiting_owner; owner feedback -> bui
 
 Exact page counts, duration, dimensions, style, and audience are assignment-specific; no invented requirements. Visual quality, character continuity, readability and creative merit remain subject to Chris's review. Technical tests cannot substitute for that review.
 
+## Quality-first production gate
+
+Effective 2026-12-15: once an end-to-end pipeline is technically demonstrated, prioritize creative quality over throughput. The owner prefers one excellent video per day to many mediocre videos; this is a quality preference, not a guaranteed daily capacity. Do not use faster inference, larger batches, automatic publishing or longer runtimes as substitutes for an acceptable product.
+
+Review a representative keyframe before committing to expensive animation. Check character silhouette and attachment continuity, whether the intended action is unmistakable, composition, and clean outlines appropriate to the brief. Review a short motion sample for intentional movement, temporal consistency and distracting artifacts. Compare narration against the intended words, intelligibility, expression and pacing. Keep objective media checks separate from human creative judgments. Penny may self-check and flag weaknesses; Chris alone accepts the creative result. Correct only the failed stage in a new immutable revision, and preserve the baseline for comparison.
+
+The first three-scene garden animation (video SHA-256 `43852ed6a017f7bc789b156902a238ed70b82da1ffc5545e38de78fca694301c`) passed technical inspection (291 frames at 24 fps, 12.125 seconds, 1080 × 1920 preview from 448 × 576 native clips). Chris's overall feedback: "its poretty bad but getting better". This is not creative acceptance. No individual motion, narration or editing score was supplied; do not attribute invented grades to Chris. The visible planting-image comparison suggested unclear planting action and worse attachment geometry at 16 steps; this is an assistant observation, not a separate owner rating. Retain 28 steps for the next isolated composition trial. Improve the planting keyframe first, then test movement and native resolution only with suitable source art. Do not replace the existing pilot or automatically render all scenes until the representative candidate is reviewed.
+
 ## Model qualification
 
 Continue the existing 100-case evidence/reasoning examination and existing producer examination; preserve all historical results and candidate downloads until the owner selects a winner and fallback. The historical QC benchmark is a model-capability test, not an independent QC service. Run one candidate at a time. Record actual model digest, quantization, context, reasoning settings, task inputs, time, memory where measurable, failures, and scores. Do not change the production model while an examination is running or based solely on a reasoning score.
