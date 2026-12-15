@@ -51,3 +51,27 @@ def draw_fixture(path):
     except Exception:
         logger.exception("Reference fixture generation failed")
         raise
+
+
+def preview(root):
+    """One compact comparison for human review, not an acceptance artifact."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+        sheet = Image.new("RGB", (1500, 680), "white")
+        draw = ImageDraw.Draw(sheet)
+        font = ImageFont.load_default(size=23)
+        for index, (name, label) in enumerate((
+                ("anchor.png", "Fixed test character"),
+                ("composition.png", "Original SDXL scene"),
+                ("candidate.png", "FLUX reference edit"))):
+            with Image.open(root / name) as source:
+                image = source.convert("RGB")
+            image.thumbnail((470, 610))
+            x = index * 500 + 15
+            draw.text((x, 12), label, font=font, fill="black")
+            sheet.paste(image, (x + (470-image.width)//2, 50))
+        with (root / "preview.jpg").open("xb") as stream:
+            sheet.save(stream, format="JPEG", quality=94)
+    except Exception:
+        logger.exception("Reference comparison preview failed")
+        raise
