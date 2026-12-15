@@ -14,7 +14,7 @@ from penny.qc.macbook_admission import worker_slot
 from penny.qc.ollama_transport import local_request
 from scripts.mlx_reference_models import pinned_snapshot
 from scripts.mlx_resident_monitor import memory_sample, supervised
-from scripts.print_reference_fixture import SIZE, draw_fixture
+from scripts.print_reference_fixture import SIZE, draw_fixture, preview
 from scripts.print_story_contract import load_job
 from scripts.run_print_draft import require_idle
 from scripts.verify_print_candidates import verify
@@ -115,6 +115,8 @@ def run(jobs, artwork, model_path, output, *, asset_id, steps=28, seed=822801):
                   "elapsed_seconds": round(monotonic()-started, 2),
                   "state": "awaiting_owner", "owner_approved": False,
                   "publication_authorized": False}
+        preview(root)
+        result["preview_sha256"] = sha256((root/"preview.jpg").read_bytes()).hexdigest()
         write(root/"result.json", result)
         return result
     except Exception:
