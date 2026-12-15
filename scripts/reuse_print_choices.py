@@ -8,7 +8,7 @@ from scripts.print_story_contract import read_record
 logger = logging.getLogger(__name__)
 
 
-def reusable(prior, source_report_hash, job_hash, model_digest, instructions, groups):
+def reusable(prior, source_report_hash, job_hash, model_digest, instructions, groups, *, history=None):
     """The repaired artwork must name the preceding report as its parent."""
     try:
         root = Path(prior).resolve(strict=True)
@@ -22,7 +22,8 @@ def reusable(prior, source_report_hash, job_hash, model_digest, instructions, gr
                 or any(record.get(k) != v for record in (assignment, result)
                        for k, v in identity.items())
                 or assignment.get("context") != CONTEXT
-                or assignment.get("instructions") != instructions):
+                or assignment.get("instructions") != instructions
+                or assignment.get("history", []) != (history or [])):
             raise ValueError("Prior vision batch identity differs")
         reused = {}
         for index, (asset, candidates) in enumerate(groups.items(), 1):
