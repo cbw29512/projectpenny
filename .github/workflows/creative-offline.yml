@@ -37,3 +37,5 @@ jobs:
           python3 -m unittest discover -s tests -p test_print_reference_feedback.py -v
           python3 -m unittest discover -s tests -p test_garden_continuity.py -v
           python3 -m unittest discover -s tests -p test_assemble_garden_continuity.py -v
+          python3 -m unittest discover -s tests -p test_prepared_video_contract.py -v
+          python3 -m unittest discover -s tests -p test_owner_short_video.py -v
