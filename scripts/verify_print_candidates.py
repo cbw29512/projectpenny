@@ -19,9 +19,17 @@ def expected_candidates(job, report):
     count = report.get("variants_per_asset", 2)
     if type(count) is not int or count not in (1, 2):
         raise ValueError("Invalid print candidate count")
-    return [(asset["id"], variant, 722001 + 2 * index + variant)
-            for index, asset in enumerate(job["assets"])
-            for variant in range(1, count + 1)]
+    extras = report.get("alternate_assets", [])
+    keys = [asset["id"] for asset in job["assets"]]
+    if (type(extras) is not list or any(type(key) is not str for key in extras)
+            or len(extras) != len(set(extras)) or not set(extras).issubset(keys)
+            or (extras and count != 1)):
+        raise ValueError("Invalid targeted alternate inventory")
+    if extras and extras != [key for key in keys if key in extras]:
+        raise ValueError("Targeted alternates must follow job order")
+    return [(key, variant, 722001 + 2 * index + variant)
+            for index, key in enumerate(keys)
+            for variant in range(1, (2 if key in extras else count) + 1)]
 
 
 def verify(jobs, kind, artwork):
