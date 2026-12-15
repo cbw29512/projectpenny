@@ -33,8 +33,25 @@ class ShortStorytellerTests(TestCase):
     def test_excess_narration_never_truncated(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
-            for samples in (5*RATE,2*RATE):
+            for samples in (5*RATE, RATE*3//2):
                 self.recording(root/"mastered.wav",samples)
                 with self.assertRaises(ValueError):
                     pad_speech(root/"mastered.wav",root/"speech",97,24,TEXT)
                 self.assertFalse((root/"speech").exists())
+
+    def test_two_second_scene_and_long_audition_default(self):
+        from scripts.audition_neural_voice import measure
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.recording(root/"mastered.wav",2*RATE)
+            result = pad_speech(root/"mastered.wav",root/"speech",97,24,TEXT)
+            self.assertEqual(result["timeline_samples"],194000)
+            self.assertEqual(result["spoken_samples"],96000)
+            self.assertEqual(result["silence_samples"],98000)
+            raw = root/"raw.wav"
+            with wave.open(str(raw),"wb") as wav:
+                wav.setparams((1,2,24000,0,"NONE","not compressed"))
+                wav.writeframes(b"\xe8\x03"*48000)
+            with self.assertRaises(ValueError):
+                measure(raw)
+            self.assertEqual(measure(raw,min_seconds=2,max_seconds=97/24)["seconds"],2)
