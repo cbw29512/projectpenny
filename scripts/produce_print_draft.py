@@ -9,6 +9,7 @@ from time import monotonic
 from scripts.local_visual_observer import model_preflight
 from scripts.print_choice_contract import MODEL
 from scripts.print_story_contract import load_job
+from scripts.print_learning import scope, collect
 from scripts.repair_print_draft import repair
 from scripts.review_print_draft import review
 from scripts.run_print_draft import prepare, finish, require_idle
@@ -40,23 +41,26 @@ def preflight(model_digest, binary_dir):
         raise
 
 
-def produce(jobs, kind, checkpoint, output, *, model_digest, binary_dir=None):
+def produce(jobs, kind, checkpoint, output, *, model_digest, binary_dir=None, learn_from=()):
     """Generate, choose, correct once if necessary, and export a candidate PDF."""
     try:
         root = Path(output)
         job, job_hash = load_job(jobs, kind)
         versions = preflight(model_digest, binary_dir)
+        learning_scope = scope(job, kind, checkpoint, model_digest, versions)
+        history = collect(learn_from, learning_scope, job_hash)
         root.mkdir(mode=0o700, exist_ok=False)
         record(root / "assignment.json", {
             "schema": "penny.print-production/v1", "job_sha256": job_hash,
             "kind": kind, "checkpoint": checkpoint, "model": MODEL,
             "model_digest": model_digest, "tools": versions,
-            "page_count": len(job["layout"]["pages"]),
+            "page_count": len(job["layout"]["pages"]), "learning_scope": learning_scope,
+            "historical_outcomes": history,
             "owner_approved": False, "publication_authorized": False})
         started = monotonic()
         artwork, observation = root / "artwork-1", root / "review-1"
         original = prepare(jobs, kind, checkpoint, artwork)
-        first = review(jobs, kind, artwork, observation, model_digest=model_digest)
+        first = review(jobs, kind, artwork, observation, model_digest=model_digest, history=history)
         if first["report_sha256"] != original["report_sha256"]:
             raise ValueError("First review belongs to another artwork set")
         repaired = 0
@@ -66,7 +70,7 @@ def produce(jobs, kind, checkpoint, output, *, model_digest, binary_dir=None):
                              source_sha256=first["report_sha256"])
             repaired = updated["rendered_alternates"]
             final = review(jobs, kind, revised, second_review,
-                           model_digest=model_digest, prior_review=observation)
+                           model_digest=model_digest, prior_review=observation, history=history)
             if final["report_sha256"] != updated["report_sha256"]:
                 raise ValueError("Repair review belongs to another artwork set")
             artwork, observation = revised, second_review
@@ -100,7 +104,7 @@ def produce(jobs, kind, checkpoint, output, *, model_digest, binary_dir=None):
                 if type(first.get("reviewed_assets")) is int else None,
             "repeat_review_calls_avoided": final.get("reused_assets"),
             "technical_outcome": result["state"],
-            "owner_quality_outcome": "unknown",
+            "owner_quality_outcome": "unknown", "prior_outcomes_used": len(history),
         }
         result["elapsed_seconds"] = round(monotonic() - started, 2)
         record(root / "result.json", result)
@@ -116,6 +120,7 @@ def main():
         parser.add_argument(name)
     parser.add_argument("--model-digest", required=True)
     parser.add_argument("--binary-dir")
+    parser.add_argument("--learn-from", action="append", default=[])
     try:
         os.umask(0o077)
         result = produce(**vars(parser.parse_args()))
