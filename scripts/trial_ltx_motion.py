@@ -17,6 +17,7 @@ from scripts.compare_print_reference import inspect, digest
 from scripts.inspect_animated_video import digest as video_digest
 from scripts.mlx_resident_monitor import supervised, AdmissionDeferred
 from scripts.run_print_draft import require_idle
+from scripts.reuse_ltx_motion import reusable
 from scripts.trial_print_reference import observe_idle, write
 
 logger = logging.getLogger(__name__)
@@ -81,18 +82,24 @@ def run(source, cache, output):
             raise ValueError("FLUX source changed")
         env = {**os.environ, "HF_HUB_CACHE": str(cache), "HF_HUB_OFFLINE": "1",
                "TRANSFORMERS_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1"}
+        identity = {"schema": "penny.ltx-motion-trial/v1",
+                    "source_sha256": prior["candidate_sha256"], "source_trial_sha256": prior["trial_sha256"],
+                    "model": MODEL, "revision": revision, "package": PACKAGE,
+                    "command": command, "owner_approved": False, "publication_authorized": False}
         def prepare():
             root.mkdir(mode=0o700, exist_ok=False)
             (root/"source.png").write_bytes(raw)
-            write(root/"trial.json", {"schema": "penny.ltx-motion-trial/v1",
-                  "source_sha256": prior["candidate_sha256"], "source_trial_sha256": prior["trial_sha256"],
-                  "model": MODEL, "revision": revision, "package": PACKAGE,
-                  "command": command, "owner_approved": False, "publication_authorized": False})
+            write(root/"trial.json", identity)
         def record(row):
             with (root/"memory.jsonl").open("a", encoding="utf-8") as stream:
                 stream.write(json.dumps(row)+"\n")
         started = monotonic()
         with worker_slot("penny"):
+            prior_render = reusable(root.parent, identity)
+            if prior_render is not None:
+                directory, result = prior_render
+                logger.info("Reusing exact completed motion: %s", directory)
+                return {**result, "reused": True, "directory": str(directory)}
             require_idle()
             supervised(command, env=env, log=root/"renderer.log", record=record,
                        observe=observe_idle, prepare=prepare, settle_after_exit=True)
