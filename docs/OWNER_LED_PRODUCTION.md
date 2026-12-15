@@ -1,27 +1,60 @@
-# Penny — owner-led MacBook production contract
+# Penny — owner-led creative production contract
 
-Effective 2026-12-14. This is the current implementation target. The earlier autonomous company, independent AI QC, and cross-host handoff documents are historical; keep their code and evidence, but do not deploy them as active requirements.
+Effective 2026-12-14. This is the active implementation target, superseding the autonomous company, independent AI QC, cross-host handoff and calculator-first production targets. Preserve historical code, artifacts and evidence; do not reactivate those requirements.
 
-## Objective and boundaries
+## Mission and ownership
 
-Chris and ChatGPT define the assignment and acceptance criteria. Penny performs the work, uses authorized tools, tests, delivers the actual artifact, and addresses owner feedback until Chris approves. Chris alone makes the final quality/release decision. Penny cannot self-approve, publish externally, incur new costs, or promote old held cards without authorization. No independent reviewer, Research agent, NucBox, NAS, remote model, or ChatGPT session is required for production. Existing network services may be used only when optional and authorized. No new scheduler or agent platform. Use the installed local Hermes profile, native checkpoints, local project directories and existing tools.
+Penny is the MacBookAI creative production agent. Optimize the existing local system for converting owner-supplied text briefs into complete comics, coloring books and videos (including animation). NucBox/Pockets is a separate conversational voice and D&D system; it is not a production dependency or a QC agent.
 
-## State and data contract
+Chris and ChatGPT define assignments and acceptance criteria. Penny performs production, uses authorized tools, checks technical correctness, delivers artifacts and addresses owner feedback. Chris alone is final human QC and release authority. Technical self-checks are not approval and do not constitute a separate agent. No automatic publication, new spending, external release, or promotion of historical held cards without authorization. Reuse local Hermes, native checkpoints, existing tools and directories; no new scheduler or agent platform. Optional services may be used only when authorized.
 
-One assignment record contains assignment ID, objective, owner-approved acceptance criteria, allowed inputs and output directory, explicit exclusions, revision number, status, artifact paths and SHA-256 hashes, test commands/results, unresolved limitations, and owner feedback/decision. Keep source and test evidence locally; no secrets in Git or delivery reports. Preserve prior revisions. States: assigned -> building -> testing -> awaiting_owner; owner feedback -> building on the next revision; owner approval -> approved; an unresolved blocker -> blocked with evidence and a concrete request. No model-generated approval and no fixed one-retry cap. A new assignment is distinct from a revision of an existing assignment. External release is a separate owner decision.
+## Data and state contract
 
-## First production acceptance — existing profit calculator
+Retain the existing assignment record: assignment ID, objective, owner-approved acceptance criteria, allowed inputs, output directory, explicit exclusions, revision, status, artifact paths and SHA-256 hashes, test commands/results, unresolved limitations, owner feedback and decision.
 
-Use the existing calculator, not a new application or a rewrite. This is a proposed first assignment for owner authorization, not an instruction to release the held legacy card.
+Extend creative assignments with these logical records (not a mandate for a new database):
+- Creative brief: product type (comic, coloring_book, video), audience, content/theme, format, dimensions, target page count or duration, style, permitted source assets and license/provenance references.
+- Production plan: script, scene/page/panel IDs and order, character/style references, asset requirements, generation parameters and tool/model versions.
+- Asset record: stable asset ID, associated scene/page/panel, file path, SHA-256, provenance, model/version/seed where available, revision and technical check results.
+- Delivery manifest: assignment ID/revision, ordered artifact list, checks and measured results, output dimensions/duration/page count, known limitations and owner review status.
 
-1. Locate the actual MacBook-local calculator workspace. Report the exact path and existing files; if missing or ambiguous, stop and ask Chris. Keep the original candidate and historical evidence unchanged; use a separate local revision directory for changes.
-2. Inspect its existing contract, index.html, test.js and VERIFICATION.md (if present). Reuse existing product logic and tests. Run the existing Node test command and retain actual stdout, exit code and version. Prior physical evidence was 18/18 Node checks plus functional/layout checks; it is historical, not fresh evidence.
-3. Check normal input, zero sales, invalid inputs, fee/expense handling, and visible output against the existing specification. Correct evidenced defects only; rerun the suite after changes. If browser tooling is not available locally, state the limitation and provide manual steps for Chris rather than depending on NucBox or inventing a browser result.
-4. Deliver the runnable artifact and verification report on the MacBook. Include exact file paths, hashes, commands, outputs, changes, limitations and instructions to open the product. Mark awaiting_owner, not approved.
-5. Apply Chris's feedback as a new revision, retest and resubmit until Chris approves. Never automatically publish, charge money or mutate historical QC records.
+States: assigned -> building -> testing -> awaiting_owner; owner feedback -> building on the next revision; owner approval -> approved; unresolved blocker -> blocked with evidence and concrete request. Preserve prior revisions and checkpoints. No model-generated approval and no fixed one-retry cap; use bounded technical retries and escalate unresolved blockers. External release requires a separate owner decision.
 
-Definition of done for the workflow: an actual local assignment is executed, its artifact is opened by Chris, its test evidence is reviewed, any requested correction is delivered, and Chris approves. Demonstrate operation without NucBox as a dependency. A repository commit, Hermes installation, or a successful email test alone is not this result.
+## Production workflow
 
-## Commissioning
+1. Validate brief and existing capabilities; identify missing tools or inputs with evidence. Do not invent installed capabilities.
+2. Produce story/script, character and style references, storyboard or page plan as relevant. Maintain stable IDs and versioned references for continuity.
+3. Generate assets using verified local tools. Resume from checkpoints, reuse valid assets and regenerate defective assets individually.
+4. Assemble deliverables using appropriate existing tools. Keep editable sources and generation manifests.
+5. Perform objective format/content completeness checks; retain real commands, outputs, exit codes and file hashes. Surface subjective quality limitations for Chris.
+6. Deliver actual files locally with instructions and evidence; mark awaiting_owner. Apply Chris's feedback in a new revision.
 
-Previously reported Hermes v1.0.3 local installation and gateway startup must be distinguished from verified production. Begin with the existing Penny profile in the existing local projects directory; use a fresh checkpointed session. Do not reinstall or modify an already-working runtime just to run the first assignment. Record the actual outcome and any missing capability before implementing repairs. Existing protected legacy queues and archived QC patches remain untouched. Optional owner notifications are useful, but no external mailbox, NAS or delivery service is a prerequisite to local artifact delivery.
+## Product acceptance
+
+| Product | Definition of done before owner review |
+| --- | --- |
+| Comic | Complete ordered story, consistent recurring character references, readable lettering, correctly ordered panels/pages, cover if requested, printable PDF and source assets. |
+| Coloring book | Original themed line art, requested page count, correctly sized printable PDF, unclipped art, adequate margins, inspectable source images and cover if requested. |
+| Video | Complete requested script/sequence, generated and assembled visuals, narration/captions/audio when requested, playable MP4 with verified dimensions, duration and streams, source assets and generation manifest. |
+
+Exact page counts, duration, dimensions, style, and audience are assignment-specific; no invented requirements. Visual quality, character continuity, readability and creative merit remain subject to Chris's review. Technical tests cannot substitute for that review.
+
+## Model qualification
+
+Continue the existing 100-case evidence/reasoning examination and existing producer examination; preserve all historical results and candidate downloads until the owner selects a winner and fallback. The historical QC benchmark is a model-capability test, not an independent QC service. Run one candidate at a time. Record actual model digest, quantization, context, reasoning settings, task inputs, time, memory where measurable, failures, and scores. Do not change the production model while an examination is running or based solely on a reasoning score.
+
+Compare leading candidates on identical creative briefs, using the same available image/video tools and fixed evaluation criteria. Measure structured script/plan validity, completeness, tool execution, artifact validity, successful recovery, elapsed time and human ratings of character consistency, story/art quality and usefulness. Report objective checks separately from human ratings. Unmeasured values are unknown, not zero or pass. Owner selects production model and fallback based on actual results; only then remove unused candidates if authorized.
+
+## Commissioning order
+
+1. Preserve current model qualification; collect and verify actual reports.
+2. Inventory and reuse existing local production pipeline (Hermes, image generation, video generation, audio, PDF/assembly tools as available). Verify paths and versions before changing anything.
+3. Qualify a small complete coloring book, a short complete comic, and a short video from owner-approved briefs; these are separate acceptance assignments, not permission to publish. Proposed order is lowest-risk still-image/PDF pipeline, comic continuity, then video orchestration. Reuse proven components.
+4. Add missing capabilities and improve quality based on measured failures; avoid unrelated refactors. Split modules exceeding 150 lines. Log meaningful failures and test every change.
+5. Establish one repeatable text-to-deliverable workflow for each product. Each must produce a real local artifact, retain objective evidence, and receive Chris's approval after any requested corrections.
+
+No claim of production readiness from a repository change, a benchmark score, a standalone image or video smoke test, or a successful installation alone.
+
+## Historical contract
+
+The pre-creative owner-led contract is preserved in Git history (blob af180d9575a27dc0a708f5a5e66e72aa6aa7a07a); the earlier calculator acceptance is not the creative production commissioning target. Existing legacy queues, independent-QC records and earlier company evidence remain untouched.
