@@ -142,14 +142,49 @@ finish stage. Rejected single candidates produce repair_assets in result.json
 for the selective repair command. A rejected two-candidate set or uncertain
 visual observation produces blocked_assets; it never silently picks an image.
 Raw responses, candidate hashes and elapsed/memory observations are retained.
-After a repair, run selection on the new report revision. This version reviews
-every asset again; reuse of unchanged visual decisions is a future optimization.
+After a repair, run selection on the new report revision. Pass the completed
+parent review with `--prior-review` to reuse exact unchanged selected images.
 
 These are producer draft choices, not a second QC agent or owner approval.
 Comparisons are limited to the supplied candidates and character descriptions;
 cross-page visual continuity is not yet independently established. The live
 Gemma vision call still requires MacBook qualification. Offline test doubles
 do not prove actual image understanding, context sufficiency or throughput.
+
+## Combined print production command
+
+The owner-side entrypoint now connects the existing stage implementations:
+
+```bash
+python -m scripts.produce_print_draft JOBS coloring_book CHECKPOINT NEW_OUTPUT \
+    --model-digest INSTALLED_GEMMA_DIGEST
+```
+
+Use the existing book-engine Python environment containing Pillow and
+ReportLab. For independent PDF inspection, pass the existing Poppler binary
+directory with `--binary-dir`; absence of this option leaves inspection
+explicitly unrun. Use an idle MacBook after the current examination.
+No extra environment, service, scheduler or model is installed.
+
+The command validates the compiled job, checks existing tools and installed
+model identity, generates one candidate per illustration, performs local
+Gemma draft selection, renders only requested alternates, and exports a
+candidate interior PDF if every illustration has a valid choice. The second
+review reuses exact unchanged selected-image decisions from the completed
+parent report, with matching job, model digest, instructions, and raw
+response. Only changed or previously rejected groups receive new inference.
+An uncertain image or exhausted alternate slot blocks export rather than
+silently choosing it. The output preserves stage artifacts and a result
+record: `awaiting_owner` for a produced draft, or `blocked` with asset IDs.
+Exceptions preserve evidence and exit nonzero; no automatic resubmission.
+
+The command is not yet a native Hermes task integration: its stages acquire
+the existing worker slot individually and must run outside an already-held
+native worker slot. Another workload may defer a later stage. Interrupted
+runs require reconciliation using the explicit stage commands; the combined
+command never overwrites an existing output. Cover generation, effective
+300 DPI, live vision/render qualification and subjective owner acceptance
+remain separate gates.
 
 ## Acceptance ladder
 
