@@ -95,3 +95,16 @@ class PrintProductionTests(TestCase):
         with self.assertRaises(FileExistsError):
             self.run_production()
         self.mocks["prepare"].assert_not_called()
+
+    def test_learning_records_actual_rework_without_owner_grade(self):
+        initial = {**self.decision("r1", repair=["a"]), "reviewed_assets": 1, "reused_assets": 0}
+        corrected = {**self.decision("r2"), "reviewed_assets": 1, "reused_assets": 0}
+        self.mocks["review"].side_effect = [initial, corrected]
+        result = self.run_production()
+        learning = result["learning"]
+        self.assertEqual(learning["initial_rejected_assets"], ["a"])
+        self.assertEqual(learning["first_pass_selected_assets"], 0)
+        self.assertEqual(learning["repeat_review_calls_avoided"], 0)
+        self.assertEqual(learning["technical_outcome"], "awaiting_owner")
+        self.assertEqual(learning["owner_quality_outcome"], "unknown")
+        self.assertFalse(result["owner_approved"])
