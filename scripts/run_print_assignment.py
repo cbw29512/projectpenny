@@ -4,9 +4,11 @@ import json
 import logging
 import os
 from pathlib import Path
+from time import monotonic
 
 from penny.qc.private_record import open_private_root
 from scripts.discover_print_history import discover
+from scripts.generate_print_artwork import require_checkpoint
 from scripts.plan_print_assignment import generate_plan, write
 from scripts.print_brief_contract import validate_brief
 from scripts.print_learning import scope
@@ -27,6 +29,8 @@ def run(brief, workspace, checkpoint, *, model_digest, binary_dir=None):
         if root.exists() or root.is_symlink():
             raise FileExistsError("Existing assignment; use explicit revision reconciliation")
         versions = preflight(model_digest, binary_dir)
+        require_checkpoint(checkpoint)
+        started = monotonic()
         profile = scope({"layout": brief}, brief["kind"], checkpoint, model_digest, versions)
         prior, history = discover(directory, profile, brief["id"])
         root.mkdir(mode=0o700, exist_ok=False)
@@ -52,6 +56,7 @@ def run(brief, workspace, checkpoint, *, model_digest, binary_dir=None):
                           job_sha256=digest)
             if draft["state"] == "awaiting_owner":
                 result.update(pdf="production/" + draft["pdf"], pdf_sha256=draft["pdf_sha256"])
+        result["elapsed_seconds"] = round(monotonic() - started, 2)
         write(root / "result.json", result)
         return result
     except Exception:
