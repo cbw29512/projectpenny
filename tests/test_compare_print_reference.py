@@ -7,7 +7,7 @@ from unittest import TestCase
 
 from scripts.compare_print_reference import compare, inspect
 from scripts.trial_print_reference import command_for, STEPS
-from scripts.trial_print_anchor_only import inputs, PROMPT
+from scripts.trial_print_anchor_only import inputs, PROMPT, SPATIAL_PROMPT
 
 
 def fixture(root, steps, elapsed, *, anchor=b"same anchor", prompt="same prompt"):
@@ -75,6 +75,27 @@ class ComparisonTests(TestCase):
             self.assertIn("right-hand watering can", PROMPT)
             with self.assertRaises(ValueError):
                 inputs(root, "different model", "same revision")
+
+    def test_spatial_prompt_requires_original_single_reference(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)/"prior"
+            fixture(root, 28, 1400, prompt=PROMPT)
+            with self.assertRaises(ValueError):
+                inputs(root, "same model", "same revision", spatial=True)
+            path = root/"trial.json"
+            trial = json.loads(path.read_bytes())
+            trial["reference_mode"] = "anchor_only"
+            trial["command"] = command_for("cli", "model", root, PROMPT,
+                                         steps=28, seed=822801, anchor_only=True)
+            path.write_text(json.dumps(trial))
+            path = root/"result.json"
+            result = json.loads(path.read_bytes())
+            result["trial_sha256"] = sha256((root/"trial.json").read_bytes()).hexdigest()
+            path.write_text(json.dumps(result))
+            inputs(root, "same model", "same revision", spatial=True)
+            self.assertIn("LEFT side of the picture", SPATIAL_PROMPT)
+            self.assertIn("RIGHT side of the picture", SPATIAL_PROMPT)
+            self.assertIn("droplets falling onto the sprout", SPATIAL_PROMPT)
 
     def test_mixed_reference_modes_not_step_comparable(self):
         with TemporaryDirectory() as temp:
