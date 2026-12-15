@@ -39,3 +39,17 @@ class MotionTrialTests(TestCase):
             validate_probe({"streams":[stream, {"codec_type":"audio"}]})
         with self.assertRaises(ValueError):
             validate_probe({"streams":[{**stream,"nb_read_frames":"1"}]})
+
+    def test_distinct_garden_beats_keep_qualified_render_settings(self):
+        root = Path("/private/trial")
+        from scripts.prepare_short_storyteller import LINES, TEXT
+        from scripts.trial_ltx_motion import PROMPTS, PROMPT
+        self.assertEqual(set(LINES), set(PROMPTS))
+        self.assertEqual(LINES["water-line"], TEXT)
+        self.assertEqual(PROMPTS["water-line"], PROMPT)
+        commands = [command_for("/local/ltx-2-mlx", root, asset=asset)
+                    for asset in ("plant-line","water-line","bloom-line")]
+        self.assertEqual(len({cmd[cmd.index("--prompt")+1] for cmd in commands}),3)
+        for cmd in commands:
+            self.assertEqual(cmd[cmd.index("--frames")+1],str(FRAMES))
+            self.assertEqual(cmd[cmd.index("--seed")+1],"42001")
