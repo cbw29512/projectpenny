@@ -19,3 +19,4 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p test_select_print_draft.py -v
           python3 -m unittest discover -s tests -p test_visual_story_compile.py -v
+          python3 -m unittest discover -s tests -p test_creative_exam_contract.py -v
