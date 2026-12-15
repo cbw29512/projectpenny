@@ -10,6 +10,9 @@ import sys
 logger = logging.getLogger(__name__)
 NAME = re.compile(r"ltx-garden-motion-(?:01|plant-line|bloom-line|[0-9]{8}T[0-9]{6}Z)")
 NARRATED = re.compile(r"garden-narrated-motion-(?:01|plant-line|bloom-line|[0-9]{8}T[0-9]{6}Z)")
+STORY = re.compile(r"garden-motion-story-(?:01|[0-9]{8}T[0-9]{6}Z)")
+if __package__:
+    from scripts.verify_story_preview import story_video
 HASH = re.compile(r"[0-9a-f]{64}")
 MAX_CLIP = 8*1024**2
 MAX_BATCH = 2
@@ -97,14 +100,17 @@ def export(root, existing):
         seen, rows, refused = set(existing), [], []
         for directory in sorted(root.iterdir(), reverse=True):
             narrated = NARRATED.fullmatch(directory.name)
-            if (not (narrated or NAME.fullmatch(directory.name)) or directory.is_symlink()
+            story = STORY.fullmatch(directory.name)
+            if (not (story or narrated or NAME.fullmatch(directory.name)) or directory.is_symlink()
                     or not directory.is_dir()):
                 continue
             completion = directory/"final/result.json" if narrated else directory/"result.json"
             if not completion.is_file():
                 continue
             try:
-                if narrated:
+                if story:
+                    digest, clip = story_video(directory, read, MAX_CLIP)
+                elif narrated:
                     digest, clip = verified_narrated(directory)
                 else:
                     _, result, clip = verified(directory)
