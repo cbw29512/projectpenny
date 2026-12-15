@@ -75,3 +75,46 @@ class MotionDeliveryTests(TestCase):
             fixture(root, "ltx-garden-motion-01", CLIP+b"different")
             with self.assertRaises(ValueError):
                 reusable(root, expected)
+
+
+    def test_narrated_delivery_and_changed_input(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            source, dest = root/"source", root/"dest"
+            source.mkdir()
+            dest.mkdir()
+            folder = source/"garden-narrated-motion-01"/"final"
+            folder.mkdir(parents=True)
+            payloads = {"source.mp4": CLIP, "preview.mp4": CLIP+b"narrated",
+                        "script.json": b'["Hello."]', "narration.wav": b"fixture audio",
+                        "captions.srt": b"fixture caption"}
+            for name, raw in payloads.items():
+                (folder/name).write_bytes(raw)
+            def digest(name):
+                return sha256(payloads[name]).hexdigest()
+            plan = {"schema":"penny.motion-narration-plan/v1",
+                    "video_sha256":digest("source.mp4"),
+                    "script":{"sha256":digest("script.json")},
+                    "audio":{"sha256":digest("narration.wav")},
+                    "captions":{"sha256":digest("captions.srt")},
+                    "output_size":[1080,1920],"owner_approved":False,
+                    "publication_authorized":False}
+            (folder/"plan.json").write_text(json.dumps(plan))
+            (folder/"result.json").write_text(json.dumps({
+                "schema":"penny.motion-narration-result/v1",
+                "plan_sha256":sha256(json.dumps(plan,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest(),
+                "source_video_sha256":digest("source.mp4"),"video":"preview.mp4",
+                "state":"awaiting_owner","owner_approved":False,"publication_authorized":False,
+                "technical_inspection":{"schema":"penny.owner-media-inspection/v1",
+                    "status":"passed","full_decode":True,"production_authorized":False,
+                    "width":1080,"height":1920,"captions_sha256":digest("captions.srt"),
+                    "video_sha256":digest("preview.mp4")}}))
+            fixture(source)
+            batch = export(source,[digest("source.mp4")])
+            self.assertEqual(len(batch["previews"]),1)
+            self.assertEqual(publish(dest,batch)["delivered"],["LTX-"+digest("preview.mp4")+".mp4"])
+            self.assertEqual(export(source,[digest("source.mp4"),digest("preview.mp4")])["previews"],[])
+            (folder/"narration.wav").write_bytes(b"changed audio")
+            batch = export(source,[digest("source.mp4")])
+            self.assertEqual(batch["previews"],[])
+            self.assertEqual(batch["refused"],["garden-narrated-motion-01"])
