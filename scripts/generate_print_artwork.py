@@ -45,7 +45,7 @@ def checkpoint_report(root, report):
     temp.replace(root / "report.json")
 
 
-def render_candidate(job, asset, panel, checkpoint, index, variant, root, run):
+def render_candidate(job, asset, panel, checkpoint, index, variant, root, run, *, correction=None):
     """One deterministic original or alternate; reuse the existing SDXL graph."""
     try:
         from PIL import Image
@@ -53,6 +53,8 @@ def render_candidate(job, asset, panel, checkpoint, index, variant, root, run):
         seed = 722001 + 2 * index + variant
         graph, dimensions = print_graph(job, asset, panel, checkpoint, seed,
                                         f"penny/print/{run}/{name}")
+        if correction is not None:
+            graph["2"]["inputs"]["text"] = correction["positive"] + " " + graph["2"]["inputs"]["text"]
         with (root / (name + ".workflow.json")).open("x", encoding="utf-8") as out:
             json.dump(graph, out, indent=2)
         prompt_id, raw = render(graph)
