@@ -10,10 +10,10 @@ import platform
 import sys
 from time import monotonic
 
-from penny.qc.macbook_admission import worker_slot
+from penny.qc.macbook_admission import worker_slot, MacBookSlotBusy
 from penny.qc.ollama_transport import local_request
 from scripts.mlx_reference_models import pinned_snapshot
-from scripts.mlx_resident_monitor import memory_sample, supervised
+from scripts.mlx_resident_monitor import memory_sample, supervised, AdmissionDeferred
 from scripts.print_reference_fixture import SIZE, draw_fixture, preview
 from scripts.print_story_contract import load_job
 from scripts.run_print_draft import require_idle
@@ -21,6 +21,7 @@ from scripts.verify_print_candidates import verify
 
 logger = logging.getLogger(__name__)
 VERSION = "0.24.0"
+STEPS = (8, 12, 16, 20, 28, 50)
 
 
 def prompt_for(job, asset):
@@ -38,7 +39,7 @@ def prompt_for(job, asset):
 
 
 def command_for(cli, model, root, prompt, *, steps, seed):
-    if steps not in (28, 50) or type(seed) is not int or not 0 <= seed < 2**32:
+    if steps not in STEPS or type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("Invalid controlled trial settings")
     return [str(cli), "--model", str(model), "--base-model", "flux2-klein-base-4b",
             "--image-paths", str(root/"composition.png"), str(root/"anchor.png"),
@@ -119,6 +120,9 @@ def run(jobs, artwork, model_path, output, *, asset_id, steps=28, seed=822801):
         result["preview_sha256"] = sha256((root/"preview.jpg").read_bytes()).hexdigest()
         write(root/"result.json", result)
         return result
+    except (MacBookSlotBusy, AdmissionDeferred):
+        logger.info("Reference trial deferred before rendering")
+        raise
     except Exception:
         logger.exception("Print reference trial stopped; preserve evidence")
         raise
@@ -129,8 +133,13 @@ if __name__ == "__main__":
     for name in ("jobs", "artwork", "model_path", "output"):
         parser.add_argument(name)
     parser.add_argument("--asset-id", required=True)
-    parser.add_argument("--steps", type=int, choices=(28, 50), default=28)
+    parser.add_argument("--steps", type=int, choices=STEPS, default=28)
     parser.add_argument("--seed", type=int, default=822801)
     os.umask(0o077)
     logging.basicConfig(level=logging.INFO)
-    print(json.dumps(run(**vars(parser.parse_args())), indent=2))
+    try:
+        print(json.dumps(run(**vars(parser.parse_args())), indent=2))
+    except (MacBookSlotBusy, AdmissionDeferred):
+        print(json.dumps({"state": "deferred", "reason": "resource_busy",
+                          "owner_approved": False}))
+        raise SystemExit(75)
