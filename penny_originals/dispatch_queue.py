@@ -7,6 +7,7 @@ from pathlib import Path
 
 from penny_originals.dispatch_regeneration import dispatch
 from penny_originals.dashboard_board import collect_board
+from penny_originals.learning_capture import capture_owner_feedback
 
 LOG = logging.getLogger(__name__)
 
@@ -52,6 +53,10 @@ def main():
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     try:
+        try:
+            capture_owner_feedback(args.queue_root)
+        except (OSError, ValueError, TypeError):
+            LOG.exception("Learning capture failed; retaining original owner decisions")
         outcomes = process_queue(args.queue_root, args.hermes_bin, args.profile,
                                  args.board, args.workspace)
         LOG.info("Dispatched %d regeneration request(s)", len(outcomes))

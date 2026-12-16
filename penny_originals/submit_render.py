@@ -3,9 +3,11 @@ import argparse
 import hashlib
 import json
 import logging
+import subprocess
 from pathlib import Path
 
 from penny_originals.prepare_review import prepare
+from penny_originals.learning_store import record_failure
 
 LOG = logging.getLogger(__name__)
 
@@ -68,8 +70,13 @@ def submit(render_root, queue_root, job_id, title):
         video, captions = validate_render(render_root)
         return prepare(video, captions, queue_root, job_id, title,
                        "/opt/homebrew/bin/ffmpeg", "/opt/homebrew/bin/ffprobe")
-    except (OSError, ValueError, TypeError):
+    except (OSError, ValueError, TypeError, subprocess.SubprocessError) as exc:
         LOG.exception("Could not submit Penny render to owner review")
+        try:
+            record_failure(queue_root, job_id, "submission_failure",
+                           type(exc).__name__ + ": " + str(exc)[:1800])
+        except (OSError, ValueError, TypeError):
+            LOG.exception("Failure evidence store unavailable; original submission exception retained")
         raise
 
 
