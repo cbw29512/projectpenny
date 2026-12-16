@@ -8,7 +8,7 @@ from pathlib import Path
 
 LOG = logging.getLogger(__name__)
 SCHEMA = "penny.owner-review/v1"
-STATES = frozenset({"AWAITING_OWNER", "CHANGES_REQUESTED", "REJECTED", "APPROVED"})
+STATES = frozenset({"AWAITING_OWNER", "CHANGES_REQUESTED", "REJECTED", "APPROVED", "DISAPPROVED"})
 
 
 def validate_package(raw):
