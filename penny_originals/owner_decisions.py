@@ -69,7 +69,7 @@ def decide(root, action, reason=""):
     """Apply approve/regenerate/disapprove. Disapprove deletes derived review assets only."""
     try:
         record = load_package(Path(root) / "review.json")
-        if record["state"] in ("APPROVED", "DISAPPROVED"):
+        if record["state"] in ("APPROVED", "DISAPPROVED", "CHANGES_REQUESTED"):
             raise ValueError("This review is already closed")
         now = datetime.now(timezone.utc).isoformat()
         if action == "approve":
