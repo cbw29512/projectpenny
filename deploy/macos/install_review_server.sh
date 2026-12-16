@@ -3,6 +3,7 @@ set -Eeuo pipefail
 REPO="$HOME/Penny/Applications/projectpenny"
 CONFIG="$HOME/Penny/Config/review-server.env"
 PLIST="$HOME/Library/LaunchAgents/ai.penny.review-server.plist"
+DISPATCH_PLIST="$HOME/Library/LaunchAgents/ai.penny.regeneration-dispatcher.plist"
 ROOT_ARG="${1:?Usage: install_review_server.sh /absolute/path/to/review-queue}"
 if [[ ! -d "$REPO/.git" ]]; then
   mkdir -p "$(dirname "$REPO")"
@@ -12,7 +13,7 @@ else
   git -C "$REPO" checkout feature/penny-originals-foundation
   git -C "$REPO" pull --ff-only origin feature/penny-originals-foundation
 fi
-mkdir -p "$ROOT_ARG" "$(dirname "$CONFIG")" "$HOME/Library/LaunchAgents" "$HOME/Penny/Logs"
+mkdir -p "$ROOT_ARG" "$(dirname "$CONFIG")" "$HOME/Library/LaunchAgents" "$HOME/Penny/Logs" "$HOME/Penny/Locks"
 python3 - "$ROOT_ARG" "$CONFIG" <<'PY'
 import os, secrets, shlex, sys
 from pathlib import Path
@@ -27,16 +28,24 @@ config.write_text("PENNY_REVIEW_TOKEN=" + shlex.quote(token) + "\n" +
 os.chmod(str(config), 0o600)
 print("PENNY_REVIEW_OWNER_PASSWORD=" + token)
 PY
-python3 - "$REPO" "$PLIST" <<'PY'
+python3 - "$REPO" "$PLIST" "$DISPATCH_PLIST" <<'PY'
 import sys
 from pathlib import Path
-repo, target = Path(sys.argv[1]), Path(sys.argv[2])
-source = repo / "deploy/macos/ai.penny.review-server.plist"
-text = source.read_text(encoding="utf-8")
-text = text.replace("/Users/chriswilson", str(Path.home()))
-target.write_text(text, encoding="utf-8")
+repo = Path(sys.argv[1])
+for source_name, target_name in (
+    ("ai.penny.review-server.plist", sys.argv[2]),
+    ("ai.penny.regeneration-dispatcher.plist", sys.argv[3]),
+):
+    source = repo / "deploy/macos" / source_name
+    text = source.read_text(encoding="utf-8")
+    text = text.replace("/Users/chriswilson", str(Path.home()))
+    target = Path(target_name)
+    target.write_text(text, encoding="utf-8")
 PY
-chmod 600 "$PLIST"
-launchctl bootout "gui/$(id -u)" "$PLIST" >/dev/null 2>&1 || true
-launchctl bootstrap "gui/$(id -u)" "$PLIST"
-launchctl kickstart -k "gui/$(id -u)/ai.penny.review-server"
+chmod 600 "$PLIST" "$DISPATCH_PLIST"
+for label in ai.penny.review-server ai.penny.regeneration-dispatcher; do
+  target="$HOME/Library/LaunchAgents/$label.plist"
+  launchctl bootout "gui/$(id -u)" "$target" >/dev/null 2>&1 || true
+  launchctl bootstrap "gui/$(id -u)" "$target"
+  launchctl kickstart -k "gui/$(id -u)/$label"
+done
