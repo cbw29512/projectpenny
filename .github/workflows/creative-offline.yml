@@ -1,0 +1,52 @@
+name: Creative offline qualification
+on:
+  pull_request:
+    branches: [owner-led/macbook-production]
+  push:
+    branches: [docs/creative-production-mission]
+permissions:
+  contents: read
+jobs:
+  draft-selection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out exact revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test draft selection and story compiler
+        run: |
+          python3 -m unittest discover -s tests -p test_select_print_draft.py -v
+          python3 -m unittest discover -s tests -p test_visual_story_compile.py -v
+          python3 -m unittest discover -s tests -p test_creative_exam_contract.py -v
+          python3 -m unittest discover -s tests -p test_lean_print_draft.py -v
+          python3 -m unittest discover -s tests -p test_targeted_print_repair.py -v
+          python3 -m unittest discover -s tests -p test_print_choice_contract.py -v
+          python3 -m unittest discover -s tests -p test_review_print_draft.py -v
+          python3 -m unittest discover -s tests -p test_local_visual_observer.py -v
+          python3 -m unittest discover -s tests -p test_produce_print_draft.py -v
+          python3 -m unittest discover -s tests -p test_reuse_print_choices.py -v
+          python3 -m unittest discover -s tests -p test_print_learning.py -v
+          python3 -m unittest discover -s tests -p test_print_assignment.py -v
+          python3 -m unittest discover -s tests -p test_discover_print_history.py -v
+          python3 -m unittest discover -s tests -p test_print_correction.py -v
+          python3 -m unittest discover -s tests -p test_print_reference_trial.py -v
+          python3 -m unittest discover -s tests -p test_compare_print_reference.py -v
+          python3 -m unittest discover -s tests -p test_sync_reference_previews.py -v
+          python3 -m unittest discover -s tests -p test_print_reference_feedback.py -v
+          python3 -m unittest discover -s tests -p test_garden_continuity.py -v
+          python3 -m unittest discover -s tests -p test_assemble_garden_continuity.py -v
+          python3 -m unittest discover -s tests -p test_prepared_video_contract.py -v
+          python3 -m unittest discover -s tests -p test_owner_short_video.py -v
+          python3 -m unittest discover -s tests -p test_ltx_motion_trial.py -v
+          python3 -m unittest discover -s tests -p test_motion_preview_sync.py -v
+          python3 -m unittest discover -s tests -p test_motion_narration.py -v
+          python3 -m unittest discover -s tests -p test_short_storyteller.py -v
+          python3 -m unittest discover -s tests -p test_motion_story.py -v
+          python3 -m unittest discover -s tests -p test_voice_checkpoint_reuse.py -v
+          bash -n scripts/run_garden_motion_story.sh
+          python3 -m unittest discover -s tests -p test_benchmark_garden_steps.py -v
+          python3 -m unittest discover -s tests -p test_short_voice_recovery.py -v
+          python3 -m unittest discover -s tests -p test_benchmark_garden_composition.py -v
+          python3 -m unittest discover -s tests -p test_garden_pose.py -v

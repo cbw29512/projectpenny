@@ -14,6 +14,24 @@ from scripts.export_story_interior import TARGET_DPI
 logger = logging.getLogger(__name__)
 
 
+def expected_candidates(job, report):
+    """Old reports imply two variants; new reports bind an explicit count."""
+    count = report.get("variants_per_asset", 2)
+    if type(count) is not int or count not in (1, 2):
+        raise ValueError("Invalid print candidate count")
+    extras = report.get("alternate_assets", [])
+    keys = [asset["id"] for asset in job["assets"]]
+    if (type(extras) is not list or any(type(key) is not str for key in extras)
+            or len(extras) != len(set(extras)) or not set(extras).issubset(keys)
+            or (extras and count != 1)):
+        raise ValueError("Invalid targeted alternate inventory")
+    if extras and extras != [key for key in keys if key in extras]:
+        raise ValueError("Targeted alternates must follow job order")
+    return [(key, variant, 722001 + 2 * index + variant)
+            for index, key in enumerate(keys)
+            for variant in range(1, (2 if key in extras else count) + 1)]
+
+
 def verify(jobs, kind, artwork):
     try:
         from PIL import Image
@@ -24,16 +42,15 @@ def verify(jobs, kind, artwork):
                 or report["job_sha256"] != digest
                 or report.get("method") is not None):
             raise ValueError("Expected original print artwork report for exact job")
-        expected = [(asset["id"], variant) for asset in job["assets"] for variant in (1, 2)]
+        expected = expected_candidates(job, report)
         rows = report["candidates"]
         if len(rows) != len(expected):
             raise ValueError("Incomplete original candidate set")
         panels = {p["asset"]: p for page in job["layout"]["pages"] for p in page["panels"]}
         assets = {a["id"]: a for a in job["assets"]}
         seen, evidence = set(), []
-        for index, (row, (key, variant)) in enumerate(zip(rows, expected)):
+        for row, (key, variant, seed) in zip(rows, expected):
             name = f"{key}-{variant}"
-            seed = 722001 + 2 * (index // 2) + variant
             if (row["asset"] != key or row["file"] != name + ".png"
                     or row["seed"] != seed or row["sha256"] in seen):
                 raise ValueError("Candidate identity, seed or distinctness differs")

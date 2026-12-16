@@ -6,7 +6,7 @@ import urllib.request
 logger = logging.getLogger(__name__)
 BASE = "http://127.0.0.1:11434"
 GET_PATHS = frozenset(("/api/ps", "/api/tags"))
-POST_PATHS = frozenset(("/api/chat",))
+POST_PATHS = frozenset(("/api/chat", "/api/show"))
 ALLOWED_PATHS = GET_PATHS | POST_PATHS
 
 
@@ -44,6 +44,11 @@ def local_request(path, payload=None, *, timeout, max_response_bytes):
         if ((path in GET_PATHS and payload is not None)
                 or (path in POST_PATHS and type(payload) is not dict)):
             raise ValueError("Invalid Ollama request method")
+        # Model metadata is read-only. No pull, create or delete route is allowed.
+        if path == "/api/show" and (set(payload) != {"model"}
+                or type(payload["model"]) is not str or not payload["model"].strip()
+                or len(payload["model"]) > 256):
+            raise ValueError("Invalid local model metadata request")
         data = None if payload is None else json.dumps(
             payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
         req = urllib.request.Request(BASE + path, data=data,

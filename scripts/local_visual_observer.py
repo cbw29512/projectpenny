@@ -15,7 +15,7 @@ from scripts.visual_review_budget import review_with_budget
 logger = logging.getLogger(__name__)
 MODEL = "qwen3-vl:8b-instruct"
 # Explicit private trial candidates; no automatic selection or cloud fallback.
-CANDIDATE_MODELS = frozenset((MODEL, "penny:latest", "qwen4:35b-a3b"))
+CANDIDATE_MODELS = frozenset((MODEL, "penny:latest", "qwen4:35b-a3b", "gemma4:31b-it-q8_0"))
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_REPLY_BYTES = 256 * 1024
 TIMEOUT = 300
@@ -41,9 +41,15 @@ def model_preflight(expected_digest, request=local_request, *, model=MODEL, idle
             raise ValueError("Full installed model digest required")
         tags = request("/api/tags", timeout=15, max_response_bytes=MAX_REPLY_BYTES)
         rows = [row for row in tags["models"] if row["name"] == model]
-        if (len(rows) != 1 or rows[0]["digest"] != expected_digest
-                or "vision" not in rows[0].get("capabilities", [])):
+        if len(rows) != 1 or rows[0]["digest"] != expected_digest:
             raise ValueError("Approved local vision model is missing or changed")
+        capabilities = rows[0].get("capabilities")
+        # Standard Ollama tags may omit capabilities; show is read-only.
+        if capabilities is None:
+            capabilities = request("/api/show", {"model": model}, timeout=15,
+                                   max_response_bytes=2 * 1024**2).get("capabilities")
+        if type(capabilities) is not list or "vision" not in capabilities:
+            raise ValueError("Approved local model lacks verified vision capability")
         resident = request("/api/ps", timeout=15, max_response_bytes=MAX_REPLY_BYTES)
         loaded = resident["models"]
         if resident_context is not None:

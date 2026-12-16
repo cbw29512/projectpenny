@@ -24,15 +24,20 @@ VOICES = ("Ryan", "Aiden")
 RATE = 24000
 
 
-def measure(path):
+def measure(path, *, min_seconds=3, max_seconds=90):
     """Check normalized PCM for duration, audible signal and exact identity."""
     try:
+        if not 1 <= min_seconds <= max_seconds <= 90:
+            raise ValueError("Invalid voice measurement bounds")
+        path = Path(path)
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Missing or unsafe voice recording")
         with wave.open(str(path), "rb") as src:
             count = src.getnframes()
             if ((src.getnchannels(), src.getsampwidth(), src.getframerate(),
                  src.getcomptype()) != (1, 2, RATE, "NONE")
-                    or not 3 * RATE <= count <= 90 * RATE):
-                raise ValueError("Invalid voice audition format or duration")
+                    or not min_seconds * RATE <= count <= max_seconds * RATE):
+                raise ValueError(f"Invalid voice audition format or duration: {count / RATE:.3f}s; expected {min_seconds}–{max_seconds}s, mono PCM16 at {RATE} Hz")
             raw = src.readframes(count)
         if len(raw) != count * 2:
             raise ValueError("Truncated voice audition")

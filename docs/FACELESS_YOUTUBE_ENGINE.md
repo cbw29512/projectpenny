@@ -1,5 +1,11 @@
 # Penny faceless YouTube business engine
 
+> Historical development record. The active authority is [owner-led creative production](OWNER_LED_PRODUCTION.md). References below to independent QC, research handoffs, company dispatch and publication gates describe earlier architecture, not authorization to reactivate it. Chris alone is final human QC. Preserve the earlier rendering evidence.
+
+## Current short-video qualification
+
+Reuse the existing MoneyPrinterTurbo v1.3.12 and local prepared-media path via `scripts/run_owner_short_video.py`. The default operation creates a read-only, exact-hash plan for a short original local image sequence, script, prepared narration and SRT. Explicit `--apply-plan-sha256` stages the exact bytes under a fresh output directory, uses the existing MacBook worker slot and local renderer, and verifies the resulting video and captions. No synthesis, model installation, cloud calls or automatic publishing are intended. The output is an owner-review draft; pan/zoom is not character animation. Native Hermes integration, real motion quality, creative review and full delivery are still separate gates. Do not claim commercial readiness from this bridge.
+
 Status: owner-directed priority; native pilot t_e55d4c20 staged and held.
 This is not a commissioned channel, a granted publishing permission, or a
 revenue forecast.

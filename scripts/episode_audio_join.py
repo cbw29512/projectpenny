@@ -18,8 +18,11 @@ def stamp(ms):
     return f"{hours:02d}:{minutes:02d}:{seconds:02d},{millis:03d}"
 
 
-def combine(rows,root):
+def combine(rows,root,*,fps=30):
     try:
+        if type(fps) is not int or fps not in (24,30):
+            raise ValueError("Unsupported frame timeline")
+        samples_per_frame=48000//fps
         offset,captions=0,[]
         with wave.open(str(root/"narration.wav"),"wb") as out:
             out.setparams((2,2,48000,0,"NONE","not compressed"))
@@ -31,18 +34,18 @@ def combine(rows,root):
                             !=(2,2,48000,"NONE") or src.getnframes()!=row["samples"]):
                         raise ValueError("Scene PCM differs")
                     pcm=src.readframes(row["samples"])
-                pad=row["frames"]*1600-row["samples"]
-                if len(pcm)!=row["samples"]*4 or not 0<=pad<=1600:
+                pad=row["frames"]*samples_per_frame-row["samples"]
+                if len(pcm)!=row["samples"]*4 or not 0<=pad<=samples_per_frame:
                     raise ValueError("Invalid scene audio or frame padding")
                 out.writeframesraw(pcm+b"\0"*(pad*4))
                 raw=checked_bytes(row["captions"],65536)
                 require_digest(raw,row["captions_sha256"])
                 for start,end,text in cues(raw):
-                    if end*48>row["frames"]*1600:
+                    if end*48>row["frames"]*samples_per_frame:
                         raise ValueError("Caption extends past scene")
                     captions.append(f"{len(captions)+1}\n{stamp(offset*1000//48000+start)} --> "
                                     f"{stamp(offset*1000//48000+end)}\n{text}\n")
-                offset+=row["frames"]*1600
+                offset+=row["frames"]*samples_per_frame
         payload="\n".join(captions).encode("utf-8")
         cues(payload,max_cues=3000)
         (root/"captions.srt").write_bytes(payload)

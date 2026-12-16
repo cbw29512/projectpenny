@@ -16,7 +16,7 @@ else:
 logger = logging.getLogger(__name__)
 
 
-def preflight(script, speech, materials):
+def speech_preflight(script, speech):
     try:
         speech = Path(speech)
         rows = read_segments(script)
@@ -39,6 +39,16 @@ def preflight(script, speech, materials):
         if (normalized(" ".join(rows)) != normalized(" ".join(row[2] for row in captions))
                 or captions[-1][1] > math.ceil(seconds*1000)):
             raise ValueError("Prepared captions differ from script or exceed narration")
+        return {"audio_seconds": seconds, "caption_count": len(captions)}
+    except Exception:
+        logger.exception("Prepared speech preflight refused")
+        raise
+
+
+def preflight(script, speech, materials):
+    try:
+        prepared = speech_preflight(script, speech)
+        seconds = prepared["audio_seconds"]
         # This trial route is deliberately image-only. Video footage requires
         # a separate exact duration contract rather than guessed coverage.
         paths = [Path(p) for p in materials]
@@ -50,8 +60,7 @@ def preflight(script, speech, materials):
         clip_seconds = math.ceil(seconds/len(paths))
         if (len(paths)-1)*clip_seconds >= seconds-0.2:
             raise ValueError("Equal integer clip duration would omit an intended image")
-        return {"clip_seconds":clip_seconds,"audio_seconds":seconds,
-                "image_count":len(paths),"caption_count":len(captions)}
+        return {**prepared, "clip_seconds":clip_seconds, "image_count":len(paths)}
     except Exception:
         logger.exception("Prepared video preflight refused")
         raise
