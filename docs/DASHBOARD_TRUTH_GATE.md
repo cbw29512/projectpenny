@@ -71,3 +71,32 @@ Pending before install: inspect the active JavaScript renderer and
 all v4 schema consumers, wire and qualify v5 on both sides, verify the
 actual native run schema and reconcile the served data. The older
 v3 staging script remains historical and is NOT a v5 installer.
+
+## v5 integrated candidate
+
+The inspected live v4 frontend has two schema checks and calls its
+existing `pennyRenderMacMemory` helper. The v5 stage narrowly retires
+the two card/company renderers, retains all unrelated code and the
+dedicated memory helper, and changes the schema guards. The new summary
+displays Penny's last measured session (not current-model activity),
+the latest ended business-board run, and Chris as final QC. No task
+status is treated as proof of active rendering or owner approval.
+
+Run from a checkout on the NucBox, using a new private work directory:
+
+    WORK=$(mktemp -d "$HOME/penny-truth-v5.XXXXXXXX")
+    python3 -B scripts/deploy_owner_dashboard_truth_v5.py --root "$HOME/.local/share/penny-command-center" --work "$WORK" --apply
+
+Before any write, this command verifies the v4 endpoint, stages both
+files, syntax-checks the complete JS, and invokes the existing pinned
+SSH collector with the staged reader (read-only). It refuses to install
+if the actual Garden terminal run is absent/unrecognized or previously
+available memory telemetry is lost. With --apply it uses the established
+hash-checked backup installer, restarts only penny-command-center.service,
+and verifies fresh v5 API evidence and exact served JS bytes; any failure
+after install triggers rollback of both files and a dashboard-only restart.
+Without --apply it performs the same live preflight but makes no changes.
+
+Physical browser refresh and visual inspection remain separate acceptance.
+Other dashboard pages, live worker heartbeats, generation progress,
+financial transactions and artifact hashes remain outside this gate.
