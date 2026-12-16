@@ -61,8 +61,6 @@ def decide(root, action, reason=""):
             if not isinstance(reason, str) or len(reason.strip()) < 5:
                 raise ValueError("A disapproval reason (at least 5 characters) is required")
             targets = [_asset(root, record[key]) for key in ASSETS]
-            for path in targets:
-                path.unlink()
             record["state"] = "DISAPPROVED"
             record["owner_approved"] = False
             record["owner_reason"] = reason.strip()[:2000]
@@ -73,6 +71,11 @@ def decide(root, action, reason=""):
         record["publication_authorized"] = False
         validate_package(record)
         _save(root, record)
+        if action == "disapprove":
+            # Persist the tombstone first; a crash cannot leave an apparently
+            # active review after some generated assets have been removed.
+            for target in targets:
+                target.unlink()
         _audit(root, {"job_id": record["job_id"], "action": action,
                       "reason": record.get("owner_reason", ""), "at": now})
         return record
