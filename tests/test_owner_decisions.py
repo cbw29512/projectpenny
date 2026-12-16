@@ -30,7 +30,11 @@ class OwnerDecisionTests(unittest.TestCase):
         record = decide(self.root, "regenerate", "Character design changes")
         self.assertEqual(record["state"], "CHANGES_REQUESTED")
         self.assertTrue((self.root / "preview.mp4").exists())
-        request = json.loads((self.root / "regeneration-request.json").read_text(encoding="utf-8"))
+        request_path = self.root / "regeneration-request.json"
+        request_bytes = request_path.read_bytes()
+        self.assertTrue(request_bytes.endswith(b"\\n"))
+        self.assertFalse(request_bytes.endswith(b"\\\\n"))
+        request = json.loads(request_bytes.decode("utf-8"))
         self.assertEqual(request["schema"], "penny.regeneration-request/v1")
         self.assertEqual(request["status"], "QUEUED")
         self.assertEqual(request["reason"], "Character design changes")
