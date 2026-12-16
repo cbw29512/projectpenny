@@ -1,5 +1,6 @@
 """HTTP regression tests for the Penny review prototype."""
 import http.client
+import base64
 import json
 import tempfile
 import threading
@@ -41,10 +42,64 @@ class ReviewServerTests(unittest.TestCase):
         finally:
             connection.close()
 
-    def test_unauthenticated_request_is_rejected(self):
-        status, _, _ = self.request("/")
-        self.assertEqual(status, 401)
+    def basic_auth(self):
+        value = base64.b64encode(("owner:" + self.token).encode("utf-8")).decode("ascii")
+        return {"Authorization": "Basic " + value}
 
+    def test_unauthenticated_request_offers_browser_login(self):
+        status, headers, _ = self.request("/")
+        self.assertEqual(status, 401)
+        self.assertIn('Basic realm="Penny Review"', headers.get("WWW-Authenticate", ""))
+
+    def test_browser_basic_auth_shows_video_player_and_controls(self):
+        status, _, body = self.request("/", headers=self.basic_auth())
+        self.assertEqual(status, 200)
+        self.assertIn(b"<video controls", body)
+        self.assertIn(b"Approve", body)
+        self.assertIn(b"Regenerate with reason", body)
+        self.assertIn(b"Disapprove and delete outputs", body)
+
+    def test_browser_basic_auth_can_stream_video(self):
+        status, _, body = self.request("/asset/preview.mp4", headers=self.basic_auth())
+        self.assertEqual(status, 200)
+        self.assertEqual(body, b"0123456789")
+
+    def test_browser_regenerate_posts_reason(self):
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        try:
+            body = "action=regenerate&reason=Improve+the+story+ending"
+            headers = self.basic_auth()
+            headers.update({
+                "Origin": "http://127.0.0.1:%d" % self.server.server_port,
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Content-Length": str(len(body)),
+            })
+            connection.request("POST", "/decision", body=body, headers=headers)
+            response = connection.getresponse()
+            response.read()
+            self.assertEqual(response.status, 303)
+            saved = json.loads((self.root / "review.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["state"], "CHANGES_REQUESTED")
+            self.assertEqual(saved["owner_reason"], "Improve the story ending")
+        finally:
+            connection.close()
+
+    def test_browser_decision_rejects_cross_origin(self):
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        try:
+            body = "action=approve"
+            headers = self.basic_auth()
+            headers.update({
+                "Origin": "http://attacker.invalid",
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Content-Length": str(len(body)),
+            })
+            connection.request("POST", "/decision", body=body, headers=headers)
+            response = connection.getresponse()
+            response.read()
+            self.assertEqual(response.status, 403)
+        finally:
+            connection.close()
     def test_authenticated_index(self):
         status, _, body = self.request("/", self.token)
         self.assertEqual(status, 200)
