@@ -47,6 +47,9 @@ class RegenerationDispatchTests(unittest.TestCase):
         self.assertEqual(request["status"], "DISPATCHED")
         self.assertEqual(request["task_id"], "t_abcd1234")
         self.assertIn("Fix the ending", run.call_args.kwargs["input"])
+        self.assertIn("PENNY_STUDIO_TOOLCHAIN.md", run.call_args.kwargs["input"])
+        self.assertIn("penny_originals.studio_inventory", run.call_args.kwargs["input"])
+        self.assertIn("Do not install new models", run.call_args.kwargs["input"])
         self.assertIn("--idempotency-key", run.call_args.args[0])
 
     def test_dispatched_request_is_not_submitted_twice(self):

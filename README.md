@@ -16,6 +16,7 @@ The private Penny Originals production-control and owner-review workflow is impl
 - [Penny Review desktop deployment](docs/REVIEW_DESKTOP_DEPLOYMENT.md)
 - [Penny learning contract](docs/PENNY_LEARNING_CONTRACT.md)
 - [Penny Originals control-plane audit](docs/PENNY_ORIGINALS_AUDIT.md)
+- [Penny production toolchain and reuse contract](docs/PENNY_STUDIO_TOOLCHAIN.md)
 
 ## Development
 Approve contracts and benchmark Qwen3-14B; implement durable scheduling, identity, memory, Guardian, ledger and community interfaces in that order. Keep modules small and test each change. No private data, credentials, model weights or actual financial records in Git.
