@@ -81,6 +81,10 @@ class ReviewServerTests(unittest.TestCase):
             saved = json.loads((self.root / "review.json").read_text(encoding="utf-8"))
             self.assertEqual(saved["state"], "CHANGES_REQUESTED")
             self.assertEqual(saved["owner_reason"], "Improve the story ending")
+            status, _, page = self.request("/", self.token)
+            self.assertEqual(status, 200)
+            self.assertNotIn(b"Approve", page)
+            self.assertNotIn(b"Regenerate with reason", page)
         finally:
             connection.close()
 
