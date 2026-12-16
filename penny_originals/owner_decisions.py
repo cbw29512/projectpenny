@@ -86,8 +86,8 @@ def decide(root, action, reason=""):
             record["owner_decision_at"] = now
             _write_regeneration_request(root, record, record["owner_reason"], now)
         elif action == "disapprove":
-            if not isinstance(reason, str) or len(reason.strip()) < 5:
-                raise ValueError("A disapproval reason (at least 5 characters) is required")
+            if not isinstance(reason, str):
+                raise ValueError("Disapproval note must be text")
             targets = [_asset(root, record[key]) for key in ASSETS]
             record["state"] = "DISAPPROVED"
             record["owner_approved"] = False
