@@ -73,4 +73,13 @@ jobs:
             $errors | ForEach-Object { Write-Error $_.Message }
             exit 1
           }
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD "windows/Install-PennyReviewShortcut.ps1"),
+            [ref]$null,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
           Write-Host "PowerShell syntax passed."
