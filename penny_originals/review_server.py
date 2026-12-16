@@ -163,6 +163,7 @@ def make_handler(root, token):
             body = "".join(cards) if cards else "<li>No videos waiting for review.</li>"
             page = ("<!doctype html><html><head><meta charset=utf-8>"
                     "<meta name=viewport content='width=device-width,initial-scale=1'>"
+                    "<meta http-equiv=refresh content=15>"
                     "<title>Penny Review Queue</title>"
                     "<style>body{font:16px system-ui;max-width:900px;margin:2rem auto;padding:0 1rem}"
                     "li{padding:1rem;border-bottom:1px solid #ddd}a{color:inherit}</style></head>"
