@@ -30,6 +30,11 @@ class OwnerDecisionTests(unittest.TestCase):
         record = decide(self.root, "regenerate", "Character design changes")
         self.assertEqual(record["state"], "CHANGES_REQUESTED")
         self.assertTrue((self.root / "preview.mp4").exists())
+        request = json.loads((self.root / "regeneration-request.json").read_text(encoding="utf-8"))
+        self.assertEqual(request["schema"], "penny.regeneration-request/v1")
+        self.assertEqual(request["status"], "QUEUED")
+        self.assertEqual(request["reason"], "Character design changes")
+        self.assertEqual(request["source_video_sha256"], __import__("hashlib").sha256(b"fixture").hexdigest())
 
     def test_disapprove_deletes_review_outputs_but_preserves_source_and_audit(self):
         record = decide(self.root, "disapprove", "Story does not work")
