@@ -1,0 +1,76 @@
+name: Penny Originals CI
+
+on:
+  push:
+    branches:
+      - feature/penny-originals-foundation
+  pull_request:
+    branches:
+      - feature/penny-originals-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: penny-originals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Unit tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.14"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run complete test suite
+        run: python -m unittest discover -s tests -v
+
+  macos-deployment-contracts:
+    name: macOS deployment contract checks
+    runs-on: macos-14
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate deployment shell scripts
+        run: |
+          set -euo pipefail
+          bash -n deploy/macos/install_review_server.sh
+          bash -n deploy/macos/run_review_server.sh
+          bash -n deploy/nucbox/install_tunnel.sh
+
+      - name: Validate launch agent plist
+        run: plutil -lint deploy/macos/ai.penny.review-server.plist
+
+  windows-launcher-contracts:
+    name: Windows launcher static checks
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Parse PowerShell launcher
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD "windows/PennyReview.ps1"),
+            [ref]$null,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host "PowerShell syntax passed."
