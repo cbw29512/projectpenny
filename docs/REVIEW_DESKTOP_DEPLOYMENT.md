@@ -4,13 +4,13 @@
 
 The existing authenticated home page now has three sections: Needs Your Review
 (awaiting owner decision), Working Queue (recorded regeneration requests and
-open Hermes board tasks), and Finished (closed owner reviews or completed
+current Penny Originals production tasks), and Finished (closed owner reviews or completed
 worker tasks). A completed worker task does not approve or publish a product.
 
 The existing 60-second regeneration dispatcher also calls the read-only
 Hermes CLI task-list command and atomically writes a private, minimal board
 snapshot to the queue root. The UI matches regenerations by the returned task
-ID, not by the title. A missing or stale board snapshot is identified explicitly;
+ID, not by the title. Unlinked board tasks appear in the production queue only when explicitly named `Penny Originals production:` or `Penny Originals regeneration:`. All other historical or unrelated tasks remain visible in the separate, collapsed Other Hermes board tasks section; no task is automatically changed or cancelled. A missing or stale board snapshot is identified explicitly;
 recorded regeneration requests remain visible. The home page refreshes every
 15 seconds. No changes to the NucBox tunnel or Windows shortcut are required.
 

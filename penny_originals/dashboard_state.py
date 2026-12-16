@@ -33,6 +33,7 @@ class Dashboard:
     finished: list = field(default_factory=list)
     unreadable: int = 0
     board_note: str = ""
+    other: list = field(default_factory=list)
 
 
 def read_regeneration(package, record):
@@ -122,9 +123,14 @@ def load_dashboard(root):
             item = DashboardItem("", task["title"], "TASK_" + state.upper(), status_label(state),
                                  detail="Assigned to " + task["assignee"] if task["assignee"] else "Unassigned",
                                  task_id=task["id"])
-            (result.finished if state in TERMINAL else result.working).append(item)
+            # Unlinked historical board items must not inflate the production queue.
+            # Only explicitly named Penny Originals production jobs are in scope.
+            if task["title"].casefold().startswith(("penny originals production:", "penny originals regeneration:")):
+                (result.finished if state in TERMINAL else result.working).append(item)
+            else:
+                result.other.append(item)
         # Stable ordering makes a manual refresh predictable.
-        for items in (result.review, result.working, result.finished):
+        for items in (result.review, result.working, result.finished, result.other):
             items.sort(key=lambda item: (item.updated_at, item.job_id), reverse=True)
         return result
     except (OSError, ValueError, TypeError):

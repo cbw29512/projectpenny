@@ -67,8 +67,8 @@ class DashboardTests(unittest.TestCase):
         self.dispatched("garden-r1", "t_165b8bf9")
         self.snapshot([
             {"id": "t_165b8bf9", "title": "Regenerate robot", "status": "running", "assignee": "penny"},
-            {"id": "t_other", "title": "Another production", "status": "ready", "assignee": "penny"},
-            {"id": "t_done", "title": "Planning finished", "status": "done", "assignee": "penny"},
+            {"id": "t_other", "title": "Penny Originals production: Another production", "status": "ready", "assignee": "penny"},
+            {"id": "t_done", "title": "Penny Originals production: Planning finished", "status": "done", "assignee": "penny"},
         ])
         result = load_dashboard(self.root)
         self.assertEqual(len(result.working), 2)

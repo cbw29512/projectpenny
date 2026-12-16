@@ -39,6 +39,8 @@ white-space:normal;background:#26354a;color:#c3d8f2}
 .status.disapproved,.status.rejected{background:#412f38;color:#f2b9c7}
 .open{color:var(--accent);font-weight:650;text-decoration:none;white-space:nowrap}
 .empty{padding:21px;color:var(--muted);border:1px dashed var(--line);border-radius:12px;margin:0}
+.other{margin:28px 0;color:var(--muted)}.other summary{cursor:pointer;padding:10px 0;font-weight:600}
+.other .list{margin-top:10px}
 .notice{border-left:3px solid #ffdb97;padding:10px 13px;background:#2e2923;color:#ffdb97}
 @media(max-width:620px){main{padding:20px 14px}h1{font-size:27px}.summary{gap:7px}
 .metric{padding:12px}.metric strong{font-size:24px}.card{flex-wrap:wrap;gap:10px}
@@ -84,7 +86,7 @@ def render_dashboard(root):
         data = load_dashboard(root)
         sections = (
             ("review", "Needs Your Review", data.review, "No videos waiting for review."),
-            ("working", "Working Queue", data.working, "No current worker tasks or regeneration requests."),
+            ("working", "Working Queue", data.working, "No active production jobs or regeneration requests."),
             ("finished", "Finished", data.finished, "No completed tasks or closed owner reviews yet."),
         )
         stats = "".join(f'<a class="metric" href="#{key}"><strong>{len(items)}</strong>'
@@ -92,6 +94,13 @@ def render_dashboard(root):
         content = "".join(section(*entry) for entry in sections)
         notice = (f'<p class="notice">{data.unreadable} unreadable review package(s). Check server logs.</p>'
                   if data.unreadable else "")
+        other_running = sum(item.state == "TASK_RUNNING" for item in data.other)
+        other = (
+            f'<details class="other"><summary>Other Hermes board tasks ({len(data.other)})'
+            f' - {other_running} running</summary><p class="meta">These tasks are outside the current production review queue. No tasks were cancelled or changed.</p>'
+            f'<div class="list">{"".join(card(item) for item in data.other)}</div></details>'
+            if data.other else ""
+        )
         return (
             '<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -100,7 +109,7 @@ def render_dashboard(root):
             '<header><div><h1>Penny Review</h1><p class="subtitle">Production and owner review</p></div>'
             '<a class="refresh" href="/">Refresh</a></header>'
             f'<nav class="summary" aria-label="Queue totals">{stats}</nav>{notice}'
-            f'<p class="meta">{esc(data.board_note)}</p>{content}'
+            f'<p class="meta">{esc(data.board_note)}</p>{content}{other}'
             '</main></body></html>'
         )
     except (OSError, ValueError, TypeError):
