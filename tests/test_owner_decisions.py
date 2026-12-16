@@ -59,6 +59,11 @@ class OwnerDecisionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             decide(self.root, "disapprove", "Changed my mind")
 
+    def test_regeneration_request_closes_original_review(self):
+        decide(self.root, "regenerate", "Change the character design")
+        with self.assertRaisesRegex(ValueError, "already closed"):
+            decide(self.root, "disapprove", "Changed my mind")
+
 
 if __name__ == "__main__":
     unittest.main()
