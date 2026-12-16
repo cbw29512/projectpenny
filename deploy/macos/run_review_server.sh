@@ -16,8 +16,8 @@ source "$CONFIG"
 set +a
 : "${PENNY_REVIEW_TOKEN:?Missing PENNY_REVIEW_TOKEN}"
 : "${PENNY_REVIEW_ROOT:?Missing PENNY_REVIEW_ROOT}"
-if [[ ! -f "$PENNY_REVIEW_ROOT/review.json" ]]; then
-  echo "No review.json at PENNY_REVIEW_ROOT; production queue integration is not installed." >&2
+if [[ ! -f "$PENNY_REVIEW_ROOT/review.json" ]] && ! find "$PENNY_REVIEW_ROOT" -mindepth 2 -maxdepth 2 -type f -name review.json -print -quit | grep -q .; then
+  echo "No review packages found; production queue integration is not installed." >&2
   exit 1
 fi
 export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
