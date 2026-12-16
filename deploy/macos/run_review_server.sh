@@ -14,11 +14,11 @@ set -a
 # shellcheck disable=SC1090
 source "$CONFIG"
 set +a
-: "\${PENNY_REVIEW_TOKEN:?Missing PENNY_REVIEW_TOKEN}"
-: "\${PENNY_REVIEW_ROOT:?Missing PENNY_REVIEW_ROOT}"
+: "${PENNY_REVIEW_TOKEN:?Missing PENNY_REVIEW_TOKEN}"
+: "${PENNY_REVIEW_ROOT:?Missing PENNY_REVIEW_ROOT}"
 if [[ ! -f "$PENNY_REVIEW_ROOT/review.json" ]]; then
   echo "No review.json at PENNY_REVIEW_ROOT; production queue integration is not installed." >&2
   exit 1
 fi
-export PYTHONPATH="$ROOT\${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
 exec /usr/bin/python3 -m penny_originals.review_server --root "$PENNY_REVIEW_ROOT" --host 127.0.0.1 --port 8789
