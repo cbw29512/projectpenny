@@ -33,7 +33,7 @@ def process_queue(queue_root, hermes_bin, profile, board, workspace):
                     outcome = dispatch(package, hermes_bin, profile, board, workspace)
                     if outcome.get("status") == "DISPATCHED":
                         outcomes.append({"job_id": package.name, **outcome})
-                except (OSError, ValueError, TypeError):
+                except Exception:
                     LOG.exception("Regeneration request remains queued for retry: %s", package)
             return outcomes
     except (OSError, ValueError, TypeError):
