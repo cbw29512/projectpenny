@@ -48,10 +48,12 @@ jobs:
           set -euo pipefail
           bash -n deploy/macos/install_review_server.sh
           bash -n deploy/macos/run_review_server.sh
+          bash -n deploy/macos/run_regeneration_dispatcher.sh
           bash -n deploy/nucbox/install_tunnel.sh
 
       - name: Validate launch agent plist
         run: plutil -lint deploy/macos/ai.penny.review-server.plist
+          plutil -lint deploy/macos/ai.penny.regeneration-dispatcher.plist
 
   windows-launcher-contracts:
     name: Windows launcher static checks
