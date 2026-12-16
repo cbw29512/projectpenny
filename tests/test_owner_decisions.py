@@ -45,6 +45,11 @@ class OwnerDecisionTests(unittest.TestCase):
         self.assertTrue((self.root / "review.json").exists())
         self.assertTrue((self.root / "decisions.jsonl").exists())
 
+    def test_disapprove_does_not_require_reason(self):
+        record = decide(self.root, "disapprove")
+        self.assertEqual(record["state"], "DISAPPROVED")
+        self.assertEqual(record["owner_reason"], "")
+
     def test_closed_review_cannot_be_decided_twice(self):
         decide(self.root, "approve")
         with self.assertRaises(ValueError):
