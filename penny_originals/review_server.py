@@ -88,7 +88,7 @@ def make_handler(root, token):
             range_header = self.headers.get("Range")
             if range_header:
                 import re
-                match = re.fullmatch(r"bytes=(\\d+)-(\\d*)", range_header)
+                match = re.fullmatch(r"bytes=(\d+)-(\d*)", range_header)
                 if not match:
                     self.send_error(416)
                     return
@@ -97,7 +97,8 @@ def make_handler(root, token):
                 if start >= size or end < start:
                     self.send_error(416)
                     return
-            end = min(end, start + MAX_RANGE - 1)
+            if range_header:
+                end = min(end, start + MAX_RANGE - 1)
             length = end - start + 1
             self.send_response(206 if range_header else 200)
             self.send_header("Content-Type", mimetypes.guess_type(path.name)[0] or "application/octet-stream")
