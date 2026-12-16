@@ -36,13 +36,6 @@ jobs:
       - name: Run complete test suite
         run: python -m unittest discover -s tests -v
 
-  macos-deployment-contracts:
-    name: macOS deployment contract checks
-    runs-on: macos-14
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
       - name: Validate deployment shell scripts
         run: |
           set -euo pipefail
@@ -51,9 +44,19 @@ jobs:
           bash -n deploy/macos/run_regeneration_dispatcher.sh
           bash -n deploy/nucbox/install_tunnel.sh
 
-      - name: Validate launch agent plist
-        run: plutil -lint deploy/macos/ai.penny.review-server.plist
-          plutil -lint deploy/macos/ai.penny.regeneration-dispatcher.plist
+      - name: Validate launch agent property lists
+        run: |
+          python - <<'PY'
+          import plistlib
+          from pathlib import Path
+          for path in (
+              Path("deploy/macos/ai.penny.review-server.plist"),
+              Path("deploy/macos/ai.penny.regeneration-dispatcher.plist"),
+          ):
+              with path.open("rb") as stream:
+                  plistlib.load(stream)
+              print(f"Valid plist: {path}")
+          PY
 
   windows-launcher-contracts:
     name: Windows launcher static checks
