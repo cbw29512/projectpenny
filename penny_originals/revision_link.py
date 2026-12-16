@@ -1,11 +1,10 @@
 """Verify a regeneration submission and reconcile its explicit receipt."""
-import hashlib
-import json
 import logging
 from pathlib import Path
 
 from penny_originals.owner_review import load_package
 from penny_originals.revision_contract import SCHEMA, JOB_ID, TASK_ID, validate_revision
+from penny_originals.state_io import file_digest as file_hash, load_json_object
 
 LOG = logging.getLogger(__name__)
 
@@ -23,21 +22,13 @@ def request_for(root, parent_id):
     if manifest.is_symlink() or path.is_symlink() or path.stat().st_size > 65536:
         raise ValueError("Unsafe regeneration metadata")
     parent = load_package(manifest)
-    request = json.loads(path.read_text(encoding="utf-8"))
+    request = load_json_object(path)
     if (parent["job_id"] != parent_id or parent["state"] != "CHANGES_REQUESTED"
             or not isinstance(request, dict) or request.get("schema") != "penny.regeneration-request/v1"
             or request.get("job_id") != parent_id or request.get("status") != "DISPATCHED"
             or request.get("source_video") != parent["video"]):
         raise ValueError("No corresponding dispatched regeneration request")
     return package, parent, request
-
-
-def file_hash(path):
-    value = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            value.update(chunk)
-    return value.hexdigest()
 
 
 def asset(root, name):
@@ -47,7 +38,7 @@ def asset(root, name):
     return path
 
 
-def make_revision(root, parent_id, child_id, task_id, video, captions):
+def make_revision(root, parent_id, child_id, task_id, video, captions, verified=None):
     """Bind validated media to the exact owner request and actual task."""
     try:
         if not isinstance(task_id, str) or not TASK_ID.fullmatch(task_id):
@@ -56,8 +47,10 @@ def make_revision(root, parent_id, child_id, task_id, video, captions):
         original = file_hash(asset(package, parent["video"]))
         if task_id != request.get("task_id") or original != request.get("source_video_sha256"):
             raise ValueError("Revision task ID or immutable source digest does not match")
-        new_video = file_hash(Path(video))
-        new_captions = file_hash(Path(captions))
+        if verified is not None and (verified.video != Path(video) or verified.captions != Path(captions)):
+            raise ValueError("Verified render paths do not match revision source")
+        new_video = verified.video_sha256 if verified else file_hash(Path(video))
+        new_captions = verified.captions_sha256 if verified else file_hash(Path(captions))
         if new_video == original and new_captions == file_hash(asset(package, parent["captions"])):
             raise ValueError("Revision has identical video and captions; no changed output")
         return validate_revision({
@@ -90,7 +83,7 @@ def matching_replacements(root, records):
                 report_path = asset(child, review["technical_report"])
                 if report_path.stat().st_size > 65536:
                     raise ValueError("Unexpected technical report size")
-                report = json.loads(report_path.read_text(encoding="utf-8"))
+                report = load_json_object(report_path)
                 if (not isinstance(report, dict) or report.get("schema") != "penny.review-technical-report/v1"
                         or report.get("review_copy_sha256") != link["replacement_video_sha256"]
                         or report.get("captions_sha256") != link["replacement_captions_sha256"]):

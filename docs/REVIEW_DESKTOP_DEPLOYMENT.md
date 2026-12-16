@@ -88,7 +88,7 @@ Install the persistent LaunchAgent and create the review queue:
     cd "$HOME/Penny/Applications/projectpenny"
     bash deploy/macos/install_review_server.sh "$HOME/Penny/Deliverables/ReviewQueue"
 
-The installer creates a random owner password and prints it once. Save it in a password manager. The configuration file is stored with mode 0600 at ~/Penny/Config/review-server.env. Do not put the password in Git, chat logs, or the desktop shortcut.
+The installer creates a random owner password and prints it once; rerunning it rotates that password. Routine updates require only a fast-forward pull and review-server restart, not a reinstall. Save it in a password manager. The configuration file is stored with mode 0600 at ~/Penny/Config/review-server.env. Do not put the password in Git, chat logs, or the desktop shortcut.
 
 The review server and regeneration dispatcher are both installed as persistent LaunchAgents. They start with an empty queue and remain available while Penny produces the first review package. The dispatcher checks for owner regeneration requests every 60 seconds and creates an idempotent task on the existing Penny Kanban board; Hermes remains responsible for executing the creative work.
 
@@ -153,7 +153,7 @@ When you select Regenerate with reason in the browser:
 4. Penny receives the exact reason and the original source/review package locations, then uses the existing creative-production workflow.
 5. Penny creates a new deliverable and submits it through penny_originals.submit_render for another owner review.
 
-The dispatcher does not call a renderer itself. Hermes is the existing production worker. A failed task-creation attempt remains QUEUED and is retried on the next poll. Idempotency prevents duplicate tasks if the process fails after Hermes creates the task but before the request state is saved.
+The dispatcher does not call a renderer itself. Hermes is the existing production worker. A failed task-creation attempt is recorded with learning evidence and remains QUEUED until three dispatch attempts have failed. Then it becomes DISPATCH_FAILED and is shown as needing attention. After diagnosing the failure, the owner can explicitly retry the package with `python3 -m penny_originals.dispatch_regeneration --package /absolute/path/to/package --retry-failed` on MacBookAI. This limit concerns task creation, not video rendering. Idempotency prevents duplicate tasks if the process fails after Hermes creates the task but before the request state is saved.
 
 ## 5. Remaining end-to-end qualification
 
@@ -181,3 +181,7 @@ The production worker's actual command, input schema and source/output directori
 - SSH host-key errors: verify the host fingerprint out of band; do not disable strict host-key checking.
 - Browser asks for credentials: use the owner password printed by the MacBook installer.
 - Empty queue: expected until the first completed render is submitted through the production integration.
+
+### Audit safeguards
+
+Owner actions are serialized across processes. Disapproval records the decision before removing the isolated generated-review assets; pending or partial cleanup is reported honestly and retried on the periodic scan. Source assets are retained. The browser cannot stream disapproved output even while deletion is pending. The worker subprocess does not receive the separate review password. Range requests, HEAD, and authenticated HTTP access are supported. See the [control-plane audit](PENNY_ORIGINALS_AUDIT.md) for verification and limitations.

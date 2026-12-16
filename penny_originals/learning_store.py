@@ -12,7 +12,7 @@ from pathlib import Path
 LOG = logging.getLogger(__name__)
 FAILURE_ID = re.compile(r"^failure_[a-f0-9]{24}$")
 JOB_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
-CATEGORIES = ("owner_feedback", "submission_failure", "production_failure")
+CATEGORIES = ("owner_feedback", "submission_failure", "production_failure", "dispatch_failure")
 
 
 def _folder(root):
@@ -31,6 +31,10 @@ def _text(value, name, limit=2000):
 
 def _put_once(path, record):
     """Atomically publish a new immutable record; repeated polls never duplicate it."""
+    if path.exists() or path.is_symlink():
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Unsafe existing learning record")
+        return
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,

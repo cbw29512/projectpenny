@@ -10,10 +10,10 @@ if [[ "$(stat -f '%Lp' "$CONFIG")" != "600" ]]; then
   echo "Review server config permissions must be 600." >&2
   exit 1
 fi
-set -a
 # shellcheck disable=SC1090
 source "$CONFIG"
-set +a
+# The worker never needs the separate browser owner credential.
+unset PENNY_REVIEW_TOKEN
 : "${PENNY_REVIEW_ROOT:?Missing PENNY_REVIEW_ROOT}"
 if [[ -x "$HOME/.local/bin/hermes" ]]; then
   HERMES_BIN="$HOME/.local/bin/hermes"

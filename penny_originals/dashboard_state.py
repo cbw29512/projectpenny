@@ -1,5 +1,4 @@
 """Read-only dashboard projection of the durable owner-review queue."""
-import json
 import logging
 import re
 from pathlib import Path
@@ -7,6 +6,7 @@ from pathlib import Path
 from penny_originals.owner_review import load_package
 from penny_originals.dashboard_schema import Dashboard, DashboardItem
 from penny_originals.dashboard_reconcile import reconcile
+from penny_originals.state_io import load_json_object
 
 LOG = logging.getLogger(__name__)
 JOB_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -20,7 +20,7 @@ def read_regeneration(package, record):
         path = package / "regeneration-request.json"
         if path.resolve().parent != package or path.stat().st_size > 65536:
             raise ValueError("Unsafe regeneration record")
-        request = json.loads(path.read_text(encoding="utf-8"))
+        request = load_json_object(path)
         if (not isinstance(request, dict)
                 or request.get("schema") != REQUEST_SCHEMA
                 or request.get("job_id") != record["job_id"]):
@@ -28,6 +28,8 @@ def read_regeneration(package, record):
         status = request.get("status")
         if status == "QUEUED":
             return "Queued for Penny", ""
+        if status == "DISPATCH_FAILED":
+            return "Needs attention - dispatch failed after three attempts", ""
         if status == "DISPATCHED":
             task_id = request.get("task_id", "")
             if not isinstance(task_id, str) or not TASK_ID.fullmatch(task_id):
@@ -51,7 +53,7 @@ def load_dashboard(root):
             try:
                 package = directory.resolve(strict=True)
                 manifest = package / "review.json"
-                if package.parent != root or manifest.resolve().parent != package:
+                if directory.is_symlink() or package.parent != root or manifest.resolve().parent != package:
                     raise ValueError("Review package escapes queue")
                 record = load_package(manifest)
                 job_id = record["job_id"]
@@ -78,9 +80,13 @@ def load_dashboard(root):
                 else:
                     item.status = {
                         "APPROVED": "Approved - not published",
-                        "DISAPPROVED": "Disapproved - outputs removed",
+                        "DISAPPROVED": "Disapproved",
                         "REJECTED": "Rejected",
                     }[state]
+                    if state == "DISAPPROVED" and record.get("cleanup_status") == "COMPLETE":
+                        item.status = "Disapproved - outputs removed"
+                    if state == "DISAPPROVED" and record.get("cleanup_status") in ("PENDING", "PARTIAL"):
+                        item.status = "Disapproved - generated output cleanup pending"
                     result.finished.append(item)
             except (OSError, ValueError, TypeError, KeyError):
                 LOG.exception("Skipping invalid dashboard package %s", directory.name)

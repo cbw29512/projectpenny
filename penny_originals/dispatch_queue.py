@@ -29,14 +29,14 @@ def process_queue(queue_root, hermes_bin, profile, board, workspace):
                 return []
             outcomes = []
             for package in sorted(root.iterdir()):
-                if not package.is_dir() or not (package / "regeneration-request.json").is_file():
+                if package.is_symlink() or not package.is_dir() or not (package / "regeneration-request.json").is_file():
                     continue
                 try:
                     outcome = dispatch(package, hermes_bin, profile, board, workspace)
                     if outcome.get("status") == "DISPATCHED":
                         outcomes.append({"job_id": package.name, **outcome})
                 except Exception:
-                    LOG.exception("Regeneration request remains queued for retry: %s", package)
+                    LOG.exception("Regeneration dispatch failed; inspect saved request status: %s", package)
             return outcomes
     except (OSError, ValueError, TypeError):
         LOG.exception("Regeneration queue scan failed")

@@ -1,9 +1,7 @@
 """Prepare a completed Penny render as an isolated owner-review package."""
 import argparse
-import hashlib
 import json
 import logging
-import os
 import re
 import shutil
 import subprocess
@@ -11,24 +9,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from penny_originals.owner_review import create_package, validate_package
+from penny_originals.state_io import file_digest as sha256, atomic_json
 
 LOG = logging.getLogger(__name__)
 JOB_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
-def sha256(path):
-    try:
-        digest = hashlib.sha256()
-        with Path(path).open("rb") as stream:
-            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(chunk)
-        return digest.hexdigest()
-    except OSError:
-        LOG.exception("Cannot hash review source %s", path)
-        raise
-
-
-def prepare(video, captions, queue_root, job_id, title, ffmpeg, ffprobe, revision=None):
+def prepare(video, captions, queue_root, job_id, title, ffmpeg, ffprobe, revision=None, verified=None):
     """Copy inputs, generate a contact sheet and create review metadata."""
     package = Path(queue_root).expanduser().resolve() / job_id
     source_video = Path(video).expanduser().resolve(strict=True)
@@ -74,7 +61,7 @@ def prepare(video, captions, queue_root, job_id, title, ffmpeg, ffprobe, revisio
             "schema": "penny.review-technical-report/v1",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "source_path": str(source_video),
-            "source_sha256": sha256(source_video),
+            "source_sha256": verified.video_sha256 if verified else sha256(source_video),
             "review_copy_sha256": sha256(video_target),
             "captions_sha256": sha256(captions_target),
             "duration_seconds": float(metadata["format"]["duration"]),
@@ -83,6 +70,11 @@ def prepare(video, captions, queue_root, job_id, title, ffmpeg, ffprobe, revisio
             "audio_present": any(item.get("codec_type") == "audio" for item in streams),
             "subtitle_stream_present": any(item.get("codec_type") == "subtitle" for item in streams),
         }
+        if verified is not None:
+            if verified.video != source_video or verified.captions != source_captions:
+                raise ValueError("Verified render paths do not match preparation inputs")
+            if verified.captions_sha256 != report["captions_sha256"]:
+                raise ValueError("Caption bytes changed after technical validation")
         if report["source_sha256"] != report["review_copy_sha256"]:
             raise ValueError("Review copy does not match submitted render")
         if revision is not None and (revision["replacement_video_sha256"] != report["review_copy_sha256"]
@@ -96,9 +88,7 @@ def prepare(video, captions, queue_root, job_id, title, ffmpeg, ffprobe, revisio
         if revision is not None:
             record["revision"] = revision
             validate_package(record)
-        pending = package / "review.json.tmp"
-        pending.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-        os.replace(pending, package / "review.json")
+        atomic_json(package / "review.json", record)
         return package
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
         LOG.exception("Could not prepare owner review package %s", package)
@@ -121,7 +111,7 @@ def main():
         package = prepare(args.video, args.captions, args.queue_root, args.job_id,
                           args.title, args.ffmpeg, args.ffprobe)
         print(str(package))
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
         LOG.exception("Owner review preparation failed")
         raise SystemExit(1)
 

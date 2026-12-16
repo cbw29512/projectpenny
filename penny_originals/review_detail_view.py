@@ -35,7 +35,12 @@ def render_detail(review, single, reviewable=True):
         state = review["state"]
         closed = state in ("APPROVED", "DISAPPROVED", "CHANGES_REQUESTED", "REJECTED")
         if state == "DISAPPROVED":
-            media = '<p>Generated review outputs were removed. Original sources are retained.</p>'
+            if review.get("cleanup_status") in ("PENDING", "PARTIAL"):
+                media = '<p class="notice">Disapproved. Generated output cleanup is pending. Original sources are retained.</p>'
+            elif review.get("cleanup_status") == "COMPLETE":
+                media = '<p>Generated review outputs were removed. Original sources are retained.</p>'
+            else:
+                media = '<p>Generated review outputs are no longer accessible. Original sources are retained.</p>' 
         else:
             media = (
                 f'<video controls preload="metadata" src="{asset("video")}"></video>'

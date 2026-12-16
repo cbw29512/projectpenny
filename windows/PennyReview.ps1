@@ -12,13 +12,16 @@ function Test-ReviewEndpoint {
     try {
         $request = [System.Net.HttpWebRequest]::Create($Url)
         $request.Method = "GET"
+        $request.AllowAutoRedirect = $false
+        $request.Proxy = $null
         $request.Timeout = 1200
         $request.ReadWriteTimeout = 1200
         try {
             $response = $request.GetResponse()
             $status = [int]$response.StatusCode
             $response.Close()
-            return ($status -eq 200)
+            # The real unauthenticated review service must challenge the owner.
+            return $false
         } catch [System.Net.WebException] {
             if ($_.Exception.Response) {
                 $response = $_.Exception.Response
@@ -40,6 +43,7 @@ try {
             "-N",
             "-L", ("127.0.0.1:{0}:127.0.0.1:{1}" -f $LocalPort, $RemotePort),
             "-o", "BatchMode=yes",
+            "-o", "StrictHostKeyChecking=yes",
             "-o", "ExitOnForwardFailure=yes",
             "-o", "ServerAliveInterval=30",
             "-o", "ServerAliveCountMax=3",

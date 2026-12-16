@@ -1,13 +1,12 @@
 """Verified-unit progress reports for Penny production tasks (not estimates)."""
 import argparse
-import json
 import logging
-import os
 import re
-import tempfile
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from pathlib import Path
+
+from penny_originals.state_io import atomic_json, load_json_object
 
 LOG = logging.getLogger(__name__)
 SCHEMA = "penny.production-progress/v1"
@@ -65,7 +64,6 @@ def report_path(root, task_id):
 
 def write_progress(root, task_id, stage, completed, total, unit, scope="stage"):
     """The worker calls this only after measuring completed units."""
-    temp = None
     try:
         progress = validate(asdict(Progress(task_id, stage, completed, total, unit,
                                              datetime.now(timezone.utc).isoformat(), scope)))
@@ -73,20 +71,12 @@ def write_progress(root, task_id, stage, completed, total, unit, scope="stage"):
         target.parent.mkdir(mode=0o700, exist_ok=True)
         if target.is_symlink():
             raise ValueError("Unsafe progress record")
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
-                                         prefix=".progress-", delete=False) as stream:
-            temp = Path(stream.name)
-            json.dump(asdict(progress), stream)
-            stream.write("\n")
-        os.replace(temp, target)
+        atomic_json(target, asdict(progress), indent=None)
         LOG.info("Reported %s: %d/%d %s", task_id, completed, total, unit)
         return progress
     except (OSError, ValueError, TypeError, KeyError):
         LOG.exception("Cannot persist measured progress for task %s", task_id)
         raise
-    finally:
-        if temp is not None and temp.exists():
-            temp.unlink()
 
 
 def read_progress(root, task_id):
@@ -99,7 +89,7 @@ def read_progress(root, task_id):
             return None
         if path.is_symlink() or path.stat().st_size > 8192:
             raise ValueError("Unsafe progress file")
-        progress = validate(json.loads(path.read_text(encoding="utf-8")))
+        progress = validate(load_json_object(path, limit=8192))
         if progress.task_id != task_id:
             raise ValueError("Progress/task ID mismatch")
         return progress

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+umask 077
 REPO="$HOME/Penny/Applications/projectpenny"
 CONFIG="$HOME/Penny/Config/review-server.env"
 PLIST="$HOME/Library/LaunchAgents/ai.penny.review-server.plist"
@@ -15,17 +16,28 @@ else
 fi
 mkdir -p "$ROOT_ARG" "$(dirname "$CONFIG")" "$HOME/Library/LaunchAgents" "$HOME/Penny/Logs" "$HOME/Penny/Locks"
 python3 - "$ROOT_ARG" "$CONFIG" <<'PY'
-import os, secrets, shlex, sys
+import os, secrets, shlex, sys, tempfile
 from pathlib import Path
 root = Path(sys.argv[1]).expanduser().resolve(strict=True)
 if not root.is_dir():
     raise SystemExit("Review queue root must be a directory.")
 config = Path(sys.argv[2])
 token = secrets.token_urlsafe(48)
-config.write_text("PENNY_REVIEW_TOKEN=" + shlex.quote(token) + "\n" +
-                  "PENNY_REVIEW_ROOT=" + shlex.quote(str(root)) + "\n",
-                  encoding="utf-8")
-os.chmod(str(config), 0o600)
+if config.is_symlink():
+    raise SystemExit("Refusing symlink review config")
+temp = None
+try:
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=config.parent,
+                                     prefix=".review-config-", delete=False) as stream:
+        temp = Path(stream.name)
+        stream.write("PENNY_REVIEW_TOKEN=" + shlex.quote(token) + "\n" +
+                     "PENNY_REVIEW_ROOT=" + shlex.quote(str(root)) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temp, config)
+finally:
+    if temp is not None:
+        temp.unlink(missing_ok=True)
 print("PENNY_REVIEW_OWNER_PASSWORD=" + token)
 PY
 python3 - "$REPO" "$PLIST" "$DISPATCH_PLIST" <<'PY'

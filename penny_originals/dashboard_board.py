@@ -1,12 +1,12 @@
 """Read-only, bounded snapshot of the actual Penny Hermes Kanban board."""
 import json
 import logging
-import os
 import re
 import subprocess
-import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from penny_originals.state_io import atomic_json, load_json_object, worker_environment
 
 LOG = logging.getLogger(__name__)
 SCHEMA = "penny.dashboard-board/v1"
@@ -48,11 +48,10 @@ def normalize_tasks(raw):
 
 def collect_board(root, hermes_bin, profile, board):
     """Call the installed CLI's read-only list command; never run work from HTTP."""
-    temp = None
     try:
         result = subprocess.run(
             [str(hermes_bin), "-p", profile, "kanban", "--board", board, "list", "--json"],
-            check=True, capture_output=True, timeout=20,
+            check=True, capture_output=True, timeout=20, env=worker_environment(),
         )
         if len(result.stdout) > MAX_BYTES:
             raise ValueError("Hermes task response too large")
@@ -64,20 +63,12 @@ def collect_board(root, hermes_bin, profile, board):
         }
         # The private snapshot is replaced atomically: HTML reads never see half a board.
         target = Path(root).resolve(strict=True) / FILENAME
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
-                                         prefix=".board-", delete=False) as stream:
-            temp = Path(stream.name)
-            json.dump(snapshot, stream)
-            stream.write("\n")
-        os.replace(str(temp), str(target))
+        atomic_json(target, snapshot, indent=None)
         LOG.info("Dashboard board snapshot refreshed: %d tasks", len(tasks))
         return len(tasks)
     except (OSError, ValueError, TypeError, subprocess.SubprocessError):
         LOG.exception("Cannot refresh the dashboard board; keeping last verified snapshot")
         raise
-    finally:
-        if temp is not None and temp.exists():
-            temp.unlink()
 
 
 def load_board(root, now=None):
@@ -89,7 +80,7 @@ def load_board(root, now=None):
             return {}, "Worker board not yet connected; showing recorded review handoffs."
         if path.resolve().parent != root or path.stat().st_size > MAX_BYTES:
             raise ValueError("Unsafe board snapshot")
-        snapshot = json.loads(path.read_text(encoding="utf-8"))
+        snapshot = load_json_object(path, limit=MAX_BYTES)
         if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA
                 or snapshot.get("board") != "penny-business"):
             raise ValueError("Unknown board snapshot schema")
