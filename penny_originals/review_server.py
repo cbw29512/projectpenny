@@ -1,4 +1,4 @@
-"""Authenticated Penny review server. Python 3.9+, no third-party dependencies."""
+"""Authenticated browser review queue for Penny. Python 3.9+, standard library only."""
 import argparse
 import base64
 import hmac
@@ -7,20 +7,21 @@ import json
 import logging
 import mimetypes
 import os
-from urllib.parse import parse_qs
+import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from penny_originals.owner_review import load_package
 from penny_originals.owner_decisions import decide
 
 LOG = logging.getLogger(__name__)
 MAX_RANGE = 16 * 1024 * 1024
+JOB_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
 def safe_asset(root, relative):
-    """Keep every served file inside one immutable review directory."""
+    """Resolve a listed asset without permitting symlink or traversal escapes."""
     try:
         base = Path(root).resolve(strict=True)
         candidate = (base / relative).resolve(strict=True)
@@ -33,7 +34,9 @@ def safe_asset(root, relative):
 
 
 def make_handler(root, token):
-    """Bind a fixed review root and bearer secret to request handlers."""
+    """Create an authenticated handler for either one package or a queue directory."""
+    queue_root = Path(root).resolve(strict=True)
+
     class ReviewHandler(BaseHTTPRequestHandler):
         def authorized(self):
             provided = self.headers.get("Authorization", "")
@@ -42,14 +45,34 @@ def make_handler(root, token):
             basic = hmac.compare_digest(provided, "Basic " + basic_value)
             return bearer or basic
 
+        def auth_required(self):
+            self.send_response(401)
+            self.send_header("WWW-Authenticate", 'Basic realm="Penny Review", charset="UTF-8"')
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def package_root(self, job_id=None):
+            if (queue_root / "review.json").is_file():
+                package = queue_root
+                record = load_package(package / "review.json")
+                if job_id and job_id != record["job_id"]:
+                    raise ValueError("Unknown review job")
+                return package, record
+            if not job_id or not JOB_ID.fullmatch(job_id):
+                raise ValueError("A valid review job ID is required")
+            package = (queue_root / job_id).resolve(strict=True)
+            if queue_root not in package.parents or not (package / "review.json").is_file():
+                raise ValueError("Unknown review job")
+            record = load_package(package / "review.json")
+            if record["job_id"] != job_id:
+                raise ValueError("Review directory and job ID disagree")
+            return package, record
+
         def do_POST(self):
             try:
                 if not self.authorized():
-                    self.send_response(401)
-                    self.send_header("WWW-Authenticate", 'Basic realm="Penny Review", charset="UTF-8"')
-                    self.send_header("Cache-Control", "no-store")
-                    self.send_header("Content-Length", "0")
-                    self.end_headers()
+                    self.auth_required()
                     return
                 origin = self.headers.get("Origin", "")
                 host = self.headers.get("Host", "")
@@ -64,9 +87,11 @@ def make_handler(root, token):
                     self.send_error(413)
                     return
                 form = parse_qs(self.rfile.read(length).decode("utf-8"), keep_blank_values=True)
-                decide(root, form.get("action", [""])[0], form.get("reason", [""])[0])
+                job_id = form.get("job_id", [""])[0] or None
+                package, _ = self.package_root(job_id)
+                decide(package, form.get("action", [""])[0], form.get("reason", [""])[0])
                 self.send_response(303)
-                self.send_header("Location", "/")
+                self.send_header("Location", "/" if (queue_root / "review.json").is_file() else "/")
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()
             except (OSError, ValueError, TypeError, UnicodeDecodeError):
@@ -76,19 +101,33 @@ def make_handler(root, token):
         def do_GET(self):
             try:
                 if not self.authorized():
-                    self.send_response(401)
-                    self.send_header("WWW-Authenticate", 'Basic realm="Penny Review", charset="UTF-8"')
-                    self.send_header("Cache-Control", "no-store")
-                    self.send_header("Content-Length", "0")
-                    self.end_headers()
+                    self.auth_required()
                     return
                 path = urlsplit(self.path).path
                 if path == "/health":
                     self.reply(b'{"status":"ok"}', "application/json")
                 elif path == "/":
-                    self.index()
+                    if (queue_root / "review.json").is_file():
+                        package, record = self.package_root()
+                        self.render_review(package, record, single=True)
+                    else:
+                        self.render_queue()
+                elif path.startswith("/review/"):
+                    job_id = unquote(path[len("/review/"):])
+                    package, record = self.package_root(job_id)
+                    self.render_review(package, record, single=False)
                 elif path.startswith("/asset/"):
-                    self.asset(unquote(path[len("/asset/"):]))
+                    parts = unquote(path[len("/asset/"):]).split("/", 1)
+                    if (queue_root / "review.json").is_file():
+                        if len(parts) != 1:
+                            raise ValueError("Invalid asset path")
+                        package, record = self.package_root()
+                        self.asset(package, record, parts[0])
+                    else:
+                        if len(parts) != 2:
+                            raise ValueError("Invalid queue asset path")
+                        package, record = self.package_root(parts[0])
+                        self.asset(package, record, parts[1])
                 else:
                     self.send_error(404)
             except (OSError, ValueError, json.JSONDecodeError):
@@ -104,27 +143,55 @@ def make_handler(root, token):
             self.end_headers()
             self.wfile.write(data)
 
-        def index(self):
-            review = load_package(Path(root) / "review.json")
+        def render_queue(self):
+            cards = []
+            for package in sorted(queue_root.iterdir()):
+                if not package.is_dir() or not (package / "review.json").is_file():
+                    continue
+                try:
+                    record = load_package(package / "review.json")
+                    if record["job_id"] != package.name:
+                        raise ValueError("Directory/job ID mismatch")
+                    title = html.escape(record["title"])
+                    job_id = html.escape(record["job_id"], quote=True)
+                    state = html.escape(record["state"])
+                    cards.append(
+                        f'<li><a href="/review/{job_id}"><b>{title}</b></a> '
+                        f'<span>{state}</span></li>')
+                except (OSError, ValueError):
+                    LOG.exception("Skipping invalid review package %s", package)
+            body = "".join(cards) if cards else "<li>No videos waiting for review.</li>"
+            page = ("<!doctype html><html><head><meta charset=utf-8>"
+                    "<meta name=viewport content='width=device-width,initial-scale=1'>"
+                    "<title>Penny Review Queue</title>"
+                    "<style>body{font:16px system-ui;max-width:900px;margin:2rem auto;padding:0 1rem}"
+                    "li{padding:1rem;border-bottom:1px solid #ddd}a{color:inherit}</style></head>"
+                    f"<body><h1>Penny Review</h1><p>Review queue</p><ul>{body}</ul></body></html>")
+            self.reply(page.encode("utf-8"), "text/html; charset=utf-8")
+
+        def render_review(self, package, review, single):
             title = html.escape(review["title"])
-            video = html.escape("/asset/" + review["video"], quote=True)
-            sheet = html.escape("/asset/" + review["contact_sheet"], quote=True)
+            job_id = html.escape(review["job_id"], quote=True)
+            prefix = "" if single else "/" + job_id
+            video = html.escape(prefix + "/asset/" + review["video"], quote=True)
+            sheet = html.escape(prefix + "/asset/" + review["contact_sheet"], quote=True)
             state = html.escape(review["state"])
             reason = html.escape(review.get("owner_reason", ""))
             closed = review["state"] in ("APPROVED", "DISAPPROVED")
+            hidden_job = "" if single else f'<input type="hidden" name="job_id" value="{job_id}">'
             controls = "" if closed else (
-                '<form method="post" action="/decision">'
+                '<form method="post" action="/decision">' + hidden_job +
                 '<button name="action" value="approve">Approve</button></form>'
-                '<form method="post" action="/decision">'
+                '<form method="post" action="/decision">' + hidden_job +
                 '<textarea name="reason" required minlength="5" maxlength="2000" '
                 'placeholder="Explain what Penny must change"></textarea>'
                 '<button name="action" value="regenerate">Regenerate with reason</button></form>'
-                '<form method="post" action="/decision">'
-                '<textarea name="reason" maxlength="2000" '
-                'placeholder="Optional disapproval note"></textarea>'
+                '<form method="post" action="/decision">' + hidden_job +
+                '<textarea name="reason" maxlength="2000" placeholder="Optional disapproval note"></textarea>'
                 '<button name="action" value="disapprove" '
                 'onclick="return confirm(&quot;Delete generated review outputs? Original sources are retained.&quot;)">'
                 'Disapprove and delete outputs</button></form>')
+            back = "" if single else '<p><a href="/">Back to review queue</a></p>'
             page = (f"<!doctype html><html><head><meta charset=utf-8>"
                     f"<meta name=viewport content='width=device-width,initial-scale=1'>"
                     f"<title>{title} — Penny Review</title>"
@@ -132,25 +199,25 @@ def make_handler(root, token):
                     "video,img{width:100%;max-height:70vh;object-fit:contain;background:#111}"
                     "textarea{display:block;width:100%;min-height:90px;margin:1rem 0}"
                     "button{padding:.8rem 1.2rem;margin:.4rem;cursor:pointer}</style></head>"
-                    f"<body><h1>{title}</h1><p>Review state: <b>{state}</b></p>"
+                    f"<body>{back}<h1>{title}</h1><p>Review state: <b>{state}</b></p>"
                     f"<video controls preload=metadata src='{video}'></video>"
                     f"<h2>Contact sheet</h2><img src='{sheet}' alt='Video contact sheet'>"
                     f"<p>{reason}</p>{controls}"
-                    "<p>Approval does not publish. Disapproval removes generated outputs only.</p>"
+                    "<p>Approval does not publish. Disapproval removes generated review outputs only.</p>"
                     "</body></html>")
             self.reply(page.encode("utf-8"), "text/html; charset=utf-8")
 
-        def asset(self, relative):
-            review = load_package(Path(root) / "review.json")
+        def asset(self, package, review, relative):
             if relative not in (review["video"], review["contact_sheet"],
                                 review["captions"], review["technical_report"]):
                 raise ValueError("Asset not listed in review manifest")
-            path = safe_asset(root, relative)
+            path = safe_asset(package, relative)
             size = path.stat().st_size
+            if size < 1:
+                raise ValueError("Review asset is empty")
             start, end = 0, size - 1
             range_header = self.headers.get("Range")
             if range_header:
-                import re
                 match = re.fullmatch(r"bytes=(\d+)-(\d*)", range_header)
                 if not match:
                     self.send_error(416)
@@ -160,7 +227,6 @@ def make_handler(root, token):
                 if start >= size or end < start:
                     self.send_error(416)
                     return
-            if range_header:
                 end = min(end, start + MAX_RANGE - 1)
             length = end - start + 1
             self.send_response(206 if range_header else 200)
@@ -188,15 +254,16 @@ def make_handler(root, token):
 def main():
     try:
         parser = argparse.ArgumentParser()
-        parser.add_argument("--root", required=True)
+        parser.add_argument("--root", required=True, help="One review package or a queue directory of packages")
         parser.add_argument("--host", default="127.0.0.1")
         parser.add_argument("--port", type=int, default=8789)
         args = parser.parse_args()
         token = os.environ.get("PENNY_REVIEW_TOKEN", "")
         if len(token) < 32:
             raise ValueError("Set PENNY_REVIEW_TOKEN to a random secret of at least 32 characters")
-        server = ThreadingHTTPServer((args.host, args.port), make_handler(args.root, token))
-        LOG.info("Review service listening on %s:%s", args.host, args.port)
+        root = Path(args.root).expanduser().resolve(strict=True)
+        server = ThreadingHTTPServer((args.host, args.port), make_handler(root, token))
+        LOG.info("Penny review server listening on %s:%s", args.host, args.port)
         server.serve_forever()
     except (OSError, ValueError):
         LOG.exception("Review service startup failed")
