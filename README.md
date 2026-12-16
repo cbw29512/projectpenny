@@ -13,6 +13,8 @@ Specification baseline; application, payments and deployment are not yet impleme
 - [Scheduler contract](docs/SCHEDULER.md)
 - [Constitution](docs/CONSTITUTION.md)
 
+- [Penny Review desktop deployment](docs/REVIEW_DESKTOP_DEPLOYMENT.md)
+
 ## Development
 Approve contracts and benchmark Qwen3-14B; implement durable scheduling, identity, memory, Guardian, ledger and community interfaces in that order. Keep modules small and test each change. No private data, credentials, model weights or actual financial records in Git.
 
