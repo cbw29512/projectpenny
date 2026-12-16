@@ -7,6 +7,7 @@ from penny_originals.owner_review import load_package
 from penny_originals.dashboard_schema import Dashboard, DashboardItem
 from penny_originals.dashboard_reconcile import reconcile
 from penny_originals.state_io import load_json_object
+from penny_originals.review_media import review_assets_available
 
 LOG = logging.getLogger(__name__)
 JOB_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -23,7 +24,10 @@ def read_regeneration(package, record):
         request = load_json_object(path)
         if (not isinstance(request, dict)
                 or request.get("schema") != REQUEST_SCHEMA
-                or request.get("job_id") != record["job_id"]):
+                or request.get("job_id") != record["job_id"]
+                or request.get("source_video") != record["video"]
+                or not isinstance(request.get("source_video_sha256"), str)
+                or not re.fullmatch(r"[a-f0-9]{64}", request["source_video_sha256"])):
             raise ValueError("Regeneration record does not match the review")
         status = request.get("status")
         if status == "QUEUED":
@@ -72,8 +76,12 @@ def load_dashboard(root):
                     if sheet.is_file() and package in sheet.resolve().parents:
                         item.thumbnail = record["contact_sheet"]
                 if state == "AWAITING_OWNER":
-                    item.status = "Ready for review"
-                    result.review.append(item)
+                    if review_assets_available(package, record):
+                        item.status = "Ready for review"
+                        result.review.append(item)
+                    else:
+                        item.status = "Needs attention - review assets missing or inaccessible"
+                        result.attention.append(item)
                 elif state == "CHANGES_REQUESTED":
                     item.status, item.task_id = read_regeneration(package, record)
                     result.working.append(item)

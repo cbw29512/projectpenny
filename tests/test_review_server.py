@@ -23,6 +23,8 @@ class ReviewServerTests(unittest.TestCase):
         )
         (self.root / "review.json").write_text(json.dumps(record), encoding="utf-8")
         (self.root / "preview.mp4").write_bytes(b"0123456789")
+        for name in ("sheet.jpg", "captions.srt", "report.json"):
+            (self.root / name).write_bytes(b"fixture")
         self.token = "x" * 40
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(self.root, self.token))
         thread = threading.Thread(target=self.server.serve_forever, daemon=True)

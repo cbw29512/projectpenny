@@ -59,8 +59,8 @@ class DashboardTests(unittest.TestCase):
 
     def test_dispatched_does_not_imply_running(self):
         self.dispatched("garden-r1", "t_165b8bf9")
-        item = load_dashboard(self.root).working[0]
-        self.assertEqual(item.status, "Dispatched to Penny")
+        item = load_dashboard(self.root).attention[0]
+        self.assertIn("worker status unconfirmed", item.status)
         self.assertEqual(item.task_id, "t_165b8bf9")
 
     def test_board_tasks_merge_by_task_id_and_show_current_state(self):
@@ -74,7 +74,8 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(len(result.working), 2)
         matched = next(i for i in result.working if i.job_id == "garden-r1")
         self.assertEqual(matched.status, "Working")
-        self.assertIn("not owner approval", result.finished[0].status)
+        self.assertFalse(result.finished)
+        self.assertIn("without a linked owner-review receipt", result.attention[0].status)
         self.assertEqual(len(result.review), 0)
 
     def test_completed_worker_is_not_an_approved_video(self):
@@ -82,7 +83,7 @@ class DashboardTests(unittest.TestCase):
         self.snapshot([{"id": "t_165b8bf9", "title": "Revise robot", "status": "done"}])
         data = load_dashboard(self.root)
         self.assertFalse(data.finished)
-        self.assertIn("without a verified revision submission", data.working[0].status)
+        self.assertIn("without a verified revision submission", data.attention[0].status)
         self.assertFalse(json.loads((self.root / "garden-r1/review.json").read_text())["owner_approved"])
 
     def test_stale_snapshot_and_unsafe_content_are_labeled(self):
@@ -123,8 +124,8 @@ class DashboardTests(unittest.TestCase):
         decide(package, "regenerate", "Improve the robot")
         (package / "regeneration-request.json").write_text('{"status":"DISPATCHED","task_id":"fake"}')
         data = load_dashboard(self.root)
-        self.assertFalse(data.working[0].task_id)
-        self.assertIn("unavailable", data.working[0].status)
+        self.assertFalse(data.attention[0].task_id)
+        self.assertIn("unavailable", data.attention[0].status)
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ class DashboardItem:
     updated_at: str = ""
     worker_status: str = ""
     progress: object = None
+    failure_note: str = ""
     replacement_job_ids: list = field(default_factory=list)
 
 
@@ -21,6 +22,7 @@ class DashboardItem:
 class Dashboard:
     review: list = field(default_factory=list)
     working: list = field(default_factory=list)
+    attention: list = field(default_factory=list)
     finished: list = field(default_factory=list)
     unreadable: int = 0
     board_note: str = ""

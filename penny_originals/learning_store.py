@@ -52,7 +52,7 @@ def _put_once(path, record):
             temporary.unlink(missing_ok=True)
 
 
-def record_failure(root, job_id, category, evidence):
+def record_failure(root, job_id, category, evidence, occurrence_id=None, worker_outcome=None):
     """Preserve observable evidence without guessing why a failure occurred."""
     try:
         if not isinstance(job_id, str) or not JOB_ID.fullmatch(job_id):
@@ -62,14 +62,33 @@ def record_failure(root, job_id, category, evidence):
         evidence = _text(evidence, "failure evidence", 4000)
         # An owner decision is a single durable event that is scanned repeatedly.
         # Distinct technical/production attempts with the same error are still distinct failures.
-        occurrence = "" if category == "owner_feedback" else uuid.uuid4().hex
-        identity = json.dumps([job_id, category, evidence, occurrence], ensure_ascii=False)
+        worker_run = None
+        if occurrence_id is not None:
+            if (category != "production_failure" or not isinstance(occurrence_id, str)
+                    or not re.fullmatch(r"hermes:t_[A-Za-z0-9]{1,64}:run:[0-9]{1,16}", occurrence_id)):
+                raise ValueError("Invalid worker failure occurrence identity")
+            if worker_outcome not in ("timed_out", "crashed", "failed", "blocked"):
+                raise ValueError("Invalid closed worker outcome")
+            _, task_id, _, run_id = occurrence_id.split(":")
+            if int(run_id) < 1:
+                raise ValueError("Invalid worker run ID")
+            worker_run = {"task_id": task_id, "run_id": int(run_id), "outcome": worker_outcome}
+            occurrence = occurrence_id
+            # A closed Hermes attempt is one event, even when polled repeatedly.
+            identity = json.dumps([job_id, category, occurrence], ensure_ascii=False)
+        else:
+            if worker_outcome is not None:
+                raise ValueError("Worker outcome requires an occurrence identity")
+            occurrence = "" if category == "owner_feedback" else uuid.uuid4().hex
+            identity = json.dumps([job_id, category, evidence, occurrence], ensure_ascii=False)
         failure_id = "failure_" + hashlib.sha256(identity.encode()).hexdigest()[:24]
         record = {"schema": "penny.learning-failure/v1", "failure_id": failure_id,
                   "job_id": job_id, "category": category, "evidence": evidence,
                   "occurrence": occurrence,
                   "status": "NEEDS_DIAGNOSIS",
                   "recorded_at": datetime.now(timezone.utc).isoformat()}
+        if worker_run is not None:
+            record["worker_run"] = worker_run
         _put_once(_folder(root) / (failure_id + ".json"), record)
         return failure_id
     except (OSError, ValueError, TypeError):
@@ -107,7 +126,12 @@ def list_records(root):
     """Return private learning evidence and reported checks, never synthetic approvals."""
     try:
         rows = []
-        folder = _folder(root)
+        # A dashboard read must not create any files or directories.
+        folder = Path(root).resolve(strict=True) / ".learning"
+        if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
+            raise ValueError("Unsafe learning directory")
+        if not folder.is_dir():
+            return rows
         for path in sorted(folder.glob("*.json")):
             if path.is_symlink() or not path.is_file() or path.stat().st_size > 32768:
                 continue

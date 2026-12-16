@@ -50,6 +50,9 @@ class RegenerationDispatchTests(unittest.TestCase):
         self.assertIn("PENNY_STUDIO_TOOLCHAIN.md", run.call_args.kwargs["input"])
         self.assertIn("penny_originals.studio_inventory", run.call_args.kwargs["input"])
         self.assertIn("Do not install new models", run.call_args.kwargs["input"])
+        self.assertIn("CAPABILITY PREFLIGHT", run.call_args.kwargs["input"])
+        self.assertIn("do not copy protected scripts", run.call_args.kwargs["input"])
+        self.assertIn("promptly block the task", run.call_args.kwargs["input"])
         self.assertIn("--idempotency-key", run.call_args.args[0])
 
     def test_dispatched_request_is_not_submitted_twice(self):

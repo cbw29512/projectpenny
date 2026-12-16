@@ -19,7 +19,15 @@ Persistent learning means improved workflow and checks, not an unsupported claim
 The private ReviewQueue/.learning directory stores immutable failure and lesson JSON records.
 The periodic dispatcher backfills all recorded owner rejections or changes requests. Repeated scans do not duplicate one owner decision. A failed submission records its diagnostic; distinct technical/production attempts are preserved even when their error text matches.
 
-An internal renderer failure must be reported by the production worker, since the review service cannot observe every renderer operation. A failure with no proven cause remains NEEDS_DIAGNOSIS.
+The dispatcher also checks the trusted Hermes run history for closed failed attempts on owner-linked, dispatched regenerations. It stores one immutable failure per actual task/run identity, including explicit timeout, crash, failure, or block outcomes. This does not replay the job, modify Hermes state, copy raw session logs, or invent a cause. Reports for active or unrelated tasks are not polled by this capture. Internal renderer failures not visible in Hermes run history still require worker reporting. A failure with no proven cause remains NEEDS_DIAGNOSIS.
+
+For an immediate reconciliation without dispatching, running models, or changing task states:
+
+    /usr/bin/python3 -m penny_originals.worker_failure_capture \
+      --queue-root "$HOME/Penny/Deliverables/ReviewQueue" \
+      --hermes-bin "$HOME/.local/bin/hermes"
+
+The result lists identified failure records; an empty list is not proof that all jobs succeeded. Check the CLI warnings and board snapshot if evidence is unavailable. The dashboard displays the last confirmed failed attempt separately from the current worker status.
 
 From the project checkout, the worker can use:
 

@@ -28,7 +28,8 @@ class ScopeTests(unittest.TestCase):
             before = path.read_bytes()
             data = load_dashboard(root)
             self.assertEqual([item.task_id for item in data.working], ["t_original"])
-            self.assertEqual([item.task_id for item in data.finished], ["t_finished"])
+            self.assertEqual([item.task_id for item in data.attention], ["t_finished"])
+            self.assertFalse(data.finished)
             self.assertEqual({item.task_id for item in data.other}, {"t_legacy", "t_active", "t_complete"})
             page = render_dashboard(root)
             main = page.split('<details class="other">')[0]

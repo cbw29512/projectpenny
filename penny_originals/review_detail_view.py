@@ -22,7 +22,7 @@ form textarea+button{margin-top:10px}.assets{display:flex;gap:12px;flex-wrap:wra
 """
 
 
-def render_detail(review, single, reviewable=True):
+def render_detail(review, single, reviewable=True, assets_available=True):
     """Render read-only review assets and the existing audited decision forms."""
     try:
         title = esc(review["title"])
@@ -51,10 +51,14 @@ def render_detail(review, single, reviewable=True):
         reason = review.get("owner_reason", "")
         owner_note = f'<p class="detail">{esc(reason)}</p>' if reason else ""
         hidden = "" if single else f'<input type="hidden" name="job_id" value="{esc(job_id)}">'
-        if not reviewable:
+        if not assets_available:
+            controls = '<p class="notice">Review assets are missing or inaccessible. Owner decisions are disabled until the package is repaired.</p>'
+        elif not reviewable:
             controls = '<p class="notice">Revision evidence is incomplete. Owner decisions are disabled until the replacement is verified.</p>'
         elif closed:
             controls = f'<p>This review is closed.</p>{owner_note}'
+            if state == "CHANGES_REQUESTED" and not single:
+                controls += '<p><a class="back" href="/">See current regeneration status on the dashboard</a></p>' 
         else:
             controls = (
                 '<form method="post" action="/decision">' + hidden +

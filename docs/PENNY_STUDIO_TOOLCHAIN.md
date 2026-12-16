@@ -66,6 +66,14 @@ Record before/after RAM/swap, prompt/graph/model versions and hashes, seed where
 
 Pass criteria: consistent character identity and silhouette; genuine intentional character motion rather than only image pan/zoom; clear lighting and composition; no distracting morphs, flicker or text artifacts; intelligible audio and captions if part of the final; technical and licensing evidence. Chris makes the final selection. No qualifying engine means stop, identify the blocker and research only that blocker.
 
+## Worker admission and containment
+
+A host inventory is not proof that a restricted worker has access to a tool. Before starting an expensive job, confirm the required operation is actually exposed in the worker's authorized tool inventory. Check exact graph/checkpoint availability and use only documented inputs. Prefer the configured existing ComfyUI MCP integration if it exposes the needed capability; do not assume a process or server listing proves access inside a worker session.
+
+A permissions denial is an operational capability blocker. Do not copy a protected helper into another directory, try alternate processes to evade the restriction, or disable containment. A missing CLI or checkpoint is also a capability blocker. Use permitted diagnostics once, preserve the observed evidence and promptly block if the capability cannot be resolved. The owner may separately qualify an approved integration. Do not repeatedly request the same failing action while the task's execution time expires.
+
+Retain an immutable character reference, each verified shot and its production evidence. Resume only from verified artifacts on the next owner-authorized attempt. Existing blocked cards do not retroactively receive a new task body; inspect and update/reissue only the intended card after the approved capability is live-tested.
+
 ## Custom code boundary
 
 Write only adapters and verifiable checks that the installed stack cannot provide: tool discovery, versioned workflow/asset manifests, progress bridges, durable state and review handoff. Reuse existing APIs and CLIs for the heavy creative work. No new renderer, model training framework, scheduler, editor, QC agent, codec or PDF engine.

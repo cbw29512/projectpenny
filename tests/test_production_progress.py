@@ -23,14 +23,14 @@ class ProgressTests(unittest.TestCase):
         result = read_progress(self.root, "t_robot")
         self.assertEqual(result.percent, 42)
         self.assertEqual(result.scope, "job")
-        item = DashboardItem("", "Robot", "TASK_RUNNING", "Working", progress=result)
+        item = DashboardItem("", "Robot", "TASK_RUNNING", "Working", progress=result, worker_status="running")
         markup = render_progress(item)
         self.assertIn("42% of job milestones", markup)
         self.assertIn('max="7" value="3"', markup)
 
     def test_measured_stage_is_not_whole_job_percent(self):
         result = write_progress(self.root, "t_robot", "<Render>", 6, 10, "scenes")
-        item = DashboardItem("", "Robot", "TASK_RUNNING", "Working", progress=result)
+        item = DashboardItem("", "Robot", "TASK_RUNNING", "Working", progress=result, worker_status="running")
         markup = render_progress(item)
         self.assertIn("60% of stage", markup)
         self.assertIn("&lt;Render&gt;", markup)

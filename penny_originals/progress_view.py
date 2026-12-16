@@ -1,6 +1,6 @@
 """Accessible progress display with a genuinely indeterminate fallback."""
 import html
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 PROGRESS_STYLE = """
 .work-progress{margin-top:12px;max-width:540px}.progress-label{display:flex;gap:8px;
@@ -17,10 +17,23 @@ def render_progress(item):
     if report is not None:
         stage = html.escape(report.stage, quote=True)
         unit = html.escape(report.unit, quote=True)
-        stamp = datetime.fromisoformat(report.observed_at).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        observed = datetime.fromisoformat(report.observed_at).astimezone(timezone.utc)
+        stamp = observed.strftime("%Y-%m-%d %H:%M UTC")
         scope = "job milestones" if report.scope == "job" else "stage"
+        age = datetime.now(timezone.utc) - observed
+        recent = timedelta(seconds=-30) <= age <= timedelta(minutes=3)
+        if item.worker_status != "running" or not recent:
+            if item.worker_status == "unknown":
+                qualifier = "current worker status unconfirmed"
+            elif item.worker_status == "running":
+                qualifier = "not recently updated"
+            else:
+                qualifier = "not active"
+            return (f'<p class="progress-note">Last reported progress ({qualifier}): ' 
+                    f'{stage}, {report.completed}/{report.total} {unit} '
+                    f'({report.percent}% of {scope}) - {stamp}</p>')
         return (
-            '<div class="work-progress"><div class="progress-label">'
+            '<div class="work-progress"><div class="progress-label">' 
             f'<span>{stage}: {report.completed}/{report.total} {unit}</span>'
             f'<strong>{report.percent}% of {scope}</strong></div>'
             f'<progress max="{report.total}" value="{report.completed}" aria-label="{stage}"></progress>'

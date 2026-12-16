@@ -8,6 +8,7 @@ from pathlib import Path
 from penny_originals.dispatch_regeneration import dispatch
 from penny_originals.dashboard_board import collect_board
 from penny_originals.learning_capture import capture_owner_feedback
+from penny_originals.worker_failure_capture import capture_worker_failures
 
 LOG = logging.getLogger(__name__)
 
@@ -66,6 +67,11 @@ def main():
             collect_board(args.queue_root, args.hermes_bin, args.profile, args.board)
         except Exception:
             LOG.warning("Worker board snapshot unavailable; regeneration dispatch is unaffected")
+        else:
+            try:
+                capture_worker_failures(args.queue_root, args.hermes_bin, args.profile, args.board)
+            except (OSError, ValueError, TypeError):
+                LOG.warning("Worker failure capture unavailable; retaining owner requests")
     except (OSError, ValueError, TypeError):
         LOG.exception("Regeneration queue poll failed")
         raise SystemExit(1)

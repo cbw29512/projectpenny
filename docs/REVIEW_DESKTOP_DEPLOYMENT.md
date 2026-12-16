@@ -2,16 +2,19 @@
 
 ## Production dashboard
 
-The existing authenticated home page now has three sections: Needs Your Review
-(awaiting owner decision), Working Queue (recorded regeneration requests and
-current Penny Originals production tasks), and Finished (closed owner reviews or completed
-worker tasks). A completed worker task does not approve or publish a product.
+The authenticated home page partitions production evidence into four sections:
+
+- Needs Your Review: awaiting owner decision, with accessible review assets and any required revision receipt.
+- Working Queue: recorded queued requests and fresh confirmed non-blocked worker states. Running count is separate from waiting work.
+- Needs Attention: blocked or unknown worker state, stale or missing board evidence for dispatched work, invalid or incomplete review packages, and worker completion without a verified handoff.
+- Finished: closed owner reviews and verified revision handoffs, not a count of published or owner-approved products.
+
+An unlinked terminal production task cannot establish a finished product. A closed review or verified replacement submission is not publication. The owner is the only final reviewer.
 
 The existing 60-second regeneration dispatcher also calls the read-only
 Hermes CLI task-list command and atomically writes a private, minimal board
 snapshot to the queue root. The UI matches regenerations by the returned task
-ID, not by the title. Unlinked board tasks appear in the production queue only when explicitly named `Penny Originals production:` or `Penny Originals regeneration:`. All other historical or unrelated tasks remain visible in the separate, collapsed Other Hermes board tasks section; no task is automatically changed or cancelled. A missing or stale board snapshot is identified explicitly;
-recorded regeneration requests remain visible. The home page refreshes every
+ID, not by the title. Unlinked board tasks appear in the production queue only when explicitly named `Penny Originals production:` or `Penny Originals regeneration:`. All other historical or unrelated tasks remain visible in the separate, collapsed Other Hermes board tasks section; no task is automatically changed or cancelled. A missing or stale board snapshot is identified explicitly. A snapshot older than three minutes (or implausibly in the future) cannot establish running work; prior worker statuses are labeled unconfirmed. Recorded regeneration requests remain visible. The home page refreshes every
 15 seconds. No changes to the NucBox tunnel or Windows shortcut are required.
 
 Update the MacBook checkout with a fast-forward pull and restart only
@@ -19,9 +22,21 @@ Update the MacBook checkout with a fast-forward pull and restart only
 the updated checkout on its next run; reinstalling is unnecessary and would
 rotate the owner password.
 
+### Verify actual website counts
+
+From the same MacBookAI checkout, refresh the read-only worker snapshot, capture confirmed run failures, and print the dashboard projection:
+
+    /usr/bin/python3 -m penny_originals.worker_failure_capture \
+      --queue-root "$HOME/Penny/Deliverables/ReviewQueue" \
+      --hermes-bin "$HOME/.local/bin/hermes"
+    /usr/bin/python3 -m penny_originals.dashboard_audit \
+      --queue-root "$HOME/Penny/Deliverables/ReviewQueue"
+
+Compare the printed counts and task IDs with the browser after refreshing. A null running count means the board is unavailable or stale, not zero worker activity. The audit is a read-only projection of the same validated state as the website. It does not prove a render or the creative quality of its output. Confirm the actual render/review lifecycle before releasing blocked jobs.
+
 ### Progress telemetry
 
-A running task without measurements shows an indeterminate progress indicator.
+A fresh reported running task without measurements shows an indeterminate progress indicator; it is not proof that rendering has started. Blocked, queued, or unconfirmed tasks show historical measured progress as text, not an active progress bar. A progress report older than three minutes (or implausibly in the future) is also displayed as historical, even when the worker reports running.
 The worker can report a fixed number of completed job milestones, or the
 completed frames/scenes in a single stage, using the task ID assigned by Hermes.
 
@@ -56,8 +71,8 @@ Identical video AND captions are refused as an unchanged revision. The verified
 replacement manifest is atomically published after the media and technical report
 are prepared. It enters Needs Your Review; the original work item moves to
 Finished with a direct replacement link, not an approval. A worker that closes
-without a verified replacement remains visible in Working Queue as Needs attention.
-Owner decisions are disabled for linked replacements with invalid evidence.
+without a verified replacement remains visible in Needs Attention.
+Owner decisions are disabled for linked replacements with invalid evidence or awaiting review packages with unavailable required review assets.
 
 The currently dispatched legacy job may not contain these new submission flags.
 An unlinked submission must not be guessed to be its replacement; preserve it

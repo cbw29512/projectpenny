@@ -90,8 +90,8 @@ def load_board(root, now=None):
         tasks = normalize_tasks(snapshot["tasks"])
         age = (now or datetime.now(timezone.utc)) - observed
         if age < timedelta(seconds=-30) or age > timedelta(minutes=3):
-            return tasks, "Worker board is stale; showing last reported task states."
-        return tasks, "Worker board refreshed " + observed.strftime("%H:%M:%S UTC")
+            return tasks, "Worker board is stale; last snapshot " + observed.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        return tasks, "Worker board refreshed " + observed.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     except (OSError, ValueError, TypeError, KeyError):
         LOG.warning("Cannot load dashboard worker snapshot", exc_info=True)
         return {}, "Worker board unavailable; showing recorded review handoffs."

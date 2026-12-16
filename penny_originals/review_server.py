@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from penny_originals.dashboard_view import render_dashboard
 from penny_originals.owner_decisions import decide
 from penny_originals.review_detail_view import render_detail
-from penny_originals.review_media import safe_asset, stream_asset
+from penny_originals.review_media import safe_asset, stream_asset, review_assets_available
 from penny_originals.review_repository import ReviewRepository
 from penny_originals.revision_link import matching_replacements
 
@@ -58,6 +58,9 @@ def make_handler(root, token):
                 package, record = repository.package(form.get("job_id", [""])[0] or None)
                 if "revision" in record and not matching_replacements(package.parent, [record]):
                     self.send_error(409, "Revision evidence is incomplete")
+                    return
+                if record["state"] == "AWAITING_OWNER" and not review_assets_available(package, record):
+                    self.send_error(409, "Review assets unavailable")
                     return
                 decide(package, form.get("action", [""])[0], form.get("reason", [""])[0])
                 self.send_response(303)
@@ -122,7 +125,9 @@ def make_handler(root, token):
 
         def render_review(self, package, record, single, head):
             verified = "revision" not in record or bool(matching_replacements(package.parent, [record]))
-            self.reply(render_detail(record, single, reviewable=verified).encode("utf-8"),
+            available = record["state"] != "AWAITING_OWNER" or review_assets_available(package, record)
+            self.reply(render_detail(record, single, reviewable=verified and available,
+                                     assets_available=available).encode("utf-8"),
                        "text/html; charset=utf-8", head)
 
     return ReviewHandler

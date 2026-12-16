@@ -23,6 +23,20 @@ def safe_asset(root, relative):
         raise
 
 
+def review_assets_available(package, record):
+    """Check that the review can be opened, without re-rendering or hashing media."""
+    try:
+        for key in ASSETS:
+            path = safe_asset(package, record[key])
+            # Empty caption files can represent a silent video; other assets cannot.
+            if key != "captions" and path.stat().st_size == 0:
+                raise ValueError("Empty review asset: " + key)
+        return True
+    except (OSError, ValueError, TypeError, KeyError):
+        LOG.warning("Review assets unavailable for %s", record.get("job_id"))
+        return False
+
+
 def byte_range(header, size):
     """Accept a single normal, open-ended, or suffix byte range."""
     if size < 1:

@@ -81,7 +81,7 @@ class RevisionTests(unittest.TestCase):
         child = self.prepare_child(self.link())
         (child / "technical-report.json").unlink()
         result = load_dashboard(self.queue)
-        self.assertEqual({item.job_id for item in result.working}, {"robot-r1", "robot-r2"})
+        self.assertEqual({item.job_id for item in result.attention}, {"robot-r1", "robot-r2"})
         self.assertFalse(result.finished)
         self.assertFalse(result.review)
 
