@@ -27,7 +27,7 @@ Install the persistent LaunchAgent and create the review queue:
 
 The installer creates a random owner password and prints it once. Save it in a password manager. The configuration file is stored with mode 0600 at ~/Penny/Config/review-server.env. Do not put the password in Git, chat logs, or the desktop shortcut.
 
-The service is designed to start with an empty queue and remain available while Penny produces the first review package.
+The review server and regeneration dispatcher are both installed as persistent LaunchAgents. They start with an empty queue and remain available while Penny produces the first review package. The dispatcher checks for owner regeneration requests every 60 seconds and creates an idempotent task on the existing Penny Kanban board; Hermes remains responsible for executing the creative work.
 
 Check the service:
 
@@ -68,7 +68,37 @@ This creates Penny Review.lnk on the Windows desktop. Double-click it to establi
 
 The launcher writes connection diagnostics to %LOCALAPPDATA%\PennyReview\tunnel.log.
 
-## 4. Production integration still required
+## 4. Render submission and regeneration handoff
+
+The existing Penny motion-story deliverable contract is supported directly. A completed deliverable directory contains result.json, preview.mp4 and captions.srt. The submission adapter checks the result schema, awaiting-owner state, approval/publication flags, technical-inspection status, and both SHA-256 digests before creating the review package.
+
+After a render completes, Penny submits it with:
+
+    cd "$HOME/Penny/Applications/projectpenny"
+    /usr/bin/python3 -m penny_originals.submit_render \
+      --render-root "$HOME/Penny/Deliverables/garden-motion-story-01" \
+      --queue-root "$HOME/Penny/Deliverables/ReviewQueue" \
+      --job-id "garden-motion-story-01-r1" \
+      --title "Garden Motion Story"
+
+Use a new unique job ID for each render. The example directory is the already-confirmed 1080×1920 motion-story deliverable; do not submit LTX candidate-only files as finished videos.
+
+When you select Regenerate with reason in the browser:
+1. The review server records the reason and immutable source-video digest.
+2. The MacBook LaunchAgent scans the queue every 60 seconds.
+3. The dispatcher verifies the source digest and creates one idempotent task on the existing penny-business Hermes Kanban board, assigned to Penny.
+4. Penny receives the exact reason and the original source/review package locations, then uses the existing creative-production workflow.
+5. Penny creates a new deliverable and submits it through penny_originals.submit_render for another owner review.
+
+The dispatcher does not call a renderer itself. Hermes is the existing production worker. A failed task-creation attempt remains QUEUED and is retried on the next poll. Idempotency prevents duplicate tasks if the process fails after Hermes creates the task but before the request state is saved.
+
+## 5. Remaining end-to-end qualification
+
+The review UI, decision records, verified submission adapter and automatic regeneration-task handoff are implemented in the repository. The complete loop still requires deployment on the actual MacBookAI, NucBox and Windows desktop, followed by a real render → browser review → regenerate → new review test.
+
+The actual worker task must use the existing Penny creative-production workflow and installed skills. Do not replace the existing renderer. Do not upload, publish, overwrite source assets, or allow Penny to approve her own work. Approval means owner acceptance only; publication remains a separate manual owner action.
+
+
 
 The review UI, owner decision records and regeneration request file are not by themselves a complete production loop. The actual MacBookAI production worker must:
 
