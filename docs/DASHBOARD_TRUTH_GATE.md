@@ -1,0 +1,59 @@
+# Owner dashboard evidence gate (candidate)
+
+Extend the existing NucBox command center, not the production runtime.
+
+## Data schema and state logic
+
+The existing read-only SSH feed changes from penny-native-cards/v3 to v4.
+Each card retains its native fields and adds:
+- claim: none, recorded, inconsistent, or unknown. A recorded claim only
+  confirms a matching unended task_runs row. It is NOT a worker heartbeat.
+- last_run: null (no verified terminal outcome available), or
+  {id: positive integer, ended_at: UNIX seconds, outcome: bounded code,
+  source: outcome | status | unknown}. Use the latest ended run for that task,
+  not the newest claim. Never export raw error messages, session contents or paths.
+
+Both fields are sampled within the same read-only native DB transaction.
+Unrecognized native outcome codes are unknown; a fresh database reading is
+not proof of liveness. No rendering, progress %, or actual active model is
+claimed without separate evidence. The display labels completed board tasks
+as recorded, not owner-approved; historic QC receipts are historical only.
+The dashboard scopes counts to penny-business, not all assignments.
+
+Definition of done: stage the changes against the known v3 production reader,
+validate both Python and JS, verify fixtures for a timed-out run, current
+claims, absent evidence, stale feeds and owner approval distinction. Live
+acceptance additionally requires comparing the served v4 API and kiosk
+against the MacBook's native board. No worker, policies or task mutations.
+
+## Owner/NucBox preflight (read-only first)
+
+On NucBox, inspect the running service and scope before staging:
+
+    systemctl --user show penny-command-center.service -p ActiveState -p WorkingDirectory -p ExecStart
+    curl -fsS --max-time 10 http://127.0.0.1:8788/api/status | python3 -c 'import json,sys; f=json.load(sys.stdin).get("company_metrics",{}).get("production_cards"); print("Board feed schema:",f.get("schema") if isinstance(f,dict) else "unavailable")'
+    grep -o 'penny-native-cards/v[0-9]' "$HOME/.local/share/penny-command-center/studio/active_company_cards.py" | sort -u
+
+From a checkout of this branch, run the targeted fixture tests:
+
+    python3 -m unittest discover -s tests -p test_owner_dashboard_truth.py -v
+    node --test tests/owner-dashboard-truth.test.mjs
+
+Stage only (no live changes):
+
+    WORK=$(mktemp -d "$HOME/penny-truth-stage.XXXXXXXX")
+    python3 scripts/stage_owner_dashboard_truth.py --root "$HOME/.local/share/penny-command-center" --work "$WORK"
+
+If the installed source refuses staging, collect the version and exact error.
+Do not bypass the source guard. Use a fresh work directory for any later
+explicit apply operation; active_screen_install backs up both originals and
+supports restore. A service restart and browser refresh are separate steps,
+and must be verified before claiming a live deployment. Compare native task
+IDs, status, claim and latest terminal run with the served v4 projection.
+If the current production assignments are not in penny-business, connect
+the actual owner assignment feed separately; do not assert zero active jobs.
+
+This gate does not verify other dashboard routes, financial metrics, artifacts,
+actual render processes, or the public website. Those still require live
+source reconciliation. It does not ingest raw worker failure logs, change
+permissions, or change retries.
