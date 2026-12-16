@@ -68,11 +68,15 @@ def card(item):
     title = (f'<a class="title" href="{esc(url)}">{esc(item.title)}</a>'
              if url else f'<span class="title">{esc(item.title)}</span>')
     link = f'<a class="open" href="{esc(url)}">{action} &rarr;</a>' if url else ""
+    replacements = "".join(
+        f'<p><a class="open" href="/review/{esc(quote(replacement, safe=""))}">Open revised video: {esc(replacement)} &rarr;</a></p>'
+        for replacement in item.replacement_job_ids
+    )
     return (
         f'<article class="card" data-state="{esc(item.state)}">{img}<div class="content">'
         f'{title}<div>'
         f'<span class="status {esc(item.state.lower())}">{esc(item.status)}</span></div>'
-        f'{detail}{render_progress(item)}{metadata}</div>{link}</article>'
+        f'{detail}{render_progress(item)}{metadata}{replacements}</div>{link}</article>'
     )
 
 

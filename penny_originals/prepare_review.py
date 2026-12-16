@@ -3,13 +3,14 @@ import argparse
 import hashlib
 import json
 import logging
+import os
 import re
 import shutil
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-from penny_originals.owner_review import create_package
+from penny_originals.owner_review import create_package, validate_package
 
 LOG = logging.getLogger(__name__)
 JOB_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -27,7 +28,7 @@ def sha256(path):
         raise
 
 
-def prepare(video, captions, queue_root, job_id, title, ffmpeg, ffprobe):
+def prepare(video, captions, queue_root, job_id, title, ffmpeg, ffprobe, revision=None):
     """Copy inputs, generate a contact sheet and create review metadata."""
     package = Path(queue_root).expanduser().resolve() / job_id
     source_video = Path(video).expanduser().resolve(strict=True)
@@ -82,12 +83,22 @@ def prepare(video, captions, queue_root, job_id, title, ffmpeg, ffprobe):
             "audio_present": any(item.get("codec_type") == "audio" for item in streams),
             "subtitle_stream_present": any(item.get("codec_type") == "subtitle" for item in streams),
         }
+        if report["source_sha256"] != report["review_copy_sha256"]:
+            raise ValueError("Review copy does not match submitted render")
+        if revision is not None and (revision["replacement_video_sha256"] != report["review_copy_sha256"]
+                                     or revision["replacement_captions_sha256"] != report["captions_sha256"]):
+            raise ValueError("Replacement media changed during review preparation")
         report_target.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         record = create_package(
             job_id, title, video_target.name, sheet_target.name,
             captions_target.name, report_target.name,
         )
-        (package / "review.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        if revision is not None:
+            record["revision"] = revision
+            validate_package(record)
+        pending = package / "review.json.tmp"
+        pending.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        os.replace(pending, package / "review.json")
         return package
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
         LOG.exception("Could not prepare owner review package %s", package)

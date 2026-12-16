@@ -39,6 +39,30 @@ task instructions request these updates; existing running tasks may not report
 them until their production workflow supports the reporting API. No percentage
 implies acceptance or permission to publish.
 
+### Verified regeneration completion
+
+A regeneration is completed only when the replacement is submitted with a
+validated revision receipt. The worker must supply the original review job ID
+and the actual dispatched Hermes task ID when submitting a new validated render:
+
+    /usr/bin/python3 -m penny_originals.submit_render \
+      --render-root "$HOME/Penny/Deliverables/new-render" \
+      --queue-root "$HOME/Penny/Deliverables/ReviewQueue" \
+      --job-id new-unique-review-id --title "Revised story" \
+      --parent-job-id ORIGINAL_REVIEW_JOB_ID --task-id ACTUAL_HERMES_TASK_ID
+
+The original source hash and task must match the saved regeneration request.
+Identical video AND captions are refused as an unchanged revision. The verified
+replacement manifest is atomically published after the media and technical report
+are prepared. It enters Needs Your Review; the original work item moves to
+Finished with a direct replacement link, not an approval. A worker that closes
+without a verified replacement remains visible in Working Queue as Needs attention.
+Owner decisions are disabled for linked replacements with invalid evidence.
+
+The currently dispatched legacy job may not contain these new submission flags.
+An unlinked submission must not be guessed to be its replacement; preserve it
+and verify lineage against the actual worker output before reconciling it.
+
 ## Network path
 
 The Windows desktop shortcut opens the local browser review UI through this private path:

@@ -6,6 +6,8 @@ import json
 import logging
 from pathlib import Path
 
+from penny_originals.revision_contract import validate_revision
+
 LOG = logging.getLogger(__name__)
 SCHEMA = "penny.owner-review/v1"
 STATES = frozenset({"AWAITING_OWNER", "CHANGES_REQUESTED", "REJECTED", "APPROVED", "DISAPPROVED"})
@@ -32,6 +34,8 @@ def validate_package(raw):
             raise ValueError("Review package must not authorize publication")
         if raw.get("owner_approved") is not (raw["state"] == "APPROVED"):
             raise ValueError("Owner approval and review state disagree")
+        if "revision" in raw:
+            validate_revision(raw["revision"], raw["job_id"])
         return raw
     except (TypeError, ValueError):
         LOG.exception("Review package refused")

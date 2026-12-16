@@ -110,7 +110,10 @@ def dispatch(package, hermes_bin, profile="penny", board="penny-business",
             " --task-id YOUR_ACTUAL_TASK_ID --stage STAGE --completed COUNT --total TOTAL --unit UNIT --scope job. "
             "Define the job milestones before beginning and report completed verified milestones against that fixed total (unit milestones). For a stage-only measurement, change scope to stage and report actual batches/frames/scenes completed. "
             "100 percent of any reported units is not owner approval. "
-            "Submit the new completed render to owner review with penny_originals.submit_render. "
+            "Submit the new completed render to owner review with penny_originals.submit_render using "
+            "--parent-job-id " + review["job_id"] + " --task-id YOUR_ACTUAL_TASK_ID in addition to the usual "
+            "render-root, queue-root, new job-id and title. A completed task without a linked review submission "
+            "is not a completed regeneration. "
             "Do not upload, publish, overwrite, or approve anything. The owner is the sole final reviewer.\n"
         )
         command = [

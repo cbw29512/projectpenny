@@ -81,8 +81,8 @@ class DashboardTests(unittest.TestCase):
         self.dispatched("garden-r1", "t_165b8bf9")
         self.snapshot([{"id": "t_165b8bf9", "title": "Revise robot", "status": "done"}])
         data = load_dashboard(self.root)
-        self.assertFalse(data.working)
-        self.assertIn("revision submission not verified", data.finished[0].status)
+        self.assertFalse(data.finished)
+        self.assertIn("without a verified revision submission", data.working[0].status)
         self.assertFalse(json.loads((self.root / "garden-r1/review.json").read_text())["owner_approved"])
 
     def test_stale_snapshot_and_unsafe_content_are_labeled(self):

@@ -15,6 +15,7 @@ from penny_originals.owner_review import load_package
 from penny_originals.owner_decisions import decide
 from penny_originals.dashboard_view import render_dashboard
 from penny_originals.review_detail_view import render_detail
+from penny_originals.revision_link import matching_replacements
 
 LOG = logging.getLogger(__name__)
 MAX_RANGE = 16 * 1024 * 1024
@@ -89,7 +90,10 @@ def make_handler(root, token):
                     return
                 form = parse_qs(self.rfile.read(length).decode("utf-8"), keep_blank_values=True)
                 job_id = form.get("job_id", [""])[0] or None
-                package, _ = self.package_root(job_id)
+                package, record = self.package_root(job_id)
+                if "revision" in record and not matching_replacements(package.parent, [record]):
+                    self.send_error(409, "Revision evidence is incomplete")
+                    return
                 decide(package, form.get("action", [""])[0], form.get("reason", [""])[0])
                 self.send_response(303)
                 self.send_header("Location", "/" if (queue_root / "review.json").is_file() else "/")
@@ -148,7 +152,8 @@ def make_handler(root, token):
             self.reply(render_dashboard(queue_root).encode("utf-8"), "text/html; charset=utf-8")
 
         def render_review(self, package, review, single):
-            self.reply(render_detail(review, single).encode("utf-8"), "text/html; charset=utf-8")
+            verified = "revision" not in review or bool(matching_replacements(package.parent, [review]))
+            self.reply(render_detail(review, single, reviewable=verified).encode("utf-8"), "text/html; charset=utf-8")
 
         def asset(self, package, review, relative):
             if relative not in (review["video"], review["contact_sheet"],

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from penny_originals.prepare_review import prepare
 from penny_originals.learning_store import record_failure
+from penny_originals.revision_link import make_revision
 
 LOG = logging.getLogger(__name__)
 
@@ -64,12 +65,16 @@ def validate_render(render_root):
         raise
 
 
-def submit(render_root, queue_root, job_id, title):
+def submit(render_root, queue_root, job_id, title, parent_job_id=None, task_id=None):
     """Create a new immutable review package from an existing render."""
     try:
         video, captions = validate_render(render_root)
+        if bool(parent_job_id) != bool(task_id):
+            raise ValueError("Revision requires both --parent-job-id and --task-id")
+        revision = (make_revision(queue_root, parent_job_id, job_id, task_id, video, captions)
+                    if parent_job_id else None)
         return prepare(video, captions, queue_root, job_id, title,
-                       "/opt/homebrew/bin/ffmpeg", "/opt/homebrew/bin/ffprobe")
+                       "/opt/homebrew/bin/ffmpeg", "/opt/homebrew/bin/ffprobe", revision=revision)
     except (OSError, ValueError, TypeError, subprocess.SubprocessError) as exc:
         LOG.exception("Could not submit Penny render to owner review")
         try:
@@ -86,10 +91,12 @@ def main():
     parser.add_argument("--queue-root", required=True, type=Path)
     parser.add_argument("--job-id", required=True)
     parser.add_argument("--title", required=True)
+    parser.add_argument("--parent-job-id")
+    parser.add_argument("--task-id")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     try:
-        package = submit(args.render_root, args.queue_root, args.job_id, args.title)
+        package = submit(args.render_root, args.queue_root, args.job_id, args.title, args.parent_job_id, args.task_id)
         print(str(package))
     except (OSError, ValueError, TypeError):
         LOG.exception("Penny owner-review submission failed")
