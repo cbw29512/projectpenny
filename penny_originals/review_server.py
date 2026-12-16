@@ -2,7 +2,6 @@
 import argparse
 import base64
 import hmac
-import html
 import json
 import logging
 import mimetypes
@@ -14,6 +13,8 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from penny_originals.owner_review import load_package
 from penny_originals.owner_decisions import decide
+from penny_originals.dashboard_view import render_dashboard
+from penny_originals.review_detail_view import render_detail
 
 LOG = logging.getLogger(__name__)
 MAX_RANGE = 16 * 1024 * 1024
@@ -144,69 +145,10 @@ def make_handler(root, token):
             self.wfile.write(data)
 
         def render_queue(self):
-            cards = []
-            for package in sorted(queue_root.iterdir()):
-                if not package.is_dir() or not (package / "review.json").is_file():
-                    continue
-                try:
-                    record = load_package(package / "review.json")
-                    if record["job_id"] != package.name:
-                        raise ValueError("Directory/job ID mismatch")
-                    title = html.escape(record["title"])
-                    job_id = html.escape(record["job_id"], quote=True)
-                    state = html.escape(record["state"])
-                    cards.append(
-                        f'<li><a href="/review/{job_id}"><b>{title}</b></a> '
-                        f'<span>{state}</span></li>')
-                except (OSError, ValueError):
-                    LOG.exception("Skipping invalid review package %s", package)
-            body = "".join(cards) if cards else "<li>No videos waiting for review.</li>"
-            page = ("<!doctype html><html><head><meta charset=utf-8>"
-                    "<meta name=viewport content='width=device-width,initial-scale=1'>"
-                    "<meta http-equiv=refresh content=15>"
-                    "<title>Penny Review Queue</title>"
-                    "<style>body{font:16px system-ui;max-width:900px;margin:2rem auto;padding:0 1rem}"
-                    "li{padding:1rem;border-bottom:1px solid #ddd}a{color:inherit}</style></head>"
-                    f"<body><h1>Penny Review</h1><p>Review queue</p><ul>{body}</ul></body></html>")
-            self.reply(page.encode("utf-8"), "text/html; charset=utf-8")
+            self.reply(render_dashboard(queue_root).encode("utf-8"), "text/html; charset=utf-8")
 
         def render_review(self, package, review, single):
-            title = html.escape(review["title"])
-            job_id = html.escape(review["job_id"], quote=True)
-            asset_prefix = "/asset" if single else "/asset/" + job_id
-            video = html.escape(asset_prefix + "/" + review["video"], quote=True)
-            sheet = html.escape(asset_prefix + "/" + review["contact_sheet"], quote=True)
-            state = html.escape(review["state"])
-            reason = html.escape(review.get("owner_reason", ""))
-            closed = review["state"] in ("APPROVED", "DISAPPROVED", "CHANGES_REQUESTED")
-            hidden_job = "" if single else f'<input type="hidden" name="job_id" value="{job_id}">'
-            controls = "" if closed else (
-                '<form method="post" action="/decision">' + hidden_job +
-                '<button name="action" value="approve">Approve</button></form>'
-                '<form method="post" action="/decision">' + hidden_job +
-                '<textarea name="reason" required minlength="5" maxlength="2000" '
-                'placeholder="Explain what Penny must change"></textarea>'
-                '<button name="action" value="regenerate">Regenerate with reason</button></form>'
-                '<form method="post" action="/decision">' + hidden_job +
-                '<textarea name="reason" maxlength="2000" placeholder="Optional disapproval note"></textarea>'
-                '<button name="action" value="disapprove" '
-                'onclick="return confirm(&quot;Delete generated review outputs? Original sources are retained.&quot;)">'
-                'Disapprove and delete outputs</button></form>')
-            back = "" if single else '<p><a href="/">Back to review queue</a></p>'
-            page = (f"<!doctype html><html><head><meta charset=utf-8>"
-                    f"<meta name=viewport content='width=device-width,initial-scale=1'>"
-                    f"<title>{title} — Penny Review</title>"
-                    "<style>body{font:16px system-ui;max-width:900px;margin:2rem auto;padding:0 1rem}"
-                    "video,img{width:100%;max-height:70vh;object-fit:contain;background:#111}"
-                    "textarea{display:block;width:100%;min-height:90px;margin:1rem 0}"
-                    "button{padding:.8rem 1.2rem;margin:.4rem;cursor:pointer}</style></head>"
-                    f"<body>{back}<h1>{title}</h1><p>Review state: <b>{state}</b></p>"
-                    f"<video controls preload=metadata src='{video}'></video>"
-                    f"<h2>Contact sheet</h2><img src='{sheet}' alt='Video contact sheet'>"
-                    f"<p>{reason}</p>{controls}"
-                    "<p>Approval does not publish. Disapproval removes generated review outputs only.</p>"
-                    "</body></html>")
-            self.reply(page.encode("utf-8"), "text/html; charset=utf-8")
+            self.reply(render_detail(review, single).encode("utf-8"), "text/html; charset=utf-8")
 
         def asset(self, package, review, relative):
             if relative not in (review["video"], review["contact_sheet"],

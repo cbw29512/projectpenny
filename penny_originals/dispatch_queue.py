@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 from penny_originals.dispatch_regeneration import dispatch
+from penny_originals.dashboard_board import collect_board
 
 LOG = logging.getLogger(__name__)
 
@@ -54,6 +55,12 @@ def main():
         outcomes = process_queue(args.queue_root, args.hermes_bin, args.profile,
                                  args.board, args.workspace)
         LOG.info("Dispatched %d regeneration request(s)", len(outcomes))
+        # The existing periodic dispatcher also records a read-only worker board.
+        # If the CLI is unavailable, dispatch still succeeds and the UI shows the last snapshot.
+        try:
+            collect_board(args.queue_root, args.hermes_bin, args.profile, args.board)
+        except Exception:
+            LOG.warning("Worker board snapshot unavailable; regeneration dispatch is unaffected")
     except (OSError, ValueError, TypeError):
         LOG.exception("Regeneration queue poll failed")
         raise SystemExit(1)
