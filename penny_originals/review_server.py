@@ -178,7 +178,7 @@ def make_handler(root, token):
             sheet = html.escape(asset_prefix + "/" + review["contact_sheet"], quote=True)
             state = html.escape(review["state"])
             reason = html.escape(review.get("owner_reason", ""))
-            closed = review["state"] in ("APPROVED", "DISAPPROVED")
+            closed = review["state"] in ("APPROVED", "DISAPPROVED", "CHANGES_REQUESTED")
             hidden_job = "" if single else f'<input type="hidden" name="job_id" value="{job_id}">'
             controls = "" if closed else (
                 '<form method="post" action="/decision">' + hidden_job +
