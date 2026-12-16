@@ -1,5 +1,6 @@
 """Owner decisions and scoped cleanup for one isolated review package."""
 import json
+import hashlib
 import logging
 import os
 from pathlib import Path
@@ -38,6 +39,32 @@ def _audit(root, event):
         raise
 
 
+def _write_regeneration_request(root, record, reason, requested_at):
+    """Persist a durable handoff for Penny's renderer without executing it in HTTP."""
+    target = Path(root) / "regeneration-request.json"
+    if target.exists():
+        raise ValueError("A regeneration request already exists for this review")
+    video = _asset(root, record["video"])
+    digest = hashlib.sha256()
+    with video.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    request = {
+        "schema": "penny.regeneration-request/v1",
+        "job_id": record["job_id"],
+        "status": "QUEUED",
+        "reason": reason,
+        "requested_at": requested_at,
+        "source_video": record["video"],
+        "source_video_sha256": digest.hexdigest(),
+        "attempts": 0,
+    }
+    temp = target.with_suffix(".json.tmp")
+    temp.write_text(json.dumps(request, indent=2) + "\\n", encoding="utf-8")
+    os.replace(str(temp), str(target))
+    return request
+
+
 def decide(root, action, reason=""):
     """Apply approve/regenerate/disapprove. Disapprove deletes derived review assets only."""
     try:
@@ -57,6 +84,7 @@ def decide(root, action, reason=""):
             record["owner_approved"] = False
             record["owner_reason"] = reason.strip()[:2000]
             record["owner_decision_at"] = now
+            _write_regeneration_request(root, record, record["owner_reason"], now)
         elif action == "disapprove":
             if not isinstance(reason, str) or len(reason.strip()) < 5:
                 raise ValueError("A disapproval reason (at least 5 characters) is required")
