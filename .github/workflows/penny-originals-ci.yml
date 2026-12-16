@@ -6,7 +6,7 @@ on:
       - feature/penny-originals-foundation
   pull_request:
     branches:
-      - feature/penny-originals-foundation
+      - main
   workflow_dispatch:
 
 permissions:
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   unit-tests:
     name: Unit tests (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
