@@ -25,6 +25,7 @@ config.write_text("PENNY_REVIEW_TOKEN=" + shlex.quote(token) + "\\n" +
                   "PENNY_REVIEW_ROOT=" + shlex.quote(str(root)) + "\\n",
                   encoding="utf-8")
 os.chmod(str(config), 0o600)
+print("PENNY_REVIEW_OWNER_PASSWORD=" + token)
 PY
 python3 - "$REPO" "$PLIST" <<'PY'
 import sys
