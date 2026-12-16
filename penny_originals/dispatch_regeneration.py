@@ -77,7 +77,7 @@ def dispatch(package, hermes_bin, profile="penny", board="penny-business",
     try:
         root, review, request, request_path, validated = load_request(package)
         if validated is None:
-            return {"status": request.get("status", "UNKNOWN"),
+            return {"status": "ALREADY_DISPATCHED" if request.get("status") == "DISPATCHED" else request.get("status", "UNKNOWN"),
                     "task_id": request.get("task_id")}
         executable = hermes_bin or shutil.which("hermes")
         if not executable:
@@ -102,7 +102,7 @@ def dispatch(package, hermes_bin, profile="penny", board="penny-business",
             "--body-file", "-", "--assignee", profile,
             "--workspace", "dir:" + str(deliverables),
             "--idempotency-key", validated["idempotency_key"],
-            "--max-runtime", "30m", "--max-retries", "1",
+            "--max-runtime", "2h", "--max-retries", "1",
             "--created-by", "penny-review", "--json",
         ]
         result = subprocess.run(command, input=body, text=True, capture_output=True,
