@@ -1,0 +1,283 @@
+#!/usr/bin/env bash
+# Owner-launched recovery of the existing @@ASSIGNMENT@@ assignment; no installs.
+set -Eeuo pipefail
+umask 077
+trap 'echo "NucBox delivery stopped at line $LINENO" >&2' ERR
+REMOTE=@@REMOTE@@
+KEY="$HOME/.ssh/@@KEY@@"
+SSH=(ssh -T -i "$KEY" -o BatchMode=yes -o StrictHostKeyChecking=yes "$REMOTE")
+DEST=@@NAS@@/@@OUTPUT@@
+SOURCE=/Users/@@USER@@/Penny/Deliverables/@@PROJECT@@/full-draft-v1/final.mp4
+
+"${SSH[@]}" /bin/bash -s <<'MAC'
+set -Eeuo pipefail
+umask 077
+trap 'echo "MacBook production stopped at line $LINENO; preserve all logs" >&2' ERR
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+export OUT="$HOME/Penny/Deliverables/@@PROJECT@@"
+export DRAFT="$OUT/full-draft-v1"
+CODE="$OUT/@@CHECKOUT@@/code"
+PY="$HOME/.local/share/penny-comfy-py312/bin/python"
+MPT="$HOME/.local/share/penny-video-engine/MoneyPrinterTurbo-v1.3.12/.venv/bin/python"
+LTX="$HOME/Penny/Environments/ltx-video/.venv/bin/ltx-2-mlx"
+fail() { echo "ERROR: $*" >&2; exit 1; }
+
+# An existing completed draft is never overwritten or rendered again.
+if [ -e "$DRAFT/final.mp4" ]; then
+    echo "=== EXISTING DRAFT: VERIFY WITHOUT RERENDER ==="
+    ffmpeg -nostdin -v error -xerror -i "$DRAFT/final.mp4" -f null -
+    ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height -of json "$DRAFT/final.mp4"
+    exit 0
+fi
+
+echo "=== PREFLIGHT ==="
+for P in "$PY" "$MPT" "$LTX"; do test -x "$P" || fail "Missing executable $P"; done
+test -d "$CODE" || fail "Existing verified repository checkout missing"
+command -v ffmpeg; command -v ffprobe
+if pgrep -f '[p]enny chat|[l]tx-2-mlx generate|[m]flux-generate|[p]enny.qc.exam_runner|[s]cripts.run_creative_plan_exam' >/dev/null; then
+    fail "Competing workload detected"
+fi
+test ! -e "$HOME/Penny/audits/.expanded-model-exam.lock" || fail "Model exam lock present"
+cd "$OUT"
+shasum -a 256 -c <<'HASHES'
+@@SCRIPT_SHA@@  script_and_shotlist.md
+@@AUDIO_SHA@@  assets/narration.mp3
+@@OPENING_SHA@@  assets/ltx-cinematic/shot-01-v3.mp4
+HASHES
+cd "$CODE"
+"$PY" - <<'PY'
+import logging
+from scripts.mlx_resident_monitor import memory_sample
+from penny.qc.macbook_admission import worker_slot
+from penny.qc.ollama_transport import local_request
+try:
+    with worker_slot("penny"):
+        if local_request("/api/ps", timeout=5, max_response_bytes=1024**2)["models"]:
+            raise RuntimeError("Ollama model resident; no automatic eviction")
+        state = memory_sample()
+        if state["free_percent"] < 25:
+            raise RuntimeError("Insufficient initial memory headroom")
+        print("Resource preflight passed:", state)
+except Exception:
+    logging.exception("Resource preflight failed")
+    raise
+PY
+mkdir -p "$DRAFT/clips"
+export AUDIO=$(mktemp -d "$DRAFT/audio.XXXXXXXX")
+
+echo "=== VERIFY AND ALIGN NARRATION BEFORE EXPENSIVE RENDERING ==="
+"$MPT" - <<'PY'
+import os, re, json, logging, subprocess
+from pathlib import Path
+from faster_whisper import WhisperModel
+logging.basicConfig(level=logging.INFO)
+# Data contract: five original passages, nonoverlapping story windows.
+PHRASES = @@PHRASES@@
+WINDOWS = [(0,5),(5,15),(15,20),(20,35),(35,40)]
+def normalize(text):
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+def timestamp(seconds):
+    ms = round(seconds*1000)
+    h,ms=divmod(ms,3600000); m,ms=divmod(ms,60000); s,ms=divmod(ms,1000)
+    return f"{h:02}:{m:02}:{s:02},{ms:03}"
+
+try:
+    root = Path(os.environ["AUDIO"])
+    narration = Path(os.environ["OUT"])/"assets/narration.mp3"
+    model_path = Path.home()/".local/share/penny-models/whisper-small-en"
+    for name in ("model.bin","config.json","tokenizer.json"):
+        if not (model_path/name).is_file():
+            raise RuntimeError(f"Missing cached Whisper file: {name}")
+    model = WhisperModel(str(model_path),device="cpu",compute_type="int8",local_files_only=True)
+    segments,_ = model.transcribe(str(narration),language="en",word_timestamps=True)
+    words = [(t,w.start,w.end) for seg in segments for w in (seg.words or []) for t in normalize(w.word)]
+    actual = [w[0] for w in words]
+    (root/"transcript.txt").write_text(" ".join(actual)+"\n")
+    if actual != normalize(" ".join(PHRASES)):
+        raise RuntimeError("Whisper transcript differs from script; inspect "+str(root/"transcript.txt")+": "+" ".join(actual))
+    filters=["[0:a]asplit=5[s0][s1][s2][s3][s4]"]
+    cues=[]; cursor=0
+    for i,(phrase,(lo,hi)) in enumerate(zip(PHRASES,WINDOWS)):
+        count=len(normalize(phrase)); group=words[cursor:cursor+count]; cursor+=count
+        start,end=group[0][1],group[-1][2]
+        dest=lo+0.15; available=hi-dest-0.15
+        if end <= start: raise ValueError("Invalid narration timing")
+        speed=max(1.0,(end-start)/available)
+        if speed > 1.15: raise RuntimeError(f"Passage {i+1} requires excessive speed adjustment: {speed:.3f}")
+        filters.append(f"[s{i}]atrim=start={start}:end={end},asetpts=PTS-STARTPTS,atempo={speed},aresample=48000,adelay={round(dest*1000)}:all=1[a{i}]")
+        spellings=phrase.split()
+        if len(spellings)!=len(group): raise ValueError("Caption token mismatch")
+        for j in range(0,len(group),4):
+            chunk=group[j:j+4]
+            a=dest+(chunk[0][1]-start)/speed; b=dest+(chunk[-1][2]-start)/speed
+            if b <= a: raise ValueError("Invalid caption interval")
+            cues.append({"start":a,"end":b,"text":" ".join(spellings[j:j+4])})
+    filters += ["[1:a]lowpass=f=1800,highpass=f=45,volume=0.35,afade=t=out:st=35:d=5[storm]",
+                "[a0][a1][a2][a3][a4][storm]amix=inputs=6:duration=longest:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,apad,atrim=duration=40[mix]"]
+    subprocess.run(["ffmpeg","-nostdin","-v","error","-n","-i",str(narration),"-f","lavfi","-i",
+        "anoisesrc=color=brown:amplitude=0.22:duration=40:sample_rate=48000:seed=42001",
+        "-filter_complex",";".join(filters),"-map","[mix]","-ar","48000",str(root/"audio.wav")],check=True)
+    (root/"cues.json").write_text(json.dumps(cues,indent=2))
+    (root/"captions.srt").write_text("\n\n".join(f"{i+1}\n{timestamp(c['start'])} --> {timestamp(c['end'])}\n{c['text']}" for i,c in enumerate(cues))+"\n")
+    print("Narration matched; audio and caption timing ready:",root,flush=True)
+except Exception:
+    logging.exception("Narration alignment failed before video batch")
+    raise
+PY
+
+echo "=== PREPARE VISIBLE CAPTIONS WITHOUT LIBASS ==="
+"$PY" - <<'PY'
+import os, json, logging, subprocess
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+logging.basicConfig(level=logging.INFO)
+try:
+    root=Path(os.environ["AUDIO"])
+    cues=json.loads((root/"cues.json").read_text())
+    fonts=[Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf"),Path("/System/Library/Fonts/Supplemental/Arial.ttf")]
+    font_path=next((p for p in fonts if p.is_file()),None)
+    if font_path is None: raise RuntimeError("No existing Arial font found")
+    for i,cue in enumerate(cues):
+        # Small transparent strip, not a separate full-size video per cue.
+        im=Image.new("RGBA",(960,160),(0,0,0,0)); draw=ImageDraw.Draw(im)
+        for size in range(52,23,-2):
+            font=ImageFont.truetype(str(font_path),size)
+            box=draw.textbbox((0,0),cue["text"],font=font,stroke_width=3)
+            if box[2]-box[0] <= 920: break
+        else: raise ValueError("Caption exceeds safe width")
+        draw.text((480,80),cue["text"],font=font,anchor="mm",fill="white",stroke_width=3,stroke_fill="black")
+        im.save(root/f"cue-{i:02d}.png")
+    # Exercise the actual overlay and encoder path BEFORE seven heavy renders.
+    opening=Path(os.environ["OUT"])/"assets/ltx-cinematic/shot-01-v3.mp4"
+    subprocess.run(["ffmpeg","-nostdin","-v","error","-xerror","-filter_complex_threads","1",
+        "-i",str(opening),"-i",str(root/"cue-00.png"),"-filter_complex",
+        "[0:v]scale=1080:1920[v];[v][1:v]overlay=x=(W-w)/2:y=H-h-170:enable='gte(t,0)*lt(t,1)'[out]",
+        "-map","[out]","-frames:v","3","-c:v","libx264","-pix_fmt","yuv420p","-f","null","-"],check=True)
+    print("Pillow caption overlay and H264 encoder preflight passed")
+except Exception:
+    logging.exception("Caption preflight failed before rendering")
+    raise
+PY
+
+echo "=== GENERATE OR REUSE REMAINING FOOTAGE ==="
+"$PY" - <<'PY'
+import os,json,logging,subprocess,tempfile
+from pathlib import Path
+from hashlib import sha256
+from fractions import Fraction
+from penny.qc.macbook_admission import worker_slot
+from penny.qc.ollama_transport import local_request
+from scripts.mlx_resident_monitor import supervised,memory_sample
+logging.basicConfig(level=logging.INFO)
+root=Path(os.environ["DRAFT"])
+cli=Path.home()/"Penny/Environments/ltx-video/.venv/bin/ltx-2-mlx"
+# Shot data only: stable IDs, creative prompts, optional prior-frame reference.
+shots=@@SHOTS@@
+def observe():
+    if local_request("/api/ps",timeout=5,max_response_bytes=1024**2)["models"]:
+        raise RuntimeError("Competing Ollama model")
+    return memory_sample()
+def verify(path):
+    subprocess.run(["ffmpeg","-nostdin","-v","error","-xerror","-i",str(path),"-f","null","-"],check=True)
+    result=json.loads(subprocess.check_output(["ffprobe","-v","error","-count_frames","-select_streams","v:0","-show_entries","stream=codec_name,width,height,nb_read_frames,avg_frame_rate","-of","json",str(path)]))
+    v=result["streams"][0]
+    if (v["codec_name"],v["width"],v["height"],int(v["nb_read_frames"]),Fraction(v["avg_frame_rate"]))!=("h264",576,1024,97,24):
+        raise ValueError("Unexpected clip codec, geometry, frame count or rate")
+    return sha256(path.read_bytes()).hexdigest()
+try:
+    with worker_slot("penny"):
+        observe()
+        for i,(name,prompt,reference) in enumerate(shots):
+            target=root/"clips"/f"shot-{name}.mp4"; meta=target.with_suffix(".json")
+            if target.exists():
+                if verify(target)!=json.loads(meta.read_text())["sha256"]:
+                    raise RuntimeError("Existing clip changed: "+str(target))
+                print("REUSING",target,flush=True); continue
+            work=Path(tempfile.mkdtemp(prefix=f"shot-{name}-",dir=root)); candidate=work/"candidate.mp4"
+            command=[str(cli),"generate","--model","dgrauet/ltx-2.3-mlx-q8","--distilled","--low-ram","--no-audio","--width","576","--height","1024","--frames","97","--frame-rate","24","--seed",str(42002+i),"--prompt",prompt+" Photorealistic live-action film, vertical composition, no text.","--output",str(candidate)]
+            if reference:
+                image=work/"reference.png"
+                subprocess.run(["ffmpeg","-nostdin","-v","error","-sseof","-0.15","-i",str(root/"clips"/f"shot-{reference}.mp4"),"-frames:v","1","-update","1",str(image)],check=True)
+                command += ["--image",str(image)]
+            (work/"command.json").write_text(json.dumps(command,indent=2))
+            def record(row):
+                with (work/"memory.jsonl").open("a") as log: log.write(json.dumps(row)+"\n")
+            print("RENDERING SHOT",name,"log:",work/"renderer.log",flush=True)
+            supervised(command,env=dict(os.environ),log=work/"renderer.log",record=record,observe=observe,settle_after_exit=True)
+            digest=verify(candidate)
+            evidence={"command":command,"sha256":digest,"owner_approved":False}
+            (work/"result.json").write_text(json.dumps(evidence,indent=2))
+            # A previous partial commit is retained in its attempt directory.
+            if meta.exists(): raise RuntimeError("Unpaired metadata exists; inspect "+str(meta))
+            meta.write_text(json.dumps(evidence,indent=2)); os.link(candidate,target)
+            print("COMPLETED SHOT",name,flush=True)
+except Exception:
+    logging.exception("Render batch stopped; completed shots retained")
+    raise
+PY
+
+echo "=== EDIT, BURN CAPTIONS AND VALIDATE COMPLETE DRAFT ==="
+"$PY" - <<'PY'
+import os,json,logging,subprocess,tempfile
+from pathlib import Path
+from hashlib import sha256
+from fractions import Fraction
+from penny.qc.macbook_admission import worker_slot
+logging.basicConfig(level=logging.INFO)
+def run(args):
+    subprocess.run(["ffmpeg","-nostdin","-v","error","-xerror","-n",*map(str,args)],check=True)
+def probe(path):
+    return json.loads(subprocess.check_output(["ffprobe","-v","error","-count_frames","-show_streams","-show_format","-of","json",str(path)]))
+try:
+    root=Path(os.environ["DRAFT"]); audio=Path(os.environ["AUDIO"])
+    work=Path(tempfile.mkdtemp(prefix="edit.",dir=root))
+    sources=[Path(os.environ["OUT"])/"assets/ltx-cinematic/shot-01-v3.mp4"]+[root/"clips"/f"shot-{n}.mp4" for n in ("02","03","04","05","06a","06b","07")]
+    with worker_slot("penny"):
+        entries=[]
+        for i,source in enumerate(sources):
+            clip=work/f"clip-{i:02d}.mp4"
+            run(["-i",source,"-vf","setpts=1.25*PTS,fps=24,tpad=stop_mode=clone:stop_duration=0.3,setsar=1","-frames:v","120","-an","-c:v","libx264","-crf","18","-pix_fmt","yuv420p",clip])
+            v=probe(clip)["streams"][0]
+            if int(v["nb_read_frames"])!=120 or Fraction(v["avg_frame_rate"])!=24: raise ValueError("Five-second clip timing failed")
+            entries.append(f"file '{clip}'\n")
+        sequence=work/"sequence.txt"; sequence.write_text("".join(entries))
+        cues=json.loads((audio/"cues.json").read_text())
+        args=["-filter_complex_threads","1","-f","concat","-safe","0","-i",sequence,"-i",audio/"audio.wav"]
+        filters=["[0:v]scale=1080:1920:flags=lanczos,setsar=1[v0]"]
+        for i,cue in enumerate(cues):
+            args += ["-i",audio/f"cue-{i:02d}.png"]
+            # Each PNG is held by overlay framesync; enable limits its visible interval.
+            filters.append(f"[v{i}][{i+2}:v]overlay=x=(W-w)/2:y=H-h-170:eof_action=repeat:repeatlast=1:enable='gte(t,{cue['start']:.6f})*lt(t,{cue['end']:.6f})'[v{i+1}]")
+        candidate=work/"final.mp4"
+        run(args+["-filter_complex",";".join(filters),"-map",f"[v{len(cues)}]","-map","1:a:0","-c:v","libx264","-crf","18","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-t","40","-movflags","+faststart",candidate])
+        run(["-i",candidate,"-f","null","-"])
+        result=probe(candidate); v=next(s for s in result["streams"] if s["codec_type"]=="video"); a=next(s for s in result["streams"] if s["codec_type"]=="audio")
+        if (v["codec_name"],v["width"],v["height"],int(v["nb_read_frames"]),Fraction(v["avg_frame_rate"]),a["codec_name"])!=("h264",1080,1920,960,24,"aac") or abs(float(result["format"]["duration"])-40)>0.1:
+            raise ValueError("Final media acceptance checks failed")
+        report={"state":"awaiting_owner","owner_approved":False,"publication_authorized":False,"sha256":sha256(candidate.read_bytes()).hexdigest(),"full_decode":True,"audio":str(audio),"source_clips":[str(s) for s in sources],"captions":"Pillow overlays","limitations":["Slowed native footage; upscaled output","Synthetic basic storm ambience","Creative continuity and quality require owner review"],"probe":result}
+        (work/"report.json").write_text(json.dumps(report,indent=2))
+        os.link(candidate,root/"final.mp4")
+        print("COMPLETE DRAFT READY:",root/"final.mp4",report["sha256"],flush=True)
+except Exception:
+    logging.exception("Final assembly failed; generated footage retained")
+    raise
+PY
+MAC
+
+echo "=== CHECKSUM-VERIFIED NAS DELIVERY ==="
+HASH=$("${SSH[@]}" "shasum -a 256 '$SOURCE'" | awk '{print $1}')
+[[ "$HASH" =~ ^[0-9a-f]{64}$ ]] || { echo "Invalid remote digest" >&2; exit 1; }
+if [ -e "$DEST" ]; then
+    echo "$HASH  $DEST" | sha256sum -c -
+    echo "Existing NAS draft matches; no overwrite."
+else
+    TEMP=$(mktemp @@NAS@@/.@@TEMP@@.XXXXXXXX)
+    trap 'rm -f "$TEMP"' EXIT
+    scp -i "$KEY" -o BatchMode=yes -o StrictHostKeyChecking=yes "$REMOTE:$SOURCE" "$TEMP"
+    echo "$HASH  $TEMP" | sha256sum -c -
+    mv -n "$TEMP" "$DEST"
+    echo "$HASH  $DEST" | sha256sum -c -
+fi
+echo "COMPLETE MOVIE DELIVERED: $DEST"
