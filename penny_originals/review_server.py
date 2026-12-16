@@ -118,7 +118,10 @@ def make_handler(root, token):
                 '<form method="post" action="/decision">'
                 '<textarea name="reason" required minlength="5" maxlength="2000" '
                 'placeholder="Explain what Penny must change"></textarea>'
-                '<button name="action" value="regenerate">Regenerate with reason</button>'
+                '<button name="action" value="regenerate">Regenerate with reason</button></form>'
+                '<form method="post" action="/decision">'
+                '<textarea name="reason" maxlength="2000" '
+                'placeholder="Optional disapproval note"></textarea>'
                 '<button name="action" value="disapprove" '
                 'onclick="return confirm(&quot;Delete generated review outputs? Original sources are retained.&quot;)">'
                 'Disapprove and delete outputs</button></form>')
