@@ -57,3 +57,17 @@ This gate does not verify other dashboard routes, financial metrics, artifacts,
 actual render processes, or the public website. Those still require live
 source reconciliation. It does not ingest raw worker failure logs, change
 permissions, or change retries.
+
+## Current installed v4 compatibility correction
+
+The live v4 feed already exists and includes validated MacBook memory
+and expanded owner backlog. Do NOT run the older v3-to-v4 staging
+command above on it. The v5 reader candidate in
+`scripts/dashboard_truth_v5_reader.py` preserves those v4 extensions
+and adds the same claim / last_run evidence. Its migration was tested
+against the captured v4 source prefix and synthetic fixtures.
+
+Pending before install: inspect the active JavaScript renderer and
+all v4 schema consumers, wire and qualify v5 on both sides, verify the
+actual native run schema and reconcile the served data. The older
+v3 staging script remains historical and is NOT a v5 installer.
