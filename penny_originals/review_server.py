@@ -172,9 +172,9 @@ def make_handler(root, token):
         def render_review(self, package, review, single):
             title = html.escape(review["title"])
             job_id = html.escape(review["job_id"], quote=True)
-            prefix = "" if single else "/" + job_id
-            video = html.escape(prefix + "/asset/" + review["video"], quote=True)
-            sheet = html.escape(prefix + "/asset/" + review["contact_sheet"], quote=True)
+            asset_prefix = "/asset" if single else "/asset/" + job_id
+            video = html.escape(asset_prefix + "/" + review["video"], quote=True)
+            sheet = html.escape(asset_prefix + "/" + review["contact_sheet"], quote=True)
             state = html.escape(review["state"])
             reason = html.escape(review.get("owner_reason", ""))
             closed = review["state"] in ("APPROVED", "DISAPPROVED")
