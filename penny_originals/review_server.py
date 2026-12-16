@@ -1,4 +1,4 @@
-"""Read-only Penny review server. Python 3.9+, no third-party dependencies."""
+"""Authenticated Penny review server. Python 3.9+, no third-party dependencies."""
 import argparse
 import base64
 import hmac
@@ -45,7 +45,11 @@ def make_handler(root, token):
         def do_POST(self):
             try:
                 if not self.authorized():
-                    self.send_error(401, "Authentication required")
+                    self.send_response(401)
+                    self.send_header("WWW-Authenticate", 'Basic realm="Penny Review", charset="UTF-8"')
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
                     return
                 origin = self.headers.get("Origin", "")
                 host = self.headers.get("Host", "")
@@ -72,7 +76,11 @@ def make_handler(root, token):
         def do_GET(self):
             try:
                 if not self.authorized():
-                    self.send_error(401, "Authentication required")
+                    self.send_response(401)
+                    self.send_header("WWW-Authenticate", 'Basic realm="Penny Review", charset="UTF-8"')
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
                     return
                 path = urlsplit(self.path).path
                 if path == "/health":
