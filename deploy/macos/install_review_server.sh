@@ -17,8 +17,8 @@ python3 - "$ROOT_ARG" "$CONFIG" <<'PY'
 import os, secrets, shlex, sys
 from pathlib import Path
 root = Path(sys.argv[1]).expanduser().resolve(strict=True)
-if not (root / "review.json").is_file():
-    raise SystemExit("Review package is missing review.json; cannot install an empty service.")
+if not ((root / "review.json").is_file() or any((item / "review.json").is_file() for item in root.iterdir() if item.is_dir())):
+    raise SystemExit("Review queue has no valid package review.json; cannot install an empty service.")
 config = Path(sys.argv[2])
 token = secrets.token_urlsafe(48)
 config.write_text("PENNY_REVIEW_TOKEN=" + shlex.quote(token) + "\n" +
