@@ -4,6 +4,7 @@ import logging
 from urllib.parse import quote
 
 from penny_originals.dashboard_state import load_dashboard
+from penny_originals.progress_view import render_progress, PROGRESS_STYLE
 
 LOG = logging.getLogger(__name__)
 STYLE = """
@@ -71,7 +72,7 @@ def card(item):
         f'<article class="card" data-state="{esc(item.state)}">{img}<div class="content">'
         f'{title}<div>'
         f'<span class="status {esc(item.state.lower())}">{esc(item.status)}</span></div>'
-        f'{detail}{metadata}</div>{link}</article>'
+        f'{detail}{render_progress(item)}{metadata}</div>{link}</article>'
     )
 
 
@@ -105,7 +106,7 @@ def render_dashboard(root):
             '<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             '<meta http-equiv="refresh" content="15"><title>Penny Review</title>'
-            f'<style>{STYLE}</style></head><body><main>'
+            f'<style>{STYLE}{PROGRESS_STYLE}</style></head><body><main>'
             '<header><div><h1>Penny Review</h1><p class="subtitle">Production and owner review</p></div>'
             '<a class="refresh" href="/">Refresh</a></header>'
             f'<nav class="summary" aria-label="Queue totals">{stats}</nav>{notice}'

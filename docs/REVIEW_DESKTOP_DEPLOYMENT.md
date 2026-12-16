@@ -19,6 +19,26 @@ Update the MacBook checkout with a fast-forward pull and restart only
 the updated checkout on its next run; reinstalling is unnecessary and would
 rotate the owner password.
 
+### Progress telemetry
+
+A running task without measurements shows an indeterminate progress indicator.
+The worker can report a fixed number of completed job milestones, or the
+completed frames/scenes in a single stage, using the task ID assigned by Hermes.
+
+    cd "$HOME/Penny/Applications/projectpenny"
+    /usr/bin/python3 -m penny_originals.production_progress \
+      --queue-root "$HOME/Penny/Deliverables/ReviewQueue" \
+      --task-id t_ACTUAL_TASK_ID --stage "Rendering scenes" \
+      --completed 3 --total 7 --unit milestones --scope job
+
+The example numbers are illustrative; workers must use measured counts.
+Scope `job` means the fraction of actual job milestones, not estimated elapsed
+time. Scope `stage` is the fraction of measured units in just that stage.
+Each update is atomic and keyed to the actual Hermes task ID. Future regeneration
+task instructions request these updates; existing running tasks may not report
+them until their production workflow supports the reporting API. No percentage
+implies acceptance or permission to publish.
+
 ## Network path
 
 The Windows desktop shortcut opens the local browser review UI through this private path:

@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from penny_originals.owner_review import load_package
+from penny_originals.production_progress import read_progress
 from penny_originals.dashboard_board import load_board, status_label, TERMINAL
 
 LOG = logging.getLogger(__name__)
@@ -24,6 +25,8 @@ class DashboardItem:
     task_id: str = ""
     thumbnail: str = ""
     updated_at: str = ""
+    worker_status: str = ""
+    progress: object = None
 
 
 @dataclass
@@ -112,6 +115,7 @@ def load_dashboard(root):
             task = tasks.pop(item.task_id, None)
             if task:
                 item.status = status_label(task["status"])
+                item.worker_status = task["status"]
                 if task["status"] in TERMINAL:
                     item.status += " (revision submission not verified)"
                     result.finished.append(item)
@@ -122,13 +126,17 @@ def load_dashboard(root):
             state = task["status"]
             item = DashboardItem("", task["title"], "TASK_" + state.upper(), status_label(state),
                                  detail="Assigned to " + task["assignee"] if task["assignee"] else "Unassigned",
-                                 task_id=task["id"])
+                                 task_id=task["id"], worker_status=state)
             # Unlinked historical board items must not inflate the production queue.
             # Only explicitly named Penny Originals production jobs are in scope.
             if task["title"].casefold().startswith(("penny originals production:", "penny originals regeneration:")):
                 (result.finished if state in TERMINAL else result.working).append(item)
             else:
                 result.other.append(item)
+        for item in result.working:
+            if not result.board_note.startswith("Worker board refreshed "):
+                item.worker_status = "unknown"
+            item.progress = read_progress(root, item.task_id)
         # Stable ordering makes a manual refresh predictable.
         for items in (result.review, result.working, result.finished, result.other):
             items.sort(key=lambda item: (item.updated_at, item.job_id), reverse=True)
