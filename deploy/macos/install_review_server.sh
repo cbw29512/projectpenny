@@ -21,8 +21,8 @@ if not root.is_dir():
     raise SystemExit("Review queue root must be a directory.")
 config = Path(sys.argv[2])
 token = secrets.token_urlsafe(48)
-config.write_text("PENNY_REVIEW_TOKEN=" + shlex.quote(token) + "\\n" +
-                  "PENNY_REVIEW_ROOT=" + shlex.quote(str(root)) + "\\n",
+config.write_text("PENNY_REVIEW_TOKEN=" + shlex.quote(token) + "\n" +
+                  "PENNY_REVIEW_ROOT=" + shlex.quote(str(root)) + "\n",
                   encoding="utf-8")
 os.chmod(str(config), 0o600)
 print("PENNY_REVIEW_OWNER_PASSWORD=" + token)
