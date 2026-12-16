@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>ai.penny.regeneration-dispatcher</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/chriswilson/Penny/Applications/projectpenny/deploy/macos/run_regeneration_dispatcher.sh</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>60</integer>
+  <key>StandardOutPath</key><string>/Users/chriswilson/Penny/Logs/regeneration-dispatcher.log</string>
+  <key>StandardErrorPath</key><string>/Users/chriswilson/Penny/Logs/regeneration-dispatcher.error.log</string>
+</dict>
+</plist>

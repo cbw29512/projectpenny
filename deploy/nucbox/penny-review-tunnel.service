@@ -1,0 +1,13 @@
+[Unit]
+Description=Penny Review secure SSH tunnel to MacBookAI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ssh -N -L 127.0.0.1:18789:127.0.0.1:8789 -i /home/spare/.ssh/penny_macbook_ed25519 -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/home/spare/.ssh/known_hosts -o GlobalKnownHostsFile=/dev/null -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -o ConnectTimeout=10 chriswilson@192.168.50.59
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

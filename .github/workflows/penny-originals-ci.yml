@@ -1,0 +1,89 @@
+name: Penny Originals CI
+
+on:
+  push:
+    branches:
+      - feature/penny-originals-foundation
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: penny-originals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Unit tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.14"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run complete test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate deployment shell scripts
+        run: |
+          set -euo pipefail
+          bash -n deploy/macos/install_review_server.sh
+          bash -n deploy/macos/run_review_server.sh
+          bash -n deploy/macos/run_regeneration_dispatcher.sh
+          bash -n deploy/nucbox/install_tunnel.sh
+
+      - name: Validate launch agent property lists
+        run: |
+          python - <<'PY'
+          import plistlib
+          from pathlib import Path
+          for path in (
+              Path("deploy/macos/ai.penny.review-server.plist"),
+              Path("deploy/macos/ai.penny.regeneration-dispatcher.plist"),
+          ):
+              with path.open("rb") as stream:
+                  plistlib.load(stream)
+              print(f"Valid plist: {path}")
+          PY
+
+  windows-launcher-contracts:
+    name: Windows launcher static checks
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Parse Windows PowerShell 5.1 launchers
+        shell: powershell
+        run: |
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) {
+            throw "Expected Windows PowerShell 5.1."
+          }
+          Get-ChildItem -Path (Join-Path $PWD "windows") -Filter "*.ps1" -File | ForEach-Object {
+            # ASCII source avoids legacy Windows PowerShell's ANSI decoding of UTF-8 without BOM.
+            $bytes = [System.IO.File]::ReadAllBytes($_.FullName)
+            if (@($bytes | Where-Object { $_ -gt 127 }).Count -gt 0) {
+              throw "Non-ASCII source in $($_.Name)."
+            }
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              $_.FullName, [ref]$tokens, [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) {
+              throw ("Parse failed for " + $_.Name + ": " + ($errors.Message -join "; "))
+            }
+            Write-Host "Windows PowerShell 5.1 syntax passed: $($_.Name)"
+          }
