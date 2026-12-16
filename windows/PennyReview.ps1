@@ -8,24 +8,37 @@ $Url = "http://127.0.0.1:$LocalPort/"
 $StateDir = Join-Path $env:LOCALAPPDATA "PennyReview"
 $LogPath = Join-Path $StateDir "tunnel.log"
 
-function Test-Port([int]$Port) {
+function Test-ReviewEndpoint {
     try {
-        $client = New-Object System.Net.Sockets.TcpClient
-        $result = $client.BeginConnect("127.0.0.1", $Port, $null, $null)
-        $ok = $result.AsyncWaitHandle.WaitOne(500)
-        if ($ok -and $client.Connected) { $client.EndConnect($result); $client.Close(); return $true }
-        $client.Close()
-        return $false
+        $request = [System.Net.HttpWebRequest]::Create($Url)
+        $request.Method = "GET"
+        $request.Timeout = 1200
+        $request.ReadWriteTimeout = 1200
+        try {
+            $response = $request.GetResponse()
+            $status = [int]$response.StatusCode
+            $response.Close()
+            return ($status -eq 200)
+        } catch [System.Net.WebException] {
+            if ($_.Exception.Response) {
+                $response = $_.Exception.Response
+                $status = [int]$response.StatusCode
+                $challenge = $response.Headers["WWW-Authenticate"]
+                $response.Close()
+                return ($status -eq 401 -and $challenge -like "*Penny Review*")
+            }
+            return $false
+        }
     } catch { return $false }
 }
 
 try {
     New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
     $ssh = (Get-Command ssh.exe -ErrorAction Stop).Source
-    if (-not (Test-Port $LocalPort)) {
+    if (-not (Test-ReviewEndpoint)) {
         $arguments = @(
             "-N",
-            "-L", "127.0.0.1:$LocalPort" + ":127.0.0.1:$RemotePort",
+            "-L", ("127.0.0.1:{0}:127.0.0.1:{1}" -f $LocalPort, $RemotePort),
             "-o", "BatchMode=yes",
             "-o", "ExitOnForwardFailure=yes",
             "-o", "ServerAliveInterval=30",
@@ -37,7 +50,7 @@ try {
         $ready = $false
         for ($i = 0; $i -lt 30; $i++) {
             Start-Sleep -Milliseconds 300
-            if (Test-Port $LocalPort) { $ready = $true; break }
+            if (Test-ReviewEndpoint) { $ready = $true; break }
             if ($process.HasExited) { break }
         }
         if (-not $ready) {
