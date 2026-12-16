@@ -113,6 +113,43 @@ class ReviewServerTests(unittest.TestCase):
         self.assertEqual(headers["Content-Range"], "bytes 2-5/10")
         self.assertEqual(body, b"2345")
 
+    def test_queue_lists_reviews_and_renders_selected_video(self):
+        queue_root = self.root / "queue"
+        package = queue_root / "job_queue_02"
+        package.mkdir(parents=True)
+        record = create_package("job_queue_02", "Second Candidate", "preview.mp4",
+                                "sheet.jpg", "captions.srt", "report.json")
+        (package / "review.json").write_text(json.dumps(record), encoding="utf-8")
+        (package / "preview.mp4").write_bytes(b"queue-video")
+        (package / "sheet.jpg").write_bytes(b"sheet")
+        (package / "captions.srt").write_text("", encoding="utf-8")
+        (package / "report.json").write_text("{}", encoding="utf-8")
+        queue_server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), make_handler(queue_root, self.token))
+        thread = threading.Thread(target=queue_server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(queue_server.server_close)
+        self.addCleanup(queue_server.shutdown)
+        def get(path):
+            connection = http.client.HTTPConnection(
+                "127.0.0.1", queue_server.server_port, timeout=5)
+            try:
+                connection.request("GET", path, headers=self.basic_auth())
+                response = connection.getresponse()
+                return response.status, response.read()
+            finally:
+                connection.close()
+        status, body = get("/")
+        self.assertEqual(status, 200)
+        self.assertIn(b"Second Candidate", body)
+        self.assertIn(b"/review/job_queue_02", body)
+        status, body = get("/review/job_queue_02")
+        self.assertEqual(status, 200)
+        self.assertIn(b"/asset/job_queue_02/preview.mp4", body)
+        status, body = get("/asset/job_queue_02/preview.mp4")
+        self.assertEqual(status, 200)
+        self.assertEqual(body, b"queue-video")
+
     def test_unlisted_asset_rejected(self):
         (self.root / "secret.txt").write_text("secret", encoding="utf-8")
         status, _, _ = self.request("/asset/secret.txt", self.token)
