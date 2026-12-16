@@ -60,7 +60,7 @@ def _write_regeneration_request(root, record, reason, requested_at):
         "attempts": 0,
     }
     temp = target.with_suffix(".json.tmp")
-    temp.write_text(json.dumps(request, indent=2) + "\\n", encoding="utf-8")
+    temp.write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
     os.replace(str(temp), str(target))
     return request
 
