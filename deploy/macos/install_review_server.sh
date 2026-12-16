@@ -3,7 +3,7 @@ set -Eeuo pipefail
 REPO="$HOME/Penny/Applications/projectpenny"
 CONFIG="$HOME/Penny/Config/review-server.env"
 PLIST="$HOME/Library/LaunchAgents/ai.penny.review-server.plist"
-ROOT_ARG="\${1:?Usage: install_review_server.sh /absolute/path/to/review-package}"
+ROOT_ARG="${1:?Usage: install_review_server.sh /absolute/path/to/review-package}"
 if [[ ! -d "$REPO/.git" ]]; then
   mkdir -p "$(dirname "$REPO")"
   git clone --branch feature/penny-originals-foundation https://github.com/cbw29512/projectpenny.git "$REPO"
@@ -21,8 +21,8 @@ if not (root / "review.json").is_file():
     raise SystemExit("Review package is missing review.json; cannot install an empty service.")
 config = Path(sys.argv[2])
 token = secrets.token_urlsafe(48)
-config.write_text("PENNY_REVIEW_TOKEN=" + shlex.quote(token) + "\\n" +
-                  "PENNY_REVIEW_ROOT=" + shlex.quote(str(root)) + "\\n",
+config.write_text("PENNY_REVIEW_TOKEN=" + shlex.quote(token) + "\n" +
+                  "PENNY_REVIEW_ROOT=" + shlex.quote(str(root)) + "\n",
                   encoding="utf-8")
 os.chmod(str(config), 0o600)
 print("PENNY_REVIEW_OWNER_PASSWORD=" + token)
