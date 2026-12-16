@@ -32,8 +32,8 @@ class OwnerDecisionTests(unittest.TestCase):
         self.assertTrue((self.root / "preview.mp4").exists())
         request_path = self.root / "regeneration-request.json"
         request_bytes = request_path.read_bytes()
-        self.assertTrue(request_bytes.endswith(b"\\n"))
-        self.assertFalse(request_bytes.endswith(b"\\\\n"))
+        self.assertTrue(request_bytes.endswith(b"\n"))
+        self.assertFalse(request_bytes.endswith(b"\\n"))
         request = json.loads(request_bytes.decode("utf-8"))
         self.assertEqual(request["schema"], "penny.regeneration-request/v1")
         self.assertEqual(request["status"], "QUEUED")
