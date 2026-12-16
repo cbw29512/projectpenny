@@ -62,6 +62,6 @@ try {
     Start-Process $Url
 } catch {
     Add-Type -AssemblyName PresentationFramework
-    [System.Windows.MessageBox]::Show($_.Exception.Message, "Penny Review — Connection failed", "OK", "Error") | Out-Null
+    [System.Windows.MessageBox]::Show($_.Exception.Message, "Penny Review - Connection failed", "OK", "Error") | Out-Null
     exit 1
 }
